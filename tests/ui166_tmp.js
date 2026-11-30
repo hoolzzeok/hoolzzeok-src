@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();
+const c=await b.newContext({viewport:{width:390,height:844},locale:'ko-KR',deviceScaleFactor:1});await c.route(/fonts\.|unpkg|supabase|jsdelivr/,r=>r.fulfill({body:''}));const p=await c.newPage();
+await p.goto('file:///home/claude/www.hoolzzeok.com/index.html');await p.waitForTimeout(1200);
+await p.click('#ui-junior').catch(()=>{});await p.waitForTimeout(500);
+console.log('stage',await p.evaluate(()=>document.getElementById('junior').dataset.stage), await p.isVisible('#calc-go'), await p.isVisible('#bar-go'));
+await p.screenshot({path:'ui166/A_jr_home.png',fullPage:true});
+if(await p.isVisible('#calc-go'))await p.click('#calc-go'); else await p.click('#bar-go');await p.waitForTimeout(3000);
+console.log('stage',await p.evaluate(()=>document.getElementById('junior').dataset.stage));
+await p.screenshot({path:'ui166/B_jr_result.png',fullPage:true});
+await b.close()})();
