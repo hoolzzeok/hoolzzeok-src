@@ -8,7 +8,7 @@ import os, re, json, time, urllib.request, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTF = os.path.join(HERE, 'fx.json')
 UA = {'User-Agent': 'Mozilla/5.0 (hoolzzeok fx; +https://www.hoolzzeok.com)', 'Referer': 'http://www.smbs.biz/ExRate/StdExRate.jsp'}
-KST = datetime.datetime.utcnow() + datetime.timedelta(hours=9)
+KST = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=9)
 end = KST.date(); start = end - datetime.timedelta(days=20)
 CODES = {'usd': 'USD', 'cny': 'CNH', 'jpy100': 'JPY', 'eur': 'EUR', 'twd': 'TWD'}
 RANGE = {'usd': (900, 2100), 'cny': (120, 320), 'jpy100': (500, 1500), 'eur': (1000, 2600), 'twd': (25, 70)}
@@ -24,13 +24,14 @@ def series(code):
     raise err
 
 old = json.load(open(OUTF, encoding='utf-8')) if os.path.exists(OUTF) else {}
-got, dates, notes = {}, {}, []
+got, dates, notes, tail = {}, {}, [], {}
 for k, code in CODES.items():
     try:
         s = series(code)
     except Exception as e:
         notes.append(f'{k}: 받기 실패({str(e)[:60]})'); continue
     if not s: notes.append(f'{k}: 자료 없음'); continue
+    tail[k] = [(d.isoformat(), v) for d, v in sorted(s)[-4:]]
     d, v = max(s)
     lo, hi = RANGE[k]
     if not (lo <= v <= hi): notes.append(f'{k}: 범위 밖 {v}'); continue
@@ -52,5 +53,5 @@ else: new.pop('notes', None)
 json.dump(new, open(OUTF, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 if os.environ.get('OUT_DIR'):
     os.makedirs(os.environ['OUT_DIR'], exist_ok=True)
-    json.dump({'new': new, 'dates': dates, 'got': got}, open(os.path.join(os.environ['OUT_DIR'], 'fx_fetch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump({'new': new, 'dates': dates, 'got': got, 'tail': tail}, open(os.path.join(os.environ['OUT_DIR'], 'fx_fetch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('환율', new.get('date'), {k: new.get(k) for k in CODES}, '|', '; '.join(notes) or '이상 없음')
