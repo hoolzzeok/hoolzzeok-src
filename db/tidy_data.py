@@ -7,6 +7,7 @@ s = open(P, encoding='utf-8').read()
 def tidy(x, addr):
     t = re.sub(r'[ \t　]{2,}', ' ', x)
     t = re.sub(r'\s+,', ',', t)
+    t = re.sub(r',(?=[가-힣])', ', ', t)   # v164: '캠핑톡 ,네이버' → '캠핑톡, 네이버'
     t = re.sub(r'\s+[.\-]\s*$', '', t)
     t = re.sub(r'(?<!\.)\.\.(?!\.)', '.', t)
     if addr:
@@ -20,7 +21,7 @@ def fix_en(t):
         t = t[:-len(' (alt.')].rstrip() + '.' if t.endswith('(alt.') else re.sub(r'\s*\([^)]*$', '', t)
     return t
 total = {}
-for name in ['GOOD', 'CENTURY', 'GOOD_STAY', 'ACC', 'TOUR', 'TOUR_I18N']:
+for name in ['GOOD', 'CENTURY', 'GOOD_STAY', 'ACC', 'TOUR', 'TOUR_I18N', 'CAMP']:
     pre = 'const %s = ' % name
     if '\n' + pre not in s: continue
     i = s.index('\n' + pre) + 1; j = s.index('\n', i); line = s[i:j]
