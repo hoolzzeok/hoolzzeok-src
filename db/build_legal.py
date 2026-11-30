@@ -164,7 +164,58 @@ NOTICE = f"""
 <li>Review items are renamed to match what we actually store (star rating, keywords, page language). We don't collect anything new.</li>
 <li>Added an English summary: <a href="/privacy/en/">/privacy/en/</a> (the Korean version prevails).</li></ul></div>
 """
-page('privacy', '개인정보 처리방침', PRIVACY)
+# v163: 다음 판(후기 사진·도움 됐어요)을 안내일부터 자동으로 보여 줌. 매일 아침 자동 빌드가 날짜를 보고 바꿈
+import datetime
+TODAY = os.environ.get('LEGAL_TODAY') or (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
+NX = cfg.get('privacy_next') or {}
+V3 = bool(NX.get('effective')) and TODAY >= (NX.get('notice') or '9999')
+if V3:
+    P3EFF, P3NOTE, P2 = E(NX['effective']), E(NX['notice']), PEFF
+    ROWS3 = ('<tr><td>후기 사진 (선택)</td><td>이용자가 고른 사진 1장. 올리기 전에 화면에서 크기를 줄이고, 위치 등 촬영 정보를 지운 JPEG로 바꿈</td><td>후기 게시. 운영자 확인 전에는 본인과 운영자만 볼 수 있음</td><td>후기를 지우거나 탈퇴할 때까지</td></tr>'
+             '<tr><td>도움 됐어요 (선택, 로그인)</td><td>누른 후기, 누른 회원, 누른 시각. 공개 화면에는 개수만 보임</td><td>도움이 된 후기 표시</td><td>취소하거나, 그 후기가 지워지거나, 탈퇴할 때까지</td></tr>')
+    def v3(t):
+        old_meta = f'시행일 {PEFF} · <a href="/privacy/{PPREV}/">이전 처리방침({PPREV} 시행)</a> · <a href="/notice/privacy-{PEFF}/">변경 안내</a>'
+        assert old_meta in t
+        t = t.replace(old_meta, f'시행일 {P3EFF} · <a href="/privacy/{P2}/">이전 처리방침({P2} 시행)</a> · <a href="/notice/privacy-{P3EFF}/">변경 안내</a>')
+        t = t.replace('<tr><td>서비스 이용 중 자동 생성</td>', ROWS3 + '<tr><td>서비스 이용 중 자동 생성</td>', 1)
+        t = t.replace('<li>만 14세 미만은 가입할 수 없습니다.</li>', '<li>만 14세 미만은 가입할 수 없습니다.</li><li>후기 사진에 다른 사람 얼굴이 알아보이게 나오면 공개하지 않습니다.</li>', 1)
+        t = t.replace('회원 인증, 후기·신고·경비 의견 보관', '회원 인증, 후기(사진 포함)·도움 됐어요·신고·경비 의견 보관', 1)
+        t = t.replace('닉네임·프로필 사진 주소, 후기, 신고, 접속 기록', '닉네임·프로필 사진 주소, 후기, 후기 사진, 도움 됐어요 기록, 신고, 접속 기록', 1)
+        t = t.replace('<li>탈퇴하면 계정, 후기, 신고 기록을 바로 지웁니다.</li>', '<li>탈퇴하면 계정, 후기(사진 포함), 도움 됐어요 기록, 신고 기록을 바로 지웁니다.</li>', 1)
+        t = t.replace(f'<a href="/notice/privacy-{PEFF}/">자세히</a></li>', f'<a href="/notice/privacy-{PEFF}/">자세히</a> · <a href="/privacy/{PEFF}/">보기</a></li>', 1)
+        t = t.replace('<h2>11. 변경 이력</h2>\n<ul>', f'<h2>11. 변경 이력</h2>\n<ul><li>{P3EFF} 시행 ({P3NOTE} 안내): 후기 사진(선택, 1장)과 "도움 됐어요" 기록 항목 추가. <a href="/notice/privacy-{P3EFF}/">자세히</a></li>', 1)
+        return t
+    def v3en(t):
+        t = t.replace(f'Effective {PEFF}.', f'Effective {P3EFF}.', 1)
+        t = t.replace('<tr><td>Automatically, while you use the site</td>', '<tr><td>Review photo (optional)</td><td>One photo you choose, resized in your browser and saved as a JPEG without location or other camera data</td><td>Showing it with your review. Before approval only you and the operator can see it</td><td>Until you delete the review or your account</td></tr><tr><td>"Helpful" (optional, signed in)</td><td>The review, the member, the time. Public pages show only the count</td><td>Showing which reviews helped people</td><td>Until you undo it, the review is deleted, or you delete your account</td></tr><tr><td>Automatically, while you use the site</td>', 1)
+        t = t.replace('<h2>10. Changes</h2><p>We announce changes 7 days before they take effect, or 30 days before changes that affect you negatively.</p>\n<ul>', f'<h2>10. Changes</h2><p>We announce changes 7 days before they take effect, or 30 days before changes that affect you negatively.</p>\n<ul><li>{P3EFF} (announced {P3NOTE}): added optional review photos (one per review) and "Helpful" records. <a href="/notice/privacy-{P3EFF}/">Details</a></li>', 1)
+        return t
+    PRIVACY3 = v3(PRIVACY)
+    page('privacy', '개인정보 처리방침', PRIVACY3)
+    # 지금 판(12-01)을 /privacy/<시행일>/ 에 보관
+    page(f'privacy/{P2}', '개인정보 처리방침', PRIVACY)
+    _f = os.path.join(OUT, 'privacy', P2, 'index.html'); _h = open(_f, encoding='utf-8').read()
+    _h = _h.replace(f'<link rel="canonical" href="https://www.hoolzzeok.com/privacy/{P2}/">', '<meta name="robots" content="noindex"><link rel="canonical" href="https://www.hoolzzeok.com/privacy/">', 1)
+    _h = _h.replace('<main>', f'<main><p class="draft">이전 처리방침입니다({P2} 시행, {P3EFF} 전날까지 적용). 지금 처리방침은 <a href="/privacy/">여기</a>.</p>', 1)
+    open(_f, 'w', encoding='utf-8').write(_h)
+    NOTICE3 = f"""
+<h1>개인정보 처리방침 변경 안내</h1>
+<p class="meta">안내일 {P3NOTE} · 시행일 {P3EFF}</p>
+<p>훌쩍 개인정보 처리방침이 {P3EFF}부터 아래와 같이 바뀝니다. 새로 받는 정보는 모두 이용자가 고를 때만 받습니다. 동의하지 않으면 사진을 올리지 않거나 "도움 돼요"를 누르지 않으면 되고, 사이트 맨 위 "내 정보"에서 언제든 탈퇴할 수 있습니다.</p>
+<div class="wrap"><table><thead><tr><th>바뀌는 곳</th><th>전 ({P2} 시행)</th><th>후 ({P3EFF} 시행)</th></tr></thead><tbody>
+<tr><td>1. 처리 항목: 후기 사진 (새로, 선택)</td><td>없음</td><td>후기에 올린 사진 1장(위치 등 촬영 정보를 지운 JPEG). 목적: 후기 게시. 보유: 후기를 지우거나 탈퇴할 때까지</td></tr>
+<tr><td>1. 처리 항목: 도움 됐어요 (새로, 선택)</td><td>없음</td><td>누른 후기·회원·시각. 공개 화면에는 개수만. 보유: 취소·후기 삭제·탈퇴할 때까지</td></tr>
+<tr><td>3. 처리 위탁 (Supabase가 맡는 일)</td><td>후기·신고·경비 의견 보관</td><td>+ 후기 사진, 도움 됐어요 기록 보관 (저장 위치 대한민국 서울 리전, 같은 업체)</td></tr>
+<tr><td>4. 파기</td><td>계정, 후기, 신고 기록</td><td>+ 후기 사진, 도움 됐어요 기록</td></tr>
+</tbody></table></div>
+<p><a href="/privacy/">바뀐 처리방침 전문</a> · <a href="/privacy/{P2}/">이전 처리방침</a></p>
+<p>문의: {MAIL}</p>
+<h2 lang="en">Privacy policy update (English)</h2>
+<div lang="en"><p>From {P3EFF}: we add optional review photos (one per review, location data removed) and records of "Helpful" taps (public pages show only the count). Both are kept until you delete them, the review, or your account. Nothing changes to your disadvantage.</p></div>
+"""
+    page(f'notice/privacy-{P3EFF}', '개인정보 처리방침 변경 안내', NOTICE3)
+else:
+    page('privacy', '개인정보 처리방침', PRIVACY)
 page(f'notice/privacy-{PEFF}', '개인정보 처리방침 변경 안내', NOTICE)
 _arch = os.path.join(HERE, 'legal_archive', f'privacy-{PPREV}.html')
 if PPREV and os.path.exists(_arch):
@@ -174,5 +225,5 @@ if PPREV and os.path.exists(_arch):
     os.makedirs(os.path.join(OUT, 'privacy', PPREV), exist_ok=True)
     open(os.path.join(OUT, 'privacy', PPREV, 'index.html'), 'w', encoding='utf-8').write(old)
 page('terms', '이용약관', TERMS)
-page('privacy/en', 'Privacy policy', PRIVACY_EN, 'en')
+page('privacy/en', 'Privacy policy', v3en(PRIVACY_EN) if V3 else PRIVACY_EN, 'en')
 print('legal', 'ready' if ready else 'draft')

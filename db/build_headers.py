@@ -21,7 +21,7 @@ def csp(frame):
         "script-src 'self' " + ' '.join(sorted(hashes)) + f" {CF}",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' data: blob:",
+        f"img-src 'self' data: blob: {SB}",
         f"connect-src 'self' {SB} {SB.replace('https', 'wss')} https://cloudflareinsights.com",
         "object-src 'none'", "base-uri 'self'", "form-action 'self'", f"frame-ancestors {frame}", "upgrade-insecure-requests"])
 common = ('  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n'

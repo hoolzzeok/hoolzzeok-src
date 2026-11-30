@@ -1055,6 +1055,8 @@ html.one-card #mode-hint.hint-info,html.one-card #form>p.hint[data-i="styleHint"
 .ico-train-front-tunnel{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M2 22V12a10 10 0 1 1 20 0v10' /%3E%3Cpath d='M15 6.8v1.4a3 2.8 0 1 1-6 0V6.8' /%3E%3Cpath d='M10 15h.01' /%3E%3Cpath d='M14 15h.01' /%3E%3Cpath d='M10 19a4 4 0 0 1-4-4v-3a6 6 0 1 1 12 0v3a4 4 0 0 1-4 4Z' /%3E%3Cpath d='m9 19-2 3' /%3E%3Cpath d='m15 19 2 3' /%3E%3C/svg%3E")}
 .ico-shirt{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z' /%3E%3C/svg%3E")}
 .ico-accessibility{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Ccircle cx='16' cy='4' r='1' /%3E%3Cpath d='m18 19 1-7-6 1' /%3E%3Cpath d='m5 8 3-3 5.5 3-2.36 3.5' /%3E%3Cpath d='M4.24 14.5a5 5 0 0 0 6.88 6' /%3E%3Cpath d='M13.76 17.5a5 5 0 0 0-6.88-6' /%3E%3C/svg%3E")}
+.ico-thumbs-up{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M7 10v12' /%3E%3Cpath d='M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z' /%3E%3C/svg%3E")}
+.ico-image-plus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M16 5h6' /%3E%3Cpath d='M19 2v6' /%3E%3Cpath d='M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5' /%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21' /%3E%3Ccircle cx='9' cy='9' r='2' /%3E%3C/svg%3E")}
 /* v159 아이콘 색·크기 */
 .ac-perks li>span,.sc-ic,.qt-bi,.rw-trip-ic,.qt-opt .qt-ic{color:var(--accent)}
 .sc-dot{color:var(--k,var(--accent));font-size:17px}
@@ -1813,6 +1815,22 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .rw-kw-h2.rw-kw-tog::before{content:"+";color:var(--accent);font-weight:800}
 .fb-more{flex-wrap:wrap}.fb-more .fb-amt{flex:1 1 140px;min-width:0}
 .fb-rv{flex:1 1 100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:0;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+/* v163 도움 됐어요·사진 */
+.rl-help{display:inline-flex;align-items:center;gap:5px;min-height:40px;border:0;border-radius:999px;padding:6px 14px;background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.rl-help[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--accent-soft);color:var(--accent)}
+.rl-help b{font-weight:800}
+.rl-help-n{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.rl-ph{display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--surface-2);cursor:zoom-in;line-height:0}
+.rl-ph img{width:100%;height:220px;object-fit:cover;display:block}
+.rl-ph.big{cursor:zoom-out}.rl-ph.big img{height:auto;max-height:80vh;object-fit:contain}
+.rw-ph-pick{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--surface);color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;justify-self:start}
+.rw-ph-pick:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.rw-ph-pick .ico{font-size:20px}
+.rw-ph-prev{position:relative;border-radius:14px;overflow:hidden;line-height:0;max-width:320px}
+.rw-ph-prev img{width:100%;max-height:260px;object-fit:cover}
+.rw-ph-x{position:absolute;top:8px;right:8px;border:0;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;font-weight:700;min-height:34px;padding:4px 12px;cursor:pointer;line-height:1.2}
+.rw-ph-msg:empty{display:none}.rw-ph-msg{color:var(--deal)}
+.rw-photo{display:grid;gap:10px}.rw-photo[hidden]{display:none}
 /* v160 다듬기: 직접 화면 타일 — 굵은 검은 테두리·흐린 사진 배경·알록달록 그림 대신 얇은 선 + 한 색 아이콘 */
 .tiles.has-bg{padding:0;margin-inline:0;border-radius:0;overflow:visible}
 .tiles.has-bg::before,.tiles.has-bg::after{display:none}
@@ -1942,6 +1960,13 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
           <h3><span data-rw="textQ">한마디</span> <small data-rw="textSub">안 써도 돼요</small></h3>
           <textarea id="cm-text" rows="3" maxlength="1500" placeholder="다음 사람에게 줄 팁 한 줄이면 충분해요.&#10;예) 해운대는 아침 일찍 가면 한적해요"></textarea>
           <details class="cm-more"><summary><span data-rw="tagsQ">취미 태그</span> <small data-rw="tagsS">캠핑·낚시·등산 등, 선택</small></summary><div class="chips cm-wrap" id="cm-tagpick"></div></details>
+        </section>
+        <section class="rw-q rw-photo" id="rw-photo" hidden>
+          <h3><span id="rw-ph-h">사진 1장</span> <small id="rw-ph-opt">안 올려도 돼요</small></h3>
+          <label class="rw-ph-pick" id="rw-ph-pick"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" id="cm-photo-in" class="sr"><i class="ico ico-image-plus" aria-hidden="true"></i><span id="rw-ph-pick-t">사진 고르기</span></label>
+          <div class="rw-ph-prev" id="rw-ph-prev" hidden><img id="rw-ph-img" alt=""><button type="button" class="rw-ph-x" id="rw-ph-x">지우기</button></div>
+          <p class="rw-sm" id="rw-ph-note">직접 찍은 사진만 올려 주세요. 다른 사람 얼굴이 알아보이게 나오면 공개하지 않아요. 사진 속 위치 정보는 지우고 올려요.</p>
+          <p class="rw-sm rw-ph-msg" id="rw-ph-msg" role="status"></p>
         </section>
       </div>
       <div class="rw-final">
@@ -3366,7 +3391,7 @@ const SHOP_EN = {
 const FX = {usd: 1342.7, jpy100: 842.95, cny: 201.43, date: "2026-11-27", src: "서울외국환중개 매매기준율"};
 /* v133 번체: 대만 달러는 여러 시세(11/14 40.60, 11/21 40.81, 서울외국환중개 재정 40.97)를 교차 확인한 어림값. 문구도 "약"으로 표시 */
 const FX_TWD = 40.7;
-const ZHTW = {"c":"简簡体體尔爾罗羅庆慶济濟里裡横橫岩巖晋晉余餘礼禮宝寶咸鹹独獨议議养養泽澤东東阳陽杨楊乌烏兴興军軍义義龙龍华華骊驪宁寧论論鸡雞丽麗顺順灵靈岛島项項龟龜荣榮闻聞统統营營陕陝归歸机機张張达達涟漣铁鐵报報镇鎮阴陰锦錦长長实實务務郁鬱旧舊农農历歷结結岳嶽会會寿壽国國壮壯粤粵区區学學弥彌内內台臺灯燈参參楼樓广廣场場圣聖宫宮战戰时時岭嶺债債偿償还還运運动動纪紀园園装裝专專卖賣树樹传傳览覽桥橋萝蘿声聲儿兒验驗馆館题題汉漢队隊锅鍋远遠遗遺剧劇产產业業积積游遊骧驤凤鳳态態苏蘇莱萊芦蘆苇葦湿溼镜鏡墙牆韩韓从從发發迹跡层層弹彈观觀车車线線缆纜鳗鰻条條乡鄉画畫笼籠咨諮询詢书書炖燉烧燒驾駕鱼魚双雙说說门門来來轩軒离離纸紙酱醬艺藝术術仓倉库庫绿綠寝寢镐鎬隐隱无無与與两兩鲜鮮号號个個后後设設计計钟鍾轻輕为為厅廳购購妆妝闪閃图圖着著边邊庙廟云雲蓝藍约約际際头頭浅淺滩灘暂暫团團带帶点點没沒较較状狀节節渊淵挟挾饭飯触觸温溫万萬占佔乱亂禄祿担擔峯峰叙敘恋戀残殘将將欧歐称稱写寫尽盡黄黃当當祷禱湾灣干幹废廢奥奧献獻随隨属屬临臨于於众眾贵貴阶階筑築宽寬阔闊拥擁总總优優质質处處连連现現选選乐樂经經过過脉脈围圍环環绕繞缓緩构構开開该該权權渐漸屿嶼陆陸间間热熱采採组組亚亞创創综綜别別继繼闭閉认認银銀叶葉适適这這鹤鶴风風绝絕鲸鯨渔漁邻鄰顷頃铺鋪顾顧织織种種汤湯单單词詞础礎维維护護关關资資访訪阅閱矿礦进進举舉划劃顶頂赐賜习習娱娛趋趨势勢闲閒征徵启啟领領们們对對梦夢赏賞爱愛级級规規险險满滿悦悅欢歡胜勝衔銜丰豐尝嘗亲親费費尸屍并並蚕蠶销銷输輸获獲类類试試钓釣复復终終样樣谈談郦酈脚腳晓曉师師确確证證据據钢鋼贞貞峡峽伟偉极極誉譽侧側滨濱烛燭耸聳异異汇匯亿億葱蔥陈陳觉覺愿願坟墳联聯庄莊弃棄厂廠气氣么麼挤擠员員电電阁閣备備圆圓导導绍紹雾霧灿燦烂爛马馬贤賢测測鸟鳥鲤鯉够夠污汙净淨刚剛捞撈忆憶盗盜扩擴厢廂货貨驶駛讲講许許驰馳则則显顯喷噴却卻飞飛数數轰轟鸣鳴穑穡卫衛彦彥党黨朴樸薮藪禅禪镛鏞乔喬栋棟盖蓋静靜鳖鱉兰蘭垒壘轨軌劳勞赛賽潇瀟洒灑笔筆药藥鹏鵬预預订訂续續辆輛潜潛冲衝骑騎伞傘严嚴啓啟惊驚蛰蟄虫蟲昼晝麦麥红紅腌醃纷紛摄攝见見岁歲猪豬颈頸麺麵肠腸枪槍荞蕎凉涼饺餃调調鳀鯷缨纓冻凍鳐鰩浓濃脏髒鳅鰍铜銅鱿魷盘盤鲅鮁饼餅块塊鸭鴨虾蝦诺諾盐鹽缩縮蚬蜆枣棗鲍鮑贝貝壳殼丝絲鳕鱈鲶鯰蛎蠣鲽鰈坛壇鳟鱒蓟薊茎莖鲫鯽烟煙熏燻贻貽烫燙萨薩届屆评評价價钱錢话話几幾准準审審删刪吗嗎载載换換筛篩谁誰录錄账賬奖獎励勵况況虚虛骂罵袭襲诉訴请請邮郵语語译譯给給标標择擇减減额額饮飲买買贴貼签籤页頁败敗谢謝脸臉让讓码碼册冊错錯滞滯携攜税稅币幣问問帮幫摊攤击擊轿轎托託驱驅应應轮輪户戶细細栈棧舱艙网網链鏈佣傭仅僅变變办辦键鍵钮鈕荐薦读讀赶趕软軟详詳龄齡编編夸誇绘繪检檢拨撥紧緊坚堅医醫识識断斷转轉难難听聽宠寵记記碍礙婴嬰辅輔讯訊档檔须須补補诞誕宪憲","p":{"九里":"九里","咸阳":"咸陽","农历":"農曆","薪智鳴沙十里":"薪智鳴沙十里","大田博览会桥梁":"大田博覽會橋樑","炸菠萝包和宝文山回声油酥面包":"炸菠蘿包和寶文山回聲油酥麵包","中央塔史迹公园":"中央塔史蹟公園","观光出租车":"觀光計程車","金堤阿里郎文学村路路线":"金堤阿里郎文學村路路線","高敞支石墓遗迹":"高敞支石墓遺蹟","崔济愚遗迹地区":"崔濟愚遺蹟地區","官北里遗址":"官北里遺址","大邱近代衚衕":"大邱近代巷弄","分钟到通仁市场":"分鐘到通仁市場","陪父母轻松游":"陪父母輕鬆遊","远距离坐出租车":"遠距離坐計程車","打车去海东龙宫寺":"搭計程車去海東龍宮寺","分钟":"分鐘","再坐公交或打车上甘川":"再坐公車或搭計程車上甘川","打车或坐公交到松岛海水浴场":"搭計程車或坐公車到松島海水浴場","路公交或打车到佛国寺":"路公車或搭計程車到佛國寺","打车或步行到国立庆州博物馆":"搭計程車或步行到國立慶州博物館","再打车":"再搭計程車","打车":"搭計程車","分钟到韩屋村":"分鐘到韓屋村","石灰岩洞窟":"石灰岩洞窟","仙岩村":"仙岩村","設置":"設定","粗面安山岩":"粗面安山岩","溶岩":"溶岩","公里":"公里","金光石街是在已故的音乐才子金光石先生曾经居住过的大凤洞防川市场附近的胡同中以":"金光石街是在已故的音樂才子金光石先生曾經居住過的大鳳洞防川市場附近的巷弄中以","大邱近代街是漫步在大邱胡同的各个角落":"大邱近代街是漫步在大邱巷弄的各個角落","公里左右的岛屿":"公里左右的島嶼","为向国民提供一个了解和认知尖端科学技术的窗口所建立的国内唯一一处科技主题公园":"為向國民提供一個瞭解和認知尖端科學技術的窗口所建立的國內唯一一處科技主題公園","太和江国家园林十里竹林":"太和江國家園林十里竹林","米长的小胡同里":"米長的小巷弄裡","富川漫画信息中心保存和展放漫画相关资料的场所":"富川漫畫資訊中心保存和展放漫畫相關資料的場所","一山湖水公园是配合一山新都市住宅开发计划所打造的邻里公园":"一山湖水公園是配合一山新都市住宅開發計劃所打造的鄰里公園","岭线筑造的包谷式土筑山城":"嶺線築造的包穀式土築山城","首尔大公园在天赐的大自然中设置了家庭学习":"首爾大公園在天賜的大自然中設定了家庭學習","可以了解近现代美术趋势的":"可以瞭解近現代美術趨勢的","而且是人们了解隐藏在日常生中的科学原理的科学文化殿堂":"而且是人們瞭解隱藏在日常生中的科學原理的科學文化殿堂","制作人":"製作人","广泛尝到农业与畜牧业重要性的学习设施":"廣泛嚐到農業與畜牧業重要性的學習設施","美里川圣地":"美里川聖地","在美里川圣地":"在美里川聖地","运输海里捕获的鱼类而搭建的所有建筑设施":"運輸海里捕獲的魚類而搭建的所有建築設施","分钟车程":"分鐘車程","公里处":"公里處","南韩江上游山脚下的神勒寺是一座历史悠久的传统寺院":"南韓江上游山腳下的神勒寺是一座歷史悠久的傳統寺院","在陀头山与青玉山之间形成的武陵溪谷是指从虎岩沼至上游":"在陀頭山與青玉山之間形成的武陵溪谷是指從虎巖沼至上游","湫岩烛台岩石":"湫巖燭臺岩石","湫岩烛台岩石作为江原道东海市的名胜之一":"湫巖燭臺岩石作為江原道東海市的名勝之一","高高地耸立着仿佛要刺破天空":"高高地聳立著彷彿要刺破天空","宽阔的大型岩石汇集的地方被称为灵琴亭":"寬闊的大型岩石彙集的地方被稱為靈琴亭","千万年前形成的石灰岩洞窟":"千萬年前形成的石灰岩洞窟","时期的代表性遗迹":"時期的代表性遺蹟","多年历史":"多年曆史","这是韩国历史最悠久的温泉":"這是韓國曆史最悠久的溫泉","汇集了洋溢着异国风情的欧式建筑物":"彙集了洋溢著異國風情的歐式建築物","是可以进行各种体验及观览活动的复合型文化空间":"是可以進行各種體驗及觀覽活動的複合型文化空間","公里长的河流沿岸分布着泥滩和芦苇田":"公里長的河流沿岸分佈著泥灘和蘆葦田","大陵苑是庆州代表性文化遗迹之一":"大陵苑是慶州代表性文化遺蹟之一","座大大小小的古坟的史迹公园":"座大大小小的古墳的史蹟公園","宁越的仙岩村和清冷浦一样都是三面环水的村庄":"寧越的仙岩村和清冷浦一樣都是三面環水的村莊","敬天岛位于洛东江上游":"敬天島位於洛東江上游","由文信艺术胡同":"由文信藝術巷弄","马山艺术痕迹胡同与":"馬山藝術痕跡巷弄與","仓洞胡同等三大主题构成":"倉洞巷弄等三大主題構成","为了抵御海盗的入侵":"為了抵禦海盜的入侵","了解伽倻文化的好去处":"瞭解伽倻文化的好去處","是一座汇集了古代伽倻文化遗产的博物馆":"是一座彙集了古代伽倻文化遺產的博物館","万前年熔岩喷发后冷却而形成的岩石":"萬前年熔岩噴發後冷卻而形成的岩石","由火山爆发后冷却的岩石组成":"由火山爆發後冷卻的岩石組成","国立长城治愈林":"國立長城治癒林","岳阳生态公园":"岳陽生態公園","咸阳知安岭":"咸陽知安嶺","万物复苏":"萬物復甦","谷雨":"穀雨","雨生百谷":"雨生百穀","大山面东部村的朴树":"大山面東部村的朴樹","注文津":"註文津","注文津领津海边防波堤":"註文津領津海邊防波堤","周一闭馆":"週一閉館","肉末炸酱面":"肉末炸醬麵","拉面":"拉麵","方便面":"方便麵","乌冬面":"烏冬麵","冷面":"冷麵","干白菜醒酒汤":"乾白菜醒酒湯","荞麦凉面":"蕎麥涼麵","鳀鱼汤面":"鯷魚湯麵","面条":"麵條","拌面":"拌麵","油豆腐乌冬面":"油豆腐烏冬麵","炸酱面":"炸醬麵","萝卜缨辛奇冷面":"蘿蔔纓辛奇冷麵","拌冷面":"拌冷麵","韩式海鲜辣汤面":"韓式海鮮辣湯麵","拉面辣炒年糕":"拉麵辣炒年糕","辣拌斑鳐冷面":"辣拌斑鰩冷麵","辛奇汤面":"辛奇湯麵","萝卜缨辛奇拌饭":"蘿蔔纓辛奇拌飯","内脏汤":"內臟湯","猪肉汤面":"豬肉湯麵","土豆面片汤":"土豆麵片湯","大盘荞麦凉面":"大盤蕎麥涼麵","半干":"半乾","炖半干明太鱼":"燉半乾明太魚","干炸酱面":"幹炸醬麵","红豆面包":"紅豆麵包","盐面包":"鹽麵包","萝卜缨辛奇面":"蘿蔔纓辛奇面","年糕方便面":"年糕方便麵","生姜茶":"生薑茶","姜茶":"薑茶","饭团":"飯糰","咸兴冷面":"咸興冷麵","鱼汤面":"魚湯麵","平壤冷面":"平壤冷麵","烤干明太鱼":"烤乾明太魚","金枪鱼饭团":"金槍魚飯糰","坛子面片汤":"罈子面片湯","萝卜缨辛奇":"蘿蔔纓辛奇","葛粉冷面":"葛粉冷麵","牛肉萝卜汤":"牛肉蘿蔔湯","烤半干明太鱼":"烤半乾明太魚","松糕":"鬆糕","大盘荞麦面":"大盤蕎麥麵","牛肉面条火锅":"牛肉麵條火鍋","半干明太鱼冷面":"半乾明太魚冷麵","干白菜排骨汤":"乾白菜排骨湯","登录的会员":"登入的會員","直到作者删除评价或注销账号":"直到作者刪除評價或刪除帳號","个人信息":"個人資訊","评价上会标注":"評價上會標註","我们会把你的登录邮箱提供给":"我們會把你的登入郵箱提供給","评价公开时最上方会标注":"評價公開時最上方會標註","登录后会立即发布":"登入後會立即發布","登录失败":"登入失敗","账号":"帳號","注销后账号和评价一起删除":"註銷後帳號和評價一起刪除","第一次使用会注册":"第一次使用會註冊","已注册则直接登录":"已註冊則直接登入","我的账号":"我的帳號","已登录":"已登入","退出登录":"登出","注销账号":"刪除帳號","再点一次即注销":"再點一次即註銷","注销失败":"註銷失敗","已注销":"已註銷","账号和评价已删除":"帳號和評價已刪除","注册成功":"註冊成功","注册":"註冊","旅行信息已填好":"旅行資訊已填好","账号登录":"帳號登入","注文":"註文","换算成人民币":"換算成新台幣","大字体轻松计算":"大字體輕鬆計算","点击直接查看":"點選直接查看","点击查看照片":"點選查看照片","周五晚上":"週五晚上","周六晚上":"週六晚上","周五和周六":"週五和週六","周五房价":"週五房價","周六房价":"週六房價","周日至周四":"週日至週四","周五晚约":"週五晚約","周六晚约":"週六晚約","月第一周比较预订应用价格":"月第一週比較預訂應用價格","这里周六和工作日价格几乎一样":"這裡週六和工作日價格幾乎一樣","月第一周":"月第一週","人份加冷面":"人份加冷麵","出租车":"計程車","每公里":"每公里","航空公司公布的平日折扣票价":"航空公司公佈的平日折扣票價","周末和旺季更贵":"週末和旺季更貴","不从这些链接收取佣金":"不從這些連結收取佣金","郁陵客船信息":"鬱陵客船資訊","实用信息":"實用資訊","收获期可能相差一两周":"收穫期可能相差一兩週","韩文信息":"韓文資訊","未注明":"未註明","面包":"麵包","点击查看":"點選查看","计算依据与链接说明":"計算依據與連結說明","出租车约":"計程車約","公里内没有平价住宿":"公里內沒有平價住宿","此处部分链接为联盟链接":"此處部分連結為聯盟連結","我们可能获得佣金":"我們可能獲得佣金","链接打开":"連結打開","请搜索显示的商品名":"請搜尋顯示的商品名","地图和打车用":"地圖和搭計程車用","公交地铁用":"公車地鐵用","巴士为主偶尔打车":"巴士為主偶爾搭計程車","打车出行更轻松":"搭計程車出行更輕鬆","复制给家人的消息":"複製給家人的消息","已复制":"已複製","请粘贴到聊天软件":"請粘貼到聊天軟體","请长按下面的文字复制":"請長按下面的文字複製","只根据此页面的信息回答":"只根據此頁面的資訊回答","预订前请确认官方信息":"預訂前請確認官方資訊","中的信息回答":"中的資訊回答","信息中没有的":"資訊中沒有的","我没有这方面的信息":"我沒有這方面的資訊","金额照抄信息中的数字":"金額照抄資訊中的數字","更需要实用信息":"更需要實用資訊","获得奖励的内容会加上标注":"獲得獎勵的內容會加上標註","目前预订链接都是直接通往官方网站的普通链接":"目前預訂連結都是直接通往官方網站的普通連結","若加入收取佣金的联盟链接":"若加入收取佣金的聯盟連結","会逐一标注":"會逐一標註","节庆日期至少经过两篇报道或旅游信息核实":"節慶日期至少經過兩篇報道或旅遊資訊核實","根据主要海岸线点绘制的简略地图":"根據主要海岸線點繪製的簡略地圖","付款和找信息上":"付款和找資訊上","坐出租车时":"坐計程車時","或点击播放":"或點選播放","韩国很多应用用短信验证":"韓國很多應用用簡訊驗證","有当地号码能避免大部分注册问题":"有當地號碼能避免大部分註冊問題","谷歌地图的步行和公交导航功能有限":"谷歌地圖的步行和公車導航功能有限","安装打车软件":"安裝搭計程車軟體","标志":"標誌","给出租车司机看":"給計程車司機看","点击打开":"點選打開","中的餐厅和面包店":"中的餐廳和麵包店","景点顺序已按韩国观光公社的位置信息把相近的地方排在一起":"景點順序已按韓國觀光公社的位置資訊把相近的地方排在一起","点击圆点可放大":"點選圓點可放大","点击主题":"點選主題","点击在地图上查看":"點選在地圖上查看","登录已失效":"登入已失效","请重新登录后再问":"請重新登入後再問","周五":"週五","周六晚高于平均":"週六晚高於平均","周日到周四一般更低":"週日到週四一般更低","地图搜索结果不是按价格排序":"地圖搜尋結果不是按價格排序","地图的店铺信息里":"地圖的店鋪資訊裡","的地图和公交":"的地圖和公車","公交和出租车不用预约":"公車和計程車不用預約","就能坐公交和地铁":"就能坐公車和地鐵","出租车也可以用":"計程車也可以用","公里内":"公里內","周末和节庆期间请提前预订":"週末和節慶期間請提前預訂","无障碍信息":"無障礙資訊","无障碍信息来自韩国观光公社数据":"無障礙資訊來自韓國觀光公社數據","周末人流是平日":"週末人流是平日","周一至周四":"週一至週四","公里内没有观测站":"公里內沒有觀測站","干净舒适":"乾淨舒適","打车和预订应用都需要流量":"搭計程車和預訂應用都需要流量","周一":"週一","周二":"週二","周三":"週三","周四":"週四","周六":"週六","周日":"週日","不收姓名和联系方式":"不收姓名和聯繫方式","无需注册":"無需註冊","不用注册":"不用註冊","新罗遗迹":"新羅遺蹟","在便利店买":"在便利商店買","交通卡坐地铁和公交":"交通卡坐地鐵和公車","这些是普通链接":"這些是普通連結","不收佣金":"不收佣金","在机场或便利店准备现金和":"在機場或便利商店準備現金和","地铁和公交":"地鐵和公車","出租车费":"計程車費","已复制链接":"已複製連結","或打车进釜山市区":"或搭計程車進釜山市區","分钟到济州市区":"分鐘到濟州市區","靠打车":"靠搭計程車","周末早点订":"週末早點訂","坐轻轨或打车去金海机场":"坐輕軌或搭計程車去金海機場","打车去济州机场":"搭計程車去濟州機場","复制文字":"複製文字","已复制行程":"已複製行程","备注":"備註"},"m":38};   // gen_zhtw.cjs 가 간체→번체(대만) 사전으로 채움. 손으로 고치지 말 것
+const ZHTW = {"c":"简簡体體尔爾罗羅庆慶济濟里裡横橫岩巖晋晉余餘礼禮宝寶咸鹹独獨议議养養泽澤东東阳陽杨楊乌烏兴興军軍义義龙龍华華骊驪宁寧论論鸡雞丽麗顺順灵靈岛島项項龟龜荣榮闻聞统統营營陕陝归歸机機张張达達涟漣铁鐵报報镇鎮阴陰锦錦长長实實务務郁鬱旧舊农農历歷结結岳嶽会會寿壽国國壮壯粤粵区區学學弥彌内內台臺灯燈参參楼樓广廣场場圣聖宫宮战戰时時岭嶺债債偿償还還运運动動纪紀园園装裝专專卖賣树樹传傳览覽桥橋萝蘿声聲儿兒验驗馆館题題汉漢队隊锅鍋远遠遗遺剧劇产產业業积積游遊骧驤凤鳳态態苏蘇莱萊芦蘆苇葦湿溼镜鏡墙牆韩韓从從发發迹跡层層弹彈观觀车車线線缆纜鳗鰻条條乡鄉画畫笼籠咨諮询詢书書炖燉烧燒驾駕鱼魚双雙说說门門来來轩軒离離纸紙酱醬艺藝术術仓倉库庫绿綠寝寢镐鎬隐隱无無与與两兩鲜鮮号號个個后後设設计計钟鍾轻輕为為厅廳购購妆妝闪閃图圖着著边邊庙廟云雲蓝藍约約际際头頭浅淺滩灘暂暫团團带帶点點没沒较較状狀节節渊淵挟挾饭飯触觸温溫万萬占佔乱亂禄祿担擔峯峰叙敘恋戀残殘将將欧歐称稱写寫尽盡黄黃当當祷禱湾灣干幹废廢奥奧献獻随隨属屬临臨于於众眾贵貴阶階筑築宽寬阔闊拥擁总總优優质質处處连連现現选選乐樂经經过過脉脈围圍环環绕繞缓緩构構开開该該权權渐漸屿嶼陆陸间間热熱采採组組亚亞创創综綜别別继繼闭閉认認银銀叶葉适適这這鹤鶴风風绝絕鲸鯨渔漁邻鄰顷頃铺鋪顾顧织織种種汤湯单單词詞础礎维維护護关關资資访訪阅閱矿礦进進举舉划劃顶頂赐賜习習娱娛趋趨势勢闲閒征徵启啟领領们們对對梦夢赏賞爱愛级級规規险險满滿悦悅欢歡胜勝衔銜丰豐尝嘗亲親费費尸屍并並蚕蠶销銷输輸获獲类類试試钓釣复復终終样樣谈談郦酈脚腳晓曉师師确確证證据據钢鋼贞貞峡峽伟偉极極誉譽侧側滨濱烛燭耸聳异異汇匯亿億葱蔥陈陳觉覺愿願坟墳联聯庄莊弃棄厂廠气氣么麼挤擠员員电電阁閣备備圆圓导導绍紹雾霧灿燦烂爛马馬贤賢测測鸟鳥鲤鯉够夠污汙净淨刚剛捞撈忆憶盗盜扩擴厢廂货貨驶駛讲講许許驰馳则則显顯喷噴却卻飞飛数數轰轟鸣鳴穑穡卫衛彦彥党黨朴樸薮藪禅禪镛鏞乔喬栋棟盖蓋静靜鳖鱉兰蘭垒壘轨軌劳勞赛賽潇瀟洒灑笔筆药藥鹏鵬预預订訂续續辆輛潜潛冲衝骑騎伞傘严嚴啓啟惊驚蛰蟄虫蟲昼晝麦麥红紅腌醃纷紛摄攝见見岁歲猪豬颈頸麺麵肠腸枪槍荞蕎凉涼饺餃调調鳀鯷缨纓冻凍鳐鰩浓濃脏髒鳅鰍铜銅鱿魷盘盤鲅鮁饼餅块塊鸭鴨虾蝦诺諾盐鹽缩縮蚬蜆枣棗鲍鮑贝貝壳殼丝絲鳕鱈鲶鯰蛎蠣鲽鰈坛壇鳟鱒蓟薊茎莖鲫鯽烟煙熏燻贻貽烫燙萨薩届屆评評价價钱錢话話几幾准準审審删刪吗嗎载載换換筛篩谁誰录錄账賬奖獎励勵况況虚虛骂罵袭襲诉訴请請邮郵语語译譯给給标標择擇减減额額饮飲买買贴貼签籤页頁败敗谢謝脸臉让讓码碼册冊错錯滞滯携攜税稅币幣问問帮幫摊攤击擊轿轎托託驱驅应應轮輪户戶细細栈棧舱艙网網链鏈佣傭仅僅变變办辦键鍵钮鈕荐薦读讀赶趕软軟详詳龄齡编編夸誇绘繪检檢拨撥紧緊坚堅医醫识識断斷转轉难難听聽宠寵记記碍礙婴嬰辅輔讯訊档檔须須补補诞誕宪憲","p":{"九里":"九里","咸阳":"咸陽","农历":"農曆","薪智鳴沙十里":"薪智鳴沙十里","大田博览会桥梁":"大田博覽會橋樑","炸菠萝包和宝文山回声油酥面包":"炸菠蘿包和寶文山回聲油酥麵包","中央塔史迹公园":"中央塔史蹟公園","观光出租车":"觀光計程車","金堤阿里郎文学村路路线":"金堤阿里郎文學村路路線","高敞支石墓遗迹":"高敞支石墓遺蹟","崔济愚遗迹地区":"崔濟愚遺蹟地區","官北里遗址":"官北里遺址","大邱近代衚衕":"大邱近代巷弄","分钟到通仁市场":"分鐘到通仁市場","陪父母轻松游":"陪父母輕鬆遊","远距离坐出租车":"遠距離坐計程車","打车去海东龙宫寺":"搭計程車去海東龍宮寺","分钟":"分鐘","再坐公交或打车上甘川":"再坐公車或搭計程車上甘川","打车或坐公交到松岛海水浴场":"搭計程車或坐公車到松島海水浴場","路公交或打车到佛国寺":"路公車或搭計程車到佛國寺","打车或步行到国立庆州博物馆":"搭計程車或步行到國立慶州博物館","再打车":"再搭計程車","打车":"搭計程車","分钟到韩屋村":"分鐘到韓屋村","石灰岩洞窟":"石灰岩洞窟","仙岩村":"仙岩村","設置":"設定","粗面安山岩":"粗面安山岩","溶岩":"溶岩","公里":"公里","金光石街是在已故的音乐才子金光石先生曾经居住过的大凤洞防川市场附近的胡同中以":"金光石街是在已故的音樂才子金光石先生曾經居住過的大鳳洞防川市場附近的巷弄中以","大邱近代街是漫步在大邱胡同的各个角落":"大邱近代街是漫步在大邱巷弄的各個角落","公里左右的岛屿":"公里左右的島嶼","为向国民提供一个了解和认知尖端科学技术的窗口所建立的国内唯一一处科技主题公园":"為向國民提供一個瞭解和認知尖端科學技術的窗口所建立的國內唯一一處科技主題公園","太和江国家园林十里竹林":"太和江國家園林十里竹林","米长的小胡同里":"米長的小巷弄裡","富川漫画信息中心保存和展放漫画相关资料的场所":"富川漫畫資訊中心保存和展放漫畫相關資料的場所","一山湖水公园是配合一山新都市住宅开发计划所打造的邻里公园":"一山湖水公園是配合一山新都市住宅開發計劃所打造的鄰里公園","岭线筑造的包谷式土筑山城":"嶺線築造的包穀式土築山城","首尔大公园在天赐的大自然中设置了家庭学习":"首爾大公園在天賜的大自然中設定了家庭學習","可以了解近现代美术趋势的":"可以瞭解近現代美術趨勢的","而且是人们了解隐藏在日常生中的科学原理的科学文化殿堂":"而且是人們瞭解隱藏在日常生中的科學原理的科學文化殿堂","制作人":"製作人","广泛尝到农业与畜牧业重要性的学习设施":"廣泛嚐到農業與畜牧業重要性的學習設施","美里川圣地":"美里川聖地","在美里川圣地":"在美里川聖地","运输海里捕获的鱼类而搭建的所有建筑设施":"運輸海里捕獲的魚類而搭建的所有建築設施","分钟车程":"分鐘車程","公里处":"公里處","南韩江上游山脚下的神勒寺是一座历史悠久的传统寺院":"南韓江上游山腳下的神勒寺是一座歷史悠久的傳統寺院","在陀头山与青玉山之间形成的武陵溪谷是指从虎岩沼至上游":"在陀頭山與青玉山之間形成的武陵溪谷是指從虎巖沼至上游","湫岩烛台岩石":"湫巖燭臺岩石","湫岩烛台岩石作为江原道东海市的名胜之一":"湫巖燭臺岩石作為江原道東海市的名勝之一","高高地耸立着仿佛要刺破天空":"高高地聳立著彷彿要刺破天空","宽阔的大型岩石汇集的地方被称为灵琴亭":"寬闊的大型岩石彙集的地方被稱為靈琴亭","千万年前形成的石灰岩洞窟":"千萬年前形成的石灰岩洞窟","时期的代表性遗迹":"時期的代表性遺蹟","多年历史":"多年曆史","这是韩国历史最悠久的温泉":"這是韓國曆史最悠久的溫泉","汇集了洋溢着异国风情的欧式建筑物":"彙集了洋溢著異國風情的歐式建築物","是可以进行各种体验及观览活动的复合型文化空间":"是可以進行各種體驗及觀覽活動的複合型文化空間","公里长的河流沿岸分布着泥滩和芦苇田":"公里長的河流沿岸分佈著泥灘和蘆葦田","大陵苑是庆州代表性文化遗迹之一":"大陵苑是慶州代表性文化遺蹟之一","座大大小小的古坟的史迹公园":"座大大小小的古墳的史蹟公園","宁越的仙岩村和清冷浦一样都是三面环水的村庄":"寧越的仙岩村和清冷浦一樣都是三面環水的村莊","敬天岛位于洛东江上游":"敬天島位於洛東江上游","由文信艺术胡同":"由文信藝術巷弄","马山艺术痕迹胡同与":"馬山藝術痕跡巷弄與","仓洞胡同等三大主题构成":"倉洞巷弄等三大主題構成","为了抵御海盗的入侵":"為了抵禦海盜的入侵","了解伽倻文化的好去处":"瞭解伽倻文化的好去處","是一座汇集了古代伽倻文化遗产的博物馆":"是一座彙集了古代伽倻文化遺產的博物館","万前年熔岩喷发后冷却而形成的岩石":"萬前年熔岩噴發後冷卻而形成的岩石","由火山爆发后冷却的岩石组成":"由火山爆發後冷卻的岩石組成","国立长城治愈林":"國立長城治癒林","岳阳生态公园":"岳陽生態公園","咸阳知安岭":"咸陽知安嶺","万物复苏":"萬物復甦","谷雨":"穀雨","雨生百谷":"雨生百穀","大山面东部村的朴树":"大山面東部村的朴樹","注文津":"註文津","注文津领津海边防波堤":"註文津領津海邊防波堤","周一闭馆":"週一閉館","肉末炸酱面":"肉末炸醬麵","拉面":"拉麵","方便面":"方便麵","乌冬面":"烏冬麵","冷面":"冷麵","干白菜醒酒汤":"乾白菜醒酒湯","荞麦凉面":"蕎麥涼麵","鳀鱼汤面":"鯷魚湯麵","面条":"麵條","拌面":"拌麵","油豆腐乌冬面":"油豆腐烏冬麵","炸酱面":"炸醬麵","萝卜缨辛奇冷面":"蘿蔔纓辛奇冷麵","拌冷面":"拌冷麵","韩式海鲜辣汤面":"韓式海鮮辣湯麵","拉面辣炒年糕":"拉麵辣炒年糕","辣拌斑鳐冷面":"辣拌斑鰩冷麵","辛奇汤面":"辛奇湯麵","萝卜缨辛奇拌饭":"蘿蔔纓辛奇拌飯","内脏汤":"內臟湯","猪肉汤面":"豬肉湯麵","土豆面片汤":"土豆麵片湯","大盘荞麦凉面":"大盤蕎麥涼麵","半干":"半乾","炖半干明太鱼":"燉半乾明太魚","干炸酱面":"幹炸醬麵","红豆面包":"紅豆麵包","盐面包":"鹽麵包","萝卜缨辛奇面":"蘿蔔纓辛奇面","年糕方便面":"年糕方便麵","生姜茶":"生薑茶","姜茶":"薑茶","饭团":"飯糰","咸兴冷面":"咸興冷麵","鱼汤面":"魚湯麵","平壤冷面":"平壤冷麵","烤干明太鱼":"烤乾明太魚","金枪鱼饭团":"金槍魚飯糰","坛子面片汤":"罈子面片湯","萝卜缨辛奇":"蘿蔔纓辛奇","葛粉冷面":"葛粉冷麵","牛肉萝卜汤":"牛肉蘿蔔湯","烤半干明太鱼":"烤半乾明太魚","松糕":"鬆糕","大盘荞麦面":"大盤蕎麥麵","牛肉面条火锅":"牛肉麵條火鍋","半干明太鱼冷面":"半乾明太魚冷麵","干白菜排骨汤":"乾白菜排骨湯","登录的会员":"登入的會員","直到作者删除评价或注销账号":"直到作者刪除評價或刪除帳號","个人信息":"個人資訊","评价上会标注":"評價上會標註","我们会把你的登录邮箱提供给":"我們會把你的登入郵箱提供給","评价公开时最上方会标注":"評價公開時最上方會標註","登录后会立即发布":"登入後會立即發布","登录失败":"登入失敗","账号":"帳號","注销后账号和评价一起删除":"註銷後帳號和評價一起刪除","第一次使用会注册":"第一次使用會註冊","已注册则直接登录":"已註冊則直接登入","我的账号":"我的帳號","已登录":"已登入","退出登录":"登出","注销账号":"刪除帳號","再点一次即注销":"再點一次即註銷","注销失败":"註銷失敗","已注销":"已註銷","账号和评价已删除":"帳號和評價已刪除","注册成功":"註冊成功","注册":"註冊","旅行信息已填好":"旅行資訊已填好","账号登录":"帳號登入","注文":"註文","换算成人民币":"換算成新台幣","大字体轻松计算":"大字體輕鬆計算","点击直接查看":"點選直接查看","点击查看照片":"點選查看照片","周五晚上":"週五晚上","周六晚上":"週六晚上","周五和周六":"週五和週六","周五房价":"週五房價","周六房价":"週六房價","周日至周四":"週日至週四","周五晚约":"週五晚約","周六晚约":"週六晚約","月第一周比较预订应用价格":"月第一週比較預訂應用價格","这里周六和工作日价格几乎一样":"這裡週六和工作日價格幾乎一樣","月第一周":"月第一週","人份加冷面":"人份加冷麵","出租车":"計程車","每公里":"每公里","航空公司公布的平日折扣票价":"航空公司公佈的平日折扣票價","周末和旺季更贵":"週末和旺季更貴","不从这些链接收取佣金":"不從這些連結收取佣金","郁陵客船信息":"鬱陵客船資訊","实用信息":"實用資訊","收获期可能相差一两周":"收穫期可能相差一兩週","韩文信息":"韓文資訊","未注明":"未註明","面包":"麵包","点击查看":"點選查看","计算依据与链接说明":"計算依據與連結說明","出租车约":"計程車約","公里内没有平价住宿":"公里內沒有平價住宿","此处部分链接为联盟链接":"此處部分連結為聯盟連結","我们可能获得佣金":"我們可能獲得佣金","链接打开":"連結打開","请搜索显示的商品名":"請搜尋顯示的商品名","地图和打车用":"地圖和搭計程車用","公交地铁用":"公車地鐵用","巴士为主偶尔打车":"巴士為主偶爾搭計程車","打车出行更轻松":"搭計程車出行更輕鬆","复制给家人的消息":"複製給家人的消息","已复制":"已複製","请粘贴到聊天软件":"請粘貼到聊天軟體","请长按下面的文字复制":"請長按下面的文字複製","只根据此页面的信息回答":"只根據此頁面的資訊回答","预订前请确认官方信息":"預訂前請確認官方資訊","中的信息回答":"中的資訊回答","信息中没有的":"資訊中沒有的","我没有这方面的信息":"我沒有這方面的資訊","金额照抄信息中的数字":"金額照抄資訊中的數字","更需要实用信息":"更需要實用資訊","获得奖励的内容会加上标注":"獲得獎勵的內容會加上標註","目前预订链接都是直接通往官方网站的普通链接":"目前預訂連結都是直接通往官方網站的普通連結","若加入收取佣金的联盟链接":"若加入收取佣金的聯盟連結","会逐一标注":"會逐一標註","节庆日期至少经过两篇报道或旅游信息核实":"節慶日期至少經過兩篇報道或旅遊資訊核實","根据主要海岸线点绘制的简略地图":"根據主要海岸線點繪製的簡略地圖","付款和找信息上":"付款和找資訊上","坐出租车时":"坐計程車時","或点击播放":"或點選播放","韩国很多应用用短信验证":"韓國很多應用用簡訊驗證","有当地号码能避免大部分注册问题":"有當地號碼能避免大部分註冊問題","谷歌地图的步行和公交导航功能有限":"谷歌地圖的步行和公車導航功能有限","安装打车软件":"安裝搭計程車軟體","标志":"標誌","给出租车司机看":"給計程車司機看","点击打开":"點選打開","中的餐厅和面包店":"中的餐廳和麵包店","景点顺序已按韩国观光公社的位置信息把相近的地方排在一起":"景點順序已按韓國觀光公社的位置資訊把相近的地方排在一起","点击圆点可放大":"點選圓點可放大","点击主题":"點選主題","点击在地图上查看":"點選在地圖上查看","登录已失效":"登入已失效","请重新登录后再问":"請重新登入後再問","周五":"週五","周六晚高于平均":"週六晚高於平均","周日到周四一般更低":"週日到週四一般更低","地图搜索结果不是按价格排序":"地圖搜尋結果不是按價格排序","地图的店铺信息里":"地圖的店鋪資訊裡","的地图和公交":"的地圖和公車","公交和出租车不用预约":"公車和計程車不用預約","就能坐公交和地铁":"就能坐公車和地鐵","出租车也可以用":"計程車也可以用","公里内":"公里內","周末和节庆期间请提前预订":"週末和節慶期間請提前預訂","无障碍信息":"無障礙資訊","无障碍信息来自韩国观光公社数据":"無障礙資訊來自韓國觀光公社數據","周末人流是平日":"週末人流是平日","周一至周四":"週一至週四","公里内没有观测站":"公里內沒有觀測站","干净舒适":"乾淨舒適","打车和预订应用都需要流量":"搭計程車和預訂應用都需要流量","周一":"週一","周二":"週二","周三":"週三","周四":"週四","周六":"週六","周日":"週日","不收姓名和联系方式":"不收姓名和聯繫方式","上传前会删除位置信息":"上傳前會刪除位置資訊","上传前会删除照片里的位置信息":"上傳前會刪除照片裡的位置資訊","无需注册":"無需註冊","不用注册":"不用註冊","新罗遗迹":"新羅遺蹟","在便利店买":"在便利商店買","交通卡坐地铁和公交":"交通卡坐地鐵和公車","这些是普通链接":"這些是普通連結","不收佣金":"不收佣金","在机场或便利店准备现金和":"在機場或便利商店準備現金和","地铁和公交":"地鐵和公車","出租车费":"計程車費","已复制链接":"已複製連結","或打车进釜山市区":"或搭計程車進釜山市區","分钟到济州市区":"分鐘到濟州市區","靠打车":"靠搭計程車","周末早点订":"週末早點訂","坐轻轨或打车去金海机场":"坐輕軌或搭計程車去金海機場","打车去济州机场":"搭計程車去濟州機場","复制文字":"複製文字","已复制行程":"已複製行程","备注":"備註"},"m":38};   // gen_zhtw.cjs 가 간체→번체(대만) 사전으로 채움. 손으로 고치지 말 것
 const T_FXW = v => "$" + Math.round(v / FX.usd).toLocaleString("en-US");
   /* v131 후기·가입 화면 4개 언어. 일본어·중국어 화면의 개인정보 처리방침은 영어 요약(/privacy/en/)으로 연결 */
   const RW_TX = {
@@ -5223,9 +5248,14 @@ if (typeof document !== "undefined") {
   }
 
   /* v134 개인정보 처리방침 변경 안내: 안내일부터 시행 7일 뒤까지 맨 위 한 줄. 닫으면 이 브라우저에선 안 보임 */
-  const NOTICE = {from: "2026-11-24", to: "2026-12-08", key: "hz-notice-pp1201", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-01/",
+  /* v163: 12/1부터는 12/8 변경(후기 사진·도움 됐어요) 안내로 바뀜 */
+  const NOTICE2 = {from: "2026-12-01", to: "2026-12-15", key: "hz-notice-pp1208", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-08/",
+    t: {ko: "개인정보 처리방침이 12월 8일부터 바뀌어요 (후기 사진·도움 됐어요 추가)", en: "Our privacy policy changes on Dec 8, 2026 (optional review photos and \"Helpful\")", ja: "12月8日からプライバシーポリシーが変わります（レビュー写真と「参考になった」の追加）", zh: "隐私政策将于2026年12月8日更新（新增评价照片和“有帮助”）"},
+    more: {ko: "자세히", en: "Details", ja: "詳しく", zh: "详情"}, x: {ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭"}};
+  const NOTICE1 = {from: "2026-11-24", to: "2026-11-30", key: "hz-notice-pp1201", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-01/",
     t: {ko: "개인정보 처리방침이 12월 1일부터 바뀌어요 (외국인 후기 보상 추가)", en: "Our privacy policy changes on Dec 1, 2026 (optional review gift cards)", ja: "12月1日からプライバシーポリシーが変わります（レビュー謝礼の追加）", zh: "隐私政策将于2026年12月1日更新（新增评价奖励）"},
     more: {ko: "자세히", en: "Details", ja: "詳しく", zh: "详情"}, x: {ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭"}};
+  const NOTICE = TODAY >= NOTICE2.from ? NOTICE2 : NOTICE1;
   function noticeSync(){
     const el = $("hz-notice"); if (!el) return; let closed = false; try { closed = localStorage.getItem(NOTICE.key) === "1"; } catch(e) {}
     const on = !EMBED && !closed && TODAY >= NOTICE.from && TODAY <= NOTICE.to; el.hidden = !on; if (!on) return;
@@ -6364,7 +6394,7 @@ if (typeof document !== "undefined") {
   const CM_MOODS = [["good","좋았어요"],["ok","괜찮았어요"],["bad","아쉬웠어요"]];
   const CM_SAYS = ["가성비 좋았어요","예상보다 돈이 더 들었어요","사람 적고 한적해요","사람이 많아요","먹을 곳이 많아요","먹을 곳이 적어요","대중교통으로 다니기 편해요","대중교통이 불편해요","차 없으면 힘들어요","혼자 가기 좋아요","아이와 가기 좋아요","부모님과 가기 좋아요","다시 가고 싶어요"];
   const cmMoodTxt = k => (CM_MOODS.find(x => x[0] === k) || [])[1] || "";
-  const cm = {db:null, user:null, uid:null, admin:false, canWrite:null, reviews:[], pending:[], reports:{}, myReports:[], mine:[], myAll:[], region:"all", tag:null, open:{}, loaded:false, destF:null, wantDest:null};
+  const cm = {db:null, user:null, uid:null, admin:false, canWrite:null, reviews:[], pending:[], reports:{}, myReports:[], mine:[], myAll:[], region:"all", tag:null, open:{}, loaded:false, destF:null, wantDest:null, help:{}, myHelp:new Set(), phUrl:{}, phOpen:{}};
   const regionOfPlace = p => CM_REGION_OF[p.prov] || "gyeongsang";
   const cmPlaces = () => PLACES.filter(p => p.id !== "dokdo");
   /* v95: 눌러서 고르는 후기 쓰기 */
@@ -6385,7 +6415,9 @@ if (typeof document !== "undefined") {
     const X = RWT();
     document.querySelectorAll("[data-rw]").forEach(el => { const v = X[el.dataset.rw]; if (typeof v === "string") el.textContent = v; });
     ["rp", "rv", "ac"].forEach(id => { const el = $(id); if (el) el.lang = lang === "zh" ? (zhT ? "zh-TW" : "zh-CN") : lang; });
-    if ($("rl-rules")) $("rl-rules").innerHTML = X.rules.map(([b, t]) => `<li><b>${b}</b> ${t}</li>`).join("");
+    { const PR = {ko: ["사진은요?", "직접 찍은 사진 1장까지. 다른 사람 얼굴이 알아보이게 나오면 공개하지 않아요. 위치 정보는 올리기 전에 지워요."], en: ["Photos?", "One photo you took. We don't publish photos where other people's faces are recognizable. Location data is removed before upload."], ja: ["写真は？", "自分で撮った写真1枚まで。他の人の顔がはっきり写っていると公開しません。位置情報は送る前に消します。"], zh: ["照片呢？", "最多一张自己拍的照片。能认出他人面孔的不会公开。上传前会删除位置信息。"]};
+      let rules = X.rules; try { if (PH_ON()) rules = [...rules, PR[lang] || PR.en]; } catch(e) {}
+      if ($("rl-rules")) $("rl-rules").innerHTML = rules.map(([b, t]) => `<li><b>${b}</b> ${t}</li>`).join(""); }
     if ($("cm-text")) $("cm-text").placeholder = X.textPh;
     ["cm-origin-q", "cm-dest-q"].forEach(id => { if ($(id)) $(id).placeholder = X.acPh; });
     if ($("cm-p-minus")) { $("cm-p-minus").setAttribute("aria-label", X.pMinus); $("cm-p-plus").setAttribute("aria-label", X.pPlus); }
@@ -6606,6 +6638,11 @@ if (typeof document !== "undefined") {
     return {sum, est, pct: est && sum && n >= 4 ? Math.round((sum - est) / est * 100) : null};
   }
   const cmStarOf = r => { const n = Math.round(+(r.cost && r.cost.star) || 0); return n >= 1 && n <= 5 ? n : 0; };
+  function helpHtml(r){
+    if (!HP_ON()) return ""; const n = cm.help[r.id] || 0, mine = cm.myAll.some(x => x.id === r.id), on = cm.myHelp.has(r.id), H = HT();
+    if (!cm.uid || mine) return n ? `<span class="rl-help-n"><i class="ico ico-thumbs-up" aria-hidden="true"></i> ${esc(H.n(n))}</span>` : "";
+    return `<button type="button" class="rl-help" data-act="help" data-id="${esc(r.id)}" aria-pressed="${on}"><i class="ico ico-thumbs-up" aria-hidden="true"></i> ${esc(H.b)}${n ? ` <b class="num">${n}</b>` : ""}</button>`;
+  }
   function cmCard(r, mode){
     const o = byId(r.origin) || byId("seoul"), d = byId(r.dest), L = T[lang], X = RWT();
     if (!d) return "";
@@ -6626,7 +6663,7 @@ if (typeof document !== "undefined") {
     const tr = r.text && rl !== lang ? `<a class="rl-tr" href="https://translate.google.com/?sl=auto&tl=${tl}&op=translate&text=${encodeURIComponent(String(r.text).slice(0, 1500))}" target="_blank" rel="noopener">${X.translate}</a>` : "";
     const btns = mode === "pending"
       ? `<button type="button" class="go" data-act="approve" data-id="${esc(r.id)}" data-uid="${esc(r.uid)}">${X.approve}</button><button type="button" class="sub warn" data-act="reject" data-id="${esc(r.id)}" data-uid="${esc(r.uid)}">${X.reject}</button>`
-      : `<button type="button" class="go" data-act="calc" data-id="${esc(r.id)}">${X.calc}</button>${(r.text || "").length > 140 ? `<button type="button" class="sub" data-act="more" data-id="${esc(r.id)}">${open ? X.fold : X.more}</button>` : ""}<span class="sp"></span>${cm.uid && !cm.admin ? (cm.myReports.includes(r.id) ? `<button type="button" class="sub" disabled>${X.reported}</button>` : `<button type="button" class="sub" data-act="report" data-id="${esc(r.id)}">${X.report}</button>`) : ""}${cm.admin ? `<button type="button" class="sub warn" data-act="hide" data-id="${esc(r.id)}">${X.hide}${cm.reports[r.id] ? X.rep(cm.reports[r.id]) : ""}</button>` : ""}`;
+      : `<button type="button" class="go" data-act="calc" data-id="${esc(r.id)}">${X.calc}</button>${helpHtml(r)}${(r.text || "").length > 140 ? `<button type="button" class="sub" data-act="more" data-id="${esc(r.id)}">${open ? X.fold : X.more}</button>` : ""}<span class="sp"></span>${cm.uid && !cm.admin ? (cm.myReports.includes(r.id) ? `<button type="button" class="sub" disabled>${X.reported}</button>` : `<button type="button" class="sub" data-act="report" data-id="${esc(r.id)}">${X.report}</button>`) : ""}${cm.admin ? `<button type="button" class="sub warn" data-act="hide" data-id="${esc(r.id)}">${X.hide}${cm.reports[r.id] ? X.rep(cm.reports[r.id]) : ""}</button>` : ""}`;
     /* 보상 표시: 한국어 문장이 맨 위(법), 외국어 화면은 바로 아래에 그 말로 */
     const gift = giftOf(r), paidTr = gift ? (X.paidGiftTr ? X.paidGiftTr(gift) : "") : X.paidTr;
     const paid = gift || reviewPaid(r) ? `<p class="cm-paid"><span lang="ko">${gift ? `<b>훌쩍에서 보상(미화 ${gift}달러 기프트카드)받는 후기</b> · 좋고 나쁨과 상관없이 같은 보상` : `<b>${REVIEW_PAID.head}</b> · ${REVIEW_PAID.rest}`}</span>${lang !== "ko" && paidTr ? `<span class="cm-paid-tr" lang="${tl}">${paidTr}</span>` : ""}</p>` : "";
@@ -6635,6 +6672,7 @@ if (typeof document !== "undefined") {
     return `<li class="cm-card rl-card" data-id="${esc(r.id)}">${paid}${giftAdm}
       <div class="rl-top"><div class="rl-tt"><h3>${esc(L.name(d))} ${L.nights(r.nights)}</h3><span class="rl-meta">${esc(meta)}</span></div>
         ${star ? `<span class="rl-star" aria-label="${X.starAria(star)}"><i class="ico ico-star-f" aria-hidden="true"></i> ${star}</span>` : r.mood ? `<span class="rl-mood">${esc(X.moods[r.mood] || "")}</span>` : ""}</div>
+      ${r.photo && cm.phUrl[r.photo] ? `<button type="button" class="rl-ph${cm.phOpen[r.id] ? " big" : ""}" data-act="ph" data-id="${esc(r.id)}" aria-expanded="${!!cm.phOpen[r.id]}"><img src="${esc(cm.phUrl[r.photo])}" alt="${esc(PT().alt)}" loading="lazy" decoding="async"></button>` : ""}
       ${money}
       ${kws.length || hob.length ? `<div class="rl-kws">${kws.map(([k, ic, , g]) => `<span class="rl-kw${g === "bad" ? " bad" : ""}">${IE(ic)} ${X.kw[k]}</span>`).join("")}${hob.map(t => `<button type="button" class="rl-tag" data-act="tag" data-id="${esc(r.id)}" data-tag="${esc(t)}">#${esc(X.tags[t] || t)}</button>`).join("")}</div>` : ""}
       ${r.text ? `${rl !== lang ? `<span class="rl-lang">${X.langTag[rl] || ""}</span>` : ""}<p class="cm-text${open ? "" : " short"}" lang="${rl === "zh" ? "zh-CN" : rl}">${esc(r.text)}</p>${tr}` : ""}
@@ -6712,7 +6750,7 @@ if (typeof document !== "undefined") {
       if (items.length >= 5) return "full"; await ref.set({items: [...items, item]}); return "ok"; }
   };
   const SB = {
-    row: r => ({id: r.id, uid: r.user_id, title: r.title, origin: r.origin, dest: r.dest, region: r.region, nights: r.nights, mode: r.mode, people: r.people, tags: r.tags || [], mood: r.mood || null, cost: r.cost || {}, text: r.body, at: r.created_at, approvedAt: r.approved_at}),
+    row: r => ({id: r.id, uid: r.user_id, title: r.title, origin: r.origin, dest: r.dest, region: r.region, nights: r.nights, mode: r.mode, people: r.people, tags: r.tags || [], mood: r.mood || null, cost: r.cost || {}, text: r.body, at: r.created_at, approvedAt: r.approved_at, photo: r.photo || null}),
     async load(){
       const sb = cm.sb;
       const pub = await sb.from("public_reviews").select("*").order("approved_at", {ascending: false}).limit(300);
@@ -6728,25 +6766,84 @@ if (typeof document !== "undefined") {
           cm.giftUsers = new Set((g.data || []).filter(x => x.cost && +x.cost.gift > 0).map(x => x.user_id)); } catch(e) { cm.giftUsers = new Set(); }
         const rp = await sb.from("reports").select("review_id"); const c = {}; (rp.data || []).forEach(x => { c[x.review_id] = (c[x.review_id] || 0) + 1; }); cm.reports = c; }
       else { cm.pending = []; cm.reports = {}; }
+      if (HP_ON()) { try { const hc = await sb.from("review_helpful_counts").select("*"); const h = {}; (hc.data || []).forEach(x => { h[x.review_id] = +x.n || 0; }); cm.help = h;
+          if (cm.uid) { const mh = await sb.from("review_helpful").select("review_id").eq("user_id", cm.uid); cm.myHelp = new Set((mh.data || []).map(x => x.review_id)); } else cm.myHelp = new Set(); } catch(e) {} }
+      if (PH_ON()) await phSign([...cm.reviews, ...cm.myAll, ...cm.pending].map(r => r.photo));
       cmRender();
     },
+    async help(id){ const on = !cm.myHelp.has(id);
+      const q = on ? cm.sb.from("review_helpful").insert({review_id: id, user_id: cm.uid}) : cm.sb.from("review_helpful").delete().eq("review_id", id).eq("user_id", cm.uid);
+      const {error} = await q; if (error && !(on && /duplicate|23505/.test((error.code || "") + (error.message || "")))) throw error;
+      if (on) cm.myHelp.add(id); else cm.myHelp.delete(id); cm.help[id] = Math.max(0, (cm.help[id] || 0) + (on ? 1 : -1)); cmRender(); },
     async report(id){ const {error} = await cm.sb.from("reports").upsert({review_id: id, user_id: cm.uid}, {onConflict: "review_id,user_id", ignoreDuplicates: true}); if (error) throw error; await SB.load(); },
-    async hide(id){ const {error} = await cm.sb.from("reviews").delete().eq("id", id); if (error) throw error; await SB.load(); },
+    async hide(id){ const ph = ([...cm.reviews, ...cm.myAll, ...cm.pending].find(r => r.id === id) || {}).photo;
+      const {error} = await cm.sb.from("reviews").delete().eq("id", id); if (error) throw error; await phRemove([ph]); await SB.load(); },
     async decide(act, r){ const q = act === "approve" ? cm.sb.from("reviews").update({status: "approved", approved_at: new Date().toISOString()}).eq("id", r.id) : cm.sb.from("reviews").update({status: "rejected"}).eq("id", r.id);
-      const {error} = await q; if (error) throw error; await SB.load(); },
+      const {error} = await q; if (error) throw error; if (act !== "approve") await phRemove([r.photo]); await SB.load(); },
     async submit(item){ if (cm.mine.length >= 5) return "full";
       const row = {id: item.id, user_id: cm.uid, title: item.title, origin: item.origin, dest: item.dest, region: item.region, nights: item.nights, mode: item.mode, people: item.people, tags: item.tags, cost: item.cost, body: item.text, age14: true, mood: item.mood};
+      let up = null;
+      if (item.photoBlob && PH_ON()) { up = `${cm.uid}/${item.id}.jpg`;
+        const u = await cm.sb.storage.from("review-photos").upload(up, item.photoBlob, {contentType: "image/jpeg", upsert: false});
+        if (u.error) { const e = new Error("photo"); e.code = "photo_upload"; throw e; } row.photo = up; }
       let {error} = await cm.sb.from("reviews").insert(row);
+      if (error && up) await phRemove([up]);
       /* mood 칸을 아직 안 만든 데이터베이스면 mood 없이 다시 저장 */
       if (error && /mood/.test(error.message || "")) { const {mood: _m, ...rest} = row; ({error} = await cm.sb.from("reviews").insert(rest)); }
       if (error) throw error; await SB.load(); return "ok"; }
   };
   const BE = () => cm.sb ? SB : CB;
+  /* v163: 도움 됐어요 + 후기 사진 1장. Supabase 설정(helpful·photos)이 켜져 있을 때만 */
+  const HP_ON = () => !!(window.HZ_SUPA && window.HZ_SUPA.hp && cm.sb);
+  const PH_ON = () => !!(window.HZ_SUPA && window.HZ_SUPA.ph && cm.sb);
+  const HELP_TX = {ko: {b: "도움 돼요", n: n => `${n}명에게 도움`}, en: {b: "Helpful", n: n => `Helpful to ${n}`}, ja: {b: "参考になった", n: n => `${n}人の参考に`}, zh: {b: "有帮助", n: n => `对${n}人有帮助`}};
+  const PH_TX = {ko: {h: "사진 1장", opt: "안 올려도 돼요", pick: "사진 고르기", change: "다른 사진", x: "지우기", note: "직접 찍은 사진만 올려 주세요. 다른 사람 얼굴이 알아보이게 나오면 공개하지 않아요. 사진 속 위치 정보는 지우고 올려요.", bad: "이 사진은 열 수 없어요. 다른 사진을 골라 주세요.", alt: "후기 사진", up: "사진을 올리지 못했어요. 사진 없이 다시 보내거나 잠시 뒤 해 주세요."},
+    en: {h: "One photo", opt: "optional", pick: "Choose a photo", change: "Change photo", x: "Remove", note: "Only photos you took. If other people's faces are recognizable, we won't publish it. Location data is removed before upload.", bad: "We couldn't open this photo. Please choose another.", alt: "Review photo", up: "Couldn't upload the photo. Try again later or send without it."},
+    ja: {h: "写真1枚", opt: "なくても大丈夫", pick: "写真を選ぶ", change: "別の写真", x: "削除", note: "自分で撮った写真だけにしてください。他の人の顔がはっきり写っていると公開しません。位置情報は消してから送ります。", bad: "この写真は開けません。別の写真を選んでください。", alt: "レビュー写真", up: "写真を送れませんでした。写真なしで送るか、少ししてからもう一度。"},
+    zh: {h: "一张照片", opt: "可不传", pick: "选择照片", change: "换一张", x: "删除", note: "请只上传自己拍的照片。能认出他人面孔的照片不会公开。上传前会删除照片里的位置信息。", bad: "无法打开这张照片，请换一张。", alt: "评价照片", up: "照片上传失败。可以不带照片发送，或稍后再试。"}};
+  const HT = () => HELP_TX[lang] || HELP_TX.en, PT = () => PH_TX[lang] || PH_TX.en;
+  let cmPhoto = null;
+  /* 사진을 1280px 이하 JPEG로 다시 그림 → 크기 줄이고, 위치 등 EXIF 정보는 새 파일에 안 들어감 */
+  async function phPrep(file){
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+      const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+      for (const q of [0.82, 0.7, 0.55]) { const b = await new Promise(ok => c.toBlob(ok, "image/jpeg", q)); if (b && b.size <= 1900000) return b; }
+      return null;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function phPaint(){
+    const X = PT(), has = !!cmPhoto, prev = $("rw-ph-prev"), img = $("rw-ph-img");
+    $("rw-photo").hidden = !PH_ON(); if (!PH_ON()) return;
+    $("rw-ph-h").textContent = X.h; $("rw-ph-opt").textContent = X.opt; $("rw-ph-note").textContent = X.note; $("rw-ph-x").textContent = X.x;
+    $("rw-ph-pick-t").textContent = has ? X.change : X.pick; prev.hidden = !has;
+    if (img.dataset.u) { URL.revokeObjectURL(img.dataset.u); delete img.dataset.u; }
+    if (has) { const u = URL.createObjectURL(cmPhoto); img.src = u; img.dataset.u = u; img.alt = X.alt; } else img.removeAttribute("src");
+  }
+  function phSave(){ try { if (!cmPhoto) { sessionStorage.removeItem("hz-cm-photo"); return; } const fr = new FileReader(); fr.onload = () => { try { sessionStorage.setItem("hz-cm-photo", fr.result); } catch(e) {} }; fr.readAsDataURL(cmPhoto); } catch(e) {} }
+  async function phRestore(){ try { const d = sessionStorage.getItem("hz-cm-photo"); if (!d || cmPhoto) return; cmPhoto = await (await fetch(d)).blob(); phPaint(); } catch(e) {} }
+  try {
+    $("cm-photo-in").addEventListener("change", async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; $("rw-ph-msg").textContent = "";
+      let b = null; try { b = await phPrep(f); } catch(err) { b = null; }
+      if (!b) { $("rw-ph-msg").textContent = PT().bad; return; }
+      cmPhoto = b; phPaint(); phSave(); });
+    $("rw-ph-x").addEventListener("click", () => { cmPhoto = null; phPaint(); phSave(); });
+  } catch(e) {}
+  async function phSign(paths){
+    paths = [...new Set(paths.filter(x => x && !cm.phUrl[x]))]; if (!paths.length || !PH_ON()) return;
+    try { const {data} = await cm.sb.storage.from("review-photos").createSignedUrls(paths, 3600); (data || []).forEach(d => { if (d && d.signedUrl && d.path) cm.phUrl[d.path] = d.signedUrl; }); } catch(e) {}
+  }
+  async function phRemove(paths){ paths = paths.filter(Boolean); if (!paths.length || !cm.sb) return; try { await cm.sb.storage.from("review-photos").remove(paths); } catch(e) {} }
   async function cmAct(act, id, uid, btn){
+    if (act === "ph") { cm.phOpen[id] = !cm.phOpen[id]; return cmRender(); }
+    if (act === "help") { btn.disabled = true; try { await SB.help(id); } catch(e) { btn.disabled = false; } return; }
     const r = (act === "approve" || act === "reject") ? cm.pending.find(x => x.id === id && x.uid === uid) : cm.reviews.find(x => x.id === id);
     if (!r) return;
     if (act === "calc") return cmCalc(r);
     if (act === "more") { cm.open[id] = !cm.open[id]; return cmRender(); }
+
     btn.disabled = true;
     try {
       if (act === "report") { await BE().report(id); btn.textContent = RWT().reportedNow; }
@@ -6775,15 +6872,15 @@ if (typeof document !== "undefined") {
     const title = `${L.name(dest)} ${L.nights(nights)}, ${people}명` + (total ? `, 1인 ${cmMan(total)}` : "");
     const item = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), uid: cm.uid, at: new Date().toISOString(),
       title: title.slice(0, 60), origin: origin.id, dest: dest.id, region: regionOfPlace(dest), nights, mode: $("cm-mode").value,
-      people, tags: [...cmF.kw.slice(0, 5).map(k => "k:" + k), ...cmF.tags.slice(0, 3), "l:" + lang].slice(0, 9), mood: rwMood(cmF.star), cost, text: body.slice(0, 2000)};
+      people, tags: [...cmF.kw.slice(0, 5).map(k => "k:" + k), ...cmF.tags.slice(0, 3), "l:" + lang].slice(0, 9), mood: rwMood(cmF.star), cost, text: body.slice(0, 2000), photoBlob: PH_ON() ? cmPhoto : null};
     send.disabled = true; msg.textContent = X.mSending; delete msg.dataset.ok;
     try {
       if (await BE().submit(item) === "full") { msg.textContent = X.mFull; return; }
       try { localStorage.removeItem("hz-cm-draft"); } catch(e) {}
-      cmFillForm(false); if ($("cm-gift")) $("cm-gift").checked = false;
+      cmFillForm(false); if ($("cm-gift")) $("cm-gift").checked = false; cmPhoto = null; phSave(); phPaint();
       msg.textContent = X.mSent; msg.dataset.ok = "1";
     } catch(e) {
-      msg.textContent = e && /daily_limit/.test(e.message || "") ? X.mDay : e && e.code === "invalid_argument" ? X.mNoPerm : X.mFail;
+      msg.textContent = e && e.code === "photo_upload" ? PT().up : e && /daily_limit/.test(e.message || "") ? X.mDay : e && e.code === "invalid_argument" ? X.mNoPerm : X.mFail;
       if (e && e.code === "invalid_argument") { cm.canWrite = false; $("cm-write").hidden = true; }
     } finally { send.disabled = false; }
   }
@@ -7797,6 +7894,7 @@ if (typeof document !== "undefined") {
   $("went-btn").addEventListener("click", () => rvWentGo());
   $("sr-rv").addEventListener("click", () => rpOpen());
   function rvOpen(){
+    try { phPaint(); phRestore(); } catch(e) {}
     let has = false; try { has = !!localStorage.getItem("hz-cm-draft"); } catch(e) {}
     if (!has) {
       cmFillForm(false);
@@ -7940,6 +8038,8 @@ if (typeof document !== "undefined") {
       $("cm-quit").addEventListener("click", async () => {
         if (!armed) { armed = true; $("cm-quit").textContent = X.quitSure; return; }
         $("cm-quit").disabled = true;
+        /* v163: 탈퇴 전에 내 후기 사진도 지움(저장소는 DB 연쇄 삭제가 안 됨) */
+        try { const ls = await cm.sb.storage.from("review-photos").list(cm.uid, {limit: 100}); await phRemove((ls.data || []).map(f => `${cm.uid}/${f.name}`)); } catch(e) {}
         const {error} = await cm.sb.rpc("delete_my_account");
         if (error) { $("cm-quit-msg").textContent = X.quitFail; $("cm-quit").disabled = false; return; }
         await cm.sb.auth.signOut(); acOpen(X.quitDone);
