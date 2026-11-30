@@ -1,7 +1,7 @@
 #!/bin/bash
 # 훌쩍 자동 갱신: 공공데이터 다시 받기 → 사이트 만들기 → 점검 → (통과하면) 배포
 # 쓰는 법: bash refresh.sh daily|weekly [--dry]   (DATA_KEY·TOURAPI_KEY 환경변수 필요. 키는 화면·파일에 쓰지 않음)
-#   daily : 기상청 날씨
+#   daily : 기상청 날씨 + 환율(서울외국환중개)
 #   weekly: 날씨 + 관광지 혼잡 예측 + KTX 시간표 + 공휴일
 # 점검(딸깍 950개, 보안 헤더 위반 0)에서 하나라도 실패하면 배포하지 않고 멈춤.
 set -euo pipefail
@@ -21,6 +21,7 @@ npm ls -g opencc-js >/dev/null 2>&1 || npm i -g opencc-js@1.0.5 >/dev/null 2>&1
 export SKIP_SYNC=1   # 방금 받은 데이터가 최신이므로 build_all의 가져오기 생략
 cd "$SRC/db"
 log "날씨"; (cd weather && python3 fetch_weather.py | tail -1)
+log "환율"; (cd fx && python3 fetch_fx.py | tail -1) || echo "  환율 받기 실패 → 이전 값 유지"   # v170 서울외국환중개 매매기준율(실패해도 배포는 계속)
 if [ "$MODE" = weekly ]; then
   log "혼잡 예측"; (cd crowd && python3 fetch_crowd.py | tail -1)
   log "KTX"; (cd train && python3 fetch_train.py | tail -1)
@@ -38,7 +39,7 @@ safe(){ # 커밋 직전: 인증키 값 자체가 섞였으면 중단
   if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY"; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
 [ "$DRY" = --dry ] && { echo "점검 통과(--dry라 배포 안 함)"; exit 0; }
 if [ "${SKIP_SRC_PUSH:-}" = 1 ]; then   # GitHub Actions: 원본 저장소엔 못 올리므로 받은 데이터를 사이트 저장소에 같이 보관(다음 수동 빌드가 이걸 씀)
-  mkdir -p "$WWW/.github/srcdata"; for f in weather/weather.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json; do
+  mkdir -p "$WWW/.github/srcdata"; for f in weather/weather.json fx/fx.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json; do
     mkdir -p "$WWW/.github/srcdata/$(dirname $f)"; cp "$SRC/db/$f" "$WWW/.github/srcdata/$f"; done
 fi
 cd "$WWW"; git add -A; safe
