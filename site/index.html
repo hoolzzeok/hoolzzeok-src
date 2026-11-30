@@ -6622,7 +6622,7 @@ if (typeof document !== "undefined") {
   const reviewPaid = r => REVIEW_PAID.until == null || String(r.at || "") < REVIEW_PAID.until;
   /* v134 외국인 후기 보상: 추첨 없이 "승인된 후기 선착순 정액"(운이 없어 각국 경품 규정 대상 아님). 외국어 화면에서 본인이 고른 경우만.
      매달 승인 순 20건, 1건 US$5 디지털 기프트카드(Tremendous, 가입 이메일로). 처리방침 시행일(12/1)부터. 끄려면 on:false */
-  const GIFT = {on: true, start: "2026-12-01", usd: 5, cap: 20};
+  const GIFT = {on: false, start: "2026-12-01", usd: 5, cap: 20};   // v164: Tremendous 계정 준비 전이라 끔(2026-11-30 사용자 결정). 계정 승인되면 true로
   const giftOf = r => (r && r.cost && +r.cost.gift > 0) ? +r.cost.gift : 0;
   const GIFT_KO = usd => `훌쩍에서 보상(미화 ${usd}달러 기프트카드)을 받는 후기예요. 좋고 나쁨과 상관없이 같은 보상이에요.`;
   const giftMonthN = () => { const m = TODAY.slice(0, 7); return cm.reviews.filter(r => giftOf(r) && String(r.approvedAt || "").slice(0, 7) === m).length; };
