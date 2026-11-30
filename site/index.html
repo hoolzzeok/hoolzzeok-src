@@ -1831,6 +1831,24 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .rw-ph-x{position:absolute;top:8px;right:8px;border:0;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;font-weight:700;min-height:34px;padding:4px 12px;cursor:pointer;line-height:1.2}
 .rw-ph-msg:empty{display:none}.rw-ph-msg{color:var(--deal)}
 .rw-photo{display:grid;gap:10px}.rw-photo[hidden]{display:none}
+/* v165 후기 자세히 */
+.rl-detb{justify-self:start;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:4px 2px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.rl-detb::after{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transform:rotate(90deg);transition:transform .15s}
+.rl-detb[aria-expanded="true"]::after{transform:rotate(-90deg)}
+.rl-det{display:grid;gap:10px;padding:14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.rl-det-trip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:0}
+.rl-det-trip div{display:grid;gap:1px;min-width:0}.rl-det-trip dt{font-size:12px;color:var(--muted)}.rl-det-trip dd{margin:0;font-size:14.5px;font-weight:700}
+.rl-det-t{width:100%;border-collapse:collapse;font-size:14px}
+.rl-det-t th,.rl-det-t td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+.rl-det-t th:first-child{text-align:left;font-weight:600;color:var(--muted)}
+.rl-det-t thead th{font-size:12px;color:var(--muted);font-weight:700}
+.rl-det-t tr.sum th,.rl-det-t tr.sum td{border-bottom:0;font-weight:800;color:var(--ink)}
+.rl-det-t td:nth-child(2){font-weight:700}
+.rl-det-whole{margin:0;font-size:14px}.rl-det-whole b{font-size:16px}
+.rl-det-note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+@keyframes hzFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.hz-flash{animation:hzFlash 1.1s ease-out 2;border-radius:18px}
+@media (prefers-reduced-motion:reduce){.hz-flash{animation:none}}
 /* v160 다듬기: 직접 화면 타일 — 굵은 검은 테두리·흐린 사진 배경·알록달록 그림 대신 얇은 선 + 한 색 아이콘 */
 .tiles.has-bg{padding:0;margin-inline:0;border-radius:0;overflow:visible}
 .tiles.has-bg::before,.tiles.has-bg::after{display:none}
@@ -6395,7 +6413,7 @@ if (typeof document !== "undefined") {
   const CM_MOODS = [["good","좋았어요"],["ok","괜찮았어요"],["bad","아쉬웠어요"]];
   const CM_SAYS = ["가성비 좋았어요","예상보다 돈이 더 들었어요","사람 적고 한적해요","사람이 많아요","먹을 곳이 많아요","먹을 곳이 적어요","대중교통으로 다니기 편해요","대중교통이 불편해요","차 없으면 힘들어요","혼자 가기 좋아요","아이와 가기 좋아요","부모님과 가기 좋아요","다시 가고 싶어요"];
   const cmMoodTxt = k => (CM_MOODS.find(x => x[0] === k) || [])[1] || "";
-  const cm = {db:null, user:null, uid:null, admin:false, canWrite:null, reviews:[], pending:[], reports:{}, myReports:[], mine:[], myAll:[], region:"all", tag:null, open:{}, loaded:false, destF:null, wantDest:null, help:{}, myHelp:new Set(), phUrl:{}, phOpen:{}};
+  const cm = {db:null, user:null, uid:null, admin:false, canWrite:null, reviews:[], pending:[], reports:{}, myReports:[], mine:[], myAll:[], region:"all", tag:null, open:{}, loaded:false, destF:null, wantDest:null, help:{}, myHelp:new Set(), phUrl:{}, phOpen:{}, det:{}};
   const regionOfPlace = p => CM_REGION_OF[p.prov] || "gyeongsang";
   const cmPlaces = () => PLACES.filter(p => p.id !== "dokdo");
   /* v95: 눌러서 고르는 후기 쓰기 */
@@ -6644,6 +6662,31 @@ if (typeof document !== "undefined") {
     if (!cm.uid || mine) return n ? `<span class="rl-help-n"><i class="ico ico-thumbs-up" aria-hidden="true"></i> ${esc(H.n(n))}</span>` : "";
     return `<button type="button" class="rl-help" data-act="help" data-id="${esc(r.id)}" aria-pressed="${on}"><i class="ico ico-thumbs-up" aria-hidden="true"></i> ${esc(H.b)}${n ? ` <b class="num">${n}</b>` : ""}</button>`;
   }
+  /* v165: 후기 자세히 — 여행 조건, 항목별 실제 vs 훌쩍 예상(1인), 일행 전체 */
+  const DET_TX = {ko: {open: "자세히 보기", close: "접기", trip: "여행 조건", route: "경로", len: "일정", ppl: "인원", mode: "이동", item: "항목", real: "실제", est: "훌쩍 예상", noParts: "이 후기는 합계만 적었어요. 항목별 칸은 훌쩍 예상만 보여요", whole: n => `일행 ${n}명 전체 실제`, note: "훌쩍 예상은 같은 조건(보통 스타일)으로 지금 다시 계산한 1인 금액이에요", sum: "합계"},
+    en: {open: "Details", close: "Less", trip: "Trip", route: "Route", len: "Length", ppl: "People", mode: "Transport", item: "Item", real: "Actual", est: "Estimate", noParts: "This review only has a total. Item rows show our estimate only", whole: n => `Actual for all ${n}`, note: "Estimates are per person, recalculated now for the same trip (standard style)", sum: "Total"},
+    ja: {open: "詳しく見る", close: "閉じる", trip: "旅の条件", route: "ルート", len: "日程", ppl: "人数", mode: "移動", item: "項目", real: "実際", est: "フルチョク予想", noParts: "このレビューは合計だけです。項目の行は予想だけを表示します", whole: n => `${n}人全体の実際`, note: "予想は同じ条件（ふつう）で今計算し直した1人分です", sum: "合計"},
+    zh: {open: "查看详情", close: "收起", trip: "行程条件", route: "路线", len: "天数", ppl: "人数", mode: "交通", item: "项目", real: "实际", est: "预估", noParts: "这条评价只填了总额，分项只显示预估", whole: n => `${n}人合计实际`, note: "预估是按相同条件（标准）现在重新计算的每人金额", sum: "合计"}};
+  const cmEstFull = {};
+  function cmRevEst(r){
+    const key = [r.origin, r.dest, r.nights, r.mode].join("|"); if (key in cmEstFull) return cmEstFull[key];
+    const o = byId(r.origin) || byId("seoul"), d = byId(r.dest); let v = null;
+    try { if (d && o.id !== d.id && modeAvailable(o, d, r.mode)) { const c = calcBudget(o, d, r.nights, r.mode, "standard", false, null); v = {trans: c.transport, lodge: c.lodging, food: c.food, local: c.local, act: c.act, souv: c.misc, total: c.total}; } } catch(e) {}
+    return (cmEstFull[key] = v);
+  }
+  function cmDetHtml(r){
+    const D = DET_TX[lang] || DET_TX.en, X = RWT(), L = T[lang], o = byId(r.origin) || byId("seoul"), d = byId(r.dest), c = r.cost || {}, e = cmRevEst(r), ppl = +r.people || 1;
+    const hasParts = CM_COSTS.some(([k]) => +c[k] > 0), sum = cmSum(c);
+    const row = (k, nm) => `<tr><th scope="row">${esc(nm)}</th><td class="num">${+c[k] > 0 ? rwWon(+c[k]) : "—"}</td><td class="num">${e && e[k] != null ? rwWon(e[k]) : "—"}</td></tr>`;
+    return `<div class="rl-det" id="rl-det-${esc(r.id)}">
+      <dl class="rl-det-trip"><div><dt>${D.route}</dt><dd>${esc(L.name(o))} → ${esc(L.name(d))}</dd></div><div><dt>${D.len}</dt><dd>${esc(L.nights(r.nights))}</dd></div><div><dt>${D.ppl}</dt><dd>${esc(X.people(ppl))}</dd></div><div><dt>${D.mode}</dt><dd>${esc(L.mode[r.mode] || "")}</dd></div></dl>
+      <table class="rl-det-t"><thead><tr><th scope="col">${D.item}</th><th scope="col">${D.real}</th><th scope="col">${D.est}</th></tr></thead><tbody>
+      ${CM_COSTS.filter(([k]) => +c[k] > 0 || (e && e[k] > 0)).map(([k]) => row(k, X.costs[k])).join("")}
+      <tr class="sum"><th scope="row">${D.sum}</th><td class="num">${sum ? rwWon(sum) : "—"}</td><td class="num">${e ? rwWon(e.total) : "—"}</td></tr></tbody></table>
+      ${hasParts ? "" : `<p class="rl-det-note">${D.noParts}</p>`}
+      ${sum && ppl > 1 ? `<p class="rl-det-whole">${D.whole(ppl)} <b class="num">${rwWon(sum * ppl)}</b></p>` : ""}
+      <p class="rl-det-note">${D.note}</p></div>`;
+  }
   function cmCard(r, mode){
     const o = byId(r.origin) || byId("seoul"), d = byId(r.dest), L = T[lang], X = RWT();
     if (!d) return "";
@@ -6675,6 +6718,7 @@ if (typeof document !== "undefined") {
         ${star ? `<span class="rl-star" aria-label="${X.starAria(star)}"><i class="ico ico-star-f" aria-hidden="true"></i> ${star}</span>` : r.mood ? `<span class="rl-mood">${esc(X.moods[r.mood] || "")}</span>` : ""}</div>
       ${r.photo && cm.phUrl[r.photo] ? `<button type="button" class="rl-ph${cm.phOpen[r.id] ? " big" : ""}" data-act="ph" data-id="${esc(r.id)}" aria-expanded="${!!cm.phOpen[r.id]}"><img src="${esc(cm.phUrl[r.photo])}" alt="${esc(PT().alt)}" loading="lazy" decoding="async"></button>` : ""}
       ${money}
+      ${mode === "pending" ? "" : `<button type="button" class="rl-detb" data-act="det" data-id="${esc(r.id)}" aria-expanded="${!!cm.det[r.id]}" aria-controls="rl-det-${esc(r.id)}">${(DET_TX[lang] || DET_TX.en)[cm.det[r.id] ? "close" : "open"]}</button>${cm.det[r.id] ? cmDetHtml(r) : ""}`}
       ${kws.length || hob.length ? `<div class="rl-kws">${kws.map(([k, ic, , g]) => `<span class="rl-kw${g === "bad" ? " bad" : ""}">${IE(ic)} ${X.kw[k]}</span>`).join("")}${hob.map(t => `<button type="button" class="rl-tag" data-act="tag" data-id="${esc(r.id)}" data-tag="${esc(t)}">#${esc(X.tags[t] || t)}</button>`).join("")}</div>` : ""}
       ${r.text ? `${rl !== lang ? `<span class="rl-lang">${X.langTag[rl] || ""}</span>` : ""}<p class="cm-text${open ? "" : " short"}" lang="${rl === "zh" ? "zh-CN" : rl}">${esc(r.text)}</p>${tr}` : ""}
       <div class="rl-acts">${btns}</div></li>`;
@@ -6732,12 +6776,21 @@ if (typeof document !== "undefined") {
   function cmCalc(r){
     if (!byId(r.dest)) return;
     state.origin = byId(r.origin) ? r.origin : state.origin; state.dest = r.dest; state.nights = +r.nights || 0; state.style = "standard";
+    try { setPeople(+r.people || 2); } catch(e) { state.people = +r.people || 2; }
     if (state.origin === state.dest) state.origin = state.dest === "seoul" ? "busan" : "seoul";
     const o = byId(state.origin), d = byId(state.dest);
     state.mode = modeAvailable(o, d, r.mode) ? r.mode : ["transit","ferry","flight","car"].find(m => modeAvailable(o, d, m));
     state.half = halfOpen(r.dest); state.picks = []; render();
     if (ui === "senior") { try { rpClose(); } catch(e) {} sr.step = SR_DONE; renderSenior(); window.scrollTo(0, 0); return; }
-    $("pass").scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"});
+    /* v165: 예전엔 후기 창이 열린 채 아래로만 내려가 계산이 가려졌음 → 후기를 닫고 첫 화면(입력)에 같은 조건을 채워 보여 줌 */
+    try { rpClose(); } catch(e) {}
+    setTimeout(() => {
+      try { if (!EMBED) setStage("form"); } catch(e) {}
+      render(); window.scrollTo({top: 0, behavior: "auto"});
+      const f = $("form"); if (f) { f.classList.remove("hz-flash"); void f.offsetWidth; f.classList.add("hz-flash"); }
+      const L2 = T[lang], TX = {ko: "후기와 같은 조건으로 맞췄어요", en: "Set to the same trip as the review", ja: "レビューと同じ条件にしました", zh: "已设为与评价相同的条件"};
+      try { toast(`${L2.name(byId(state.origin))} → ${L2.name(byId(state.dest))} · ${L2.nights(state.nights)} · ${RWT().people(state.people)}. ${TX[lang] || TX.en}`); } catch(e) {}
+    }, 120);
   }
   /* v91: 저장 장치 두 갈래. Claude 페이지 = Claude 공유 데이터, 정식 사이트 = Supabase (HZ_SUPA.on 일 때만) */
   const CB = {
@@ -6839,6 +6892,7 @@ if (typeof document !== "undefined") {
   async function phRemove(paths){ paths = paths.filter(Boolean); if (!paths.length || !cm.sb) return; try { await cm.sb.storage.from("review-photos").remove(paths); } catch(e) {} }
   async function cmAct(act, id, uid, btn){
     if (act === "ph") { cm.phOpen[id] = !cm.phOpen[id]; return cmRender(); }
+    if (act === "det") { cm.det[id] = !cm.det[id]; cmRender(); const b = document.querySelector(`#cm-list [data-act="det"][data-id="${CSS.escape(id)}"]`); if (b) b.focus({preventScroll: true}); return; }
     if (act === "help") { btn.disabled = true; try { await SB.help(id); } catch(e) { btn.disabled = false; } return; }
     const r = (act === "approve" || act === "reject") ? cm.pending.find(x => x.id === id && x.uid === uid) : cm.reviews.find(x => x.id === id);
     if (!r) return;
