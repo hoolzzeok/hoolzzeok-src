@@ -19,7 +19,8 @@ menus = {}
 for r in csv.DictReader(open(f"{D}/../seed/goodprice_menus.csv", encoding="utf-8-sig")):
     menus.setdefault(r["eatery_id"], []).append((r["menu"], int(r["price"] or 0), r["is_meal"] == "1"))
 TAXI = {"seoul": (4800, 1.6, 131), "busan": (4800, 1.6, 131), "gyeongju": (4500, 1.7, 131),   # seed/taxi_fares.csv 시·도 기본요금
-        "suwon": (4800, 1.6, 131), "jeju": (4500, 2.0, 131), "jeonju": (4000, 2.0, 132), "gangneung": (4000, 2.0, 132)}
+        "suwon": (4800, 1.6, 131), "jeju": (4500, 2.0, 131), "jeonju": (4000, 2.0, 132), "gangneung": (4000, 2.0, 132),
+        "asan": (4000, 2.0, 132), "chungju": (4000, 2.0, 132), "daejeon": (4300, 1.8, 133)}   # v168 충남·충북·대전
 NOT_MEAL = re.compile(r"커피|음료|빵|떡|아이스|주스|라떼|아메리카노|사리|추가|공기밥|\d\s*g\b|\((?:소|중|대)\)|[중대]자\b")   # v136: 여럿이 나눠 먹는 크기 메뉴 제외
 
 def km(a, b):
@@ -56,7 +57,7 @@ def thumb(url, cid):
     return "data:image/jpeg;base64," + base64.b64encode(open(p, "rb").read()).decode()
 
 def meal_menu(eid):
-    ms = [m for m in menus.get(eid, []) if m[1] >= 5000 and not NOT_MEAL.search(m[0])]
+    ms = [m for m in menus.get(eid, []) if 5000 <= m[1] <= 20000 and not NOT_MEAL.search(m[0])]   # v168: 2만 원 넘는 건 여럿이 먹는 메뉴(백숙 6만 원 등) → 1인 식사로 안 고름
     ms.sort(key=lambda m: m[1]); return ms[0] if ms else None
 
 def pick_meal(pid, anchor, slot, used, anchor_addr, area=""):
@@ -98,7 +99,7 @@ for pid, courses in cdef["courses"].items():
                 if f.get("close") and t > hm(f["close"]): warn = f"last entry {f['close']}"
                 off |= set(f.get("off", [])); off_nth += [x for x in f.get("offNth", []) if x not in off_nth]
                 rows.append({"k": "spot", "ko": key, "en": cdef["names"][key][0], **{lg: v for lg, v in zip(("ja", "zh", "zt"), I18N.get(key, ["", "", ""])) if v}, "at": fmt(t), "stay": stay, "leg": lg, "h": f.get("h", ""), "off": f.get("off", []), **({"offNth": f["offNth"]} if f.get("offNth") else {}),
-                             "img": thumb(s["img"], s["cid"]) if s.get("cpy") == "Type1" else "", "addr": s.get("addr", ""), "intro": (lambda t: t if key.replace(" ", "")[:3] in t.replace(" ", "") else "")(first_sentence(s.get("overview", ""))), "warn": warn})
+                             "img": thumb(s["img"], s["cid"]) if s.get("cpy") == "Type1" else "", "addr": s.get("addr", ""), **({"spa": 1} if f.get("spa") else {}), **({"approx": 1} if str(s.get("cid", "")).startswith("approx") else {}), "intro": (lambda t: t if key.replace(" ", "")[:3] in t.replace(" ", "") else "")(first_sentence(s.get("overview", ""))), "warn": warn})
                 if warn: report.append(f"{pid}/{c['id']} {key} {fmt(t)} {warn}")
                 t += stay; prev = pos; prev_addr = s.get("addr", "")
             else:
