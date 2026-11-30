@@ -1,6 +1,7 @@
 -- 훌쩍 v163: 후기 "도움 됐어요" + 후기 사진 1장
 -- Supabase → SQL Editor에 통째로 붙여 넣고 Run. 여러 번 실행해도 안전(이미 있으면 건너뜀).
 -- 맨 아래 확인 쿼리 결과가 ok 다섯 줄이면 성공.
+-- 중간에 오류가 나면 전체가 취소되므로(아무것도 안 바뀜) 고친 파일로 다시 실행하면 됨.
 
 ----------------------------------------------------------------------
 -- 1) 도움 됐어요: 로그인한 사람만, 남의 '공개된' 후기에만, 한 후기에 한 번
@@ -58,6 +59,8 @@ grant select on public.review_helpful_counts to anon, authenticated;
 -- 2) 후기 사진 1장: 비공개 저장소, 승인된 후기 사진만 남에게 보임
 --    경로: <내 계정 id>/<후기 id>.jpg  (화면에서 1280px 이하 JPEG로 다시 만들어 올림 → 위치 정보(EXIF) 없음)
 ----------------------------------------------------------------------
+-- (지금 DB에는 mood 열이 없어서 v95 때 만들려던 것을 같이 만듦. 별점에서 자동으로 정해지는 값: 좋았어요/괜찮았어요/아쉬웠어요)
+alter table public.reviews add column if not exists mood text check (mood in ('good','ok','bad'));
 alter table public.reviews add column if not exists photo text
   check (photo is null or photo ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{6,40}\.jpg$');
 
@@ -67,8 +70,12 @@ create policy "본인 후기 보내기" on public.reviews for insert to authenti
   with check (user_id = auth.uid() and status = 'pending' and approved_at is null
               and (photo is null or split_part(photo, '/', 1) = auth.uid()::text));
 
--- 공개 후기에 사진 경로 추가 (기존 열 순서 그대로, 맨 뒤에 photo)
-create or replace view public.public_reviews as
+-- 실제 DB에 '어땠어요(mood)' 칸이 없어서 같이 만듦(v95 때 빠짐). 화면은 이미 mood를 보내고 있음
+alter table public.reviews add column if not exists mood text check (mood in ('good','ok','bad'));
+
+-- 공개 후기 다시 만들기(사진 경로 추가). 지금 DB의 열 구성이 달라도 되게 지우고 새로 만듦
+drop view if exists public.public_reviews;
+create view public.public_reviews as
   select id, title, origin, dest, region, nights, mode, people, tags, cost, body, created_at, approved_at, mood, photo
   from public.reviews where status = 'approved';
 grant select on public.public_reviews to anon, authenticated;
