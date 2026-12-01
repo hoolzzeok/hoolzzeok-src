@@ -35,7 +35,7 @@ km = lambda a, b, c, d: 2 * 6371 * math.asin(math.sqrt(math.sin(math.radians(c -
 clean = lambda v: re.sub(r"\s+", " ", html.unescape(re.sub(r"<br\s*/?>", " / ", str(v or ""), flags=re.I)).replace('<', ' ')).strip(" /")
 # 도착지 좌표
 s = open(SITE, encoding='utf-8').read()
-raw = s[s.find('const RAW = ['):]; raw = raw[:raw.find('];') + 1].replace('const RAW = ', '')
+raw = s[s.find('const RAW = ['):]; raw = raw[:raw.find('];') + 1].replace('const RAW = ', ''); raw = re.sub(r'/\*.*?\*/', '', raw, flags=re.S); raw = re.sub(r',\s*\]$', ']', raw.strip())
 PL = [(r[0], r[1], float(r[4]), float(r[5]), r[7] if len(r) > 7 else '') for r in json.loads(raw)]
 def nearest(lat, lon, lim):
     best = None
