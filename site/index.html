@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/vendor/pretendard/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%ED%9B%8C%EC%A9%8DHoolzzeok&display=swap">
-<style>
+<style>/* v175: 글씨 크기 단계 통일 12·13·14·15·16·17·18·20·22·24·28 (+큰 합계) */
 /* Layout: 위에 검색 카드(출발·도착·일정·스타일) → 가격이 뜨는 점 지도 + 고른 곳·추천 → 탑승권 모양 경비 내역 → 도착지 소개. 아래 고정 바에 합계.
    참고한 방식: 검색창 먼저(항공권·숙박 앱), 지도 위 가격(항공권 탐색 지도), 예산 슬라이더, 아래 고정 가격 바, 가로로 넘기는 칩과 추천 카드 */
 :root{
@@ -124,31 +124,31 @@ header.top .wrap{padding-block:10px;display:flex;align-items:center;justify-cont
 .cons li.jump b{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .cons small{font-size:12px;color:var(--muted);line-height:1.45}
 .cons a,.info small a{color:var(--i-con)}
-.pill{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .pill.half{background:color-mix(in srgb,var(--i-half) 18%,transparent);color:var(--ink)}
 .info{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
 .dest-card{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
 .dest-card .dest-kicker{margin:0;font-size:12px;font-weight:700;color:var(--accent)}
-.info h3{font-size:26px;font-weight:900;letter-spacing:-.04em}
+.info h3{font-size:24px;font-weight:900;letter-spacing:-.04em}
 .info .prov{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
 .info ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .info li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
 .info li small{display:block;color:var(--muted);font-size:12px}
 .info .desc{margin:0;font-size:15px;font-weight:500}
 .info .sec{display:grid;gap:6px}
-.info .sec h4{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.info .sec h4{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
 .info .sec p{margin:0;font-size:14px}
 .info .season{display:flex;flex-wrap:wrap;gap:6px}
 .info .season span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 7px;font-size:13px;color:var(--muted)}
 .info .season span b{font-weight:600;color:var(--ink)}
-.info .season span small{font-size:11px;color:var(--muted);display:inline}
+.info .season span small{font-size:12px;color:var(--muted);display:inline}
 .info .season span.now{border-color:var(--i-food);background:color-mix(in srgb,var(--i-food) 10%,transparent)}
 .info .season span.now small{color:var(--i-food);font-weight:700}
 .info .season svg{flex:none}
 .pill.food{background:color-mix(in srgb,var(--i-food) 14%,transparent);color:var(--ink)}
 .info ul.acts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .info ul.acts li{display:block;font-size:14px;line-height:1.4}
-.info ul.acts .tag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;background:color-mix(in srgb,var(--i-act) 14%,transparent);color:var(--ink);white-space:nowrap}
+.info ul.acts .tag{font-size:12px;font-weight:600;border-radius:999px;padding:1px 7px;background:color-mix(in srgb,var(--i-act) 14%,transparent);color:var(--ink);white-space:nowrap}
 .info ul.acts small{display:block;font-size:12px;color:var(--muted)}
 .info ul.acts a{color:var(--i-act)}
 .acts-pick{display:grid;gap:6px;max-height:220px;overflow:auto}
@@ -159,14 +159,14 @@ header.top .wrap{padding-block:10px;display:flex;align-items:center;justify-cont
 .muted{color:var(--muted);font-size:12px;margin:0}
 .near{display:flex;flex-wrap:wrap;gap:6px}
 .near button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:5px 10px;cursor:pointer;display:grid;text-align:left;line-height:1.3}
-.near button span{font-size:11px;font-weight:400;color:var(--muted)}
+.near button span{font-size:12px;font-weight:400;color:var(--muted)}
 .near button:hover{border-color:var(--ink)}
 .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:14px;border:0;border-radius:999px;padding:11px 18px;background:var(--accent);color:var(--surface);cursor:pointer;justify-self:start}
 .ac-list{position:absolute;top:100%;left:0;right:0;z-index:30;margin:6px 0 0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:320px;overflow:auto}
 .ac-list li[data-id]{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 12px;border-radius:8px;cursor:pointer;font-size:15px}
 .ac-list li[data-id] span{font-size:12px;color:var(--muted);white-space:nowrap}
 .ac-list li.on,.ac-list li[data-id]:hover{background:var(--accent-soft)}
-.ac-list .ac-head{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);padding:8px 12px 4px}
+.ac-list .ac-head{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);padding:8px 12px 4px}
 .ac-list .ac-none{font-size:13px;color:var(--muted);padding:12px}
 
 /* 지도 */
@@ -270,16 +270,16 @@ header.top .wrap{padding-block:10px;display:flex;align-items:center;justify-cont
 .refund{background:var(--deal-soft);border-radius:var(--r);padding:12px 14px;display:grid;gap:6px}
 .refund[hidden]{display:none}
 .went{display:grid;gap:2px;width:100%;margin:12px 0 0;padding:13px 16px;border:1.5px solid var(--ink);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
-.went b{font-size:15.5px;font-weight:800}
-.went small{font-size:12.5px;color:var(--muted)}
+.went b{font-size:16px;font-weight:800}
+.went small{font-size:13px;color:var(--muted)}
 .emb-more{display:none}
 html.embed .emb-more{display:block;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--surface-2);color:var(--ink);font-weight:700;text-decoration:none;text-align:center}
 html.embed header.top,html.embed #quick,html.embed #picks,html.embed #kit,html.embed #share,html.embed #bar,html.embed #rt-open,html.embed #went-btn,html.embed footer,html.embed #dest-info,html.embed #easy-go,html.embed #ac-open,html.embed #rp-top{display:none!important}
 .rt-open{display:grid;gap:2px;width:100%;margin:12px 0 0;padding:14px 16px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);text-align:left;cursor:pointer}
 .rt-open b{font-size:16px;font-weight:800}
-.rt-open small{font-size:12.5px;opacity:.8}
+.rt-open small{font-size:13px;opacity:.8}
 .rt-sum{display:grid;gap:2px;margin:0 0 12px;font-size:15px;font-weight:700}
-.rt-sum small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.rt-sum small{font-size:13px;font-weight:500;color:var(--muted)}
 .rt-check{border-radius:14px;padding:12px 14px;background:var(--surface-2);margin:0 0 12px}
 .rt-check.warn{background:var(--deal-soft)}
 .rt-check b{display:block;font-size:14px;margin-bottom:4px}
@@ -287,7 +287,7 @@ html.embed header.top,html.embed #quick,html.embed #picks,html.embed #kit,html.e
 .rt-check ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}
 .rt-check li.info{list-style:"ℹ ";color:var(--muted)}
 .rt-check small{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
-.rt-fix{margin-left:4px;border:0;border-radius:999px;padding:4px 10px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;cursor:pointer}
+.rt-fix{margin-left:4px;border:0;border-radius:999px;padding:4px 10px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;cursor:pointer}
 .rt-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .rt-tool{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:700;cursor:pointer}
 .rt-days,.rt-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
@@ -317,28 +317,28 @@ html.embed header.top,html.embed #quick,html.embed #picks,html.embed #kit,html.e
 .rt-ctl button{width:34px;height:34px;border:0;border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:15px;cursor:pointer}
 .rt-ctl button:disabled{opacity:.3}
 .rt-ctl select{max-width:64px;height:34px;border:0;border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:12px}
-.rt-leg{margin:0 0 0 26px;padding:4px 0 4px 16px;border-left:2px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.rt-leg{margin:0 0 0 26px;padding:4px 0 4px 16px;border-left:2px dashed var(--line);font-size:13px;color:var(--muted)}
 .rt-note{font-size:12px;color:var(--muted);margin:8px 0 18px}
 .rt-h{font-size:16px;margin:18px 0 10px}
 .rt-q{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink);margin-bottom:8px}
 .rt-items{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:340px;overflow-y:auto}
 .rt-items button{position:relative;width:100%;display:grid;gap:1px;text-align:left;padding:10px 44px 10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
 .rt-items button.on{border-color:var(--accent)}
-.rt-items b{font-size:14.5px}
+.rt-items b{font-size:15px}
 .rt-items small{font-size:12px;color:var(--muted)}
 .rt-plus{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
 .rt-custom{display:flex;gap:8px}
 .rt-custom input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
 .rt-custom button{border:0;border-radius:12px;padding:0 16px;background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer}
 .rt-share{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rt-share button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:14.5px;font-weight:700;cursor:pointer}
+.rt-share button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
 .rt-share button.main{grid-column:1/-1;background:var(--ink);color:var(--bg);border:0}
 #rt-ta{width:100%;min-height:140px;margin-top:8px;font:inherit;font-size:13px}
 .pack-h{margin:10px 0 6px;font-size:13px;font-weight:800;color:var(--muted)}
 .pack-bring{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .pack-bring li{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
 .pack-bring b{font-size:15px}
-.pack-bring small{font-size:12.5px;color:var(--muted);line-height:1.45}
+.pack-bring small{font-size:13px;color:var(--muted);line-height:1.45}
 .refund .line{font-size:14px}
 .refund .line .num{color:var(--deal)}
 .final{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-weight:800}
@@ -389,10 +389,10 @@ footer b{color:var(--ink)}
 .top-right{display:flex;align-items:center;gap:6px;flex:none}
 @media (max-width:520px){.logo span{display:none}}
 @media (max-width:420px){.top-right{gap:4px}.lang button{padding:5px 8px}.lang-pick select{padding-left:9px!important;padding-right:20px!important;background-position:right 7px center!important}header.top .rv-open{padding:4px 8px;min-height:32px;font-size:12px}.logo{gap:6px}.lang-pick select{max-width:82px}}
-@media (max-width:370px){html[lang="ko"] .logo b{font-size:19px}header.top .rv-open{padding:4px 6px}header.top .lang button{padding:5px 6px}.lang button{padding:5px 7px}.lang-pick select{max-width:76px}}
+@media (max-width:370px){html[lang="ko"] .logo b{font-size:20px}header.top .rv-open{padding:4px 6px}header.top .lang button{padding:5px 6px}.lang button{padding:5px 7px}.lang-pick select{max-width:76px}}
 
 /* 시니어 모드: 한 번에 하나씩, 큰 글씨 */
-.senior{font-size:19px;line-height:1.6}
+.senior{font-size:20px;line-height:1.6}
 .senior .wrap{max-width:640px;padding-block:14px 60px;display:grid;gap:16px}
 .sr-agent{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
 .sr-agent svg{width:56px;height:56px}
@@ -410,12 +410,12 @@ footer b{color:var(--ink)}
 .sr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sr-btn{display:grid;gap:2px;align-content:center;min-height:68px;text-align:left;border:0;border-radius:18px;padding:14px 16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);text-decoration:none;cursor:pointer}
 .sr-btn:hover{box-shadow:inset 0 0 0 2px var(--ink)}
-.sr-btn b{font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.sr-btn b{font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
 .sr-btn small{font-size:15px;color:var(--muted);line-height:1.4}
 .sr-btn.wide{grid-column:1/-1}
 .sr-btn.dark{background:var(--ink);color:var(--bg);box-shadow:none;text-align:center}
 .sr-btn.link{min-height:60px}
-.sr-btn.link b{font-size:19px}
+.sr-btn.link b{font-size:20px}
 .sr-more{display:grid;gap:8px}
 .sr-more label,.sr-card h3{font-size:17px;font-weight:800;letter-spacing:-.02em}
 .sr-more input,.sr-askrow input{width:100%;min-height:60px;border:0;border-radius:16px;padding:12px 16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-size:20px;font-weight:500;color:var(--ink)}
@@ -427,7 +427,7 @@ footer b{color:var(--ink)}
 .sr-half{background:var(--deal-soft);border-radius:18px;padding:14px 16px;font-size:17px;font-weight:500;margin:0}
 .sr-half b{color:var(--deal)}
 .sr-rows{list-style:none;margin:0;padding:6px 18px;background:var(--surface);border-radius:22px;box-shadow:var(--shadow)}
-.sr-rows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:19px;font-weight:500}
+.sr-rows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:20px;font-weight:500}
 .sr-rows li:last-child{border-bottom:0}
 .sr-rows b{font-size:20px}
 .sr-card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:18px;display:grid;gap:10px}
@@ -452,7 +452,7 @@ footer b{color:var(--ink)}
 .good-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .good-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start;background:var(--surface-2);border-radius:12px;padding:10px 12px}
 .good-list b{font-size:15px;font-weight:700}
-.good-list .tag{font-size:11px;font-weight:700;color:var(--muted);margin-left:6px}
+.good-list .tag{font-size:12px;font-weight:700;color:var(--muted);margin-left:6px}
 .good-list .menus{grid-column:1/-1;font-size:13px}
 .good-list .menus{min-width:0}
 .mk{font-size:.85em;color:var(--muted);font-weight:400}
@@ -477,7 +477,7 @@ footer b{color:var(--ink)}
 .fold .good-list li{background:var(--surface)}
 .sr-card.fold{background:var(--surface);padding:0}
 .sr-card.fold>summary{min-height:64px;padding:14px 18px}
-.sr-card.fold>summary h3{font-size:19px}
+.sr-card.fold>summary h3{font-size:20px}
 .sr-card.fold>.fold-body{padding:0 14px 16px}
 .sr-card.fold .good-list li{background:var(--surface-2)}
 @media (prefers-reduced-motion:reduce){.fold>summary .chev{transition:none}}
@@ -486,7 +486,7 @@ footer b{color:var(--ink)}
 .promo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:var(--accent-soft);border-radius:18px;padding:14px 16px}
 .promo-ic{grid-row:span 3;width:44px;height:44px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
 .promo-ic svg{width:24px;height:24px}
-.promo-badge{font-size:11px;font-weight:700;color:var(--accent)}
+.promo-badge{font-size:12px;font-weight:700;color:var(--accent)}
 .promo-badge.ad{color:var(--deal)}
 .promo b{font-size:16px;font-weight:800;letter-spacing:-.03em;line-height:1.35}
 .promo p{margin:0;font-size:13px;color:var(--muted)}
@@ -495,7 +495,7 @@ footer b{color:var(--ink)}
 .info .shop-list li{display:block}
 .fold .shop-list a{background:var(--surface)}
 .promo-btns{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.promo-btns .promo-go{grid-column:auto}
-.promo-slot{grid-column:1/-1;font-size:11px;color:var(--muted);margin-top:4px}
+.promo-slot{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:4px}
 .dest-card .promo{margin-top:6px}
 .senior .promo b{font-size:20px}.senior .promo p{font-size:16px}.senior .promo-go{font-size:17px;min-height:52px;padding:10px 20px}
 
@@ -509,7 +509,7 @@ footer b{color:var(--ink)}
 .shop-list b{font-size:14px;font-weight:700;line-height:1.35}
 .shop-list small{font-size:12px;color:var(--muted);line-height:1.4}
 .senior .shop-list{grid-template-columns:minmax(0,1fr)}
-.senior .shop-list b{font-size:19px}.senior .shop-list small{font-size:15px}
+.senior .shop-list b{font-size:20px}.senior .shop-list small{font-size:15px}
 .senior .shop-list a{padding:14px 16px;background:var(--surface-2)}
 
 /* 여행 후기 커뮤니티 */
@@ -557,7 +557,7 @@ footer b{color:var(--ink)}
 .kt-out{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .kt-out[hidden]{display:none}
 .kt-box{background:var(--surface);color:var(--ink);border-radius:18px;padding:22px 20px;max-width:440px;width:100%;display:grid;gap:10px}
-.kt-box h2{margin:0;font-size:19px}.kt-box p{margin:0;font-size:15px;line-height:1.55}
+.kt-box h2{margin:0;font-size:20px}.kt-box p{margin:0;font-size:15px;line-height:1.55}
 .kt-go,.kt-kakao,.kt-x{border:0;border-radius:12px;min-height:50px;font-size:16px;font-weight:800;cursor:pointer}
 .kt-go{background:var(--ink);color:var(--bg)}.kt-kakao{background:#FEE500;color:rgba(0,0,0,.85)}.kt-x{background:transparent;color:var(--muted);min-height:40px;font-weight:600}
 .kt-tip{color:var(--muted);font-size:13px!important}
@@ -591,7 +591,7 @@ footer b{color:var(--ink)}
 .rv-form{display:grid}
 .rv-step{display:grid;gap:14px;align-content:start}
 .rv-step[hidden]{display:none}
-.rv-step h3{margin:6px 0 2px;font-size:26px;font-weight:800;letter-spacing:-.03em}
+.rv-step h3{margin:6px 0 2px;font-size:24px;font-weight:800;letter-spacing:-.03em}
 .rv-sm{font-size:14px;color:var(--muted);margin:0}
 .rv-route{font-size:18px;padding:18px}
 .rv-acts{display:grid;gap:8px;margin-top:6px}
@@ -641,7 +641,7 @@ body.rv-lock{overflow:hidden}
 .ac-hero{display:grid;justify-items:center;text-align:center;gap:8px;padding:8px 0 4px}
 .ac-mascot{width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);box-shadow:0 0 0 6px var(--surface)}
 .ac-mascot svg{width:70px;height:70px}
-.ac-h{margin:6px 0 0;font-size:27px;line-height:1.25;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.ac-h{margin:6px 0 0;font-size:28px;line-height:1.25;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
 .ac-lede{margin:0;font-size:15px;color:var(--muted)}
 .ac-lede b{color:var(--accent)}
 .ac-badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--accent-soft);color:var(--accent);margin-left:4px}
@@ -667,7 +667,7 @@ body.rv-lock{overflow:hidden}
 .ac-msg{margin:-4px 0 0;color:var(--deal);font-weight:700;text-align:center;min-height:0}
 .ac-msg:empty{display:none}
 .ac-trust{list-style:none;margin:0;padding:0;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
-.ac-trust li{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface);border-radius:999px;padding:5px 10px}
+.ac-trust li{font-size:13px;font-weight:600;color:var(--muted);background:var(--surface);border-radius:999px;padding:5px 10px}
 .ac-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ac-stats div,.ac-stats .ac-adm{background:var(--surface);border-radius:var(--r-lg);padding:16px;display:grid;gap:2px;text-align:center}
 .ac-stats .ac-adm{grid-column:1/-1;background:var(--deal-soft)}
@@ -684,7 +684,7 @@ body.rv-lock{overflow:hidden}
 .hp .rv-head,.rt .rv-head{justify-content:space-between}
 .hp-k{font-size:14px;font-weight:700;color:var(--muted)}
 .hp-body{display:grid;gap:12px;align-content:start}
-.hp-h{margin:0;font-size:26px;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.hp-h{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
 .hp-warn{margin:0;background:var(--deal-soft);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
 .hp-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hp-facts div{background:var(--surface);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
@@ -800,7 +800,7 @@ body.rv-lock{overflow:hidden}
 .kit-list span{font-size:13px;color:var(--muted)}
 .kit-list a{font-size:13px;font-weight:700}
 .kit-list li.done b{text-decoration:line-through;color:var(--muted)}
-.kit-ko{margin:0;font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.25;color:var(--ink)!important}
+.kit-ko{margin:0;font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.25;color:var(--ink)!important}
 .kit-rom{margin:0;font-size:14px;color:var(--muted)}
 .kit-phrases{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .kit-phrases li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;background:var(--surface-2);border-radius:12px;padding:8px 12px}
@@ -815,7 +815,7 @@ body.rv-lock{overflow:hidden}
 .good-list .near-eat{grid-column:1/-1;order:5;font-size:12px;font-weight:500;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:5px 8px}
 .sr-near{display:grid;gap:10px}
 .sr-near-stay{background:var(--surface-2);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
-.sr-near-stay>b{font-size:19px}
+.sr-near-stay>b{font-size:20px}
 .sr-near-stay ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .sr-near-stay li{font-size:16px}
 .sr-near-stay li small{display:block;color:var(--muted);font-size:14px}
@@ -841,11 +841,11 @@ body.rv-lock{overflow:hidden}
 .seg.car-seg button{font-size:13px;line-height:1.2}
 .car-my{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .car-my input{width:7em;min-height:40px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
-.car-my small{flex-basis:100%;color:var(--muted);font-size:12.5px}
+.car-my small{flex-basis:100%;color:var(--muted);font-size:13px}
 .x-list{list-style:none;margin:4px 0 10px;padding:0;display:grid;gap:6px}
 .x-list li{line-height:1.45}
 .x-list small{color:var(--muted)}
-.spot-hrs{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.spot-hrs{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .t-extra h4{margin:8px 0 2px;font-size:14px}
 /* v146 한 카드 입력 */
 html.one-card #easy-go,html.one-card #planner .calc-head{display:none}
@@ -866,18 +866,18 @@ html.one-card #mode-hint.hint-info,html.one-card #form>p.hint[data-i="styleHint"
 .save-h{display:grid;gap:2px}.save-h b{font-size:17px;font-weight:800;letter-spacing:-.02em}.save-h small{font-size:13px;color:var(--muted)}
 .save ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .save li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface)}
-.save-l{font-size:15.5px;font-weight:600;line-height:1.35;min-width:0}
-.save-v{font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap}.save-v small{font-size:11.5px;font-weight:600;color:var(--muted);margin-right:2px}
+.save-l{font-size:16px;font-weight:600;line-height:1.35;min-width:0}
+.save-v{font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap}.save-v small{font-size:12px;font-weight:600;color:var(--muted);margin-right:2px}
 .save-go{border:0;border-radius:10px;padding:8px 12px;min-height:40px;background:var(--ink);color:var(--bg);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #save-box .save{margin:12px 0 0}
 /* v155 결과 화면 다듬기: 일정 안내는 작게, 보낼 글 상자는 읽기 쉽게 */
-.sr-plan .sr-plan-note{font-size:13.5px;line-height:1.55;color:var(--muted);margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
-.sr-copy textarea{font-family:inherit;font-size:14.5px;line-height:1.6;max-height:220px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.sr-plan .sr-plan-note{font-size:14px;line-height:1.55;color:var(--muted);margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.sr-copy textarea{font-family:inherit;font-size:15px;line-height:1.6;max-height:220px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line)}
 /* v155 명소 목록 다듬기: 카드, 소개 2줄(누르면 펼침), 같이 간 곳은 칩, 출처는 접기 */
 .spot-list li.sp-card{padding:10px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 .spot-list li.sp-card img{width:96px;border-radius:10px}
 .spot-list li.sp-card>span{gap:5px}
-.spot-list li.sp-card b{font-size:15.5px}
+.spot-list li.sp-card b{font-size:16px}
 #dest-info .spot-list li.sp-card .sp-intro{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 #dest-info .spot-list li.sp-card .sp-intro.open{display:block;-webkit-line-clamp:unset;line-clamp:unset}
 #dest-info .spot-list .rlte{display:grid;gap:4px;margin-top:2px}
@@ -886,9 +886,9 @@ html.one-card #mode-hint.hint-info,html.one-card #form>p.hint[data-i="styleHint"
 #dest-info .spot-list .acc{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 #dest-info .spot-list .acc>details{flex-basis:100%}
 .rl-h{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px}
-.rl-c{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.rl-c{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
 .src-fold{margin-top:8px}
-.src-fold>summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted)}
+.src-fold>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
 .src-fold>summary::-webkit-details-marker{display:none}
 .src-fold small{display:block;margin-top:4px}
 /* v154 경비 의견 */
@@ -904,33 +904,33 @@ html.one-card #mode-hint.hint-info,html.one-card #form>p.hint[data-i="styleHint"
 #fb-box .fb{margin:12px 0 0}
 /* v153 반값여행 달력 알림 */
 .hp-cal{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;grid-column:1/-1}
-.hp-cal-b{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:42px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.hp-cal-b{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:42px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .hp-cal-g{font-size:14px;font-weight:700;color:var(--accent)}
-.hp-cal small{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.hp-cal small{flex-basis:100%;font-size:13px;color:var(--muted)}
 .sr-half+.hp-cal,#half-cal .hp-cal{margin:6px 0 12px}
 /* v152 다른 곳과 비교 */
 .cmp{margin:14px 0;padding:14px 16px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:10px}
 .cmp-chips{display:flex;flex-wrap:wrap;gap:6px}
-.cmp-chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 12px;min-height:38px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.cmp-chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 12px;min-height:38px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .cmp-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-.cmp-in{flex:1 1 140px;min-width:0;border:1.5px dashed var(--line);border-radius:99px;padding:7px 12px;min-height:38px;font:inherit;font-size:14.5px;background:var(--bg);color:var(--ink)}
-.cmp-v{margin:0;font-size:16.5px;font-weight:800;color:var(--accent)}
+.cmp-in{flex:1 1 140px;min-width:0;border:1.5px dashed var(--line);border-radius:99px;padding:7px 12px;min-height:38px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+.cmp-v{margin:0;font-size:17px;font-weight:800;color:var(--accent)}
 .cmp-no{margin:0;color:var(--muted)}
 .cmp-tw{overflow-x:auto}
 .cmp-t{width:100%;border-collapse:collapse;font-size:15px}
 .cmp-t th,.cmp-t td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .cmp-t th:first-child{text-align:left;font-weight:600;color:var(--muted)}
 .cmp-t thead th{font-size:14px;font-weight:800;color:var(--ink)}
-.cmp-t .cmp-tot th,.cmp-t .cmp-tot td{font-size:16.5px;font-weight:800;color:var(--ink)}
+.cmp-t .cmp-tot th,.cmp-t .cmp-tot td{font-size:17px;font-weight:800;color:var(--ink)}
 .cmp-t td.cmp-lo{color:var(--accent);font-weight:800}
-.cmp-go{border:0;border-radius:12px;padding:12px 14px;min-height:48px;background:var(--ink);color:var(--bg);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.cmp-go{border:0;border-radius:12px;padding:12px 14px;min-height:48px;background:var(--ink);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 #cmp-box .cmp{margin:12px 0 0}
 /* v151 자세한 계산 */
 .sc{margin:14px 0;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 .sc>summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
 .sc>summary::-webkit-details-marker{display:none}
 .sc-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);font-size:20px}
-.sc-t{display:grid;gap:2px;min-width:0}.sc-t b{font-size:16.5px;font-weight:800}.sc-t small{font-size:13px;color:var(--muted)}
+.sc-t{display:grid;gap:2px;min-width:0}.sc-t b{font-size:17px;font-weight:800}.sc-t small{font-size:13px;color:var(--muted)}
 .sc .chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
 .sc[open] .chev{transform:rotate(225deg);margin:4px 4px 0 0}
 .sc-body{padding:0 16px 16px;display:grid;gap:12px}
@@ -960,19 +960,19 @@ html.one-card #mode-hint.hint-info,html.one-card #form>p.hint[data-i="styleHint"
 .sr-links .sr-switch button{gap:14px;padding:14px 14px 14px 14px;min-height:68px;transition:box-shadow .15s,background .15s}
 .sr-links .sr-switch button:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .sr-links .sr-switch button:active{background:var(--surface-2)}
-.lk-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:21px}
+.lk-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:20px}
 .lk-t{display:grid;gap:2px;min-width:0}
 .lk-t b{font-size:16px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
 .lk-t small{font-size:13px;font-weight:500;color:var(--muted);line-height:1.35}
 #qk{display:grid;gap:12px}
 #qk .qk-g{display:grid;gap:6px}
-#qk .qk-h{margin:0;font-size:13.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+#qk .qk-h{margin:0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
 #qk .qk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
 #qk .qk-row>.qk-b{min-width:0;align-content:center;min-height:52px}
 #qk .qk-row>.qk-b[hidden]{display:none}
-#qk .qk-n{display:block;font-size:11.5px;font-weight:700;color:var(--accent);line-height:1.2;margin-top:2px}
+#qk .qk-n{display:block;font-size:12px;font-weight:700;color:var(--accent);line-height:1.2;margin-top:2px}
 #sat-seg button,.sr-week .seg button,#mode button{display:grid;gap:1px;justify-items:center;line-height:1.25}
-#sat-seg .sat-d,.sr-week .sat-d,#mode .sat-d{font-size:11.5px;font-weight:600;color:var(--muted)}
+#sat-seg .sat-d,.sr-week .sat-d,#mode .sat-d{font-size:12px;font-weight:600;color:var(--muted)}
 #sat-seg button[aria-pressed="true"] .sat-d,#mode button[aria-pressed="true"] .sat-d,.sr-week .seg button[aria-pressed="true"] .sat-d{color:var(--accent)}
 #sat-seg .sat-d:empty,.sr-week .sat-d:empty{display:none}
 /* v159 아이콘 (Lucide, ISC License, lucide.dev) */
@@ -1100,11 +1100,11 @@ header.top .top-right{min-width:0}
   html:not([lang="ko"]) header.top .lang button{padding:5px 6px;font-size:13px}
   html:not([lang="ko"]) header.top .lang-pick select{font-size:13px;padding-left:8px!important;padding-right:18px!important;background-position:right 6px center!important}
   html:not([lang="ko"]) header.top .rv-open{width:34px!important;min-width:34px;height:34px!important}
-  html:not([lang="ko"])[data-ui="senior"] header.top .lang button{padding:6px 7px;font-size:13.5px}
+  html:not([lang="ko"])[data-ui="senior"] header.top .lang button{padding:6px 7px;font-size:14px}
   html:not([lang="ko"]) header.top .lang-pick select{width:54px}
   html:not([lang="ko"]) header.top .top-right{gap:3px}
 }
-.qt-au{font-size:14.5px;line-height:1.6;margin:8px 0}.qt-au a{display:inline-block;margin-right:10px;color:var(--accent);font-weight:600}
+.qt-au{font-size:15px;line-height:1.6;margin:8px 0}.qt-au a{display:inline-block;margin-right:10px;color:var(--accent);font-weight:600}
 /* v147 폴더블: 펼친 폴더블(갤럭시 폴드 840px 안팎·아이폰 듀오·트라이폴드)은 840px부터 두 칸(왼쪽 지역 소개, 오른쪽 경비표).
    두 칸이면 지역 소개는 옆에 바로 보이므로 '어떤 곳일까요?' 버튼은 숨김 */
 @media (min-width:840px){#junior[data-stage="result"] #dig-open{display:none}}
@@ -1136,7 +1136,7 @@ header.top .top-right{min-width:0}
 .ph-grp>details[open]>summary .ph-gt>small{display:none}
 .ph-grp .kit-phrases{padding:0 8px 10px;margin:0}
 .ph-grp .kit-phrases li{background:var(--surface)}
-.senior .ph-gt b{font-size:19px}.senior .ph-gt>small{font-size:15px}.senior .ph-grp>details>summary{min-height:64px}
+.senior .ph-gt b{font-size:20px}.senior .ph-gt>small{font-size:15px}.senior .ph-grp>details>summary{min-height:64px}
 @media (prefers-reduced-motion:reduce){.ph-grp .chev{transition:none}}
 /* v68 여행 앱식 다듬기: 바로가기 아이콘, 사진 카드, 찜, 토스트, 누를 때 반응 */
 .quick .wrap{padding-block:2px 6px}
@@ -1147,8 +1147,8 @@ header.top .top-right{min-width:0}
 .qk>.qk-b[hidden]{display:none}
 @media (max-width:420px){.qk{display:flex;flex-wrap:wrap;gap:6px 4px}.qk>.qk-b{flex:1 1 calc(25% - 4px);min-width:0}}
 .qk-b{display:grid;justify-items:center;gap:5px;border:1px solid var(--line);background:none;padding:10px 4px;border-radius:12px;cursor:pointer;font:inherit;color:var(--ink)}
-.qk-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--accent-soft);font-size:23px;line-height:1}
-.qk-t{font-size:12.5px;font-weight:700;letter-spacing:-.02em;text-align:center;line-height:1.25}
+.qk-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--accent-soft);font-size:22px;line-height:1}
+.qk-t{font-size:13px;font-weight:700;letter-spacing:-.02em;text-align:center;line-height:1.25}
 .qk-b:hover .qk-ic{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .recs li{position:relative}
 .rec{overflow:hidden;padding:0 0 14px}
@@ -1167,8 +1167,8 @@ header.top .top-right{min-width:0}
 #kit-sheet-body details.kit-phrase{margin:0;box-shadow:none;border:0;padding:0;background:none}
 #kit-sheet-body details.kit-phrase>summary{display:none}
 :root[data-ui="senior"] #kit-sheet .kit-phrases b{font-size:20px}:root[data-ui="senior"] #kit-sheet .kit-phrases small{font-size:15px}
-:root[data-ui="senior"] #kit-sheet .ph-gt b{font-size:19px}:root[data-ui="senior"] #kit-sheet .ph-gt>small{font-size:15px}
-:root[data-ui="senior"] #kit-sheet .kit-ko{font-size:26px}
+:root[data-ui="senior"] #kit-sheet .ph-gt b{font-size:20px}:root[data-ui="senior"] #kit-sheet .ph-gt>small{font-size:15px}
+:root[data-ui="senior"] #kit-sheet .kit-ko{font-size:24px}
 .sr-link .chev.go{transform:rotate(-45deg)}
 #kit-sheet .ph-grp>details{background:var(--surface)}#kit-sheet .ph-grp .kit-phrases li{background:var(--surface-2)}
 .ws-box{width:min(560px,100%);max-height:80vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px}
@@ -1236,8 +1236,8 @@ button:active,.rec:active,.cta:active,.qk-b:active,.c-chip:active{transform:scal
 /* v62 지역 대표 사진 + 긴 소개 */
 .ph-hero{margin:4px 0 2px;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;max-height:220px;width:100%;background:var(--surface-2)}
 .ph-hero img{display:block;width:100%;height:100%;object-fit:cover}
-.ph-hero figcaption small{display:block;font-size:11px;opacity:.85;font-weight:400}
-.ph-hero figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-size:11.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.ph-hero figcaption small{display:block;font-size:12px;opacity:.85;font-weight:400}
+.ph-hero figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 .story{margin:0;font-size:15px;line-height:1.7}
 .senior .story{font-size:18px;line-height:1.7}
 .senior .sr-story .muted{font-size:13px}
@@ -1246,10 +1246,10 @@ button:active,.rec:active,.cta:active,.qk-b:active,.c-chip:active{transform:scal
 .sr-fr+.sr-fr{border-top:1px solid var(--line)}
 .sr-fr>summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:72px;padding:12px 18px;cursor:pointer}
 .sr-fr>summary::-webkit-details-marker{display:none}
-.sr-fr-ic{font-size:26px;line-height:1;width:40px;height:40px;text-align:center;flex:none}
+.sr-fr-ic{font-size:24px;line-height:1;width:40px;height:40px;text-align:center;flex:none}
 .sr-fr-ic svg{width:100%;height:100%}
 .sr-fr-t{display:grid;gap:2px;min-width:0}
-.sr-fr-t b{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.sr-fr-t b{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
 .sr-fr-t small{font-size:15px;color:var(--muted);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sr-fr[open] .sr-fr-t small{white-space:normal}
 .sr-fr .chev{flex:none;width:11px;height:11px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
@@ -1268,7 +1268,7 @@ button:active,.rec:active,.cta:active,.qk-b:active,.c-chip:active{transform:scal
 .tiles>details.fold{background:var(--surface);border:2px solid var(--tile-line);border-radius:18px;box-shadow:none}
 .tiles>details.fold>summary{display:flow-root;min-height:0;padding:12px 12px 12px 14px}
 .tiles .fold>summary>span:first-child{display:grid;gap:4px}
-.tiles .fold>summary h4{font-size:15.5px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.tiles .fold>summary h4{font-size:16px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
 .tiles .fold>summary small{font-size:13px;color:var(--muted)}
 .tiles>details.fold>summary .chev{display:none}
 .tiles .t-ic{float:right;width:30px;height:30px;margin:0 0 2px 6px}
@@ -1282,7 +1282,7 @@ button:active,.rec:active,.cta:active,.qk-b:active,.c-chip:active{transform:scal
 .supply{margin:10px 0 2px;font-size:13px;line-height:1.5}.supply .few{color:var(--deal)}
 .senior .hub-list a{font-size:17px;padding:12px}.senior .supply{font-size:16px}
 .acc{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
-.acc-c{font-size:11.5px;line-height:1.4;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.acc-c{font-size:12px;line-height:1.4;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
 .acc.big .acc-c{font-size:15px;padding:4px 10px}
 .acc-more{flex-basis:100%}
 .acc-more>summary{font-size:12px;color:var(--muted);cursor:pointer;list-style:none}
@@ -1297,7 +1297,7 @@ button:active,.rec:active,.cta:active,.qk-b:active,.c-chip:active{transform:scal
 .cr-bars i,.cr-bars small{flex:none}
 .cr-bars i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--line)}
 .cr-bars li.on i{background:var(--accent)}
-.cr-bars small{font-size:10px;color:var(--muted);line-height:1.6}
+.cr-bars small{font-size:12px;color:var(--muted);line-height:1.6}
 .cr-bars li.on small{color:var(--accent);font-weight:700}
 .t-ic svg{width:100%;height:100%;fill:none;stroke:var(--ic-ink);stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
 .t-ic .l{fill:var(--t-lime)}.t-ic .y{fill:var(--t-sun)}.t-ic .p{fill:var(--t-pink)}.t-ic .s{fill:var(--t-sea)}.t-ic .k{fill:var(--ic-ink);stroke:none}
@@ -1364,7 +1364,7 @@ button:active,.rec:active,.cta:active,.qk-b:active,.c-chip:active{transform:scal
 
 /* v44 지도 주제 목록 */
 .theme-list{display:grid;gap:8px;margin-top:4px}
-.theme-tip{margin:0;font-size:12.5px;color:var(--muted)}
+.theme-tip{margin:0;font-size:13px;color:var(--muted)}
 .theme-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .theme-head b{font-size:16px;font-weight:800;letter-spacing:-.02em}
 .theme-x{border:0;background:none;padding:6px 2px;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -1377,10 +1377,10 @@ button:active,.rec:active,.cta:active,.qk-b:active,.c-chip:active{transform:scal
 .theme-list li button:has(.ti) .tn,.theme-list li button:has(.ti) .td{grid-column:2}
 .theme-list li button:has(.ti) .tv{grid-column:3}
 .theme-list .ti{grid-column:1;grid-row:1/3;width:52px;height:52px;border-radius:10px;object-fit:cover;align-self:center;background:var(--surface-2)}
-.theme-src{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.theme-src{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
 .theme-src a{color:inherit}
 .theme-list .tn small{font-size:12px;color:var(--muted);font-weight:500}
-.theme-list .td{grid-column:1;font-size:12.5px;color:var(--muted);line-height:1.4}
+.theme-list .td{grid-column:1;font-size:13px;color:var(--muted);line-height:1.4}
 .theme-list .tv{grid-column:2;grid-row:1/3;align-self:center;font-family:var(--font-num);font-weight:700;font-size:15px;color:var(--accent)}
 .theme-more{justify-self:start;border:0;border-radius:999px;padding:8px 14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
 
@@ -1402,7 +1402,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .half-wrap{padding:0 20px 10px;margin-top:-6px}
 .half-wrap .check{margin:0;background:none;padding:2px 2px 0}
 #map.sheet .map-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.half-how{display:inline-block;margin-top:6px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:var(--deal);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.half-how{display:inline-block;margin-top:6px;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--deal);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .recs .rec-promo{list-style:none;display:flex}
 .recs .rec-promo>.promo{margin:0;width:100%}
 .picks-fold>.cons{margin-top:10px}
@@ -1420,7 +1420,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .kit-phrases li.tap{cursor:pointer}
 .kit-phrases li.tap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #kit-dest-ko{cursor:pointer}
-.kit-tip{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.kit-tip{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .kit-phrase .kit-say{grid-row:auto;grid-column:auto;justify-self:start;min-height:40px;padding:4px 16px}
 .kit-tr{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .kit-tr label{font-size:14px;font-weight:700}
@@ -1589,7 +1589,7 @@ html.stg-result .bar{display:none}
 .place .price.wxv{fill:#0284C7}
 .wx-year{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .wx-year li,.info .wx-year li{display:grid;grid-template-columns:none;gap:1px;justify-items:center;align-items:center;padding:4px 0;border-radius:8px;background:var(--surface-2)}
-.wx-year li small{font-size:10.5px;color:var(--muted)}
+.wx-year li small{font-size:12px;color:var(--muted)}
 .wx-year li b{font-size:13px}
 .wx-year li.on{box-shadow:inset 0 0 0 2px var(--accent)}
 
@@ -1615,12 +1615,12 @@ html.stg-result .bar{display:none}
 .rl-tagon button{border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;min-height:36px;padding:4px 12px;cursor:pointer}
 .rl-list{padding-bottom:84px}
 .rl-card{gap:10px;padding:16px 16px 12px;box-shadow:0 1px 0 var(--line)}
-.rl-card .cm-paid{margin:0;padding:7px 10px;font-size:12.5px;font-weight:600;line-height:1.45;border-left:3px solid var(--muted)}
+.rl-card .cm-paid{margin:0;padding:7px 10px;font-size:13px;font-weight:600;line-height:1.45;border-left:3px solid var(--muted)}
 .rl-top{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center}
 .rl-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:17px}
 .rl-tt{min-width:0;display:grid;gap:2px}
 .rl-tt h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
-.rl-meta{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.rl-meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .rl-star{font-weight:800;font-size:15px;white-space:nowrap}
 .rl-star i{font-style:normal;color:var(--star)}
 .rl-mood{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--surface-2);white-space:nowrap}
@@ -1630,8 +1630,8 @@ html.stg-result .bar{display:none}
 .rl-tag{border:0;font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--accent-soft);color:var(--accent);cursor:pointer}
 .rl-money{display:grid;gap:8px;background:var(--surface-2);border-radius:14px;padding:12px 14px}
 .rl-money-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.rl-money-row small{font-size:12.5px;color:var(--muted)}
-.rl-money-row b{font-size:19px;font-variant-numeric:tabular-nums}
+.rl-money-row small{font-size:13px;color:var(--muted)}
+.rl-money-row b{font-size:20px;font-variant-numeric:tabular-nums}
 .rl-money-row .est{font-size:14px;font-weight:600;color:var(--muted)}
 .rl-bar{position:relative;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .rl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--accent)}
@@ -1660,12 +1660,12 @@ html.stg-result .bar{display:none}
 /* 쓰기 */
 .rw .rv-head{justify-content:space-between}
 .rw-hd{font-size:16px;font-weight:800}
-.rw-time{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 10px}
+.rw-time{font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 10px}
 .rw-form{display:grid;gap:14px}
 .rw-trip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--surface);border-radius:var(--r-lg);padding:14px 14px 14px 16px}
-.rw-trip-ic{font-size:26px}
+.rw-trip-ic{font-size:24px}
 .rw-trip-t{display:grid;gap:2px;min-width:0}
-.rw-trip-t small{font-size:12.5px;color:var(--muted);font-weight:600}
+.rw-trip-t small{font-size:13px;color:var(--muted);font-weight:600}
 .rw-trip-t b{font-size:16px;line-height:1.4;overflow-wrap:anywhere}
 .rw-link{border:0;border-radius:999px;background:var(--surface-2);color:var(--ink);font-size:14px;font-weight:700;min-height:40px;padding:0 14px;cursor:pointer}
 .rw-routebox{background:var(--surface);border-radius:var(--r-lg);padding:14px}
@@ -1709,7 +1709,7 @@ html.stg-result .bar{display:none}
 .rw-foot.stick{position:sticky;bottom:0;z-index:4;padding-top:14px;background:linear-gradient(to top,var(--bg) 78%,transparent)}
 .rw-foot .rv-msg:empty{display:none}
 .rw-more,.rw-q{scroll-margin-top:calc(var(--hdr,76px) + 12px)}
-.rw-paid{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.rw-paid{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
 .rw-foot .rv-main[aria-disabled="true"]{background:var(--surface-2);color:var(--muted)}
 .rw-foot .cm-agree{padding:10px 12px}
 .rw-done{display:grid;gap:12px;justify-items:center;text-align:center;padding:40px 0 20px}
@@ -1722,15 +1722,15 @@ html.stg-result .bar{display:none}
 /* ===== v133 3번 누르면 한국 여행 ===== */
 .qt-go{display:grid;gap:4px;width:100%;max-width:560px;text-align:left;border:0;border-radius:var(--r-lg);background:var(--accent);color:var(--on-accent);padding:18px 20px;margin:0 0 10px;cursor:pointer;box-shadow:0 8px 22px rgba(11,122,117,.25)}
 .qt-go[hidden]{display:none}
-.qt-go b{font-size:20px;font-weight:800;letter-spacing:-.02em}.qt-go small{font-size:13.5px;opacity:.9}
+.qt-go b{font-size:20px;font-weight:800;letter-spacing:-.02em}.qt-go small{font-size:14px;opacity:.9}
 html:not([lang="ko"]) #easy-go{opacity:.95}
 .qt-step{font-size:13px;font-weight:700;color:var(--muted);min-width:42px;text-align:right}
 .qt-body{display:grid;gap:14px;padding-bottom:24px}
-.qt-h{margin:8px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.25;text-wrap:balance}
+.qt-h{margin:8px 0 0;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.25;text-wrap:balance}
 .qt-sub{margin:-6px 0 0;color:var(--muted);font-size:14px}
 .qt-opts{display:grid;gap:10px}
 .qt-opt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;text-align:left;border:2px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:16px 18px;min-height:64px;cursor:pointer}
-.qt-opt b{font-size:18px;font-weight:800;grid-column:2}.qt-opt small{grid-column:2;font-size:13.5px;color:var(--muted)}
+.qt-opt b{font-size:18px;font-weight:800;grid-column:2}.qt-opt small{grid-column:2;font-size:14px;color:var(--muted)}
 .qt-opt .qt-ic{grid-row:1 / span 2;font-size:28px}
 .qt-opt[aria-pressed="true"]{border-color:var(--ink)}
 .qt-opt:active{transform:scale(.99)}
@@ -1740,7 +1740,7 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .qt-parts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
 .qt-parts li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .qt-sum .qt-note{opacity:.75}
-.qt-note{font-size:12.5px;color:var(--muted);line-height:1.45}
+.qt-note{font-size:13px;color:var(--muted);line-height:1.45}
 .qt-swap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qt-swap>span{font-size:14px;font-weight:700;color:var(--muted)}
 .qt-chip{border:1px solid var(--line);border-radius:999px;background:var(--surface);min-height:40px;padding:4px 14px;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer}
@@ -1750,16 +1750,16 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .qt-book ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:qb}
 .qt-book li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
 .qt-bi{width:36px;height:36px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-size:18px}
-.qt-book li b{display:block;font-size:15.5px}.qt-book li small{display:block;font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+.qt-book li b{display:block;font-size:16px}.qt-book li small{display:block;font-size:14px;color:var(--muted);line-height:1.5;margin-top:2px}
 .qt-lk{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;font-size:14px;font-weight:700;color:var(--accent)}
 .qt-day{background:var(--surface);border-radius:var(--r-lg);padding:16px;display:grid;gap:10px;min-width:0}
-.qt-dn{display:inline-block;font-size:12.5px;font-weight:800;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:2px 9px;margin-right:4px;vertical-align:2px}
+.qt-dn{display:inline-block;font-size:13px;font-weight:800;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:2px 9px;margin-right:4px;vertical-align:2px}
 .qt-day p{margin:0;font-size:15px;line-height:1.55}
 .qt-day .course{padding:0;background:none;box-shadow:none}
 .qt-move{background:var(--surface-2)}
 .qt-eve{background:var(--accent-soft);border-radius:12px;padding:10px 12px}
 .qt-tips{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.qt-tips li{font-size:13.5px;line-height:1.45;background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.qt-tips li{font-size:14px;line-height:1.45;background:var(--surface-2);border-radius:10px;padding:8px 10px}
 .qt-move .qt-tips li{background:var(--surface)}
 .qt-opt{position:relative}.qt-pick{position:absolute;top:10px;right:12px;width:24px;height:24px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;display:grid;place-items:center}
 .qt-next{width:100%}.qt-next:disabled{opacity:.45;cursor:not-allowed}.qt-src{font-size:12px;color:var(--muted);line-height:1.45}
@@ -1772,31 +1772,31 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .qt-warn{background:var(--deal-soft);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:14px!important;font-weight:700}
 .qt-start{display:grid;gap:6px;background:var(--surface);border-radius:var(--r-lg);padding:14px 16px}.qt-start label{font-size:14px;font-weight:800}
 .qt-start>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qt-start input{min-height:44px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg);color:var(--ink)}
-.qt-start small{font-size:12.5px;color:var(--muted)}
+.qt-start small{font-size:13px;color:var(--muted)}
 .qt-send{display:grid;gap:10px;background:var(--surface);border-radius:var(--r-lg);padding:16px}.qt-send h3{margin:0;font-size:18px;font-weight:800}
 .qt-send-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .qt-send-b{min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .qt-xl{display:grid;gap:3px;text-align:left;border:0;border-radius:14px;background:var(--accent-soft);color:var(--ink);padding:12px 14px;font:inherit;cursor:pointer}
-.qt-xl b{font-size:15.5px}.qt-xl small{font-size:12.5px;color:var(--muted);line-height:1.45}.qt-xl:disabled{opacity:.6}
+.qt-xl b{font-size:16px}.qt-xl small{font-size:13px;color:var(--muted);line-height:1.45}.qt-xl:disabled{opacity:.6}
 .qt-acts{display:grid;gap:8px}
-.hz-notice{display:flex;align-items:center;gap:8px;margin:0;padding:8px max(12px,env(safe-area-inset-left,0px));background:var(--accent-soft);color:var(--ink);font-size:13.5px;line-height:1.4}
+.hz-notice{display:flex;align-items:center;gap:8px;margin:0;padding:8px max(12px,env(safe-area-inset-left,0px));background:var(--accent-soft);color:var(--ink);font-size:14px;line-height:1.4}
 .hz-notice a{flex:1;min-width:0;color:var(--ink);text-decoration:none}.hz-notice u{color:var(--accent);font-weight:700;text-underline-offset:2px}
 .hz-notice-x{flex:none;border:0;background:none;color:var(--muted);font-size:15px;min-width:36px;min-height:36px;cursor:pointer;border-radius:8px}
-.adm-n{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--deal);color:var(--bg);font-size:11.5px;font-weight:800;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.adm-n{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--deal);color:var(--bg);font-size:12px;font-weight:800;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .ac-adm{border:0;color:inherit;cursor:pointer;font:inherit}.ac-adm b{color:var(--deal)}
 .cm-gift-adm{margin:0 0 8px;padding:7px 10px;border-radius:10px;background:var(--deal-soft);font-size:13px;font-weight:700}
-.rw-gift-l{align-items:flex-start}.rw-gift-l span{display:grid;gap:3px}.rw-gift-l small{font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.45}
+.rw-gift-l{align-items:flex-start}.rw-gift-l span{display:grid;gap:3px}.rw-gift-l small{font-size:13px;color:var(--muted);font-weight:400;line-height:1.45}
 .qt-brief{list-style:none;margin:0;padding:0;display:grid;gap:6px;border-left:3px solid var(--accent-soft);padding-left:12px}
 .qt-brief li{font-size:15px;line-height:1.45}
 .qt-brief b{display:inline-block;min-width:46px;color:var(--accent);font-weight:800}
-.qt-brief .meal{color:var(--muted)}.qt-brief small{font-size:12.5px}
+.qt-brief .meal{color:var(--muted)}.qt-brief small{font-size:13px}
 .qt-more summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--accent);min-height:40px;display:flex;align-items:center}
 .qt-more .c-desc,.qt-more .acc-c,.qt-more .acc,.qt-more .acc-more{display:none}
 .qt-again{border:0;background:none;color:var(--muted);font-weight:700;min-height:44px;cursor:pointer}
 /* v161: 아주 좁은 폰(340px 이하) 쉽게 화면 한국어 머리줄 넘침 방지 */
-@media (max-width:340px){:root[data-ui="senior"] header.top .lang button{padding:6px 6px;font-size:13.5px}:root[data-ui="senior"] header.top .rv-open{padding:4px 5px;font-size:12.5px}:root[data-ui="senior"] .lang-pick select{max-width:64px;font-size:13px}}
+@media (max-width:340px){:root[data-ui="senior"] header.top .lang button{padding:6px 6px;font-size:14px}:root[data-ui="senior"] header.top .rv-open{padding:4px 5px;font-size:13px}:root[data-ui="senior"] .lang-pick select{max-width:64px;font-size:13px}}
 /* v162 후기 */
-.rl-card .cm-paid{border-left:0;padding:0;background:none;font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.45}
+.rl-card .cm-paid{border-left:0;padding:0;background:none;font-size:13px;font-weight:500;color:var(--muted);line-height:1.45}
 .rl-card .cm-paid b{color:var(--deal);font-weight:800}
 .rl-top{grid-template-columns:minmax(0,1fr) auto}
 .rl-star{display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);border-radius:99px;padding:4px 10px;font-size:14px}
@@ -1806,7 +1806,7 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .rl-sum-dest{font-size:15px;font-weight:800;color:var(--accent);align-self:center}
 .rl-sum-star{font-size:28px}
 .rl-sum-n{color:var(--muted);opacity:1}
-.rl-sum-diff{font-size:14.5px;color:var(--ink)}.rl-sum-diff b{color:var(--accent)}.rl-sum-diff small{color:var(--muted)}
+.rl-sum-diff{font-size:15px;color:var(--ink)}.rl-sum-diff b{color:var(--accent)}.rl-sum-diff small{color:var(--muted)}
 .rl-sum-empty{color:var(--ink)}
 .rl-sum-cta{background:var(--accent);color:var(--on-accent)}.rl-sum-cta small{color:inherit;opacity:.85}
 .rw-kw [hidden]{display:none}
@@ -1837,7 +1837,7 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .rl-detb[aria-expanded="true"]::after{transform:rotate(-90deg)}
 .rl-det{display:grid;gap:10px;padding:14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
 .rl-det-trip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:0}
-.rl-det-trip div{display:grid;gap:1px;min-width:0}.rl-det-trip dt{font-size:12px;color:var(--muted)}.rl-det-trip dd{margin:0;font-size:14.5px;font-weight:700}
+.rl-det-trip div{display:grid;gap:1px;min-width:0}.rl-det-trip dt{font-size:12px;color:var(--muted)}.rl-det-trip dd{margin:0;font-size:15px;font-weight:700}
 .rl-det-t{width:100%;border-collapse:collapse;font-size:14px}
 .rl-det-t th,.rl-det-t td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
 .rl-det-t th:first-child{text-align:left;font-weight:600;color:var(--muted)}
@@ -1845,7 +1845,7 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .rl-det-t tr.sum th,.rl-det-t tr.sum td{border-bottom:0;font-weight:800;color:var(--ink)}
 .rl-det-t td:nth-child(2){font-weight:700}
 .rl-det-whole{margin:0;font-size:14px}.rl-det-whole b{font-size:16px}
-.rl-det-note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.rl-det-note{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
 @keyframes hzFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 .hz-flash{animation:hzFlash 1.1s ease-out 2;border-radius:18px}
 @media (prefers-reduced-motion:reduce){.hz-flash{animation:none}}
@@ -1889,11 +1889,11 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 #qk .qk-row>.qk-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-height:40px;padding:6px 14px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface)}
 #qk .qk-row>.qk-b:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
 #qk .qk-t{font-size:14px;font-weight:700}
-#qk .qk-n{display:inline;margin:0;font-size:12.5px;font-weight:700;color:var(--accent)}
+#qk .qk-n{display:inline;margin:0;font-size:13px;font-weight:700;color:var(--accent)}
 #qk .qk-h{margin-top:4px}
 .calc-tip{display:none}
 .proto{font-size:12px;line-height:1.6}
-#rec-src{font-size:11.5px;opacity:.85}#rec-src a{text-decoration:none;color:inherit}
+#rec-src{font-size:12px;opacity:.85}#rec-src a{text-decoration:none;color:inherit}
 footer{padding-block-end:8px}
 .sfoot{padding-block-end:calc(110px + env(safe-area-inset-bottom,0px))}
 .sr-act{border:0;background:var(--surface-2);color:var(--ink);font-weight:700}
@@ -1934,6 +1934,16 @@ body{letter-spacing:-.01em}
 .cf-park{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}.cf-p{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;font-size:12px;font-weight:800;background:var(--line);color:var(--ink)}.cf-ok .cf-p{background:var(--pass);color:var(--pass-ink)}.cf-q,.cf-near{color:var(--muted)}.cf-no .cf-p{text-decoration:line-through}
 .tl-opt{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-weight:500}
 .c-nm a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.ac-eve .c-meta a{color:var(--accent)}
+@media (max-width:340px){:root[data-ui="senior"] .lang-pick select{max-width:58px}:root[data-ui="senior"] header.top .top-right{gap:2px}}
+.more-opts{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:4px 0 12px}
+.more-opts>summary,.pass-more>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;min-height:52px}
+.more-opts>summary::-webkit-details-marker,.pass-more>summary::-webkit-details-marker{display:none}
+.mo-t,.pm-t{font-weight:700;font-size:15px;color:var(--ink)}.mo-s,.pm-s{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more-opts>summary .chev,.pass-more>summary .chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.more-opts[open]>summary .chev,.pass-more[open]>summary .chev{transform:rotate(-135deg)}
+.mo-body{display:grid;gap:14px;padding:0 16px 16px}.mo-body>.form{margin:0}
+.pass-more{border-top:1px dashed var(--line);margin:8px 0 0}.pm-body{display:grid;gap:14px;padding:0 4px 12px}
+.pass-more>summary{padding:14px 4px}
 .act-off{color:var(--muted);font-weight:700}
 .lm-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 6px}
 .lm-b{display:inline-flex;align-items:baseline;gap:6px;border:0;border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:14px;font-weight:700;background:var(--surface-2);color:var(--ink);cursor:pointer}
@@ -1947,21 +1957,21 @@ body{letter-spacing:-.01em}
 .dr-in input{width:100%;min-height:44px;border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:15px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--dot)}
 .dr-in input:disabled{opacity:.55}.dr-sep{padding-bottom:12px;color:var(--muted)}
 .dr-x{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;min-height:44px;padding:0 4px}
-.dr-note{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.5}
-.dr-fest{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13.5px;line-height:1.5}
+.dr-note{display:block;margin-top:6px;font-size:13px;color:var(--muted);line-height:1.5}
+.dr-fest{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:14px;line-height:1.5}
 .dr-fest ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}.dr-fest li{display:block}
 .df-last{display:block;color:var(--muted)}
-.df-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface);color:var(--muted)}
+.df-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface);color:var(--muted)}
 .df-tag.in{background:var(--accent);color:var(--on-accent)}
 .cur-sw{display:inline-flex;gap:6px;flex-wrap:wrap}.cur-row{display:block;margin-top:8px}.sr-notes .cur-sw{margin:4px 0 8px}
 .c-spa{margin:6px 0 2px;border-radius:12px;background:var(--surface-2);padding:0 12px}
-.c-spa summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px;font-size:13.5px;font-weight:700;color:var(--accent)}
+.c-spa summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:700;color:var(--accent)}
 .c-spa summary::-webkit-details-marker{display:none}
-.c-spa ul{margin:0 0 10px;padding-left:18px;display:grid;gap:4px;font-size:13.5px;line-height:1.5}
+.c-spa ul{margin:0 0 10px;padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:1.5}
 .c-spa ul,.info .c-spa ul{list-style:disc}.c-spa li,.info .c-spa li{display:list-item;font-size:inherit;grid-template-columns:none}
 :root[data-ui="senior"] .c-spa summary{font-size:16px;min-height:48px}:root[data-ui="senior"] .c-spa ul{font-size:16px}
 .cmp,.save{grid-template-columns:minmax(0,1fr)}
-.cmp-t{font-size:14px}.cmp-t th,.cmp-t td{padding:9px 4px}.cmp-t .cmp-tot th,.cmp-t .cmp-tot td{font-size:15.5px}
+.cmp-t{font-size:14px}.cmp-t th,.cmp-t td{padding:9px 4px}.cmp-t .cmp-tot th,.cmp-t .cmp-tot td{font-size:16px}
 .cmp-in{box-shadow:none}
 .rate{display:inline-flex;align-items:center;gap:3px;font-size:13px;line-height:1;white-space:nowrap;color:var(--ink)}
 .rate .ico{width:14px;height:14px;color:var(--star)}
@@ -2130,7 +2140,7 @@ body{letter-spacing:-.01em}
       <div class="field np-old" hidden><span class="label" data-i="lDays"></span><div class="chips" id="nights" role="group"></div></div>
       <div class="field np-old" hidden><span class="label" data-i="lPeople"></span><div class="chips" id="people" role="group"></div></div>
       <div class="field"><span class="label" data-i="lStyle"></span><div class="seg" id="style" role="group"></div></div>
-      <div class="field" id="date-field"><span class="label" data-i="lDate"></span>
+      <div class="field" id="date-field"><span class="label vh" data-i="lDate"></span>
         <div class="dr"><label class="dr-in"><small data-i="lGo"></small><input type="date" id="d-go"></label><span class="dr-sep" aria-hidden="true">~</span><label class="dr-in"><small data-i="lBack"></small><input type="date" id="d-back"></label><button type="button" class="dr-x" id="d-clear" hidden data-i="dClear"></button></div>
         <small class="dr-note" id="d-note"></small><div class="dr-fest" id="d-fest" hidden></div></div>
       <div class="field" id="sat-field" hidden><span class="label" data-i="lSat"></span><div class="seg seg-wrap" id="sat-seg" role="group"></div></div>
@@ -2214,6 +2224,7 @@ body{letter-spacing:-.01em}
           <p class="hint" id="fx-note" hidden></p>
         </div>
         <div class="shop" id="shop"></div>
+        <details class="pass-more" id="pass-more"><summary><span class="pm-t" data-i="pmTitle"></span><small class="pm-s" id="pm-sum"></small><span class="chev" aria-hidden="true"></span></summary><div class="pm-body" id="pm-body"></div></details>
         <p class="ticket-foot" data-i="ticketFoot"></p>
       </article>
       <div class="info dest-card" id="dest-info" aria-live="polite"></div>
@@ -3975,7 +3986,7 @@ let CUR = (() => { try { const q = new URLSearchParams(location.search).get("cur
 const ENR = () => CUR === "eur" ? FX.eur : FX.usd, ENS = () => CUR === "eur" ? "€" : "$";
 /* v133 번체: 대만 달러는 여러 시세(11/14 40.60, 11/21 40.81, 서울외국환중개 재정 40.97)를 교차 확인한 어림값. 문구도 "약"으로 표시 */
 const FX_TWD = 40.55;   // v170 자동 갱신(서울외국환중개 재정된 매매기준율)
-const ZHTW = {"c":"简簡体體尔爾罗羅庆慶济濟里裡横橫岩巖晋晉余餘礼禮宝寶咸鹹独獨议議养養泽澤东東阳陽杨楊乌烏兴興军軍义義龙龍华華骊驪宁寧论論鸡雞丽麗顺順灵靈岛島项項龟龜荣榮闻聞统統营營陕陝归歸机機张張达達涟漣铁鐵报報镇鎮阴陰锦錦长長实實务務郁鬱旧舊农農历歷结結岳嶽会會寿壽国國壮壯粤粵区區学學弥彌内內台臺灯燈参參楼樓广廣场場圣聖宫宮战戰时時岭嶺债債偿償还還运運动動纪紀园園装裝专專卖賣树樹传傳览覽桥橋萝蘿声聲儿兒验驗馆館题題汉漢队隊锅鍋远遠遗遺剧劇产產业業积積游遊骧驤凤鳳态態苏蘇莱萊芦蘆苇葦湿溼镜鏡墙牆韩韓从從发發迹跡层層弹彈观觀车車线線缆纜鳗鰻条條乡鄉画畫笼籠咨諮询詢书書炖燉烧燒驾駕鱼魚双雙说說门門来來轩軒离離纸紙酱醬艺藝术術仓倉库庫绿綠寝寢镐鎬隐隱无無与與两兩鲜鮮号號个個后後设設计計钟鍾争爭轻輕为為厅廳购購妆妝闪閃图圖着著边邊庙廟云雲蓝藍约約际際头頭浅淺滩灘温溫货貨乐樂暂暫脚腳刚剛虚虛团團带帶点點没沒较較状狀节節渊淵挟挾饭飯显顯银銀触觸万萬占佔乱亂禄祿担擔峯峰叙敘恋戀残殘将將欧歐称稱写寫尽盡黄黃当當祷禱湾灣干幹废廢奥奧献獻随隨属屬临臨于於众眾贵貴阶階筑築宽寬阔闊拥擁总總优優质質处處连連现現选選经經过過脉脈围圍环環绕繞缓緩构構开開该該权權渐漸屿嶼陆陸间間热熱采採组組亚亞创創综綜别別继繼闭閉认認叶葉适適这這鹤鶴风風绝絕鲸鯨渔漁邻鄰顷頃铺鋪顾顧织織种種汤湯单單词詞础礎维維护護关關资資访訪阅閱矿礦进進举舉划劃顶頂赐賜习習娱娛趋趨势勢闲閒征徵启啟领領们們对對梦夢赏賞爱愛级級规規险險满滿悦悅欢歡胜勝衔銜丰豐尝嘗亲親费費尸屍并並蚕蠶销銷输輸获獲类類试試钓釣复復终終样樣谈談郦酈晓曉师師确確证證据據钢鋼贞貞峡峽伟偉极極誉譽侧側滨濱烛燭耸聳异異汇匯亿億葱蔥陈陳觉覺愿願坟墳联聯庄莊弃棄厂廠气氣么麼挤擠员員电電阁閣备備圆圓导導绍紹雾霧灿燦烂爛马馬贤賢测測鸟鳥鲤鯉够夠污汙净淨捞撈忆憶盗盜扩擴厢廂驶駛讲講许許驰馳则則喷噴却卻飞飛数數轰轟鸣鳴穑穡卫衛彦彥党黨朴樸薮藪禅禪镛鏞乔喬栋棟盖蓋静靜鳖鱉兰蘭垒壘轨軌劳勞赛賽潇瀟洒灑笔筆药藥鹏鵬预預订訂续續辆輛潜潛涂塗轮輪户戶冲衝骑騎伞傘严嚴啓啟惊驚蛰蟄虫蟲昼晝麦麥红紅腌醃纷紛摄攝见見岁歲猪豬颈頸麺麵肠腸枪槍荞蕎凉涼饺餃调調鳀鯷缨纓冻凍鳐鰩浓濃脏髒鳅鰍铜銅鱿魷盘盤鲅鮁饼餅块塊鸭鴨虾蝦诺諾盐鹽缩縮蚬蜆枣棗鲍鮑贝貝壳殼丝絲鳕鱈鲶鯰蛎蠣鲽鰈坛壇鳟鱒蓟薊茎莖鲫鯽烟煙熏燻贻貽烫燙萨薩届屆评評价價钱錢话話几幾准準审審删刪吗嗎载載换換筛篩谁誰录錄账賬奖獎励勵况況骂罵袭襲诉訴请請邮郵语語译譯给給标標择擇减減额額饮飲买買贴貼签籤页頁败敗谢謝脸臉让讓码碼册冊错錯滞滯携攜税稅币幣问問帮幫摊攤办辦击擊轿轎托託驱驅应應细細栈棧舱艙网網链鏈佣傭仅僅变變键鍵钮鈕荐薦读讀赶趕软軟详詳龄齡编編夸誇绘繪检檢拨撥紧緊坚堅医醫厨廚识識断斷转轉难難听聽宠寵记記碍礙婴嬰辅輔讯訊柜櫃储儲钥鑰纹紋档檔须須补補诞誕宪憲","p":{"九里":"九里","咸阳":"咸陽","农历":"農曆","薪智鳴沙十里":"薪智鳴沙十里","大田博览会桥梁":"大田博覽會橋樑","炸菠萝包和宝文山回声油酥面包":"炸菠蘿包和寶文山回聲油酥麵包","中央塔史迹公园":"中央塔史蹟公園","观光出租车":"觀光計程車","金堤阿里郎文学村路路线":"金堤阿里郎文學村路路線","高敞支石墓遗迹":"高敞支石墓遺蹟","崔济愚遗迹地区":"崔濟愚遺蹟地區","官北里遗址":"官北里遺址","大邱近代衚衕":"大邱近代巷弄","分钟到通仁市场":"分鐘到通仁市場","小时汗蒸幕放松":"小時汗蒸幕放鬆","陪父母轻松游":"陪父母輕鬆遊","远距离坐出租车":"遠距離坐計程車","打车去海东龙宫寺":"搭計程車去海東龍宮寺","分钟":"分鐘","再坐公交或打车上甘川":"再坐公車或搭計程車上甘川","打车或坐公交到松岛海水浴场":"搭計程車或坐公車到松島海水浴場","再打车":"再搭計程車","路公交或打车到佛国寺":"路公車或搭計程車到佛國寺","打车或步行到国立庆州博物馆":"搭計程車或步行到國立慶州博物館","打车":"搭計程車","分钟到韩屋村":"分鐘到韓屋村","石灰岩洞窟":"石灰岩洞窟","仙岩村":"仙岩村","設置":"設定","粗面安山岩":"粗面安山岩","溶岩":"溶岩","公里":"公里","金光石街是在已故的音乐才子金光石先生曾经居住过的大凤洞防川市场附近的胡同中以":"金光石街是在已故的音樂才子金光石先生曾經居住過的大鳳洞防川市場附近的巷弄中以","大邱近代街是漫步在大邱胡同的各个角落":"大邱近代街是漫步在大邱巷弄的各個角落","公里左右的岛屿":"公里左右的島嶼","为向国民提供一个了解和认知尖端科学技术的窗口所建立的国内唯一一处科技主题公园":"為向國民提供一個瞭解和認知尖端科學技術的窗口所建立的國內唯一一處科技主題公園","太和江国家园林十里竹林":"太和江國家園林十里竹林","米长的小胡同里":"米長的小巷弄裡","富川漫画信息中心保存和展放漫画相关资料的场所":"富川漫畫資訊中心保存和展放漫畫相關資料的場所","一山湖水公园是配合一山新都市住宅开发计划所打造的邻里公园":"一山湖水公園是配合一山新都市住宅開發計劃所打造的鄰里公園","岭线筑造的包谷式土筑山城":"嶺線築造的包穀式土築山城","首尔大公园在天赐的大自然中设置了家庭学习":"首爾大公園在天賜的大自然中設定了家庭學習","可以了解近现代美术趋势的":"可以瞭解近現代美術趨勢的","而且是人们了解隐藏在日常生中的科学原理的科学文化殿堂":"而且是人們瞭解隱藏在日常生中的科學原理的科學文化殿堂","制作人":"製作人","广泛尝到农业与畜牧业重要性的学习设施":"廣泛嚐到農業與畜牧業重要性的學習設施","美里川圣地":"美里川聖地","在美里川圣地":"在美里川聖地","运输海里捕获的鱼类而搭建的所有建筑设施":"運輸海里捕獲的魚類而搭建的所有建築設施","分钟车程":"分鐘車程","公里处":"公里處","南韩江上游山脚下的神勒寺是一座历史悠久的传统寺院":"南韓江上游山腳下的神勒寺是一座歷史悠久的傳統寺院","在陀头山与青玉山之间形成的武陵溪谷是指从虎岩沼至上游":"在陀頭山與青玉山之間形成的武陵溪谷是指從虎巖沼至上游","湫岩烛台岩石":"湫巖燭臺岩石","湫岩烛台岩石作为江原道东海市的名胜之一":"湫巖燭臺岩石作為江原道東海市的名勝之一","高高地耸立着仿佛要刺破天空":"高高地聳立著彷彿要刺破天空","宽阔的大型岩石汇集的地方被称为灵琴亭":"寬闊的大型岩石彙集的地方被稱為靈琴亭","千万年前形成的石灰岩洞窟":"千萬年前形成的石灰岩洞窟","时期的代表性遗迹":"時期的代表性遺蹟","多年历史":"多年曆史","这是韩国历史最悠久的温泉":"這是韓國曆史最悠久的溫泉","汇集了洋溢着异国风情的欧式建筑物":"彙集了洋溢著異國風情的歐式建築物","是可以进行各种体验及观览活动的复合型文化空间":"是可以進行各種體驗及觀覽活動的複合型文化空間","公里长的河流沿岸分布着泥滩和芦苇田":"公里長的河流沿岸分佈著泥灘和蘆葦田","大陵苑是庆州代表性文化遗迹之一":"大陵苑是慶州代表性文化遺蹟之一","座大大小小的古坟的史迹公园":"座大大小小的古墳的史蹟公園","宁越的仙岩村和清冷浦一样都是三面环水的村庄":"寧越的仙岩村和清冷浦一樣都是三面環水的村莊","敬天岛位于洛东江上游":"敬天島位於洛東江上游","由文信艺术胡同":"由文信藝術巷弄","马山艺术痕迹胡同与":"馬山藝術痕跡巷弄與","仓洞胡同等三大主题构成":"倉洞巷弄等三大主題構成","为了抵御海盗的入侵":"為了抵禦海盜的入侵","了解伽倻文化的好去处":"瞭解伽倻文化的好去處","是一座汇集了古代伽倻文化遗产的博物馆":"是一座彙集了古代伽倻文化遺產的博物館","万前年熔岩喷发后冷却而形成的岩石":"萬前年熔岩噴發後冷卻而形成的岩石","由火山爆发后冷却的岩石组成":"由火山爆發後冷卻的岩石組成","国立长城治愈林":"國立長城治癒林","岳阳生态公园":"岳陽生態公園","咸阳知安岭":"咸陽知安嶺","万物复苏":"萬物復甦","谷雨":"穀雨","雨生百谷":"雨生百穀","大山面东部村的朴树":"大山面東部村的朴樹","注文津":"註文津","注文津领津海边防波堤":"註文津領津海邊防波堤","周一闭馆":"週一閉館","肉末炸酱面":"肉末炸醬麵","拉面":"拉麵","方便面":"方便麵","乌冬面":"烏冬麵","冷面":"冷麵","干白菜醒酒汤":"乾白菜醒酒湯","荞麦凉面":"蕎麥涼麵","鳀鱼汤面":"鯷魚湯麵","面条":"麵條","拌面":"拌麵","油豆腐乌冬面":"油豆腐烏冬麵","炸酱面":"炸醬麵","萝卜缨辛奇冷面":"蘿蔔纓辛奇冷麵","拌冷面":"拌冷麵","韩式海鲜辣汤面":"韓式海鮮辣湯麵","拉面辣炒年糕":"拉麵辣炒年糕","辣拌斑鳐冷面":"辣拌斑鰩冷麵","辛奇汤面":"辛奇湯麵","萝卜缨辛奇拌饭":"蘿蔔纓辛奇拌飯","内脏汤":"內臟湯","猪肉汤面":"豬肉湯麵","土豆面片汤":"土豆麵片湯","大盘荞麦凉面":"大盤蕎麥涼麵","半干":"半乾","炖半干明太鱼":"燉半乾明太魚","干炸酱面":"幹炸醬麵","红豆面包":"紅豆麵包","盐面包":"鹽麵包","萝卜缨辛奇面":"蘿蔔纓辛奇面","年糕方便面":"年糕方便麵","生姜茶":"生薑茶","姜茶":"薑茶","饭团":"飯糰","咸兴冷面":"咸興冷麵","鱼汤面":"魚湯麵","平壤冷面":"平壤冷麵","烤干明太鱼":"烤乾明太魚","金枪鱼饭团":"金槍魚飯糰","坛子面片汤":"罈子面片湯","萝卜缨辛奇":"蘿蔔纓辛奇","葛粉冷面":"葛粉冷麵","牛肉萝卜汤":"牛肉蘿蔔湯","烤半干明太鱼":"烤半乾明太魚","松糕":"鬆糕","大盘荞麦面":"大盤蕎麥麵","牛肉面条火锅":"牛肉麵條火鍋","半干明太鱼冷面":"半乾明太魚冷麵","干白菜排骨汤":"乾白菜排骨湯","登录的会员":"登入的會員","直到作者删除评价或注销账号":"直到作者刪除評價或刪除帳號","个人信息":"個人資訊","评价上会标注":"評價上會標註","我们会把你的登录邮箱提供给":"我們會把你的登入郵箱提供給","评价公开时最上方会标注":"評價公開時最上方會標註","登录后会立即发布":"登入後會立即發布","登录失败":"登入失敗","账号":"帳號","注销后账号和评价一起删除":"註銷後帳號和評價一起刪除","第一次使用会注册":"第一次使用會註冊","已注册则直接登录":"已註冊則直接登入","我的账号":"我的帳號","已登录":"已登入","退出登录":"登出","注销账号":"刪除帳號","再点一次即注销":"再點一次即註銷","注销失败":"註銷失敗","已注销":"已註銷","账号和评价已删除":"帳號和評價已刪除","注册成功":"註冊成功","注册":"註冊","旅行信息已填好":"旅行資訊已填好","账号登录":"帳號登入","注文":"註文","换算成人民币":"換算成新台幣","大字体轻松计算":"大字體輕鬆計算","我们会自动按周末和节假日计算住宿费":"我們會自動按週末和節假日計算住宿費","周五晚":"週五晚","周六晚":"週六晚","按周末价计算":"按週末價計算","前后一周":"前後一週","点击直接查看":"點選直接查看","点击查看照片":"點選查看照片","周五晚上":"週五晚上","周六晚上":"週六晚上","周五和周六":"週五和週六","周五房价":"週五房價","周六房价":"週六房價","周日至周四":"週日至週四","周五晚约":"週五晚約","周六晚约":"週六晚約","月第一周比较预订应用价格":"月第一週比較預訂應用價格","这里周六和工作日价格几乎一样":"這裡週六和工作日價格幾乎一樣","月第一周":"月第一週","人份加冷面":"人份加冷麵","出租车":"計程車","每公里":"每公里","航空公司公布的平日折扣票价":"航空公司公佈的平日折扣票價","周末和旺季更贵":"週末和旺季更貴","不从这些链接收取佣金":"不從這些連結收取佣金","郁陵客船信息":"鬱陵客船資訊","韩国观光公社的咖啡馆信息":"韓國觀光公社的咖啡館資訊","实用信息":"實用資訊","收获期可能相差一两周":"收穫期可能相差一兩週","韩文信息":"韓文資訊","未注明":"未註明","面包":"麵包","点击查看":"點選查看","计算依据与链接说明":"計算依據與連結說明","出租车约":"計程車約","公里内没有平价住宿":"公里內沒有平價住宿","此处部分链接为联盟链接":"此處部分連結為聯盟連結","我们可能获得佣金":"我們可能獲得佣金","链接打开":"連結打開","请搜索显示的商品名":"請搜尋顯示的商品名","地图和打车用":"地圖和搭計程車用","公交地铁用":"公車地鐵用","巴士为主偶尔打车":"巴士為主偶爾搭計程車","打车出行更轻松":"搭計程車出行更輕鬆","复制给家人的消息":"複製給家人的消息","已复制":"已複製","请粘贴到聊天软件":"請粘貼到聊天軟體","请长按下面的文字复制":"請長按下面的文字複製","只根据此页面的信息回答":"只根據此頁面的資訊回答","预订前请确认官方信息":"預訂前請確認官方資訊","中的信息回答":"中的資訊回答","信息中没有的":"資訊中沒有的","我没有这方面的信息":"我沒有這方面的資訊","金额照抄信息中的数字":"金額照抄資訊中的數字","更需要实用信息":"更需要實用資訊","获得奖励的内容会加上标注":"獲得獎勵的內容會加上標註","目前预订链接都是直接通往官方网站的普通链接":"目前預訂連結都是直接通往官方網站的普通連結","若加入收取佣金的联盟链接":"若加入收取佣金的聯盟連結","会逐一标注":"會逐一標註","节庆日期至少经过两篇报道或旅游信息核实":"節慶日期至少經過兩篇報道或旅遊資訊核實","根据主要海岸线点绘制的简略地图":"根據主要海岸線點繪製的簡略地圖","付款和找信息上":"付款和找資訊上","坐出租车时":"坐計程車時","或点击播放":"或點選播放","韩国很多应用用短信验证":"韓國很多應用用簡訊驗證","有当地号码能避免大部分注册问题":"有當地號碼能避免大部分註冊問題","谷歌地图的步行和公交导航功能有限":"谷歌地圖的步行和公車導航功能有限","安装打车软件":"安裝搭計程車軟體","标志":"標誌","给出租车司机看":"給計程車司機看","点击打开":"點選打開","刀削面":"刀削麵","中的餐厅和面包店":"中的餐廳和麵包店","景点顺序已按韩国观光公社的位置信息把相近的地方排在一起":"景點順序已按韓國觀光公社的位置資訊把相近的地方排在一起","点击圆点可放大":"點選圓點可放大","点击主题":"點選主題","点击在地图上查看":"點選在地圖上查看","登录已失效":"登入已失效","请重新登录后再问":"請重新登入後再問","周五":"週五","周六晚高于平均":"週六晚高於平均","周日到周四一般更低":"週日到週四一般更低","地图搜索结果不是按价格排序":"地圖搜尋結果不是按價格排序","地图的店铺信息里":"地圖的店鋪資訊裡","的地图和公交":"的地圖和公車","公交和出租车不用预约":"公車和計程車不用預約","就能坐公交和地铁":"就能坐公車和地鐵","出租车也可以用":"計程車也可以用","公里内":"公里內","周末和节庆期间请提前预订":"週末和節慶期間請提前預訂","无障碍信息":"無障礙資訊","无障碍信息来自韩国观光公社数据":"無障礙資訊來自韓國觀光公社數據","周末人流是平日":"週末人流是平日","周一至周四":"週一至週四","公里内没有观测站":"公里內沒有觀測站","干净舒适":"乾淨舒適","打车和预订应用都需要流量":"搭計程車和預訂應用都需要流量","先冲洗再下池":"先沖洗再下池","周一":"週一","周二":"週二","周三":"週三","周四":"週四","周六":"週六","周日":"週日","不收姓名和联系方式":"不收姓名和聯繫方式","上传前会删除位置信息":"上傳前會刪除位置資訊","上传前会删除照片里的位置信息":"上傳前會刪除照片裡的位置資訊","无需注册":"無需註冊","不用注册":"不用註冊","新罗遗迹":"新羅遺蹟","在便利店买":"在便利商店買","交通卡坐地铁和公交":"交通卡坐地鐵和公車","这些是普通链接":"這些是普通連結","不收佣金":"不收佣金","在机场或便利店准备现金和":"在機場或便利商店準備現金和","地铁和公交":"地鐵和公車","出租车费":"計程車費","已复制链接":"已複製連結","或打车进釜山市区":"或搭計程車進釜山市區","分钟到济州市区":"分鐘到濟州市區","靠打车":"靠搭計程車","周末早点订":"週末早點訂","坐轻轨或打车去金海机场":"坐輕軌或搭計程車去金海機場","打车去济州机场":"搭計程車去濟州機場","复制文字":"複製文字","已复制行程":"已複製行程","备注":"備註"},"m":38};   // gen_zhtw.cjs 가 간체→번체(대만) 사전으로 채움. 손으로 고치지 말 것
+const ZHTW = {"c":"简簡体體尔爾罗羅庆慶济濟里裡横橫岩巖晋晉余餘礼禮宝寶咸鹹独獨议議养養泽澤东東阳陽杨楊乌烏兴興军軍义義龙龍华華骊驪宁寧论論鸡雞丽麗顺順灵靈岛島项項龟龜荣榮闻聞统統营營陕陝归歸机機张張达達涟漣铁鐵报報镇鎮阴陰锦錦长長实實务務郁鬱旧舊农農历歷结結岳嶽会會寿壽国國壮壯粤粵区區学學弥彌内內台臺灯燈参參楼樓广廣场場圣聖宫宮战戰时時岭嶺债債偿償还還运運动動纪紀园園装裝专專卖賣树樹传傳览覽桥橋萝蘿声聲儿兒验驗馆館题題汉漢队隊锅鍋远遠遗遺剧劇产產业業积積游遊骧驤凤鳳态態苏蘇莱萊芦蘆苇葦湿溼镜鏡墙牆韩韓从從发發迹跡层層弹彈观觀车車线線缆纜鳗鰻条條乡鄉画畫笼籠咨諮询詢书書炖燉烧燒驾駕鱼魚双雙说說门門来來轩軒离離纸紙酱醬艺藝术術仓倉库庫绿綠寝寢镐鎬隐隱无無与與两兩鲜鮮号號个個后後设設计計钟鍾争爭轻輕为為厅廳购購妆妝闪閃图圖着著边邊庙廟云雲蓝藍约約际際头頭浅淺滩灘温溫货貨乐樂暂暫脚腳刚剛虚虛团團带帶点點没沒较較状狀节節渊淵挟挾饭飯显顯银銀触觸万萬占佔乱亂禄祿担擔峯峰叙敘恋戀残殘将將欧歐称稱写寫尽盡黄黃当當祷禱湾灣干幹废廢奥奧献獻随隨属屬临臨于於众眾贵貴阶階筑築宽寬阔闊拥擁总總优優质質处處连連现現选選经經过過脉脈围圍环環绕繞缓緩构構开開该該权權渐漸屿嶼陆陸间間热熱采採组組亚亞创創综綜别別继繼闭閉认認叶葉适適这這鹤鶴风風绝絕鲸鯨渔漁邻鄰顷頃铺鋪顾顧织織种種汤湯单單词詞础礎维維护護关關资資访訪阅閱矿礦进進举舉划劃顶頂赐賜习習娱娛趋趨势勢闲閒征徵启啟领領们們对對梦夢赏賞爱愛级級规規险險满滿悦悅欢歡胜勝衔銜丰豐尝嘗亲親费費尸屍并並蚕蠶销銷输輸获獲类類试試钓釣复復终終样樣谈談郦酈晓曉师師确確证證据據钢鋼贞貞峡峽伟偉极極誉譽侧側滨濱烛燭耸聳异異汇匯亿億葱蔥陈陳觉覺愿願坟墳联聯庄莊弃棄厂廠气氣么麼挤擠员員电電阁閣备備圆圓导導绍紹雾霧灿燦烂爛马馬贤賢测測鸟鳥鲤鯉够夠污汙净淨捞撈忆憶盗盜扩擴厢廂驶駛讲講许許驰馳则則喷噴却卻飞飛数數轰轟鸣鳴穑穡卫衛彦彥党黨朴樸薮藪禅禪镛鏞乔喬栋棟盖蓋静靜鳖鱉兰蘭垒壘轨軌劳勞赛賽潇瀟洒灑笔筆药藥鹏鵬预預订訂续續辆輛潜潛涂塗轮輪户戶冲衝骑騎伞傘严嚴啓啟惊驚蛰蟄虫蟲昼晝麦麥红紅腌醃纷紛摄攝见見岁歲猪豬颈頸麺麵肠腸枪槍荞蕎凉涼饺餃调調鳀鯷缨纓冻凍鳐鰩浓濃脏髒鳅鰍铜銅鱿魷盘盤鲅鮁饼餅块塊鸭鴨虾蝦诺諾盐鹽缩縮蚬蜆枣棗鲍鮑贝貝壳殼丝絲鳕鱈鲶鯰蛎蠣鲽鰈坛壇鳟鱒蓟薊茎莖鲫鯽烟煙熏燻贻貽烫燙萨薩届屆评評价價钱錢话話几幾准準审審删刪吗嗎载載换換筛篩谁誰录錄账賬奖獎励勵况況骂罵袭襲诉訴请請邮郵语語译譯给給标標择擇减減额額饮飲买買贴貼签籤页頁败敗谢謝脸臉让讓码碼册冊错錯滞滯携攜税稅币幣问問帮幫摊攤办辦击擊轿轎托託驱驅应應细細栈棧舱艙网網链鏈佣傭仅僅变變馈饋键鍵钮鈕荐薦读讀赶趕软軟详詳龄齡编編夸誇绘繪检檢拨撥紧緊坚堅医醫厨廚识識断斷转轉难難听聽宠寵记記碍礙婴嬰辅輔讯訊柜櫃储儲钥鑰纹紋档檔须須补補诞誕宪憲","p":{"九里":"九里","咸阳":"咸陽","农历":"農曆","薪智鳴沙十里":"薪智鳴沙十里","大田博览会桥梁":"大田博覽會橋樑","炸菠萝包和宝文山回声油酥面包":"炸菠蘿包和寶文山回聲油酥麵包","中央塔史迹公园":"中央塔史蹟公園","观光出租车":"觀光計程車","金堤阿里郎文学村路路线":"金堤阿里郎文學村路路線","高敞支石墓遗迹":"高敞支石墓遺蹟","崔济愚遗迹地区":"崔濟愚遺蹟地區","官北里遗址":"官北里遺址","大邱近代衚衕":"大邱近代巷弄","分钟到通仁市场":"分鐘到通仁市場","小时汗蒸幕放松":"小時汗蒸幕放鬆","陪父母轻松游":"陪父母輕鬆遊","远距离坐出租车":"遠距離坐計程車","打车去海东龙宫寺":"搭計程車去海東龍宮寺","分钟":"分鐘","再坐公交或打车上甘川":"再坐公車或搭計程車上甘川","打车或坐公交到松岛海水浴场":"搭計程車或坐公車到松島海水浴場","再打车":"再搭計程車","路公交或打车到佛国寺":"路公車或搭計程車到佛國寺","打车或步行到国立庆州博物馆":"搭計程車或步行到國立慶州博物館","打车":"搭計程車","分钟到韩屋村":"分鐘到韓屋村","石灰岩洞窟":"石灰岩洞窟","仙岩村":"仙岩村","設置":"設定","粗面安山岩":"粗面安山岩","溶岩":"溶岩","公里":"公里","金光石街是在已故的音乐才子金光石先生曾经居住过的大凤洞防川市场附近的胡同中以":"金光石街是在已故的音樂才子金光石先生曾經居住過的大鳳洞防川市場附近的巷弄中以","大邱近代街是漫步在大邱胡同的各个角落":"大邱近代街是漫步在大邱巷弄的各個角落","公里左右的岛屿":"公里左右的島嶼","为向国民提供一个了解和认知尖端科学技术的窗口所建立的国内唯一一处科技主题公园":"為向國民提供一個瞭解和認知尖端科學技術的窗口所建立的國內唯一一處科技主題公園","太和江国家园林十里竹林":"太和江國家園林十里竹林","米长的小胡同里":"米長的小巷弄裡","富川漫画信息中心保存和展放漫画相关资料的场所":"富川漫畫資訊中心保存和展放漫畫相關資料的場所","一山湖水公园是配合一山新都市住宅开发计划所打造的邻里公园":"一山湖水公園是配合一山新都市住宅開發計劃所打造的鄰里公園","岭线筑造的包谷式土筑山城":"嶺線築造的包穀式土築山城","首尔大公园在天赐的大自然中设置了家庭学习":"首爾大公園在天賜的大自然中設定了家庭學習","可以了解近现代美术趋势的":"可以瞭解近現代美術趨勢的","而且是人们了解隐藏在日常生中的科学原理的科学文化殿堂":"而且是人們瞭解隱藏在日常生中的科學原理的科學文化殿堂","制作人":"製作人","广泛尝到农业与畜牧业重要性的学习设施":"廣泛嚐到農業與畜牧業重要性的學習設施","美里川圣地":"美里川聖地","在美里川圣地":"在美里川聖地","运输海里捕获的鱼类而搭建的所有建筑设施":"運輸海里捕獲的魚類而搭建的所有建築設施","分钟车程":"分鐘車程","公里处":"公里處","南韩江上游山脚下的神勒寺是一座历史悠久的传统寺院":"南韓江上游山腳下的神勒寺是一座歷史悠久的傳統寺院","在陀头山与青玉山之间形成的武陵溪谷是指从虎岩沼至上游":"在陀頭山與青玉山之間形成的武陵溪谷是指從虎巖沼至上游","湫岩烛台岩石":"湫巖燭臺岩石","湫岩烛台岩石作为江原道东海市的名胜之一":"湫巖燭臺岩石作為江原道東海市的名勝之一","高高地耸立着仿佛要刺破天空":"高高地聳立著彷彿要刺破天空","宽阔的大型岩石汇集的地方被称为灵琴亭":"寬闊的大型岩石彙集的地方被稱為靈琴亭","千万年前形成的石灰岩洞窟":"千萬年前形成的石灰岩洞窟","时期的代表性遗迹":"時期的代表性遺蹟","多年历史":"多年曆史","这是韩国历史最悠久的温泉":"這是韓國曆史最悠久的溫泉","汇集了洋溢着异国风情的欧式建筑物":"彙集了洋溢著異國風情的歐式建築物","是可以进行各种体验及观览活动的复合型文化空间":"是可以進行各種體驗及觀覽活動的複合型文化空間","公里长的河流沿岸分布着泥滩和芦苇田":"公里長的河流沿岸分佈著泥灘和蘆葦田","大陵苑是庆州代表性文化遗迹之一":"大陵苑是慶州代表性文化遺蹟之一","座大大小小的古坟的史迹公园":"座大大小小的古墳的史蹟公園","宁越的仙岩村和清冷浦一样都是三面环水的村庄":"寧越的仙岩村和清冷浦一樣都是三面環水的村莊","敬天岛位于洛东江上游":"敬天島位於洛東江上游","由文信艺术胡同":"由文信藝術巷弄","马山艺术痕迹胡同与":"馬山藝術痕跡巷弄與","仓洞胡同等三大主题构成":"倉洞巷弄等三大主題構成","为了抵御海盗的入侵":"為了抵禦海盜的入侵","了解伽倻文化的好去处":"瞭解伽倻文化的好去處","是一座汇集了古代伽倻文化遗产的博物馆":"是一座彙集了古代伽倻文化遺產的博物館","万前年熔岩喷发后冷却而形成的岩石":"萬前年熔岩噴發後冷卻而形成的岩石","由火山爆发后冷却的岩石组成":"由火山爆發後冷卻的岩石組成","国立长城治愈林":"國立長城治癒林","岳阳生态公园":"岳陽生態公園","咸阳知安岭":"咸陽知安嶺","万物复苏":"萬物復甦","谷雨":"穀雨","雨生百谷":"雨生百穀","大山面东部村的朴树":"大山面東部村的朴樹","注文津":"註文津","注文津领津海边防波堤":"註文津領津海邊防波堤","周一闭馆":"週一閉館","肉末炸酱面":"肉末炸醬麵","拉面":"拉麵","方便面":"方便麵","乌冬面":"烏冬麵","冷面":"冷麵","干白菜醒酒汤":"乾白菜醒酒湯","荞麦凉面":"蕎麥涼麵","鳀鱼汤面":"鯷魚湯麵","面条":"麵條","拌面":"拌麵","油豆腐乌冬面":"油豆腐烏冬麵","炸酱面":"炸醬麵","萝卜缨辛奇冷面":"蘿蔔纓辛奇冷麵","拌冷面":"拌冷麵","韩式海鲜辣汤面":"韓式海鮮辣湯麵","拉面辣炒年糕":"拉麵辣炒年糕","辣拌斑鳐冷面":"辣拌斑鰩冷麵","辛奇汤面":"辛奇湯麵","萝卜缨辛奇拌饭":"蘿蔔纓辛奇拌飯","内脏汤":"內臟湯","猪肉汤面":"豬肉湯麵","土豆面片汤":"土豆麵片湯","大盘荞麦凉面":"大盤蕎麥涼麵","半干":"半乾","炖半干明太鱼":"燉半乾明太魚","干炸酱面":"幹炸醬麵","红豆面包":"紅豆麵包","盐面包":"鹽麵包","萝卜缨辛奇面":"蘿蔔纓辛奇面","年糕方便面":"年糕方便麵","生姜茶":"生薑茶","姜茶":"薑茶","饭团":"飯糰","咸兴冷面":"咸興冷麵","鱼汤面":"魚湯麵","平壤冷面":"平壤冷麵","烤干明太鱼":"烤乾明太魚","金枪鱼饭团":"金槍魚飯糰","坛子面片汤":"罈子面片湯","萝卜缨辛奇":"蘿蔔纓辛奇","葛粉冷面":"葛粉冷麵","牛肉萝卜汤":"牛肉蘿蔔湯","烤半干明太鱼":"烤半乾明太魚","松糕":"鬆糕","大盘荞麦面":"大盤蕎麥麵","牛肉面条火锅":"牛肉麵條火鍋","半干明太鱼冷面":"半乾明太魚冷麵","干白菜排骨汤":"乾白菜排骨湯","登录的会员":"登入的會員","直到作者删除评价或注销账号":"直到作者刪除評價或刪除帳號","个人信息":"個人資訊","评价上会标注":"評價上會標註","我们会把你的登录邮箱提供给":"我們會把你的登入郵箱提供給","评价公开时最上方会标注":"評價公開時最上方會標註","登录后会立即发布":"登入後會立即發布","登录失败":"登入失敗","账号":"帳號","注销后账号和评价一起删除":"註銷後帳號和評價一起刪除","第一次使用会注册":"第一次使用會註冊","已注册则直接登录":"已註冊則直接登入","我的账号":"我的帳號","已登录":"已登入","退出登录":"登出","注销账号":"刪除帳號","再点一次即注销":"再點一次即註銷","注销失败":"註銷失敗","已注销":"已註銷","账号和评价已删除":"帳號和評價已刪除","注册成功":"註冊成功","注册":"註冊","旅行信息已填好":"旅行資訊已填好","账号登录":"帳號登入","注文":"註文","换算成人民币":"換算成新台幣","大字体轻松计算":"大字體輕鬆計算","自动算周末房价并提示节庆":"自動算週末房價並提示節慶","周五晚":"週五晚","周六晚":"週六晚","按周末价计算":"按週末價計算","前后一周":"前後一週","点击直接查看":"點選直接查看","点击查看照片":"點選查看照片","周五晚上":"週五晚上","周六晚上":"週六晚上","周五和周六":"週五和週六","周五房价":"週五房價","周六房价":"週六房價","周日至周四":"週日至週四","周五晚约":"週五晚約","周六晚约":"週六晚約","月第一周比较预订应用价格":"月第一週比較預訂應用價格","这里周六和工作日价格几乎一样":"這裡週六和工作日價格幾乎一樣","月第一周":"月第一週","人份加冷面":"人份加冷麵","出租车":"計程車","每公里":"每公里","航空公司公布的平日折扣票价":"航空公司公佈的平日折扣票價","周末和旺季更贵":"週末和旺季更貴","不从这些链接收取佣金":"不從這些連結收取佣金","郁陵客船信息":"鬱陵客船資訊","韩国观光公社的咖啡馆信息":"韓國觀光公社的咖啡館資訊","更多设置":"更多設定","实用信息":"實用資訊","收获期可能相差一两周":"收穫期可能相差一兩週","韩文信息":"韓文資訊","未注明":"未註明","面包":"麵包","点击查看":"點選查看","计算依据与链接说明":"計算依據與連結說明","出租车约":"計程車約","公里内没有平价住宿":"公里內沒有平價住宿","此处部分链接为联盟链接":"此處部分連結為聯盟連結","我们可能获得佣金":"我們可能獲得佣金","链接打开":"連結打開","请搜索显示的商品名":"請搜尋顯示的商品名","地图和打车用":"地圖和搭計程車用","公交地铁用":"公車地鐵用","巴士为主偶尔打车":"巴士為主偶爾搭計程車","打车出行更轻松":"搭計程車出行更輕鬆","复制给家人的消息":"複製給家人的消息","已复制":"已複製","请粘贴到聊天软件":"請粘貼到聊天軟體","请长按下面的文字复制":"請長按下面的文字複製","只根据此页面的信息回答":"只根據此頁面的資訊回答","预订前请确认官方信息":"預訂前請確認官方資訊","中的信息回答":"中的資訊回答","信息中没有的":"資訊中沒有的","我没有这方面的信息":"我沒有這方面的資訊","金额照抄信息中的数字":"金額照抄資訊中的數字","更需要实用信息":"更需要實用資訊","获得奖励的内容会加上标注":"獲得獎勵的內容會加上標註","目前预订链接都是直接通往官方网站的普通链接":"目前預訂連結都是直接通往官方網站的普通連結","若加入收取佣金的联盟链接":"若加入收取佣金的聯盟連結","会逐一标注":"會逐一標註","节庆日期至少经过两篇报道或旅游信息核实":"節慶日期至少經過兩篇報道或旅遊資訊核實","根据主要海岸线点绘制的简略地图":"根據主要海岸線點繪製的簡略地圖","付款和找信息上":"付款和找資訊上","坐出租车时":"坐計程車時","或点击播放":"或點選播放","韩国很多应用用短信验证":"韓國很多應用用簡訊驗證","有当地号码能避免大部分注册问题":"有當地號碼能避免大部分註冊問題","谷歌地图的步行和公交导航功能有限":"谷歌地圖的步行和公車導航功能有限","安装打车软件":"安裝搭計程車軟體","标志":"標誌","给出租车司机看":"給計程車司機看","点击打开":"點選打開","刀削面":"刀削麵","中的餐厅和面包店":"中的餐廳和麵包店","景点顺序已按韩国观光公社的位置信息把相近的地方排在一起":"景點順序已按韓國觀光公社的位置資訊把相近的地方排在一起","点击圆点可放大":"點選圓點可放大","点击主题":"點選主題","点击在地图上查看":"點選在地圖上查看","登录已失效":"登入已失效","请重新登录后再问":"請重新登入後再問","周五":"週五","周六晚高于平均":"週六晚高於平均","周日到周四一般更低":"週日到週四一般更低","地图搜索结果不是按价格排序":"地圖搜尋結果不是按價格排序","地图的店铺信息里":"地圖的店鋪資訊裡","的地图和公交":"的地圖和公車","公交和出租车不用预约":"公車和計程車不用預約","就能坐公交和地铁":"就能坐公車和地鐵","出租车也可以用":"計程車也可以用","公里内":"公里內","周末和节庆期间请提前预订":"週末和節慶期間請提前預訂","无障碍信息":"無障礙資訊","无障碍信息来自韩国观光公社数据":"無障礙資訊來自韓國觀光公社數據","周末人流是平日":"週末人流是平日","周一至周四":"週一至週四","公里内没有观测站":"公里內沒有觀測站","干净舒适":"乾淨舒適","打车和预订应用都需要流量":"搭計程車和預訂應用都需要流量","先冲洗再下池":"先沖洗再下池","周一":"週一","周二":"週二","周三":"週三","周四":"週四","周六":"週六","周日":"週日","不收姓名和联系方式":"不收姓名和聯繫方式","上传前会删除位置信息":"上傳前會刪除位置資訊","上传前会删除照片里的位置信息":"上傳前會刪除照片裡的位置資訊","无需注册":"無需註冊","不用注册":"不用註冊","新罗遗迹":"新羅遺蹟","在便利店买":"在便利商店買","交通卡坐地铁和公交":"交通卡坐地鐵和公車","这些是普通链接":"這些是普通連結","不收佣金":"不收佣金","在机场或便利店准备现金和":"在機場或便利商店準備現金和","地铁和公交":"地鐵和公車","出租车费":"計程車費","已复制链接":"已複製連結","或打车进釜山市区":"或搭計程車進釜山市區","分钟到济州市区":"分鐘到濟州市區","靠打车":"靠搭計程車","周末早点订":"週末早點訂","坐轻轨或打车去金海机场":"坐輕軌或搭計程車去金海機場","打车去济州机场":"搭計程車去濟州機場","复制文字":"複製文字","已复制行程":"已複製行程","备注":"備註"},"m":38};   // gen_zhtw.cjs 가 간체→번체(대만) 사전으로 채움. 손으로 고치지 말 것
 const T_FXW = v => "$" + Math.round(v / FX.usd).toLocaleString("en-US");
   /* v131 후기·가입 화면 4개 언어. 일본어·중국어 화면의 개인정보 처리방침은 영어 요약(/privacy/en/)으로 연결 */
   const RW_TX = {
@@ -4220,7 +4231,7 @@ ko:{
   infoFest:"축제", infoExp:"체험", infoTrad:"전통 체험", infoHalf:"반값여행 시범 지역", infoHalfTxt:"숙박·식비·체험 50%를 상품권으로 환급, 1인 최대 10만원 (사전 신청 필수, 지역별 기간 확인)",
   infoNone:"이번 달 확인된 축제·체험 정보가 아직 없어요. 공식 데이터를 연결하면 채워져요.",
   infoBtn:c=>`${c} 예산 계산하기`, fmtDate:(s,e)=> s === e ? `${+s.slice(5,7)}.${+s.slice(8)}` : s ? `${+s.slice(5,7)}.${+s.slice(8)}–${+e.slice(5,7)}.${+e.slice(8)}` : `~${+e.slice(5,7)}.${+e.slice(8)}`,
-  hDesc:"한 줄 소개", hSpots:"대표 관광지", hCafe:n=>`카페 ${n}곳`, cfSub:(n,m)=>[n ? `주차 되는 곳 ${n}곳` : "", m ? `근처 공영주차장 ${m}곳` : ""].filter(Boolean).join(", ") || "주차는 가기 전에 확인", cfKind:{all:"전체",bakery:"베이커리",view:"뷰 카페",small:"작은 카페",big:"넓은 카페",old:"오래된 카페",good:"착한가격"}, cfParkNear:t=>`주차: 가게 주차장은 확인 필요, 근처 ${t}`, cfSince:y=>`${y}년부터 영업 (인허가 기준)`, cfParkOk:(n,paid)=>`주차 가능${n ? ` (${n}대)` : ""}${paid ? ", 유료" : ""}`, cfParkNo:"주차 안 돼요", cfParkQ:"주차: 가기 전에 전화로 확인", cfMenu:"대표 메뉴", cfUse:"영업", cfRest:"쉬는 날", cfNote:"한국관광공사 카페 정보(주차·영업시간), 행정안전부 착한가격업소·휴게음식점 인허가(넓은 카페·오래된 카페), 전국주차장 표준데이터(근처 주차장)예요. 맛 평가는 아니고, 영업시간·주차는 바뀔 수 있어요.", acTitle:"테마 하루 코스", acSub:"점심 → 여행지 → 카페 → 여행지 → 저녁 → 야경 → 숙소 순서로 하루를 짰어요. 테마를 바꿔 보세요.", acTh:{best:"많이 찾는 곳",nature:"자연·바다",history:"역사·문화",fun:"체험·놀거리",cafe:"카페 투어",market:"시장·먹거리"}, acSum:(n,km)=>`여행지 ${n}곳${km ? `, 이동 약 ${km}km` : ""}`, acWalk:"걸어서 갈 만해요", acKm:k=>`약 ${k}km 이동`, acNote:"한국관광공사 관광지·카페 정보, 행정안전부 착한가격업소로 자동으로 짠 코스예요. 거리는 직선거리로 낸 추정이고, 가기 전에 영업일을 확인하세요.", hMusts:"먹고 사 갈 것", mEat:"꼭 먹을 것", mLocal:"이 동네 밥집에 유독 많은 메뉴", mLocalN:n=>`${n}곳`, mLocalNote:"착한가격·백년가게 메뉴를 전국과 비교해 이 지역에 특히 많은 음식만 골랐어요. 누르면 파는 집을 찾아 드려요.", mBuy:"사 갈 것 (무거우면 택배로)", mBuyN:n=>`살 것 ${n}가지`, hMustsOld:"꼭 먹고 사갈 것", hFest:"대표 축제", hNow:"지금 열리는 행사", hNote:"알아둘 점", hNear:"가까운 여행지", km:k=>`약 ${k}km`,
+  hDesc:"한 줄 소개", hSpots:"대표 관광지", hCafe:n=>`카페 ${n}곳`, cfSub:(n,m)=>[n ? `주차 되는 곳 ${n}곳` : "", m ? `근처 공영주차장 ${m}곳` : ""].filter(Boolean).join(", ") || "주차는 가기 전에 확인", cfKind:{all:"전체",bakery:"베이커리",view:"뷰 카페",small:"작은 카페",big:"넓은 카페",old:"오래된 카페",good:"착한가격"}, cfParkNear:t=>`주차: 가게 주차장은 확인 필요, 근처 ${t}`, cfSince:y=>`${y}년부터 영업 (인허가 기준)`, cfParkOk:(n,paid)=>`주차 가능${n ? ` (${n}대)` : ""}${paid ? ", 유료" : ""}`, cfParkNo:"주차 안 돼요", cfParkQ:"주차: 가기 전에 전화로 확인", cfMenu:"대표 메뉴", cfUse:"영업", cfRest:"쉬는 날", cfNote:"한국관광공사 카페 정보(주차·영업시간), 행정안전부 착한가격업소·휴게음식점 인허가(넓은 카페·오래된 카페), 전국주차장 표준데이터(근처 주차장)예요. 맛 평가는 아니고, 영업시간·주차는 바뀔 수 있어요.", acTitle:"테마 하루 코스", acSub:"점심 → 여행지 → 카페 → 여행지 → 저녁 → 야경 → 숙소 순서로 하루를 짰어요. 테마를 바꿔 보세요.", acTh:{best:"많이 찾는 곳",nature:"자연·바다",history:"역사·문화",fun:"체험·놀거리",cafe:"카페 투어",market:"시장·먹거리"}, acSum:(n,km)=>`여행지 ${n}곳${km ? `, 이동 약 ${km}km` : ""}`, acWalk:"걸어서 갈 만해요", acKm:k=>`약 ${k}km 이동`, acNote:"한국관광공사 관광지·카페 정보, 행정안전부 착한가격업소로 자동으로 짠 코스예요. 거리는 직선거리로 낸 추정이고, 가기 전에 영업일을 확인하세요.", moTitle:"더 정하기", moActs:"체험", pmTitle:"비교·후기·준비물 더 보기", pmSub:"다른 곳과 비교, 다녀온 후기, 반값여행, 준비물", pmHalfOn:"반값여행 적용 중 · 다른 곳 비교, 후기, 준비물", hMusts:"먹고 사 갈 것", mEat:"꼭 먹을 것", mLocal:"이 동네 밥집에 유독 많은 메뉴", mLocalN:n=>`${n}곳`, mLocalNote:"착한가격·백년가게 메뉴를 전국과 비교해 이 지역에 특히 많은 음식만 골랐어요. 누르면 파는 집을 찾아 드려요.", mBuy:"사 갈 것 (무거우면 택배로)", mBuyN:n=>`살 것 ${n}가지`, hMustsOld:"꼭 먹고 사갈 것", hFest:"대표 축제", hNow:"지금 열리는 행사", hNote:"알아둘 점", hNear:"가까운 여행지", km:k=>`약 ${k}km`,
   hTourNear:"관광공사 등록 관광지", tourNearNote:"한국관광공사 자료에서 도착지 중심과 가까운 순으로 고른 곳이에요(인기순 아님). 누르면 카카오맵으로 열려요.",
   spotsNote:"널리 알려진 곳 위주예요. 소개 글·사진은 한국관광공사(TourAPI, 2026-11-13 수집)이고, 사진은 출처만 밝히면 되는 공공누리 1유형만 넣었어요. 축제 날짜는 2026년 기사·공식 누리집에서 확인한 것이에요. 내년 일정은 달라질 수 있어요.",
   infoTodo:"군 지역 소개는 준비 중이에요. 가까운 여행지는 거리로 바로 보여드려요.",
@@ -4228,7 +4239,7 @@ ko:{
   proto:"시제품이에요. 대부분 항목은 조사한 실제 가격으로 계산하지만, 일부는 어림값이에요(실제 요금이 없는 버스 구간, 게스트하우스, 기념품 가격을 못 찾은 지역은 조사한 상품의 중간값). 체험은 고른 것만 더해요.",
   lnLocalCar:"현지 유류비", calcLocalCar:(v,n)=>`현지에서 하루 40km 주행 가정 ${DV("ko")}, 하루 ${v} × ${n}일 (주차비 별도)`, calcLocalTransit:(b,x,v,n)=>`시내버스 ${b}회${x ? ` + 택시 ${x}회(5km, 2명 탑승)` : ""}, 하루 ${v} × ${n}일`,
   lPeople:"인원", peopleN:n=>`${n}명`, metaParty:p=>`인원 ${p}명 기준`, metaPer:"1인 경비", partyAll:(p,v)=>`${p}명 합계 약 ${v}`, partyNote:"차는 함께 탄 인원으로, 방은 2인 1실로 나눴어요.", partyNote1:"혼자 가면 방값과 차 기름값을 혼자 내요.", charterRef:(k,v,b,per)=>`참고: 45인승 전세버스 ${["당일 왕복","1박 2일","2박 3일"][k]} 견적 중간값 약 ${v}${b>1?` × ${b}대`:""}, 1인 약 ${per}. 콜버스 견적 7,921건(2018~2021년) 기준이라 지금은 더 비쌀 수 있어요.`, peopleMore:"6명 이상", ddAlone:"방값을 혼자 내요", ddPair:"방 하나를 둘이", ddGroup:"단체", ddMoreP:"13명 이상", peopleMoreA:"인원 직접 입력 (6명 이상)", peopleUnit:"명", partyNoteBig:n=>`5인승 차 ${n}대로 나눠 타고, 방은 2인 1실로 계산했어요.`, groupNote:h=>"10명 이상 단체는 보통 전세버스를 써요. 전세버스는 업체마다 견적이 달라 아직 계산에 넣지 않았어요. 대중교통·비행기 요금은 1인 요금 그대로예요." + (h ? " 반값여행 환급은 일행 합계 20만 원 한도로 계산했어요(단체 신청 방법은 지역에 확인)." : ""),
-  lFrom:"출발", lTo:"도착", lDays:"일정", lMode:"이동 수단", lStyle:"여행 스타일", actsSum:(n,k,v)=> k ? `${n}곳 중 ${k}개 고름, +${v}` : `${n}곳, 눌러서 고르기`, lSat:"날짜가 아직 없다면, 언제 자요?", lDate:"날짜", lGo:"가는 날", lBack:"오는 날", dClear:"날짜 지우기", dHint:"날짜를 넣으면 주말·공휴일 숙박비를 알아서 계산하고, 그 무렵 축제도 알려 드려요.", dLong:"7일까지만 계산해요. 오는 날을 줄였어요.", dNote:o=> o.n === 0 ? "당일 여행" : (o.fri + o.sat + o.hol ? [o.fri ? `금요일 밤 ${o.fri}번` : "", o.sat ? `토요일 밤 ${o.sat}번` : "", o.hol ? `공휴일(${o.holName}) 전날 밤 ${o.hol}번` : ""].filter(Boolean).join(", ") + " → 그 밤은 주말 요금으로 계산했어요" : "평일 밤만 자서 평일 요금으로 계산했어요"), dFestT:(n,a,b)=>`${n} 축제·행사, ${a}~${b} 무렵`, dFestIn:"여행 기간", dFestNear:"앞뒤 일주일", dFestNone:"이 무렵 확인된 축제·행사는 없어요.", dFestLast:y=>`${y}년 날짜예요. 매년 열리지만 올해 날짜는 꼭 확인하세요.`, calcGo:"경비 계산하기", calcGoSub:v=>`지금 고른 조건으로 1인 약 ${v}`, barGoForm:"결과 보기", tsEdit:"조건 바꾸기", loadT:(o,d,n,p)=>`${o} → ${d}, ${n}, ${p}명 경비를 계산하고 있어요`, loadSkip:"눌러서 바로 보기", digQ:n=>`${n}, 어떤 곳일까요?`, digSub:"눌러서 사진·볼거리·밥집·숙소 보기", carKind:{gas:"휘발유차", ev:"전기차"}, carK:{avg:"보통 승용차", light:"경차", suv:"SUV", hev:"하이브리드", ev:"전기차", my:"내 차 연비"}, carMyP:"연비", carMyA:"내 차 연비 (km/L)", carMyH:"계기판이나 차량 등록증의 연비를 넣어 주세요. 경유차도 같은 값으로 계산돼요.", carSrc:{avg:k=>`평균 연비 ${k}km/L(에너지공단)`, light:k=>`경차 연비 ${k}km/L(기아 레이 1.0 공인)`, suv:k=>`SUV 연비 ${k}km/L(기아 쏘렌토 2.5 터보 2WD 공인)`, hev:k=>`하이브리드 연비 ${k}km/L(쏘렌토 하이브리드 2WD 공인)`, my:k=>`내 차 연비 ${k}km/L`}, srModeEv:["내 전기차","공공 급속충전비와 전기차 통행료 할인으로 계산해요"], evFind:"근처 전기차 충전소 찾기", evStayTip:"주차·충전 되는 곳인지 꼭 확인하세요", satKind:{avg:"아직 몰라요", none:"평일 밤", fri:"금요일 밤", sat:"토요일 밤", both:"금·토 둘 다"}, satHow:(a,f,b,nf,ns)=>[`평일 방 ${a}`, nf ? `금요일 방 ${f}` : "", ns ? `토요일 방 ${b}` : ""].filter(Boolean).join(", "), satNote:(r,rf)=>r>1.05 ? `평일(일~목)을 1로 보면 금요일 밤은 약 ${rf.toFixed(1)}배, 토요일 밤은 약 ${r.toFixed(1)}배예요. 2026년 12월 첫 주 숙소 앱 가격을 직접 비교한 값이에요.` : "이곳은 토요일과 평일 값이 거의 같았어요 (2026년 12월 첫 주, 모텔 기준).",
+  lFrom:"출발", lTo:"도착", lDays:"일정", lMode:"이동 수단", lStyle:"여행 스타일", actsSum:(n,k,v)=> k ? `${n}곳 중 ${k}개 고름, +${v}` : `${n}곳, 눌러서 고르기`, lSat:"날짜가 아직 없다면, 언제 자요?", lDate:"날짜", lGo:"가는 날", lBack:"오는 날", dClear:"날짜 지우기", dHint:"넣으면 주말 숙박비와 그 무렵 축제까지 알아서 챙겨요.", dLong:"7일까지만 계산해요. 오는 날을 줄였어요.", dNote:o=> o.n === 0 ? "당일 여행" : (o.fri + o.sat + o.hol ? [o.fri ? `금요일 밤 ${o.fri}번` : "", o.sat ? `토요일 밤 ${o.sat}번` : "", o.hol ? `공휴일(${o.holName}) 전날 밤 ${o.hol}번` : ""].filter(Boolean).join(", ") + " → 그 밤은 주말 요금으로 계산했어요" : "평일 밤만 자서 평일 요금으로 계산했어요"), dFestT:(n,a,b)=>`${n} 축제·행사, ${a}~${b} 무렵`, dFestIn:"여행 기간", dFestNear:"앞뒤 일주일", dFestNone:"이 무렵 확인된 축제·행사는 없어요.", dFestLast:y=>`${y}년 날짜예요. 매년 열리지만 올해 날짜는 꼭 확인하세요.`, calcGo:"경비 계산하기", calcGoSub:v=>`지금 고른 조건으로 1인 약 ${v}`, barGoForm:"결과 보기", tsEdit:"조건 바꾸기", loadT:(o,d,n,p)=>`${o} → ${d}, ${n}, ${p}명 경비를 계산하고 있어요`, loadSkip:"눌러서 바로 보기", digQ:n=>`${n}, 어떤 곳일까요?`, digSub:"눌러서 사진·볼거리·밥집·숙소 보기", carKind:{gas:"휘발유차", ev:"전기차"}, carK:{avg:"보통 승용차", light:"경차", suv:"SUV", hev:"하이브리드", ev:"전기차", my:"내 차 연비"}, carMyP:"연비", carMyA:"내 차 연비 (km/L)", carMyH:"계기판이나 차량 등록증의 연비를 넣어 주세요. 경유차도 같은 값으로 계산돼요.", carSrc:{avg:k=>`평균 연비 ${k}km/L(에너지공단)`, light:k=>`경차 연비 ${k}km/L(기아 레이 1.0 공인)`, suv:k=>`SUV 연비 ${k}km/L(기아 쏘렌토 2.5 터보 2WD 공인)`, hev:k=>`하이브리드 연비 ${k}km/L(쏘렌토 하이브리드 2WD 공인)`, my:k=>`내 차 연비 ${k}km/L`}, srModeEv:["내 전기차","공공 급속충전비와 전기차 통행료 할인으로 계산해요"], evFind:"근처 전기차 충전소 찾기", evStayTip:"주차·충전 되는 곳인지 꼭 확인하세요", satKind:{avg:"아직 몰라요", none:"평일 밤", fri:"금요일 밤", sat:"토요일 밤", both:"금·토 둘 다"}, satHow:(a,f,b,nf,ns)=>[`평일 방 ${a}`, nf ? `금요일 방 ${f}` : "", ns ? `토요일 방 ${b}` : ""].filter(Boolean).join(", "), satNote:(r,rf)=>r>1.05 ? `평일(일~목)을 1로 보면 금요일 밤은 약 ${rf.toFixed(1)}배, 토요일 밤은 약 ${r.toFixed(1)}배예요. 2026년 12월 첫 주 숙소 앱 가격을 직접 비교한 값이에요.` : "이곳은 토요일과 평일 값이 거의 같았어요 (2026년 12월 첫 주, 모텔 기준).",
   style:{budget:"알뜰",standard:"보통",comfort:"여유"},
   styleHint:"스타일에 따라 숙소와 식사 수준이 달라져요. 무엇으로 계산했는지는 계산 내역에 나와요.",
   calcFood:(f,n,dn,w)=>{ const N=({budget:["칼국수","김치찌개 백반",""],standard:["비빔밥","삼겹살 1.5인분","아메리카노"],comfort:["삼계탕","삼겹살 1.5인분과 냉면","카페라테"]})[f.style]; return `점심 ${N[0]} ${w(f.lunch)} × ${n}번 + 저녁 ${N[1]} ${w(f.dinner)} × ${dn}번${f.coffee ? ` + ${N[2]} ${w(f.coffee)} × ${n}잔` : ""}. 아침은 뺐어요 (시·도 외식 평균, 2026년 9월)`; },
@@ -4322,14 +4333,14 @@ en:{
   infoFest:"Festival", infoExp:"Experience", infoTrad:"Korean culture", infoHalf:"Half-price pilot region", get infoHalfTxt(){ return `50% refund, up to ${this.won(100000)} per person. Foreign visitor eligibility not confirmed.`; },
   infoNone:"No confirmed festivals or experiences this month yet. This fills in once official data is connected.",
   infoBtn:c=>`Budget for ${c}`, fmtDate:(s,e)=> s === e ? `${+s.slice(5,7)}/${+s.slice(8)}` : s ? `${+s.slice(5,7)}/${+s.slice(8)}–${+e.slice(5,7)}/${+e.slice(8)}` : `until ${+e.slice(5,7)}/${+e.slice(8)}`,
-  hDesc:"In short", hSpots:"Top sights", hCafe:n=>`Cafés (${n})`, cfSub:(n,m)=>[n ? `${n} with parking` : "", m ? `${m} near a public lot` : ""].filter(Boolean).join(", ") || "Check parking before you go", cfKind:{all:"All",bakery:"Bakery",view:"View",small:"Cozy",big:"Spacious",old:"Long-running",good:"Good-price"}, cfParkNear:t=>`Parking: ask the café; nearby ${t}`, cfSince:y=>`Open since ${y}`, cfParkOk:(n,paid)=>`Parking${n ? ` (${n} spaces)` : ""}${paid ? ", paid" : ""}`, cfParkNo:"No parking", cfParkQ:"Parking: call ahead", cfMenu:"Signature", cfUse:"Hours", cfRest:"Closed", cfNote:"Café info (parking, hours) from the Korea Tourism Organization, plus government good-price shops. Not a taste rating; hours and parking may change.", acTitle:"Themed day plans", acSub:"Lunch, a sight, a café, more sights, dinner, a night view, then back to your stay. Try another theme.", acTh:{best:"Most visited",nature:"Nature & sea",history:"History & culture",fun:"Things to do",cafe:"Café hopping",market:"Markets & food"}, acSum:(n,km)=>`${n} stops${km ? `, about ${km} km` : ""}`, acWalk:"Walkable", acKm:k=>`About ${k} km`, acNote:"Built automatically from Korea Tourism Organization data and government good-price shops. Distances are straight-line estimates; check opening days before you go.", hMusts:"Eat and bring home", mEat:"Must-eats", mLocal:"Dishes this area is known for", mLocalN:n=>`${n} places`, mLocalNote:"Dishes that show up far more often on local good-price menus than elsewhere in Korea. Tap to find places that serve them.", mBuy:"Bring home", mBuyN:n=>`${n} to buy`, hFest:"Signature festival", hNow:"On now", hNote:"Good to know", hNear:"Nearby trips", km:k=>`about ${k} km`,
+  hDesc:"In short", hSpots:"Top sights", hCafe:n=>`Cafés (${n})`, cfSub:(n,m)=>[n ? `${n} with parking` : "", m ? `${m} near a public lot` : ""].filter(Boolean).join(", ") || "Check parking before you go", cfKind:{all:"All",bakery:"Bakery",view:"View",small:"Cozy",big:"Spacious",old:"Long-running",good:"Good-price"}, cfParkNear:t=>`Parking: ask the café; nearby ${t}`, cfSince:y=>`Open since ${y}`, cfParkOk:(n,paid)=>`Parking${n ? ` (${n} spaces)` : ""}${paid ? ", paid" : ""}`, cfParkNo:"No parking", cfParkQ:"Parking: call ahead", cfMenu:"Signature", cfUse:"Hours", cfRest:"Closed", cfNote:"Café info (parking, hours) from the Korea Tourism Organization, plus government good-price shops. Not a taste rating; hours and parking may change.", acTitle:"Themed day plans", acSub:"Lunch, a sight, a café, more sights, dinner, a night view, then back to your stay. Try another theme.", acTh:{best:"Most visited",nature:"Nature & sea",history:"History & culture",fun:"Things to do",cafe:"Café hopping",market:"Markets & food"}, acSum:(n,km)=>`${n} stops${km ? `, about ${km} km` : ""}`, acWalk:"Walkable", acKm:k=>`About ${k} km`, acNote:"Built automatically from Korea Tourism Organization data and government good-price shops. Distances are straight-line estimates; check opening days before you go.", moTitle:"More options", moActs:"Activities", pmTitle:"Compare, reviews, packing", pmSub:"Compare places, traveler feedback, discounts, packing list", pmHalfOn:"Half-price travel applied · compare, reviews, packing", hMusts:"Eat and bring home", mEat:"Must-eats", mLocal:"Dishes this area is known for", mLocalN:n=>`${n} places`, mLocalNote:"Dishes that show up far more often on local good-price menus than elsewhere in Korea. Tap to find places that serve them.", mBuy:"Bring home", mBuyN:n=>`${n} to buy`, hFest:"Signature festival", hNow:"On now", hNote:"Good to know", hNear:"Nearby trips", km:k=>`about ${k} km`,
   spotsNote:"Mostly well-known places. Sight descriptions and photos: Korea Tourism Organization (TourAPI, collected 2026-11-17; photos KOGL Type 1 only). Festival dates were checked against 2026 news and official pages; next year may differ.",
   infoTodo:"County guides are in progress. Nearby places are shown by distance.",
   calcTitle:"How much will it cost?",
   proto:"Prototype. Most lines use surveyed prices, but some are estimates (bus routes without a real fare, guesthouse beds, and souvenirs where we use the median of surveyed items). Activities count only when picked.",
   lnLocalCar:"Local fuel", calcLocalCar:(v,n)=>`Assumes 40 km of local driving a day ${DV("en")}, ${v} a day × ${n} day${n>1?"s":""} (parking not included)`, calcLocalTransit:(b,x,v,n)=>`${b} city bus rides${x ? ` + ${x} taxi ride${x>1?"s":""} (5 km, shared by 2)` : ""}, ${v} a day × ${n} day${n>1?"s":""}`,
   lPeople:"People", peopleN:n=>n===1?"1 person":`${n} people`, metaParty:p=>`For ${p} ${p>1?"people":"person"}`, metaPer:"cost per person", partyAll:(p,v)=>`About ${v} in total for ${p}`, partyNote:"Car costs are split among everyone in the car. Rooms are shared by two.", partyNote1:"Alone, you pay the whole room and all the fuel.", charterRef:(k,v,b,per)=>`For reference: a 45-seat charter bus for ${["a day trip","2 days, 1 night","3 days, 2 nights"][k]} has a median quote of about ${v}${b>1?` × ${b} buses`:""}, about ${per} each. Based on 7,921 Callbus quotes from 2018–2021, so it is likely higher now.`, peopleMore:"6+", ddAlone:"Pays the whole room", ddPair:"Sharing one room", ddGroup:"Group", ddMoreP:"13+", peopleMoreA:"Type the number of people (6 or more)", peopleUnit:"people", partyNoteBig:n=>`Counted as ${n} five-seat cars, with two people per room.`, groupNote:()=>"Groups of 10 or more usually hire a charter bus. Charter prices are quotes that vary by company, so they are not included yet. Bus, train and flight fares stay per person.",
-  lFrom:"From", lTo:"To", lDays:"Trip length", lMode:"Getting there", lStyle:"Travel style", actsSum:(n,k,v)=> k ? `${k} of ${n} picked, +${v}` : `${n} options, tap to choose`, lSat:"No dates yet? Which nights?", lDate:"Dates", lGo:"Go", lBack:"Return", dClear:"Clear dates", dHint:"Add dates and we price weekend and holiday nights for you, and show festivals around then.", dLong:"We price up to 7 days, so we shortened the return date.", dNote:o=> o.n === 0 ? "Day trip" : (o.fri + o.sat + o.hol ? [o.fri ? `${o.fri} Friday night${o.fri>1?"s":""}` : "", o.sat ? `${o.sat} Saturday night${o.sat>1?"s":""}` : "", o.hol ? `${o.hol} night before a public holiday` : ""].filter(Boolean).join(", ") + ", priced at weekend rates" : "Weeknights only, priced at weekday rates"), dFestT:(n,a,b)=>`Festivals in ${n}, around ${a}–${b}`, dFestIn:"During your trip", dFestNear:"Within a week", dFestNone:"No festivals or events found around then.", dFestLast:y=>`Dates from ${y}. It runs every year, so check this year's dates.`, calcGo:"Calculate my trip cost", calcGoSub:v=>`About ${v} per person with these choices`, barGoForm:"See result", tsEdit:"Change", loadT:(o,d,n,p)=>`Working out ${o} → ${d}, ${n}, ${p} ${p > 1 ? "people" : "person"}`, loadSkip:"Tap to skip", digQ:n=>`What is ${n} like?`, digSub:"Tap for photos, sights, food and stays", carKind:{gas:"Petrol car", ev:"Electric car"}, carK:{avg:"Average car", light:"Compact (<1,000cc)", suv:"SUV", hev:"Hybrid", ev:"Electric", my:"My mileage"}, carMyP:"km/L", carMyA:"My car fuel economy (km/L)", carMyH:"Enter your car's km/L. Diesel cars use the same price (within 1%).", carSrc:{avg:k=>`Average fuel economy ${k} km/L (Korea Energy Agency)`, light:k=>`Compact car ${k} km/L (Kia Ray 1.0, official)`, suv:k=>`SUV ${k} km/L (Kia Sorento 2.5T 2WD, official)`, hev:k=>`Hybrid ${k} km/L (Sorento Hybrid 2WD, official)`, my:k=>`Your car ${k} km/L`}, srModeEv:["My electric car","Public fast-charging cost and the EV toll discount"], evFind:"Find EV chargers nearby", evStayTip:"Check it has parking and charging", satKind:{avg:"Not sure yet", none:"Weeknights", fri:"Friday night", sat:"Saturday night", both:"Fri and Sat"}, satHow:(a,f,b,nf,ns)=>[`weekday room ${a}`, nf ? `Friday room ${f}` : "", ns ? `Saturday room ${b}` : ""].filter(Boolean).join(", "), satNote:(r,rf)=>r>1.05 ? `Taking a Sunday–Thursday night as 1, a Friday night is about ${rf.toFixed(1)} and a Saturday night about ${r.toFixed(1)}, from booking-app prices we compared in the first week of December 2026.` : "Here Saturday and weekday prices were almost the same (first week of December 2026, motels).",
+  lFrom:"From", lTo:"To", lDays:"Trip length", lMode:"Getting there", lStyle:"Travel style", actsSum:(n,k,v)=> k ? `${k} of ${n} picked, +${v}` : `${n} options, tap to choose`, lSat:"No dates yet? Which nights?", lDate:"Dates", lGo:"Go", lBack:"Return", dClear:"Clear dates", dHint:"Add dates to price weekend nights and see festivals.", dLong:"We price up to 7 days, so we shortened the return date.", dNote:o=> o.n === 0 ? "Day trip" : (o.fri + o.sat + o.hol ? [o.fri ? `${o.fri} Friday night${o.fri>1?"s":""}` : "", o.sat ? `${o.sat} Saturday night${o.sat>1?"s":""}` : "", o.hol ? `${o.hol} night before a public holiday` : ""].filter(Boolean).join(", ") + ", priced at weekend rates" : "Weeknights only, priced at weekday rates"), dFestT:(n,a,b)=>`Festivals in ${n}, around ${a}–${b}`, dFestIn:"During your trip", dFestNear:"Within a week", dFestNone:"No festivals or events found around then.", dFestLast:y=>`Dates from ${y}. It runs every year, so check this year's dates.`, calcGo:"Calculate my trip cost", calcGoSub:v=>`About ${v} per person with these choices`, barGoForm:"See result", tsEdit:"Change", loadT:(o,d,n,p)=>`Working out ${o} → ${d}, ${n}, ${p} ${p > 1 ? "people" : "person"}`, loadSkip:"Tap to skip", digQ:n=>`What is ${n} like?`, digSub:"Tap for photos, sights, food and stays", carKind:{gas:"Petrol car", ev:"Electric car"}, carK:{avg:"Average car", light:"Compact (<1,000cc)", suv:"SUV", hev:"Hybrid", ev:"Electric", my:"My mileage"}, carMyP:"km/L", carMyA:"My car fuel economy (km/L)", carMyH:"Enter your car's km/L. Diesel cars use the same price (within 1%).", carSrc:{avg:k=>`Average fuel economy ${k} km/L (Korea Energy Agency)`, light:k=>`Compact car ${k} km/L (Kia Ray 1.0, official)`, suv:k=>`SUV ${k} km/L (Kia Sorento 2.5T 2WD, official)`, hev:k=>`Hybrid ${k} km/L (Sorento Hybrid 2WD, official)`, my:k=>`Your car ${k} km/L`}, srModeEv:["My electric car","Public fast-charging cost and the EV toll discount"], evFind:"Find EV chargers nearby", evStayTip:"Check it has parking and charging", satKind:{avg:"Not sure yet", none:"Weeknights", fri:"Friday night", sat:"Saturday night", both:"Fri and Sat"}, satHow:(a,f,b,nf,ns)=>[`weekday room ${a}`, nf ? `Friday room ${f}` : "", ns ? `Saturday room ${b}` : ""].filter(Boolean).join(", "), satNote:(r,rf)=>r>1.05 ? `Taking a Sunday–Thursday night as 1, a Friday night is about ${rf.toFixed(1)} and a Saturday night about ${r.toFixed(1)}, from booking-app prices we compared in the first week of December 2026.` : "Here Saturday and weekday prices were almost the same (first week of December 2026, motels).",
   style:{budget:"Budget",standard:"Standard",comfort:"Comfort"},
   styleHint:"Your style changes where you stay and what you eat. The breakdown shows what each line is based on.",
   calcFood:(f,n,dn,w)=>{ const N=({budget:["kalguksu noodle soup","kimchi stew set meal",""],standard:["bibimbap","1.5 portions of pork belly","Americano"],comfort:["samgyetang","1.5 portions of pork belly with naengmyeon","café latte"]})[f.style]; return `Lunch: ${N[0]} ${w(f.lunch)} × ${n}, dinner: ${N[1]} ${w(f.dinner)} × ${dn}${f.coffee ? `, ${N[2]} ${w(f.coffee)} × ${n}` : ""}. Breakfast not included (regional restaurant averages, Sept 2026)`; },
@@ -4387,7 +4398,7 @@ T.ja = Object.setPrototypeOf({
   h1:"どこへ？いくら？", lede:"出発地と目的地を入れると、1人あたりの旅費の目安がすぐ出ます。",
   srToJr:"全部見ながら自分で選ぶ", srToJrS:"交通・宿・日程を自分で選べます", heroEasy:"大きな文字でかんたん計算", heroEasySub:"エージェントが9つ質問して計算します",
   lPeople:"人数", peopleN:n=>`${n}人`, metaParty:p=>`${p}人で行く場合`, metaPer:"1人あたり", partyAll:(p,v)=>`${p}人の合計 約${v}`, partyNote:"車代は乗る人数で、部屋は2人1室で割っています。", partyNote1:"1人だと部屋代と燃料費を全額負担します。", charterRef:(k,v,b,per)=>`参考：45人乗り貸切バスの${["日帰り","1泊2日","2泊3日"][k]}見積もり中央値は約${v}${b>1?` × ${b}台`:""}、1人約${per}。コールバスの見積もり7,921件（2018〜2021年）なので、今はもっと高い可能性があります。`, peopleMore:"6人以上", ddAlone:"一人で部屋代を払う", ddPair:"2人で1部屋", ddGroup:"団体", ddMoreP:"13人以上", peopleMoreA:"人数を入力（6人以上）", peopleUnit:"人", partyNoteBig:n=>`5人乗りの車${n}台に分乗、部屋は2人1室で計算しています。`, groupNote:()=>"10人以上の団体は貸切バスを使うのが一般的です。貸切バスは業者ごとの見積もりのため、まだ計算に入れていません。バス・鉄道・飛行機は1人分の運賃のままです。",
-  lFrom:"出発", lTo:"到着", lDays:"日程", lMode:"移動手段", lStyle:"旅のスタイル", actsSum:(n,k,v)=> k ? `${n}件中${k}件、+${v}` : `${n}件、押して選ぶ`, lSat:"日付が未定なら、泊まる曜日は?", lDate:"日付", lGo:"行く日", lBack:"帰る日", dClear:"日付を消す", dHint:"日付を入れると週末・祝日の宿泊費を自動で計算し、その頃の祭りもお知らせします。", dLong:"7日までの計算です。帰る日を短くしました。", dNote:o=> o.n === 0 ? "日帰り" : (o.fri + o.sat + o.hol ? [o.fri ? `金曜の夜${o.fri}回` : "", o.sat ? `土曜の夜${o.sat}回` : "", o.hol ? `祝日前夜${o.hol}回` : ""].filter(Boolean).join("、") + "は週末料金で計算しました" : "平日の夜だけなので平日料金で計算しました"), dFestT:(n,a,b)=>`${n}の祭り・行事（${a}〜${b}ごろ）`, dFestIn:"旅行期間", dFestNear:"前後1週間", dFestNone:"この頃に確認できた祭り・行事はありません。", dFestLast:y=>`${y}年の日程です。毎年開催ですが今年の日程を確認してください。`, calcGo:"費用を計算する", calcGoSub:v=>`今の条件で1人約${v}`, barGoForm:"結果を見る", tsEdit:"条件を変える", loadT:(o,d,n,p)=>`${o} → ${d}、${n}、${p}人の費用を計算中`, loadSkip:"タップですぐ表示", digQ:n=>`${n}はどんな所?`, digSub:"タップで写真・見どころ・食事・宿", carKind:{gas:"ガソリン車", ev:"電気自動車"}, carK:{avg:"普通車", light:"軽自動車", suv:"SUV", hev:"ハイブリッド", ev:"電気自動車", my:"自分の燃費"}, carMyP:"km/L", carMyA:"自分の車の燃費 (km/L)", carMyH:"車の燃費（km/L）を入れてください。ディーゼル車も同じ価格で計算します。", carSrc:{avg:k=>`平均燃費${k}km/L（韓国エネルギー公団）`, light:k=>`軽自動車${k}km/L（起亜レイ1.0公認）`, suv:k=>`SUV ${k}km/L（起亜ソレント2.5ターボ2WD公認）`, hev:k=>`ハイブリッド${k}km/L（ソレント・ハイブリッド2WD公認）`, my:k=>`自分の車${k}km/L`}, srModeEv:["自分の電気自動車","公共急速充電費とEVの高速料金割引で計算"], evFind:"近くのEV充電所を探す", evStayTip:"駐車・充電できるか必ず確認", satKind:{avg:"まだ未定", none:"平日の夜", fri:"金曜の夜", sat:"土曜の夜", both:"金・土の両方"}, satHow:(a,f,b,nf,ns)=>[`平日の部屋 ${a}`, nf ? `金曜の部屋 ${f}` : "", ns ? `土曜の部屋 ${b}` : ""].filter(Boolean).join("、"), satNote:(r,rf)=>r>1.05 ? `平日（日〜木）を1とすると、金曜の夜は約${rf.toFixed(1)}倍、土曜の夜は約${r.toFixed(1)}倍です（2026年12月第1週の予約アプリ価格を比較）。` : "ここは土曜と平日の料金がほぼ同じでした（2026年12月第1週、モーテル）。", swap:"出発と到着を入れ替え",
+  lFrom:"出発", lTo:"到着", lDays:"日程", lMode:"移動手段", lStyle:"旅のスタイル", actsSum:(n,k,v)=> k ? `${n}件中${k}件、+${v}` : `${n}件、押して選ぶ`, lSat:"日付が未定なら、泊まる曜日は?", lDate:"日付", lGo:"行く日", lBack:"帰る日", dClear:"日付を消す", dHint:"日付を入れると週末料金と祭りも自動で。", dLong:"7日までの計算です。帰る日を短くしました。", dNote:o=> o.n === 0 ? "日帰り" : (o.fri + o.sat + o.hol ? [o.fri ? `金曜の夜${o.fri}回` : "", o.sat ? `土曜の夜${o.sat}回` : "", o.hol ? `祝日前夜${o.hol}回` : ""].filter(Boolean).join("、") + "は週末料金で計算しました" : "平日の夜だけなので平日料金で計算しました"), dFestT:(n,a,b)=>`${n}の祭り・行事（${a}〜${b}ごろ）`, dFestIn:"旅行期間", dFestNear:"前後1週間", dFestNone:"この頃に確認できた祭り・行事はありません。", dFestLast:y=>`${y}年の日程です。毎年開催ですが今年の日程を確認してください。`, calcGo:"費用を計算する", calcGoSub:v=>`今の条件で1人約${v}`, barGoForm:"結果を見る", tsEdit:"条件を変える", loadT:(o,d,n,p)=>`${o} → ${d}、${n}、${p}人の費用を計算中`, loadSkip:"タップですぐ表示", digQ:n=>`${n}はどんな所?`, digSub:"タップで写真・見どころ・食事・宿", carKind:{gas:"ガソリン車", ev:"電気自動車"}, carK:{avg:"普通車", light:"軽自動車", suv:"SUV", hev:"ハイブリッド", ev:"電気自動車", my:"自分の燃費"}, carMyP:"km/L", carMyA:"自分の車の燃費 (km/L)", carMyH:"車の燃費（km/L）を入れてください。ディーゼル車も同じ価格で計算します。", carSrc:{avg:k=>`平均燃費${k}km/L（韓国エネルギー公団）`, light:k=>`軽自動車${k}km/L（起亜レイ1.0公認）`, suv:k=>`SUV ${k}km/L（起亜ソレント2.5ターボ2WD公認）`, hev:k=>`ハイブリッド${k}km/L（ソレント・ハイブリッド2WD公認）`, my:k=>`自分の車${k}km/L`}, srModeEv:["自分の電気自動車","公共急速充電費とEVの高速料金割引で計算"], evFind:"近くのEV充電所を探す", evStayTip:"駐車・充電できるか必ず確認", satKind:{avg:"まだ未定", none:"平日の夜", fri:"金曜の夜", sat:"土曜の夜", both:"金・土の両方"}, satHow:(a,f,b,nf,ns)=>[`平日の部屋 ${a}`, nf ? `金曜の部屋 ${f}` : "", ns ? `土曜の部屋 ${b}` : ""].filter(Boolean).join("、"), satNote:(r,rf)=>r>1.05 ? `平日（日〜木）を1とすると、金曜の夜は約${rf.toFixed(1)}倍、土曜の夜は約${r.toFixed(1)}倍です（2026年12月第1週の予約アプリ価格を比較）。` : "ここは土曜と平日の料金がほぼ同じでした（2026年12月第1週、モーテル）。", swap:"出発と到着を入れ替え",
   nightsShort:n=>n===0?"日帰り":`${n}泊`, nights:n=>n===0?"日帰り":`${n}泊${n+1}日`,
   style:{budget:"節約",standard:"標準",comfort:"ゆったり"}, mode:{transit:"鉄道・バス",car:"車",flight:"飛行機",ferry:"船"},
   mapTitle:"地図で料金を見て選ぶ", mapHint:"地図の金額は、選んだ日程・スタイルでの1人あたりの目安です。体験料は含みません。",
@@ -4420,7 +4431,7 @@ T.ja = Object.setPrototypeOf({
   ticketFoot:"おおよその目安です。実際の料金は日程や予約先で変わります。",
   proto:"試作版です。ほとんどの項目は調査した実際の価格で計算していますが、一部は目安です（実運賃のないバス区間、ゲストハウス、おみやげの価格が未調査の地域は調査値の中央値）。体験は選んだ分だけ加算します。",
   destKicker:"目的地の紹介・目的地を変えると自動で切り替わります",
-  hDesc:"ひとことで", hSpots:"主な観光地", hCafe:n=>`カフェ ${n}軒`, cfSub:(n,m)=>[n ? `駐車場あり ${n}軒` : "", m ? `近くに公営駐車場 ${m}軒` : ""].filter(Boolean).join("、") || "駐車場は事前に確認", cfKind:{all:"すべて",bakery:"ベーカリー",view:"景色",small:"小さな店",big:"広いカフェ",old:"老舗カフェ",good:"良心価格"}, cfParkNear:t=>`駐車場：店に確認。近くに${t}`, cfSince:y=>`${y}年から営業`, cfParkOk:(n,paid)=>`駐車場あり${n ? `（${n}台）` : ""}${paid ? "・有料" : ""}`, cfParkNo:"駐車場なし", cfParkQ:"駐車場は電話で確認", cfMenu:"看板メニュー", cfUse:"営業", cfRest:"定休日", cfNote:"韓国観光公社のカフェ情報（駐車場・営業時間）です。味の評価ではなく、変わることがあります。", acTitle:"テーマ別1日コース", acSub:"昼食→観光地→カフェ→観光地→夕食→夜景→宿の順に組みました。テーマを変えてみてください。", acTh:{best:"人気の場所",nature:"自然・海",history:"歴史・文化",fun:"体験・遊び",cafe:"カフェ巡り",market:"市場・グルメ"}, acSum:(n,km)=>`観光地${n}か所${km ? `、移動約${km}km` : ""}`, acWalk:"歩いて行けます", acKm:k=>`約${k}km移動`, acNote:"韓国観光公社の情報などで自動作成したコースです。距離は直線距離の目安です。営業日は事前に確認してください。", hMusts:"食べたい・買いたいもの", mEat:"ぜひ食べたいもの", mLocal:"この地域の食堂に多いメニュー", mLocalN:n=>`${n}軒`, mLocalNote:"良心価格の店などのメニューを全国と比べ、この地域に特に多い料理です。押すと出す店を探します。", mBuy:"買って帰るもの", mBuyN:n=>`${n}品`, hFest:"代表的なお祭り", hNow:"開催中", hNote:"知っておくと便利", hNear:"近くの旅先", km:k=>`約${k}km`,
+  hDesc:"ひとことで", hSpots:"主な観光地", hCafe:n=>`カフェ ${n}軒`, cfSub:(n,m)=>[n ? `駐車場あり ${n}軒` : "", m ? `近くに公営駐車場 ${m}軒` : ""].filter(Boolean).join("、") || "駐車場は事前に確認", cfKind:{all:"すべて",bakery:"ベーカリー",view:"景色",small:"小さな店",big:"広いカフェ",old:"老舗カフェ",good:"良心価格"}, cfParkNear:t=>`駐車場：店に確認。近くに${t}`, cfSince:y=>`${y}年から営業`, cfParkOk:(n,paid)=>`駐車場あり${n ? `（${n}台）` : ""}${paid ? "・有料" : ""}`, cfParkNo:"駐車場なし", cfParkQ:"駐車場は電話で確認", cfMenu:"看板メニュー", cfUse:"営業", cfRest:"定休日", cfNote:"韓国観光公社のカフェ情報（駐車場・営業時間）です。味の評価ではなく、変わることがあります。", acTitle:"テーマ別1日コース", acSub:"昼食→観光地→カフェ→観光地→夕食→夜景→宿の順に組みました。テーマを変えてみてください。", acTh:{best:"人気の場所",nature:"自然・海",history:"歴史・文化",fun:"体験・遊び",cafe:"カフェ巡り",market:"市場・グルメ"}, acSum:(n,km)=>`観光地${n}か所${km ? `、移動約${km}km` : ""}`, acWalk:"歩いて行けます", acKm:k=>`約${k}km移動`, acNote:"韓国観光公社の情報などで自動作成したコースです。距離は直線距離の目安です。営業日は事前に確認してください。", moTitle:"詳しく設定", moActs:"体験", pmTitle:"比較・レビュー・持ち物", pmSub:"他の場所と比較、旅行後の声、半額旅行、持ち物", pmHalfOn:"半額旅行を適用中・比較、レビュー、持ち物", hMusts:"食べたい・買いたいもの", mEat:"ぜひ食べたいもの", mLocal:"この地域の食堂に多いメニュー", mLocalN:n=>`${n}軒`, mLocalNote:"良心価格の店などのメニューを全国と比べ、この地域に特に多い料理です。押すと出す店を探します。", mBuy:"買って帰るもの", mBuyN:n=>`${n}品`, hFest:"代表的なお祭り", hNow:"開催中", hNote:"知っておくと便利", hNear:"近くの旅先", km:k=>`約${k}km`,
   hSeason:"旬の特産品", seasonNow:"いまが旬", seasonPill:s=>`旬：${s}`, mon:m=>MJ[m-1], monRange:(a,b)=>`${MJ[a-1]}〜${MJ[b-1]}`,
   seasonNote:"月は韓国で広く使われる旬の表によります。収穫は1〜2週間ずれることがあります。",
   spotsNote:"主に有名な場所です。観光地の名前・紹介・写真は韓国観光公社（TourAPI、2026-11-17取得）。地域紹介・祭りの内容は英語で表示しています。", infoTodo:"郡の紹介は準備中です。近い場所を距離順に表示しています。",
@@ -4475,7 +4486,7 @@ T.zh = Object.setPrototypeOf({
   h1:"去哪儿？花多少？", lede:"输入出发地和目的地，马上显示每人的旅费估算。",
   srToJr:"我想看全部内容自己选", srToJrS:"自己调整交通、住宿和行程", heroEasy:"大字体轻松计算", heroEasySub:"助手只问9个问题，帮您算好",
   lPeople:"人数", peopleN:n=>`${n}人`, metaParty:p=>`按${p}人计算`, metaPer:"每人费用", partyAll:(p,v)=>`${p}人合计约${v}`, partyNote:"车费按同车人数分摊，住宿按两人一间计算。", partyNote1:"一个人去要独自承担房费和油费。", charterRef:(k,v,b,per)=>`参考：45座包车${["一日往返","两天一晚","三天两晚"][k]}报价中位数约${v}${b>1?` × ${b}辆`:""}，每人约${per}。依据Callbus 2018至2021年的7,921份报价，现在可能更贵。`, peopleMore:"6人以上", ddAlone:"一个人付房费", ddPair:"两人一间", ddGroup:"团体", ddMoreP:"13人以上", peopleMoreA:"输入人数（6人以上）", peopleUnit:"人", partyNoteBig:n=>`按${n}辆五座车分乘、两人一间计算。`, groupNote:()=>"10人以上的团体通常包租大巴。包车价格由各公司报价，尚未计入。巴士、火车和机票仍按每人票价计算。",
-  lFrom:"出发", lTo:"到达", lDays:"行程", lMode:"交通方式", lStyle:"旅行风格", actsSum:(n,k,v)=> k ? `${n}项中已选${k}项，+${v}` : `${n}项，点开选择`, lSat:"还没定日期？住哪天晚上?", lDate:"日期", lGo:"出发", lBack:"返回", dClear:"清除日期", dHint:"填好日期，我们会自动按周末和节假日计算住宿费，并告诉你那段时间的节庆。", dLong:"最多按7天计算，已缩短返回日期。", dNote:o=> o.n === 0 ? "当天往返" : (o.fri + o.sat + o.hol ? [o.fri ? `周五晚${o.fri}次` : "", o.sat ? `周六晚${o.sat}次` : "", o.hol ? `节假日前一晚${o.hol}次` : ""].filter(Boolean).join("、") + "按周末价计算" : "只住平日晚上，按平日价计算"), dFestT:(n,a,b)=>`${n}节庆活动（${a}～${b}前后）`, dFestIn:"旅行期间", dFestNear:"前后一周", dFestNone:"这段时间没有查到节庆活动。", dFestLast:y=>`这是${y}年的日期。每年举办，请确认今年的日期。`, calcGo:"计算旅费", calcGoSub:v=>`按当前条件每人约${v}`, barGoForm:"查看结果", tsEdit:"修改条件", loadT:(o,d,n,p)=>`正在计算 ${o} → ${d}，${n}，${p}人的旅费`, loadSkip:"点击直接查看", digQ:n=>`${n}是个怎样的地方?`, digSub:"点击查看照片·景点·美食·住宿", carKind:{gas:"汽油车", ev:"电动车"}, carK:{avg:"普通轿车", light:"轻型车", suv:"SUV", hev:"混合动力", ev:"电动车", my:"自填油耗"}, carMyP:"公里/升", carMyA:"我的车油耗（公里/升）", carMyH:"请输入车辆油耗（公里/升）。柴油车也按同样价格计算。", carSrc:{avg:k=>`平均油耗每升${k}公里（韩国能源公团）`, light:k=>`轻型车每升${k}公里（起亚Ray 1.0官方值）`, suv:k=>`SUV每升${k}公里（起亚索兰托2.5T两驱官方值）`, hev:k=>`混动每升${k}公里（索兰托混动两驱官方值）`, my:k=>`我的车每升${k}公里`}, srModeEv:["我的电动车","按公共快充费用和电动车高速费优惠计算"], evFind:"查找附近充电站", evStayTip:"请确认能停车和充电", satKind:{avg:"还没定", none:"工作日晚上", fri:"周五晚上", sat:"周六晚上", both:"周五和周六"}, satHow:(a,f,b,nf,ns)=>[`工作日房价 ${a}`, nf ? `周五房价 ${f}` : "", ns ? `周六房价 ${b}` : ""].filter(Boolean).join("，"), satNote:(r,rf)=>r>1.05 ? `以工作日（周日至周四）为1，周五晚约${rf.toFixed(1)}倍，周六晚约${r.toFixed(1)}倍（2026年12月第一周比较预订应用价格）。` : "这里周六和工作日价格几乎一样（2026年12月第一周，汽车旅馆）。", swap:"交换出发地和目的地",
+  lFrom:"出发", lTo:"到达", lDays:"行程", lMode:"交通方式", lStyle:"旅行风格", actsSum:(n,k,v)=> k ? `${n}项中已选${k}项，+${v}` : `${n}项，点开选择`, lSat:"还没定日期？住哪天晚上?", lDate:"日期", lGo:"出发", lBack:"返回", dClear:"清除日期", dHint:"填日期，自动算周末房价并提示节庆。", dLong:"最多按7天计算，已缩短返回日期。", dNote:o=> o.n === 0 ? "当天往返" : (o.fri + o.sat + o.hol ? [o.fri ? `周五晚${o.fri}次` : "", o.sat ? `周六晚${o.sat}次` : "", o.hol ? `节假日前一晚${o.hol}次` : ""].filter(Boolean).join("、") + "按周末价计算" : "只住平日晚上，按平日价计算"), dFestT:(n,a,b)=>`${n}节庆活动（${a}～${b}前后）`, dFestIn:"旅行期间", dFestNear:"前后一周", dFestNone:"这段时间没有查到节庆活动。", dFestLast:y=>`这是${y}年的日期。每年举办，请确认今年的日期。`, calcGo:"计算旅费", calcGoSub:v=>`按当前条件每人约${v}`, barGoForm:"查看结果", tsEdit:"修改条件", loadT:(o,d,n,p)=>`正在计算 ${o} → ${d}，${n}，${p}人的旅费`, loadSkip:"点击直接查看", digQ:n=>`${n}是个怎样的地方?`, digSub:"点击查看照片·景点·美食·住宿", carKind:{gas:"汽油车", ev:"电动车"}, carK:{avg:"普通轿车", light:"轻型车", suv:"SUV", hev:"混合动力", ev:"电动车", my:"自填油耗"}, carMyP:"公里/升", carMyA:"我的车油耗（公里/升）", carMyH:"请输入车辆油耗（公里/升）。柴油车也按同样价格计算。", carSrc:{avg:k=>`平均油耗每升${k}公里（韩国能源公团）`, light:k=>`轻型车每升${k}公里（起亚Ray 1.0官方值）`, suv:k=>`SUV每升${k}公里（起亚索兰托2.5T两驱官方值）`, hev:k=>`混动每升${k}公里（索兰托混动两驱官方值）`, my:k=>`我的车每升${k}公里`}, srModeEv:["我的电动车","按公共快充费用和电动车高速费优惠计算"], evFind:"查找附近充电站", evStayTip:"请确认能停车和充电", satKind:{avg:"还没定", none:"工作日晚上", fri:"周五晚上", sat:"周六晚上", both:"周五和周六"}, satHow:(a,f,b,nf,ns)=>[`工作日房价 ${a}`, nf ? `周五房价 ${f}` : "", ns ? `周六房价 ${b}` : ""].filter(Boolean).join("，"), satNote:(r,rf)=>r>1.05 ? `以工作日（周日至周四）为1，周五晚约${rf.toFixed(1)}倍，周六晚约${r.toFixed(1)}倍（2026年12月第一周比较预订应用价格）。` : "这里周六和工作日价格几乎一样（2026年12月第一周，汽车旅馆）。", swap:"交换出发地和目的地",
   nightsShort:n=>n===0?"一日游":`${n}晚`, nights:n=>n===0?"一日游":`${n}晚${n+1}天`,
   style:{budget:"经济",standard:"标准",comfort:"舒适"}, mode:{transit:"火车·巴士",car:"自驾",flight:"飞机",ferry:"轮船"},
   mapTitle:"在地图上看价格选择", mapHint:"地图上的金额是按所选行程和风格计算的每人估算，不含体验费用。",
@@ -4508,7 +4519,7 @@ T.zh = Object.setPrototypeOf({
   ticketFoot:"仅为大致估算。实际价格随日期和预订渠道而变。",
   proto:"这是试用版。大部分项目按调查的实际价格计算，部分为估算值（没有实际票价的巴士路线、青旅床位，以及未调查纪念品价格的地区使用调查值的中位数）。体验只计入所选项目。",
   destKicker:"目的地介绍·更换目的地后自动切换",
-  hDesc:"一句话介绍", hSpots:"主要景点", hCafe:n=>`咖啡馆 ${n}家`, cfSub:(n,m)=>[n ? `可停车 ${n}家` : "", m ? `附近有公共停车场 ${m}家` : ""].filter(Boolean).join("，") || "停车请先确认", cfKind:{all:"全部",bakery:"烘焙",view:"景观",small:"小店",big:"宽敞",old:"老店",good:"平价"}, cfParkNear:t=>`停车：请向店家确认，附近有${t}`, cfSince:y=>`${y}年起营业`, cfParkOk:(n,paid)=>`可停车${n ? `（${n}个车位）` : ""}${paid ? "，收费" : ""}`, cfParkNo:"不能停车", cfParkQ:"停车请先打电话确认", cfMenu:"招牌", cfUse:"营业", cfRest:"休息日", cfNote:"韩国观光公社的咖啡馆信息（停车、营业时间）。不是口味评价，可能会变。", acTitle:"主题一日游", acSub:"午餐→景点→咖啡馆→景点→晚餐→夜景→回住处。换个主题看看。", acTh:{best:"热门",nature:"自然·海边",history:"历史·文化",fun:"体验·玩乐",cafe:"咖啡馆之旅",market:"市场·美食"}, acSum:(n,km)=>`景点${n}处${km ? `，移动约${km}公里` : ""}`, acWalk:"可步行", acKm:k=>`约${k}公里`, acNote:"根据韩国观光公社等资料自动生成。距离为直线估算，出发前请确认营业日。", hMusts:"必吃必买", mEat:"必吃", mLocal:"本地餐馆特别多的菜", mLocalN:n=>`${n}家`, mLocalNote:"与全国相比，这个地区平价餐馆菜单上特别多的菜。点一下找卖这道菜的店。", mBuy:"带回去的", mBuyN:n=>`${n}样`, hFest:"代表节庆", hNow:"正在举办", hNote:"实用信息", hNear:"附近目的地", km:k=>`约${k}公里`,
+  hDesc:"一句话介绍", hSpots:"主要景点", hCafe:n=>`咖啡馆 ${n}家`, cfSub:(n,m)=>[n ? `可停车 ${n}家` : "", m ? `附近有公共停车场 ${m}家` : ""].filter(Boolean).join("，") || "停车请先确认", cfKind:{all:"全部",bakery:"烘焙",view:"景观",small:"小店",big:"宽敞",old:"老店",good:"平价"}, cfParkNear:t=>`停车：请向店家确认，附近有${t}`, cfSince:y=>`${y}年起营业`, cfParkOk:(n,paid)=>`可停车${n ? `（${n}个车位）` : ""}${paid ? "，收费" : ""}`, cfParkNo:"不能停车", cfParkQ:"停车请先打电话确认", cfMenu:"招牌", cfUse:"营业", cfRest:"休息日", cfNote:"韩国观光公社的咖啡馆信息（停车、营业时间）。不是口味评价，可能会变。", acTitle:"主题一日游", acSub:"午餐→景点→咖啡馆→景点→晚餐→夜景→回住处。换个主题看看。", acTh:{best:"热门",nature:"自然·海边",history:"历史·文化",fun:"体验·玩乐",cafe:"咖啡馆之旅",market:"市场·美食"}, acSum:(n,km)=>`景点${n}处${km ? `，移动约${km}公里` : ""}`, acWalk:"可步行", acKm:k=>`约${k}公里`, acNote:"根据韩国观光公社等资料自动生成。距离为直线估算，出发前请确认营业日。", moTitle:"更多设置", moActs:"体验", pmTitle:"比较·评价·行李清单", pmSub:"与其他地方比较、旅行反馈、半价旅行、行李清单", pmHalfOn:"已适用半价旅行·比较、评价、行李清单", hMusts:"必吃必买", mEat:"必吃", mLocal:"本地餐馆特别多的菜", mLocalN:n=>`${n}家`, mLocalNote:"与全国相比，这个地区平价餐馆菜单上特别多的菜。点一下找卖这道菜的店。", mBuy:"带回去的", mBuyN:n=>`${n}样`, hFest:"代表节庆", hNow:"正在举办", hNote:"实用信息", hNear:"附近目的地", km:k=>`约${k}公里`,
   hSeason:"时令特产", seasonNow:"正当季", seasonPill:s=>`当季：${s}`, mon:m=>`${m}月`, monRange:(a,b)=>`${a}–${b}月`,
   seasonNote:"月份参照韩国常用的时令表，收获期可能相差一两周。",
   spotsNote:"主要是知名景点。景点名称、介绍和照片来自韩国观光公社（TourAPI，2026-11-17获取）。地区介绍和节庆内容以英文显示。", infoTodo:"郡的介绍正在准备中，按距离显示附近的地方。",
@@ -5104,9 +5115,23 @@ if (typeof document !== "undefined") {
   $("calc-go").addEventListener("click", () => toResult());
   /* v146 화면 단순화: 직접 화면 입력을 카드 하나로(출발·도착 → 일정·인원 → 스타일 → 이동 수단 → 계산하기).
      따로 떨어져 있던 '얼마 들지, 계산해봐요' 칸을 없애고, 위 '쉽게' 단추와 겹치던 '큰 글씨로' 버튼은 숨김. 끼워넣기(embed)는 그대로 */
+  /* v175: 결과 카드 정리 — 합계 → 더 싸게 → 루트 짜기만 보이고 나머지는 '더 보기'로 (끼워넣기 화면은 그대로) */
+  if (!document.documentElement.classList.contains("embed")) {
+    const pb = $("pm-body"); [$("cmp-box"), $("fb-box"), document.querySelector("#pass .half-wrap"), $("shop")].forEach(x => { if (x && pb) pb.appendChild(x); });
+    /* 추천 영역 한 칸으로: '어디 갈까' 칩을 훌쩍요원 추천 안으로 */
+    const qk = $("qk"), pf = $("picks-fold"); if (qk && pf) { pf.querySelector("summary").after(qk); $("quick").hidden = true; }
+  } else { const pm = $("pass-more"); if (pm) { pm.hidden = true; } }
   if (!document.documentElement.classList.contains("embed")) {
     const sr = document.querySelector("#top .search");
     if (sr && $("form") && $("calc-go")) { sr.appendChild($("form")); sr.appendChild($("calc-go")); document.documentElement.classList.add("one-card");
+      /* v175 단순화: 보이는 건 출발·도착 → 날짜 → 일정·인원 → 계산하기. 스타일·'언제 자요'·이동 수단·체험은 '더 정하기' 안으로(기능은 그대로) */
+      { const od = sr.querySelector(".od"), np = sr.querySelector(".np"), df = $("date-field");
+        if (od && df) od.after(df);
+        const mo = document.createElement("details"); mo.className = "more-opts"; mo.id = "more-opts";
+        mo.innerHTML = `<summary><span class="mo-t"></span><small class="mo-s" id="mo-sum"></small><span class="chev" aria-hidden="true"></span></summary><div class="mo-body"></div>`;
+        $("calc-go").before(mo); const body = mo.querySelector(".mo-body");
+        [$("style") && $("style").closest(".field"), $("sat-field"), $("stay-field"), $("form")].forEach(x => { if (x) body.appendChild(x); });
+        $("acts-box").addEventListener("toggle", () => { if ($("acts-box").open) mo.open = true; }); }
       /* 계산하기 버튼이 화면에 보이면 아래 고정 막대(같은 '결과 보기')는 숨겨 버튼이 두 개로 보이지 않게 */
       try { new IntersectionObserver(es => document.documentElement.classList.toggle("cg-vis", es[0].isIntersecting), {threshold: .3}).observe($("calc-go")); } catch(e) {} }
   }
@@ -6170,7 +6195,10 @@ if (typeof document !== "undefined") {
       if (n < 0) n = 0; if (n > 6) { n = 6; toast(T[lang].dLong); } state.nights = n; render(); renderSenior(); });
     $("d-clear").addEventListener("click", () => { TRIP_GO = null; render(); renderSenior(); });
   }
-  function render(){ dateWire();
+  function moSync(){ const L = T[lang], t = sel => { const b = document.querySelector(sel + ' [aria-pressed="true"]'); if (!b) return ""; const f = b.querySelector("b, strong"); return (f ? f.textContent : (b.childNodes[0] || b).textContent || "").replace(/\s+/g, " ").trim(); };
+    const ms = $("mo-sum"); if (ms) { document.querySelector("#more-opts .mo-t").textContent = L.moTitle; ms.textContent = [t("#style"), t("#mode"), $("acts-box") && !$("acts-box").hidden ? L.moActs + " " + $("acts-sum").textContent.split(",")[0] : ""].filter(Boolean).join(" · "); }
+    const ps = $("pm-sum"); if (ps) ps.textContent = ($("half") && $("half").checked && !$("half").closest(".half-wrap").hidden) ? L.pmHalfOn : L.pmSub; }
+  function render(){ dateWire(); try { setTimeout(moSync, 0); } catch(e) {}
     rvRemember();
     const L = T[lang], o = byId(state.origin), d = byId(state.dest);
     const avail = {transit: modeAvailable(o,d,"transit"), car: modeAvailable(o,d,"car"), flight: modeAvailable(o,d,"flight"), ferry: modeAvailable(o,d,"ferry")};
