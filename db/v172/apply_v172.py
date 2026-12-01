@@ -15,6 +15,7 @@ tr = Transformer.from_crs('EPSG:5174', 'EPSG:4326', always_xy=True)
 C = json.loads(re.search(r'const CAFE = (\{.*?\});\n', s, re.S).group(1))
 C = {k: [x[:9] for x in v if not (len(x) > 11 and x[11] == 'lic')] for k, v in C.items()}   # 다시 돌리면 예전 인허가 몫은 지움
 nz = lambda t: re.sub(r'\(.*?\)|[\s·]|카페|커피|cafe|coffee', '', t, flags=re.I).lower()
+FRAN2 = re.compile(r'투섬|투썸|스타벅스|이디야|메가커피|컴포즈|빽다방|할리스|파스쿠찌|엔제리너스|탐앤탐스|커피빈|폴바셋|더벤티|매머드')
 BAK = re.compile(r'베이커리|bakery|제과|빵|브레드|bread|과자|떡', re.I)
 add = 0
 for pid, lst in d['cafe'].items():
@@ -25,12 +26,13 @@ for pid, lst in d['cafe'].items():
         except Exception: continue
         if not (33 < la < 39 and 124 < lo < 132) or km(la0, lo0, la, lo) > 20: continue
         k = nz(g['n'])
+        if FRAN2.search(g['n']): continue
         if not k or any(k == h or (len(k) >= 3 and (k in h or h in k)) for h in have): continue
         kind = 'bakery' if (g['bz'] == '과자점' or BAK.search(g['n'])) else 'big' if g['a'] >= 150 else 'old'
         cap = {'bakery': 2, 'big': 3, 'old': 3}[kind]
         if len(pick[kind]) >= cap: continue
         yr = g['y'][:4] if kind == 'old' or g['y'][:4] <= str(2016) else ''
-        pick[kind].append([g['n'][:40], kind, g['ad'][:60], '', '', '', '', round(la, 5), round(lo, 5), '', yr, 'lic']); have.append(k)
+        pick[kind].append([g['n'][:40], kind, g['ad'].split(',')[0].strip()[:60], '', '', '', '', round(la, 5), round(lo, 5), '', yr, 'lic']); have.append(k)
     new = pick['big'] + pick['old'] + pick['bakery']
     if new: C.setdefault(pid, []).extend(new[:6]); add += len(new[:6])
 # 가까운 주차장
