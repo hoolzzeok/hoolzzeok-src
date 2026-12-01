@@ -39,17 +39,21 @@ prev = {}
 try: prev = json.load(open(os.path.join(OUT, 'v172.json'), encoding='utf-8'))
 except Exception: pass
 out = dict(prev.get('cafe') or {}); st['places'] = dict((prev.get('stat') or {}).get('places') or {})
+for e in (prev.get('stat') or {}).get('err') or []:        # 오류 난 곳은 다시
+    out.pop(e.split(' ')[0], None)
+HAVE = json.loads(re.search(r'const CAFE = (\{.*?\});\n', s, re.S).group(1))
+R.sort(key=lambda r: (r[3] == '경기', len(HAVE.get(r[0], []))))      # 카페 자료가 적은 곳부터, 경기 도시는 뒤로
 for r in R:
     pid, ko, sd = r[0], r[1], r[3]
     if pid in METRO or sd not in SIDO or pid in out: continue
     if time.time() - T0 > BUDGET: st['err'].append('시간 다 씀, 다음에 이어서'); break
     like = SIDO[sd] + ('' if sd == '세종' else ' ' + re.sub(r'\(.*\)', '', ko))
     got, page, total = [], 1, 0
-    while page <= 15:
+    while page <= 10:
         q = urllib.parse.urlencode({'pageNo': page, 'numOfRows': 100, 'returnType': 'json', 'cond[ROAD_NM_ADDR::LIKE]': like, 'cond[SALS_STTS_CD::EQ]': '01'}, safe='[]:')
         d = get('https://apis.data.go.kr/1741000/rest_cafes/info?serviceKey=' + KE + '&' + q)
         if d == 'LIMIT': st['err'].append('한도'); break
-        if isinstance(d, str): st['err'].append(pid + ' ' + d[:200]); break
+        if isinstance(d, str): st['err'].append(pid + ' ' + d[:200]); got = None; break
         b = d.get('response', {}).get('body', {}); total = int(b.get('totalCount') or 0)
         it = (b.get('items') or {}).get('item') or []
         if isinstance(it, dict): it = [it]
@@ -66,6 +70,7 @@ for r in R:
             got.append({'n': nm, 'bz': bz, 'a': round(area), 'y': ymd, 'x': x.get('CRD_INFO_X'), 'yy': x.get('CRD_INFO_Y'), 'ad': x.get('ROAD_NM_ADDR') or x.get('LOTNO_ADDR') or '', 'tel': x.get('TELNO') or ''})
         if page * 100 >= total: break
         page += 1
+    if got is None: continue
     got.sort(key=lambda g: (-(g['a'] >= 150) * g['a'], g['y']))
     out[pid] = got[:60]; st['places'][pid] = [like, total, len(got)]
     if st['err'] and st['err'][-1] == '한도': break
