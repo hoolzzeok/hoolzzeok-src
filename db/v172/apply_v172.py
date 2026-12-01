@@ -56,7 +56,7 @@ if P:
                         if m <= 400 and (best is None or m < best[0]): best = (m, p)
             if best:
                 m, p = best; kind = '공영주차장' if '공영' in (p[1] or '') else '주차장'
-                fee = '무료' if p[5] == '무료' else (f'기본 {p[6]}분 {money(p[7])}' if p[6] and money(p[7]) else '')
+                fee = '무료' if p[5] == '무료' or money(p[7]) == '0원' else (f'기본 {p[6]}분 {money(p[7])}' if p[6] and money(p[7]) else '')
                 x[9] = f'{kind} {int(round(m, -1))}m' + (f', {fee}' if fee else ''); near += 1
 for k in C:
     C[k] = [x[:11] + ([x[11]] if len(x) > 11 and x[11] else []) if len(x) > 9 and (x[9] or x[10] or (len(x) > 11 and x[11])) else x[:9] for x in C[k]]
