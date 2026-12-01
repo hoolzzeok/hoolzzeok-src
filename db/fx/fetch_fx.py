@@ -24,7 +24,7 @@ def series(code):
     raise err
 
 old = json.load(open(OUTF, encoding='utf-8')) if os.path.exists(OUTF) else {}
-got, dates, notes, tail = {}, {}, [], {}
+got, dates, notes, tail, ser = {}, {}, [], {}, {}
 for k, code in CODES.items():
     try:
         s = series(code)
@@ -32,6 +32,7 @@ for k, code in CODES.items():
         notes.append(f'{k}: 받기 실패({str(e)[:60]})'); continue
     if not s: notes.append(f'{k}: 자료 없음'); continue
     tail[k] = [(d.isoformat(), v) for d, v in sorted(s)[-4:]]
+    ser[k] = dict(s)
     d, v = max(s)
     lo, hi = RANGE[k]
     if not (lo <= v <= hi): notes.append(f'{k}: 범위 밖 {v}'); continue
@@ -39,6 +40,17 @@ for k, code in CODES.items():
     if p and abs(v - p) / p > 0.05: notes.append(f'{k}: 직전 {p} 대비 5% 넘게 달라 보류({v})'); continue
     got[k] = round(v, 2); dates[k] = d.isoformat()
     time.sleep(1)
+# 재정된 매매기준율(엔·유로·대만달러)은 달러 고시보다 늦게 올라올 때가 있음 → 다섯 통화가 모두 있는 가장 최근 날짜로 맞춤
+if len(ser) == len(CODES) and len(set(dates.values())) > 1:
+    common = set.intersection(*[set(v) for v in ser.values()])
+    if common:
+        cd = max(common); ok = True
+        for k in CODES:
+            v = ser[k][cd]; p = old.get(k)
+            if p and abs(v - p) / p > 0.05: ok = False
+        if ok:
+            notes.append('고시일이 달라 모두 있는 ' + cd.isoformat() + ' 값으로 맞춤')
+            got = {k: round(ser[k][cd], 2) for k in CODES}; dates = {k: cd.isoformat() for k in CODES}
 same = len(set(dates.values())) == 1 and len(got) == len(CODES)
 new = dict(old)
 if got and same:
