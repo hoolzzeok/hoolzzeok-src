@@ -2024,6 +2024,7 @@ html.cal-on{overflow:hidden}
 #cons-box #con-sub{display:block!important;font-size:13px;color:var(--ink);line-height:1.45}
 .con-dd{display:inline-block;padding:0 7px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12px;margin-right:2px}
 #cons-box .con-prize{color:var(--accent)!important;font-weight:800}.con-more{color:var(--muted)}
+.ft-moved p{margin:0;font-size:inherit;color:inherit}
 .lm-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 6px}
 .lm-b{display:inline-flex;align-items:baseline;gap:6px;border:0;border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:14px;font-weight:700;background:var(--surface-2);color:var(--ink);cursor:pointer}
 .lm-b small{font-size:12px;font-weight:500;color:var(--muted)}
@@ -5211,6 +5212,9 @@ if (typeof document !== "undefined") {
     const pb = $("pm-body"); [$("cmp-box"), $("fb-box"), document.querySelector("#pass .half-wrap"), $("shop")].forEach(x => { if (x && pb) pb.appendChild(x); });
     /* 추천 영역 한 칸으로: '어디 갈까' 칩을 훌쩍요원 추천 안으로 */
     const qk = $("qk"), pf = $("picks-fold"); if (qk && pf) { pf.querySelector("summary").after(qk); $("quick").hidden = true; }
+    /* v184: 출처 줄·시제품 안내는 맨 아래 '더 보기'(바닥글 접힘) 안으로 — 화면에선 숨기고, 결과엔 '참고용 예상 범위' 한 줄만 */
+    { const ff = document.querySelector("footer .ft-fold"), pr = document.querySelector("p.proto"), rs = $("rec-src");
+      if (ff) { [pr, rs].forEach(x => { if (x) { const d = document.createElement("div"); d.className = "ft-moved"; d.appendChild(x); ff.appendChild(d); } }); } }
   } else { const pm = $("pass-more"); if (pm) { pm.hidden = true; } }
   if (!document.documentElement.classList.contains("embed")) {
     const sr = document.querySelector("#top .search");
