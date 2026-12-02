@@ -6263,7 +6263,7 @@ if (typeof document !== "undefined") {
     go.classList.toggle("empty", !TRIP_GO);
     $("d-clear").hidden = true;   // v178: 지우기는 달력 안에서
     const tk = tripNightsKind(state.nights);
-    $("d-note").hidden = !TRIP_GO;
+    $("d-note").hidden = true;   // v179: 주말·공휴일 요금 안내는 입력 화면에선 숨기고, 결과의 숙박 계산 설명에서만
     $("d-note").textContent = !TRIP_GO ? "" : state.nights === 0 ? L.dNote({n: 0}) : L.dNote(tk);
     const fb = $("d-fest"), fs = TRIP_GO && state.dest ? festsAround(state.dest, L) : [];
     fb.hidden = !TRIP_GO || !state.dest || !fs.length;   // v178: 축제가 있을 때만
