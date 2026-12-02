@@ -8,11 +8,11 @@ const base=await tot();
 const pick=async(a,b)=>{await p.click('#d-go');await p.waitForTimeout(150);await p.click(`[data-d="${a}"]`);if(b){await p.click(`[data-d="${b}"]`);await p.waitForTimeout(700);}else{await p.click('#cal-ok');await p.waitForTimeout(300);}};
 const setGo=async v=>{await pick(v,null);};
 await pick('2026-12-05','2026-12-06');  // 토요일 1박
-const r1={tot:await tot(),back:await p.textContent('#d-back-v'),note:await p.textContent('#d-note'),sat:await p.evaluate(()=>document.getElementById('sat-field').hidden),fest:await p.evaluate(()=>document.getElementById('d-fest').innerText)};
+const r1={tot:await tot(),back:await p.textContent('#d-go-v'),note:await p.textContent('#d-note'),sat:await p.evaluate(()=>document.getElementById('sat-field').hidden),fest:await p.evaluate(()=>document.getElementById('d-fest').innerText)};
 await pick('2026-12-08','2026-12-09');  // 화요일 1박
 const r2={tot:await tot(),note:await p.textContent('#d-note')};
-await p.click('#d-back');await p.waitForTimeout(150);await p.click('[data-d="2026-12-12"]');await p.waitForTimeout(700);  // 화~토 4박: 금 1
-const r3={tot:await tot(),note:await p.textContent('#d-note'),nights:await p.evaluate(()=>document.getElementById('dd-n').textContent)};
+await pick('2026-12-08','2026-12-12');  // 화~토 4박: 금 1
+const r3={tot:await tot(),note:await p.textContent('#d-note'),nights:await p.evaluate(()=>document.getElementById('d-n').textContent)};
 await pick('2026-12-24','2026-12-25'); // 성탄절 전날
 const r4={note:await p.textContent('#d-note')};
 await p.evaluate(()=>document.getElementById('date-field').scrollIntoView());await p.screenshot({path:'/tmp/s167/date.png'});
