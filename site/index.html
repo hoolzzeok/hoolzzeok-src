@@ -2047,6 +2047,15 @@ html.cal-on{overflow:hidden}
 #qk .qk-head small{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:var(--accent-soft,#e3f2ef);color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}
 #qk .qk-how{margin:0;font-size:15px;color:var(--ink);line-height:1.45;word-break:keep-all}
 #qk .qk-how b{color:var(--accent);font-weight:800}
+/* v190: '어디 갈지 고민이라면' 머리·버튼 정리 */
+#qk .qk-head{display:grid;gap:8px;margin:8px 2px 12px}
+#qk .qk-sub2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#qk .qk-sub2 .qk-how{font-size:15px;flex:0 1 auto;width:auto;margin:0}
+#qk .qk-row.qk-one.qk-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible;margin:0 0 16px;padding:0}
+#qk .qk-grid>.qk-b{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:60px;padding:10px 14px;border-radius:16px;text-align:left;min-width:0}
+#qk .qk-grid>.qk-b[hidden]{display:none}
+#qk .qk-grid .qk-t{font-size:15.5px;font-weight:800;color:var(--ink);line-height:1.25;word-break:keep-all}
+#qk .qk-grid .qk-n{font-size:13.5px;font-weight:700;color:var(--accent);line-height:1.25;word-break:keep-all}
 /* v186: 지도 시트 버튼 — 옆으로 넘기지 않고 한눈에(줄바꿈·칸 나누기) */
 .mapcol .bud-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;margin:2px 0 6px}
 .mapcol .bud-chips button{min-height:50px;padding:5px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;text-align:center;font-size:13.5px}
@@ -5380,8 +5389,9 @@ if (typeof document !== "undefined") {
       ["rv", lang === "ko" ? "여행 후기" : RWT().listTitle, "", () => rpOpen()]];
     const all = [...find, ...prep];
     const b = (it, i) => `<button type="button" class="qk-b" data-qk="${i}"${it[0] === "rv" ? " data-qk-rv hidden" : ""}><span class="qk-t">${esc(it[1])}</span>${it[2] ? `<small class="qk-n">${esc(it[2])}</small>` : ""}${it[0] === "rv" ? `<i class="rv-dot" hidden></i>` : ""}</button>`;
-    $("qk").innerHTML = `<div class="qk-head"><h2 class="qk-title">${esc(H.title)}</h2><small>${esc(H.sub(L.name(byId(state.origin))))}</small><p class="qk-how">${esc(H.how)} ${H.howB ? `<b>${esc(H.howB)}</b>` : ""}</p></div>`
-      + `<div class="qk-row qk-one">${all.map((it, i) => b(it, i)).join("")}</div>`;
+    /* v190: 제목 한 줄 + (기준 알약 · 할 일) 한 줄, 버튼은 2칸 바둑판(옆으로 넘기지 않음) */
+    $("qk").innerHTML = `<div class="qk-head"><h2 class="qk-title">${esc(H.title)}</h2><div class="qk-sub2"><small>${esc(H.sub(L.name(byId(state.origin))))}</small><p class="qk-how"><b>${esc(H.howB || H.how)}</b></p></div></div>`
+      + `<div class="qk-row qk-one qk-grid">${all.map((it, i) => b(it, i)).join("")}</div>`;
     $("qk").querySelectorAll("[data-qk]").forEach(x => x.onclick = all[+x.dataset.qk][3]);
     try { rvSync(); } catch(e) {}
   }
