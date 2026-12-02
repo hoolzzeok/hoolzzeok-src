@@ -179,7 +179,7 @@ header.top .wrap{padding-block:10px;display:flex;align-items:center;justify-cont
 .budget{display:grid;gap:0;flex:1 1 240px;max-width:380px;min-width:0}
 .budget label{font-size:13px;font-weight:500;color:var(--muted)}
 .budget label b{color:var(--ink);font-weight:700}
-.budget input{width:100%;height:30px;margin:0;accent-color:var(--ink)}
+.budget input{width:100%;height:30px;margin:0;accent-color:var(--accent)}
 .mapbox{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;padding:4px}
 #korea{display:block;width:100%;height:auto;aspect-ratio:528/556;max-height:78vh;touch-action:manipulation}
 .dot{fill:var(--dot)}
@@ -2358,10 +2358,10 @@ html.cal-on{overflow:hidden}
       <div class="mapcol">
         <div class="map-head">
           <h2 id="map-title" data-i="mapTitle"></h2>
-          <div class="budget" hidden><label for="budget" id="budget-label"></label><input type="range" id="budget" min="5" max="60" step="1" value="60"></div>
+          <div class="budget"><label for="budget" id="budget-label"></label><input type="range" id="budget" min="5" max="60" step="1" value="60"></div>
         </div>
         <div class="season-strip" id="season-strip"></div>
-        <div class="bud-chips" id="bud-chips" role="group"></div>
+        <div class="bud-chips" id="bud-chips" role="group" hidden></div>
         <div class="chips on-bg" id="zooms" role="group" aria-label="zoom"></div>
         <div class="mapbox"><svg id="korea" role="img" aria-labelledby="map-title" preserveAspectRatio="xMidYMid meet"></svg></div>
         <div class="chips on-bg" id="legend" role="group" aria-label="filters"></div>
