@@ -2025,6 +2025,22 @@ html.cal-on{overflow:hidden}
 .con-dd{display:inline-block;padding:0 7px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12px;margin-right:2px}
 #cons-box .con-prize{color:var(--accent)!important;font-weight:800}.con-more{color:var(--muted)}
 .ft-moved p{margin:0;font-size:inherit;color:inherit}
+/* v189: 체험은 줄 안에서 바로 넣고 빼기, 기념품은 켜고 끄는 스위치 */
+.ln-picks{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:300px;overflow:auto}
+.ln-picks li{display:flex;align-items:center;gap:6px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.ln-picks li.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.lp-t{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.lp-box{flex:none;width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--line);position:relative}
+.ln-picks li.on .lp-box{background:var(--accent);box-shadow:none}
+.ln-picks li.on .lp-box::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.lp-n{min-width:0;display:grid;gap:1px;font-size:14.5px;font-weight:700;line-height:1.3}.lp-n small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.lp-go{flex:none;display:inline-flex;align-items:center;gap:3px;margin-right:8px;padding:6px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;text-decoration:none}.lp-go svg{width:10px;height:10px}
+.ln-sw{flex:none;position:relative;width:50px;height:30px;border:0;border-radius:999px;background:var(--line);cursor:pointer;padding:0;transition:background .15s}
+.ln-sw .sw-k{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.ln-sw.on{background:var(--accent)}.ln-sw.on .sw-k{transform:translateX(20px)}
+.ln-sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ln-sw,.ln-sw .sw-k{transition:none}}
+.line.lk-act .ln-r .ln-act{background:var(--accent-soft);color:var(--accent);font-weight:800}
 /* v188: '어디 갈지 고민이라면' 머리 — 제목 크게, 기준은 알약, 안내는 한 줄·핵심 굵게 */
 #qk .qk-head{align-items:center;gap:6px 8px;margin:8px 2px 12px}
 #qk .qk-title{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
@@ -3012,6 +3028,7 @@ const DORM_BED = {"서울":30000, "제주":22000, other:25000};
 const EMBED = (() => { try { return !!window.HZ_EMBED || new URLSearchParams(location.search).get("embed") === "1"; } catch(e) { return false; } })();
 if (EMBED) document.documentElement.classList.add("embed");
 const KST_MONTH = new Date(Date.now() + 9*3600*1000).getUTCMonth();   // 0~11
+let LINE_OPEN = new Set();   // v189: 다시 계산해도 펼친 줄 유지
 let SOUV_ON = false;      // v87: 기념품·특산품은 고른 사람만 계산에 넣음 (처음엔 빠짐)
 let TRAVEL_MONTH = null;   // 0~11, 시니어 모드에서 "언제 가세요?"로 정함. null이면 이번 달
 let TILES_ALL = false;     // v78 지역 소개 칸: 6개만 먼저, 나머지는 "더 보기"
@@ -4754,25 +4771,25 @@ Object.assign(T.ko, {calcTip:"항목을 누르면 계산 방법이 보여요. �
   stayAll:n=>`착한가격 숙소 ${n}곳 보기`, stayAllNear:n=>`가까운 지역 착한가격 숙소 ${n}곳 보기`, lodgeNoteK:(k,r,m)=>`위 금액은 ${r} ${({motel:"모텔",hotel:"호텔",pension:"펜션",dorm:"게스트하우스 침대"})[k]} 1실 ${m}월 평균값이에요. 리조트·인기 숙소는 이보다 훨씬 비싸요. 금·토요일 밤은 평균보다 비싸고 일~목요일은 싼 편이라, 날짜를 넣고 다시 확인하세요. 지도 검색 결과는 가격순이 아니라서 비싼 곳이 먼저 나올 수 있어요. 착한가격 숙소 값은 업소가 신고한 방값이에요.`, lodgeNote:"위 금액은 이 지역 숙소의 평균값이에요. 실제 값은 날짜·숙소마다 다르고, 착한가격 숙소 값은 업소가 신고한 방값이에요.", goodAll:n=>`착한가격 밥집 ${n.toLocaleString("ko-KR")}곳 모두 보기`, callMap:"전화·위치", foodNote:"착한가격 밥집은 대부분 예약 없이 가요. 전화번호는 카카오맵 가게 정보에 있어요.",
   foodMap:n=>`카카오맵에서 ${n} 맛집 찾기`, townMap:n=>`카카오맵에서 ${n} 지도·버스 보기`, park:"근처 공영주차장 찾기",
   localNote:"버스·택시는 예약 없이 타요. 교통카드 한 장이면 버스·지하철이 돼요. 택시는 카카오 T 앱으로도 불러요.", carNote:"주차비는 계산에 넣지 않았어요. 공영주차장이 보통 더 싸요.",
-  actNote:"체험은 날짜·시간이 정해진 곳이 많아요. 예약 페이지에서 남은 자리를 먼저 확인하세요.", chooseActs:"위에서 체험 고르기", souvSee:n=>`${n} 파는 곳`,
+  actN:n=>`${n}개 고름`, actAdd:"＋ 넣기", actNote:"체험은 날짜·시간이 정해진 곳이 많아요. 예약 페이지에서 남은 자리를 먼저 확인하세요.", chooseActs:"위에서 체험 고르기", souvSee:n=>`${n} 파는 곳`,
   bookNote:"예약 버튼은 공식 사이트로 연결돼요. 결제는 그 사이트에서, 훌쩍은 수수료를 받지 않아요."}});
 Object.assign(T.en, {calcTip:"Tap a line to see how it was worked out. The button on the right takes you to booking or details", la:{book:"Book",reserve:"Book",route:"Route",eat:"Eateries",find:"Find",check:"Check",choose:"Choose",buy:"Buy",
   stayAll:n=>`See ${n} good-price stays`, stayAllNear:n=>`See ${n} good-price stays nearby`, lodgeNoteK:(k,r,m)=>`The amount above is the regional average for a ${({motel:"motel",hotel:"hotel",pension:"pension",dorm:"guesthouse bed"})[k]} room in month ${m}. Resorts and popular places cost much more. Friday and Saturday nights are above the average, Sunday to Thursday usually below, so check with your dates. Map results are not sorted by price, so expensive places may come first. Good-price stays show the rate the owner reported.`, lodgeNote:"The amount above is a regional average. Real prices vary by date and place, and good-price stays show the room rate the owner reported.", goodAll:n=>`See all ${n.toLocaleString("en-US")} good-price eateries`, callMap:"Phone & map", foodNote:"Most good-price eateries take walk-ins. Phone numbers are on each shop's Kakao Map page.",
   foodMap:n=>`Find places to eat in ${n} on Kakao Map`, townMap:n=>`See ${n} map and buses on Kakao Map`, park:"Find public parking nearby",
   localNote:"No booking needed for buses or taxis. One transit card (T-money) works on buses and the subway. You can also call a taxi with the Kakao T app.", carNote:"Parking is not included. Public car parks are usually cheaper.",
-  actNote:"Many activities run at set times. Check open spots on the booking page first.", chooseActs:"Choose activities above", souvSee:n=>`Where to buy: ${n}`,
+  actN:n=>`${n} picked`, actAdd:"＋ Add", actNote:"Many activities run at set times. Check open spots on the booking page first.", chooseActs:"Choose activities above", souvSee:n=>`Where to buy: ${n}`,
   bookNote:"Each button opens the official site in a new tab. You book and pay there; Hoolzzeok earns no commission from these links."}});
 Object.assign(T.ja, {calcTip:"項目をタップすると計算方法が見られます。右のボタンは予約・確認へのリンクです", la:{book:"予約",reserve:"予約",route:"道案内",eat:"食堂",find:"探す",check:"確認",choose:"選ぶ",buy:"購入",
   stayAll:n=>`お手頃価格の宿 ${n}軒を見る`, stayAllNear:n=>`近くのお手頃価格の宿 ${n}軒を見る`, lodgeNoteK:(k,r,m)=>`上の金額は地域の${({motel:"モーテル",hotel:"ホテル",pension:"ペンション",dorm:"ゲストハウスのベッド"})[k]}1室・${m}月の平均です。リゾートや人気の宿はずっと高くなります。金・土の夜は平均より高く、日〜木は安めなので、日付を入れて確認してください。地図の検索結果は価格順ではないので、高い宿が先に出ることがあります。お手頃価格の宿は宿が届け出た料金です。`, lodgeNote:"上の金額は地域の平均です。実際の料金は日付・宿により異なり、お手頃価格の宿は宿が届け出た部屋料金です。", goodAll:n=>`お手頃価格の食堂 ${n.toLocaleString("ja-JP")}軒をすべて見る`, callMap:"電話・地図", foodNote:"お手頃価格の食堂はほとんど予約なしで入れます。電話番号はカカオマップの店舗情報にあります。",
   foodMap:n=>`カカオマップで${n}の食事処を探す`, townMap:n=>`カカオマップで${n}の地図・バスを見る`, park:"近くの公営駐車場を探す",
   localNote:"バス・タクシーは予約なしで乗れます。交通カード（T-money）1枚でバスも地下鉄も乗れます。タクシーはカカオTアプリでも呼べます。", carNote:"駐車料金は計算に入れていません。公営駐車場のほうが安いことが多いです。",
-  actNote:"体験は日時が決まっているものが多いです。まず予約ページで空きを確認してください。", chooseActs:"上で体験を選ぶ", souvSee:n=>`${n}の購入先`,
+  actN:n=>`${n}件選択`, actAdd:"＋ 入れる", actNote:"体験は日時が決まっているものが多いです。まず予約ページで空きを確認してください。", chooseActs:"上で体験を選ぶ", souvSee:n=>`${n}の購入先`,
   bookNote:"ボタンを押すと各公式サイトが新しいタブで開きます。予約・支払いはそのサイトで行い、Hoolzzeokはこのリンクで手数料を受け取りません。"}});
 Object.assign(T.zh, {calcTip:"点开项目可查看计算方法，右边的按钮可直接去预订或查看", la:{book:"预订",reserve:"预订",route:"导航",eat:"餐厅",find:"查找",check:"查看",choose:"选择",buy:"购买",
   stayAll:n=>`查看${n}家平价住宿`, stayAllNear:n=>`查看附近${n}家平价住宿`, lodgeNoteK:(k,r,m)=>`上面的金额是当地${({motel:"汽车旅馆",hotel:"酒店",pension:"民宿",dorm:"青旅床位"})[k]}${m}月的平均房价。度假村和热门住宿会贵很多。周五、周六晚高于平均，周日到周四一般更低，请填上日期再确认。地图搜索结果不是按价格排序，贵的地方可能排在前面。平价住宿显示的是店家申报的房价。`, lodgeNote:"上面的金额是该地区住宿的平均价。实际价格因日期和住宿而异，平价住宿显示的是店家申报的房价。", goodAll:n=>`查看全部${n.toLocaleString("zh-CN")}家平价餐厅`, callMap:"电话·地图", foodNote:"平价餐厅大多不用预约。电话号码在Kakao地图的店铺信息里。",
   foodMap:n=>`在Kakao地图查找${n}的餐厅`, townMap:n=>`在Kakao地图查看${n}的地图和公交`, park:"查找附近的公共停车场",
   localNote:"公交和出租车不用预约。一张交通卡（T-money）就能坐公交和地铁。出租车也可以用Kakao T应用叫车。", carNote:"未计入停车费。公共停车场通常更便宜。",
-  actNote:"很多体验有固定的日期和时间，请先在预订页面确认余位。", chooseActs:"在上方选择体验", souvSee:n=>`${n}购买处`,
+  actN:n=>`已选${n}个`, actAdd:"＋ 加入", actNote:"很多体验有固定的日期和时间，请先在预订页面确认余位。", chooseActs:"在上方选择体验", souvSee:n=>`${n}购买处`,
   bookNote:"点按钮会在新标签页打开各官方网站。预订和付款都在该网站完成，Hoolzzeok不从这些链接收取佣金。"}});
 T.ko.legend.wx = "이달 날씨"; T.en.legend.wx = "Weather this month"; T.ja.legend.wx = "今月の天気"; T.zh.legend.wx = "本月天气";
 Object.assign(T.ko, {wxWord:{wxCold:"추워요",wxCool:"쌀쌀해요",wxMild:"선선해요",wxWarm:"따뜻해요",wxHot:"더워요",wxRain:"비가 잦아요"}, wxRainLbl:"강수", wxSub:m=>`${m}월 평년 기온 높은 순, 기상청 관측소 9곳, 누르면 지도에서 보여요`,
@@ -6287,8 +6304,8 @@ if (typeof document !== "undefined") {
     out.local = state.mode === "car"
       ? {btn: A.check, links: [[A.park, `https://map.kakao.com/link/search/${encodeURIComponent(d.ko + " 공영주차장")}`]], note: A.carNote}
       : {btn: A.check, links: [[A.townMap(L.name(d)), `https://map.kakao.com/link/map/${encodeURIComponent(d.ko)},${d.lat},${d.lon}`]], note: A.localNote};
-    if (state.picks.length) out.act = {btn: A.reserve, links: state.picks.map(i => [ACTS[i][3], ACTS[i][7]]), note: A.actNote};
-    else if (actsFor(d.id).some(x => x.a[9] != null)) out.act = {btn: A.choose, links: [], jump: ["acts", A.chooseActs]};
+    /* v189: 체험은 이 줄 안에서 바로 넣고 빼기(위로 올라갈 필요 없음) */
+    if (actsFor(d.id).some(x => x.a[9] != null)) out.act = {btn: state.picks.length ? A.actN(state.picks.length) : A.actAdd, links: [], pickList: true, note: state.picks.length ? A.actNote : ""};
     const ms = [];
     if (c.souv.known && SOUV[calcId(d)]) ms.push([A.souvSee(lang === "ko" ? c.souv.ko : c.souv.en), SOUV[calcId(d)][4]]);
     const mall = mallFor(d); if (mall) ms.push([mall[0] + (lang === "ko" ? ` (${mall[1]})` : ""), mall[2]]);
@@ -6302,10 +6319,18 @@ if (typeof document !== "undefined") {
     det.open = true; det.dispatchEvent(new Event("toggle"));
     det.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"});
   }
+  function actsInlineHtml(){
+    const L = T[lang], d = byId(state.dest); if (!d) return "";
+    const off = a => !!(TRIP_GO && a[11] && a[11].length && !a[11].includes(+TRIP_GO.slice(5, 7)));
+    const list = actsFor(d.id).filter(x => x.a[9] != null).sort((x, y) => (off(x.a) - off(y.a)) || ((x.a[12] === "est") - (y.a[12] === "est")));
+    return `<ul class="ln-picks">${list.map(({a, i}) => { const on = state.picks.includes(i), pr = a[12] === "est" ? L.actEst(L.won(a[9])) : a[9] === 0 ? L.actFree : L.won(a[9]);
+      return `<li class="${on ? "on" : ""}"><button type="button" class="lp-t" data-pick="${i}" aria-pressed="${on}"><span class="lp-box" aria-hidden="true"></span><span class="lp-n"><span lang="ko">${esc(a[3])}</span><small>${esc(pr)}${off(a) ? ` · ${esc(L.actOffMon)}` : ""}</small></span></button>${on && a[7] ? `<a class="lp-go" href="${esc(a[7])}" target="_blank" rel="noopener noreferrer">${esc(T[lang].la.reserve)}${EXT}</a>` : ""}</li>`; }).join("")}</ul>`;
+  }
   function lineMore(a){
     const L = T[lang], lk = ([txt, url]) => `<a class="cta sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}${EXT}</a>`;
     let h = "";
     if (a.eats) h += `<ul class="ln-eats">${a.eats.map(({g, m}) => `<li><span><b><span lang="ko">${esc(g[0])}</span>${romTag(g[0])}</b><small>${menuHtml(m[0], lang)} ${L.won(m[1])}</small></span><a href="https://map.kakao.com/link/search/${encodeURIComponent(g[0] + " " + gsg(g[2]))}" target="_blank" rel="noopener noreferrer">${L.la.callMap}${EXT}</a></li>`).join("")}</ul>`;
+    if (a.pickList) h += actsInlineHtml();
     if (a.links.length) h += `<div class="cta-row">${a.links.map(lk).join("")}</div>`;
     if (a.jump) h += `<button type="button" class="ln-jump" data-jump="${a.jump[0]}">${a.jump[1]}</button>`;
     if (a.note) h += `<p class="ln-note">${esc(a.note)}</p>`;
@@ -6446,8 +6471,8 @@ if (typeof document !== "undefined") {
      [L.lnMisc,  H.misc, c.misc]
     ].forEach(([name, how, amt], li) => {
       const a = LA[LK[li]];
-      const div = document.createElement("div"); div.className = "line tap"; div.tabIndex = 0; div.setAttribute("role", "button"); div.setAttribute("aria-expanded", "false");
-      const flip = () => { const on = div.classList.toggle("show"); div.setAttribute("aria-expanded", String(on)); };
+      const div = document.createElement("div"); div.className = "line tap lk-" + LK[li]; div.tabIndex = 0; div.setAttribute("role", "button"); div.setAttribute("aria-expanded", "false");
+      const flip = () => { const on = div.classList.toggle("show"); div.setAttribute("aria-expanded", String(on)); on ? LINE_OPEN.add(LK[li]) : LINE_OPEN.delete(LK[li]); };
       div.addEventListener("click", e => { if (e.target.closest("a")) return; const j = e.target.closest("[data-jump]"); if (j) { jumpTo(j.dataset.jump); return; } if (e.target.closest(".ln-more")) return; flip(); });
       div.addEventListener("keydown", e => { if (e.target !== div) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
       const left = document.createElement("span"); left.textContent = name;
@@ -6462,10 +6487,12 @@ if (typeof document !== "undefined") {
         else { b.type = "button"; b.addEventListener("click", e => { e.stopPropagation(); if (!div.classList.contains("show")) flip(); else flip(); }); }
         right.appendChild(b);
       }
-      if (LK[li] === "misc") { const tg = document.createElement("button"); tg.type = "button"; tg.className = "ln-act ln-tog" + (SOUV_ON ? " on" : ""); tg.setAttribute("aria-pressed", String(SOUV_ON)); tg.textContent = SOUV_ON ? L.souvDel : L.souvAdd; tg.addEventListener("click", e => { e.stopPropagation(); SOUV_ON = !SOUV_ON; render(); }); right.appendChild(tg); }
+      if (LK[li] === "misc") { const tg = document.createElement("button"); tg.type = "button"; tg.className = "ln-sw" + (SOUV_ON ? " on" : ""); tg.setAttribute("role", "switch"); tg.setAttribute("aria-checked", String(SOUV_ON)); tg.setAttribute("aria-label", L.lnMisc + ", " + (SOUV_ON ? L.souvDel : L.souvAdd)); tg.innerHTML = `<span class="sw-k"></span>`; tg.addEventListener("click", e => { e.stopPropagation(); SOUV_ON = !SOUV_ON; render(); }); right.appendChild(tg); }
       const num = document.createElement("span"); num.className = "num"; num.textContent = w(amt); right.appendChild(num);
       div.append(left, right);
-      if (a && !(a.links.length === 1 && !a.jump && !a.eats && !a.note)) { const more = document.createElement("div"); more.className = "ln-more"; more.innerHTML = lineMore(a); div.appendChild(more); }
+      if (a && !(a.links.length === 1 && !a.jump && !a.eats && !a.note && !a.pickList)) { const more = document.createElement("div"); more.className = "ln-more"; more.innerHTML = lineMore(a); div.appendChild(more);
+        more.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const i = +b.dataset.pick; state.picks = state.picks.includes(i) ? state.picks.filter(x => x !== i) : [...state.picks, i]; LINE_OPEN.add("act"); render(); })); }
+      if (LINE_OPEN.has(LK[li]) && div.querySelector(".ln-more")) { div.classList.add("show"); div.setAttribute("aria-expanded", "true"); }
       $("t-lines").appendChild(div);
     });
     $("t-total").textContent = w(c.total);
