@@ -2025,6 +2025,12 @@ html.cal-on{overflow:hidden}
 .con-dd{display:inline-block;padding:0 7px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12px;margin-right:2px}
 #cons-box .con-prize{color:var(--accent)!important;font-weight:800}.con-more{color:var(--muted)}
 .ft-moved p{margin:0;font-size:inherit;color:inherit}
+/* v188: '어디 갈지 고민이라면' 머리 — 제목 크게, 기준은 알약, 안내는 한 줄·핵심 굵게 */
+#qk .qk-head{align-items:center;gap:6px 8px;margin:8px 2px 12px}
+#qk .qk-title{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+#qk .qk-head small{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:var(--accent-soft,#e3f2ef);color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}
+#qk .qk-how{margin:0;font-size:15px;color:var(--ink);line-height:1.45;word-break:keep-all}
+#qk .qk-how b{color:var(--accent);font-weight:800}
 /* v186: 지도 시트 버튼 — 옆으로 넘기지 않고 한눈에(줄바꿈·칸 나누기) */
 .mapcol .bud-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;margin:2px 0 6px}
 .mapcol .bud-chips button{min-height:50px;padding:5px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;text-align:center;font-size:13.5px}
@@ -5334,10 +5340,10 @@ if (typeof document !== "undefined") {
   let RT_NOTE = "";
   function qkCourseAuto(){ RT_NOTE = T[lang].qk.courseAuto(T[lang].name(byId(state.dest))); rtOpen(); }
   /* v148: 바로가기를 목적별 두 묶음으로 — "어디 갈까?"(여행지 찾기) / "○○ 여행 준비"(고른 곳 정보·내 기록). 축제·반값은 지금 개수를 같이 보여 줌 */
-  const QK_H = {ko:{title:"어디 갈지 고민이라면", sub:o=>`${o} 출발, 1인 경비 기준`, how:"지금 가기 좋은 곳을 골랐어요. 카드를 누르면 그곳 경비를 바로 계산해요.", go:"경비 보기", find:"어디 갈까?", bud:"예산으로 찾기", budN:(m,n)=>`${m}만 원 이하 ${n}곳`, prep:n=>`${n} 여행 준비`, festN:n=>`${n}곳`, halfN:n=>`${n}곳 신청 중`, wishN:n=>`${n}곳`},
-    en:{title:"Not sure where to go?", sub:o=>`From ${o}, cost per person`, how:"Good places to go right now. Tap a card to see the full trip cost.", go:"See costs", find:"Where to go?", bud:"By budget", budN:(m,n)=>`${n} under ${ENS()}${Math.round(m*10000/ENR())}`, prep:n=>`Plan for ${n}`, festN:n=>`${n} places`, halfN:n=>`${n} open`, wishN:n=>`${n} saved`},
-    ja:{title:"行き先に迷ったら", sub:o=>`${o}出発・1人あたりの費用`, how:"今行くのにおすすめの場所です。カードを押すと旅費をすぐ計算します。", go:"費用を見る", find:"どこへ行く?", bud:"予算で探す", budN:(m,n)=>`${JPY(m*10000).toLocaleString("ja-JP")}円以下${n}か所`, prep:n=>`${n}の旅の準備`, festN:n=>`${n}か所`, halfN:n=>`${n}か所受付中`, wishN:n=>`${n}件`},
-    zh:{title:"还没想好去哪儿？", sub:o=>`从${o}出发，每人费用`, how:"现在适合去的地方。点卡片马上算出旅费。", go:"看费用", find:"去哪儿?", bud:"按预算找", budN:(m,n)=>`${CNY(m*10000).toLocaleString("zh-CN")}元内${n}处`, prep:n=>`${n}旅行准备`, festN:n=>`${n}处`, halfN:n=>`${n}处申请中`, wishN:n=>`${n}处`}};
+  const QK_H = {ko:{title:"어디 갈지 고민이라면", sub:o=>`${o} 출발 · 1인 기준`, how:"지금 가기 좋은 곳.", howB:"누르면 경비가 바로 나와요", go:"경비 보기", find:"어디 갈까?", bud:"예산으로 찾기", budN:(m,n)=>`${m}만 원 이하 ${n}곳`, prep:n=>`${n} 여행 준비`, festN:n=>`${n}곳`, halfN:n=>`${n}곳 신청 중`, wishN:n=>`${n}곳`},
+    en:{title:"Not sure where to go?", sub:o=>`From ${o} · per person`, how:"Good to go now.", howB:"Tap a card for the full cost", go:"See costs", find:"Where to go?", bud:"By budget", budN:(m,n)=>`${n} under ${ENS()}${Math.round(m*10000/ENR())}`, prep:n=>`Plan for ${n}`, festN:n=>`${n} places`, halfN:n=>`${n} open`, wishN:n=>`${n} saved`},
+    ja:{title:"行き先に迷ったら", sub:o=>`${o}出発・1人あたり`, how:"今おすすめの場所。", howB:"押すと旅費がすぐ出ます", go:"費用を見る", find:"どこへ行く?", bud:"予算で探す", budN:(m,n)=>`${JPY(m*10000).toLocaleString("ja-JP")}円以下${n}か所`, prep:n=>`${n}の旅の準備`, festN:n=>`${n}か所`, halfN:n=>`${n}か所受付中`, wishN:n=>`${n}件`},
+    zh:{title:"还没想好去哪儿？", sub:o=>`从${o}出发 · 每人`, how:"现在适合去的地方。", howB:"点卡片马上算旅费", go:"看费用", find:"去哪儿?", bud:"按预算找", budN:(m,n)=>`${CNY(m*10000).toLocaleString("zh-CN")}元内${n}处`, prep:n=>`${n}旅行准备`, festN:n=>`${n}处`, halfN:n=>`${n}处申请中`, wishN:n=>`${n}处`}};
   function renderQuick(){
     const L = T[lang], Q = L.qk, H = QK_H[lang] || QK_H.en;
     const soon = new Date(Date.parse(TODAY) + 30 * 864e5).toISOString().slice(0, 10);
@@ -5357,7 +5363,7 @@ if (typeof document !== "undefined") {
       ["rv", lang === "ko" ? "여행 후기" : RWT().listTitle, "", () => rpOpen()]];
     const all = [...find, ...prep];
     const b = (it, i) => `<button type="button" class="qk-b" data-qk="${i}"${it[0] === "rv" ? " data-qk-rv hidden" : ""}><span class="qk-t">${esc(it[1])}</span>${it[2] ? `<small class="qk-n">${esc(it[2])}</small>` : ""}${it[0] === "rv" ? `<i class="rv-dot" hidden></i>` : ""}</button>`;
-    $("qk").innerHTML = `<div class="qk-head"><h2 class="qk-title">${esc(H.title)}</h2><small>${esc(H.sub(L.name(byId(state.origin))))}</small><p class="qk-how">${esc(H.how)}</p></div>`
+    $("qk").innerHTML = `<div class="qk-head"><h2 class="qk-title">${esc(H.title)}</h2><small>${esc(H.sub(L.name(byId(state.origin))))}</small><p class="qk-how">${esc(H.how)} ${H.howB ? `<b>${esc(H.howB)}</b>` : ""}</p></div>`
       + `<div class="qk-row qk-one">${all.map((it, i) => b(it, i)).join("")}</div>`;
     $("qk").querySelectorAll("[data-qk]").forEach(x => x.onclick = all[+x.dataset.qk][3]);
     try { rvSync(); } catch(e) {}
