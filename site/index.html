@@ -2137,6 +2137,18 @@ html.cal-on{overflow:hidden}
 #map.mm-enter #korea .place{animation:dotIn .5s ease-out both;animation-delay:.3s}
 #map.mm-enter #korea .place:nth-child(3n){animation-delay:.38s}#map.mm-enter #korea .place:nth-child(3n+1){animation-delay:.46s}#map.mm-enter #korea .place:nth-child(5n){animation-delay:.54s}
 @media (prefers-reduced-motion:reduce){#map.mc-in *,#map.mm-enter *,#map.mc-leave *{animation:none!important}.mc-card{transition:none}}
+/* v195: 지도만 확대 — 지도 위 +/− 버튼, 확대 중 '전체 보기', 첫 안내 */
+.mapbox{position:relative}
+#korea{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.mz{position:absolute;right:10px;bottom:10px;display:grid;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 4px 14px -6px rgba(0,0,0,.3);overflow:hidden}
+.mz-b{width:44px;height:44px;border:0;background:none;color:var(--ink);font:inherit;font-size:24px;font-weight:500;line-height:1;cursor:pointer}
+.mz-b+.mz-b{border-top:1px solid var(--line)}
+.mz-b:disabled{color:var(--muted);opacity:.4;cursor:default}
+.mz-b:focus-visible,.mz-all:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.mz-all{position:absolute;left:10px;top:10px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-size:13.5px;font-weight:800;box-shadow:0 4px 14px -6px rgba(0,0,0,.4);cursor:pointer}
+.mz-tip{position:absolute;left:50%;top:12px;margin:0;padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-6px);transition:opacity .3s,transform .3s}
+.mz-tip.on{opacity:.92;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.mz-tip{transition:none}}
 /* v186: 지도 시트 버튼 — 옆으로 넘기지 않고 한눈에(줄바꿈·칸 나누기) */
 .mapcol .bud-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;margin:2px 0 6px}
 .mapcol .bud-chips button{min-height:50px;padding:5px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;text-align:center;font-size:13.5px}
@@ -2477,7 +2489,7 @@ html.cal-on{overflow:hidden}
         <div class="season-strip" id="season-strip"></div>
         <div class="bud-chips" id="bud-chips" role="group" hidden></div>
         <div class="chips on-bg" id="zooms" role="group" aria-label="zoom"></div>
-        <div class="mapbox"><svg id="korea" role="img" aria-labelledby="map-title" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="mapbox"><svg id="korea" role="img" aria-labelledby="map-title" preserveAspectRatio="xMidYMid meet"></svg><div class="mz" id="mz"><button type="button" class="mz-b" id="mz-in">+</button><button type="button" class="mz-b" id="mz-out">−</button></div><button type="button" class="mz-all" id="mz-all" hidden></button><p class="mz-tip" id="mz-tip" aria-hidden="true"></p></div>
         <div class="chips on-bg" id="legend" role="group" aria-label="filters"></div>
         <div class="theme-list" id="theme-list" aria-live="polite"></div>
         <p class="hint" data-i="mapHint"></p>
@@ -5225,15 +5237,40 @@ if (typeof document !== "undefined") {
   function zoomTo(key){
     state.zoom = key;
     document.querySelectorAll("#zooms button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.z === key)));
-    const from = {...vb}, to = targetVB(key);
-    if (reduce) { vb = to; drawMap(); return; }
+    animVB(targetVB(key));
+  }
+  /* v195: 지도만 확대·이동 — 화면 전체가 아니라 지도 안에서만 */
+  function animVB(to){
+    const from = {...vb};
+    if (reduce) { vb = to; drawMap(); mzSync(); return; }
     const t0 = performance.now(), dur = 420;
     const step = now => {
       const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
       vb = {x: from.x + (to.x-from.x)*e, y: from.y + (to.y-from.y)*e, w: from.w + (to.w-from.w)*e, h: from.h + (to.h-from.h)*e};
-      if (t < 1) { $("korea").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); requestAnimationFrame(step); } else drawMap();
+      if (t < 1) { $("korea").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); requestAnimationFrame(step); } else { drawMap(); mzSync(); }
     };
     requestAnimationFrame(step);
+  }
+  function vbClamp(v){
+    let w = Math.min(FULL.w, Math.max(FULL.w / 8, v.w)), k = w / v.w, h = v.h * k;
+    if (w >= FULL.w * .995) return {...FULL};
+    const x = Math.min(FULL.x + FULL.w - w * .7, Math.max(FULL.x - w * .3, v.x)), y = Math.min(FULL.y + FULL.h - h * .7, Math.max(FULL.y - h * .3, v.y));
+    return {x, y, w, h};
+  }
+  function vbScale(v){ const r = $("korea").getBoundingClientRect(), sc = Math.min(r.width / v.w, r.height / v.h); return {r, sc, ox: r.left + (r.width - v.w * sc) / 2, oy: r.top + (r.height - v.h * sc) / 2}; }
+  function toSVG(cx, cy, v){ const m = vbScale(v); return {x: v.x + (cx - m.ox) / m.sc, y: v.y + (cy - m.oy) / m.sc}; }
+  function zoomAt(k, cx, cy){   // k>1 확대. cx,cy 화면 좌표(없으면 지도 가운데)
+    const r = $("korea").getBoundingClientRect(); if (cx == null) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+    const P = toSVG(cx, cy, vb), w = vb.w / k, h = vb.h / k;
+    state.zoom = ""; document.querySelectorAll("#zooms button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    animVB(vbClamp({x: P.x - (P.x - vb.x) / k, y: P.y - (P.y - vb.y) / k, w, h}));
+  }
+  function mzSync(){
+    const z = vb.w < FULL.w * .98, svg = $("korea"); if (!svg) return;
+    svg.style.touchAction = z ? "none" : "pan-y";
+    const a = $("mz-all"); if (a) a.hidden = !z;
+    const o = $("mz-out"); if (o) o.disabled = !z;
+    const i = $("mz-in"); if (i) i.disabled = vb.w <= FULL.w / 8 + .5;
   }
   function zoomForPlace(p){
     for (const [k,z] of Object.entries(ZOOMS)) if (z && p.lon>=z[0] && p.lon<=z[2] && p.lat>=z[1] && p.lat<=z[3]) return k;
@@ -6343,6 +6380,55 @@ if (typeof document !== "undefined") {
     if (fromChoose && !reduce) { mmBusy = true; b.classList.add("picked"); $("map").classList.add("mc-leave"); setTimeout(() => { $("map").classList.remove("mc-leave"); b.classList.remove("picked"); done(); }, 240); }
     else done();
   });
+  /* v195: 지도 손가락 확대·이동 — 두 손가락 벌리기/좁히기, 확대 중엔 한 손가락으로 이동, 두 번 톡 = 확대 */
+  (() => {
+    const svg = $("korea"), MZT = {ko:["지도 크게", "지도 작게", "전체 보기", "두 손가락으로 지도만 크게 볼 수 있어요"], en:["Zoom in", "Zoom out", "Show all", "Pinch to zoom the map"], ja:["拡大", "縮小", "全体を見る", "2本指で地図だけ拡大できます"], zh:["放大", "缩小", "看全部", "双指可只放大地图"]};
+    const tx = () => MZT[lang] || MZT.en;
+    const label = () => { const t = tx(); $("mz-in").setAttribute("aria-label", t[0]); $("mz-out").setAttribute("aria-label", t[1]); $("mz-all").textContent = t[2]; $("mz-tip").textContent = t[3]; };
+    label(); new MutationObserver(label).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
+    const pts = new Map(); let g = null, moved = false, raf = 0, lastTap = 0, tipShown = false;
+    const paint = () => { raf = 0; svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); };
+    const hideTip = () => $("mz-tip").classList.remove("on");
+    const begin = () => {
+      const a = [...pts.values()];
+      if (a.length >= 2) { const [p, q] = a, mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2; g = {pinch: true, d0: Math.hypot(p.x - q.x, p.y - q.y) || 1, start: {...vb}, M: toSVG(mx, my, vb)}; }
+      else if (a.length === 1) g = {pinch: false, x0: a[0].x, y0: a[0].y, start: {...vb}};
+    };
+    svg.addEventListener("pointerdown", e => { pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (pts.size === 1) moved = false; begin(); hideTip(); });
+    svg.addEventListener("pointermove", e => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (!g) return;
+      const a = [...pts.values()];
+      if (g.pinch && a.length >= 2) {
+        const [p, q] = a, d = Math.hypot(p.x - q.x, p.y - q.y), k = d / g.d0, mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+        const w = g.start.w / k, h = g.start.h / k, m = vbScale({x: 0, y: 0, w, h});
+        vb = vbClamp({x: g.M.x - (mx - m.ox) / m.sc, y: g.M.y - (my - m.oy) / m.sc, w, h}); moved = true;
+        state.zoom = ""; e.preventDefault();
+      } else if (!g.pinch && vb.w < FULL.w * .98) {
+        const dx = e.clientX - g.x0, dy = e.clientY - g.y0; if (!moved && Math.hypot(dx, dy) < 6) return;
+        const m = vbScale(g.start); vb = vbClamp({...g.start, x: g.start.x - dx / m.sc, y: g.start.y - dy / m.sc}); moved = true; e.preventDefault();
+      } else return;
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+    const end = e => {
+      if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+      if (pts.size) { begin(); return; }
+      g = null;
+      if (moved) { document.querySelectorAll("#zooms button").forEach(b => b.setAttribute("aria-pressed", "false")); drawMap(); mzSync(); return; }
+      const now = Date.now();   // 두 번 톡 → 그 자리 2배
+      if (e.pointerType === "touch" && now - lastTap < 300) { lastTap = 0; zoomAt(2, e.clientX, e.clientY); } else lastTap = now;
+    };
+    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+    svg.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    ["gesturestart", "gesturechange"].forEach(t => svg.addEventListener(t, e => e.preventDefault(), {passive: false}));   // 아이폰: 화면 전체 확대 막기
+    svg.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
+    svg.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : .8, e.clientX, e.clientY); }, {passive: false});   // 노트북 터치패드 확대
+    $("mz-in").addEventListener("click", () => zoomAt(1.8));
+    $("mz-out").addEventListener("click", () => zoomAt(1 / 1.8));
+    $("mz-all").addEventListener("click", () => zoomTo("all"));
+    /* 처음 지도를 볼 때 한 번만 '두 손가락' 안내 */
+    new MutationObserver(() => { const mm = $("map").dataset.mm; if (!tipShown && !$("map").hidden && (mm === "bud" || mm === "theme") && matchMedia("(pointer:coarse)").matches) { tipShown = true; const t = $("mz-tip"); setTimeout(() => { t.classList.add("on"); setTimeout(hideTip, 3200); }, 700); } }).observe($("map"), {attributes: true, attributeFilter: ["data-mm", "hidden"]});
+    mzSync();
+  })();
   $("bud-chips").addEventListener("click", e => { const b = e.target.closest("[data-bud]"); if (!b) return; const v = b.dataset.bud ? +b.dataset.bud : null; state.budget = v; $("budget").value = v == null ? $("budget").max : v; renderBudget(); drawMap(); });
   $("bar-go").addEventListener("click", () => toResult());
   try { new IntersectionObserver(es => { $("bar").dataset.off = es[0].isIntersecting ? "1" : "0"; }, {threshold: .6}).observe($("sum")); } catch(e) { $("bar").dataset.off = "0"; }
