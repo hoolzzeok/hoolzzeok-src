@@ -2154,6 +2154,14 @@ html.cal-on{overflow:hidden}
 #korea .land{fill:#dde6e3;fill:color-mix(in srgb,var(--accent) 10%,var(--line));stroke:var(--surface);stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #korea .nk{fill:var(--surface-2);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
 .mapbox{padding:0}
+/* v197: 홈 4칸에 아이콘 — 왼쪽 동그라미 아이콘 + 오른쪽 글 */
+#qk .qk-grid>.qk-b{flex-direction:row;align-items:center;justify-content:flex-start;gap:11px;padding:10px 12px}
+#qk .qk-grid>.qk-b>svg.ic{flex:none;width:40px;height:40px}
+#qk .qk-grid .qk-tx{display:grid;gap:2px;min-width:0;justify-items:start;text-align:left}
+#qk .qk-grid .qk-t,#qk .qk-grid .qk-n{text-align:left;line-break:strict}
+:lang(ja) #qk .qk-grid .qk-t,:lang(zh) #qk .qk-grid .qk-t,:lang(zh-Hant) #qk .qk-grid .qk-t{font-size:14.5px;word-break:normal}
+:is(:lang(ja),:lang(zh)) #qk .qk-grid>.qk-b{gap:8px;padding:10px}:is(:lang(ja),:lang(zh)) #qk .qk-grid>.qk-b>svg.ic{width:32px;height:32px}
+@media (max-width:359px){#qk .qk-grid>.qk-b{gap:8px;padding:10px}#qk .qk-grid>.qk-b>svg.ic{width:32px;height:32px}#qk .qk-grid .qk-t{font-size:15px}}
 /* v186: 지도 시트 버튼 — 옆으로 넘기지 않고 한눈에(줄바꿈·칸 나누기) */
 .mapcol .bud-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;margin:2px 0 6px}
 .mapcol .bud-chips button{min-height:50px;padding:5px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;text-align:center;font-size:13.5px}
@@ -3947,9 +3955,13 @@ const ICONS = {
   wxMild:'<path d="M-4.5 4.5C-5 -2 0 -5.5 5 -5.5 5 0 2 5-4.5 4.5z"/><line x1="-4.5" y1="4.5" x2="1.5" y2="-1.5"/>',
   wxWarm:'<circle class="fill" r="2.6"/><path d="M0 -6.2v1.6M0 4.6v1.6M-6.2 0h1.6M4.6 0h1.6M-4.4 -4.4l1.1 1.1M3.3 3.3l1.1 1.1M-4.4 4.4l1.1-1.1M3.3 -3.3l1.1-1.1"/>',
   wxHot:'<circle class="fill" r="3.4"/><path d="M0 -6.6v1.2M0 5.4v1.2M-6.6 0h1.2M5.4 0h1.2M-4.7 -4.7l.9.9M3.8 3.8l.9.9M-4.7 4.7l.9-.9M3.8 -3.8l.9-.9"/>',
-  wxRain:'<path d="M-5.5 0a5.5 5.5 0 0 1 11 0z"/><path d="M0 0v4.4a1.5 1.5 0 0 1-3 0"/>'
+  wxRain:'<path d="M-5.5 0a5.5 5.5 0 0 1 11 0z"/><path d="M0 0v4.4a1.5 1.5 0 0 1-3 0"/>',
+  /* v197: 홈 4칸 아이콘 */
+  map:'<path d="M0 6.2S-4.6 1.6-4.6-1.6a4.6 4.6 0 0 1 9.2 0C4.6 1.6 0 6.2 0 6.2z"/><circle class="fill" cy="-1.7" r="1.7"/>',
+  rv:'<path d="M-5.6 -4.6h11.2v7.4H-.4L-3.6 5.4V2.8h-2z"/><line x1="-3" y1="-1.8" x2="3" y2="-1.8"/><line x1="-3" y1=".4" x2="1" y2=".4"/>',
+  phrase:'<text class="fill" x="0" y="3.4" text-anchor="middle" font-size="8.6" font-weight="800" font-family="sans-serif">가</text>'
 };
-const ICON_COLOR = {wx:"#0EA5E9", wxCold:"#3B82F6", wxCool:"#64748B", wxMild:"#16A34A", wxWarm:"#F59E0B", wxHot:"#EF4444", wxRain:"#0284C7", fest:"var(--i-fest)", food:"var(--i-food)", trad:"var(--i-trad)", half:"var(--i-half)", pick:"var(--accent)", con:"var(--i-con)", act:"var(--i-act)", drama:"var(--i-drama)", kids:"var(--i-kids)", parents:"var(--i-parents)"};
+const ICON_COLOR = {map:"#0D9488", rv:"#6366F1", phrase:"#0EA5E9", wx:"#0EA5E9", wxCold:"#3B82F6", wxCool:"#64748B", wxMild:"#16A34A", wxWarm:"#F59E0B", wxHot:"#EF4444", wxRain:"#0284C7", fest:"var(--i-fest)", food:"var(--i-food)", trad:"var(--i-trad)", half:"var(--i-half)", pick:"var(--accent)", con:"var(--i-con)", act:"var(--i-act)", drama:"var(--i-drama)", kids:"var(--i-kids)", parents:"var(--i-parents)"};
 /* v72 소개 칸 아이콘: 선은 잉크색, 면은 4가지 색(라임·해·분홍·바다) */
 /* 여행객 흐름: 한국관광공사 「빅데이터 지역별 방문자수」(KT·SK텔레콤 통신 자료, 데이터랩). 외지인 = 그 지역 생활권 밖에서 온 방문자(관광객과 같지 않음).
    [최근4주 외지인 하루평균, 작년 같은 기간 대비 %, 달별 지수(1년 평균=100) 1~12월, 주말/평일×100, 최근3주 외국인 하루평균] */
@@ -5492,7 +5504,7 @@ if (typeof document !== "undefined") {
   function qkCourseAuto(){ RT_NOTE = T[lang].qk.courseAuto(T[lang].name(byId(state.dest))); rtOpen(); }
   /* v148: 바로가기를 목적별 두 묶음으로 — "어디 갈까?"(여행지 찾기) / "○○ 여행 준비"(고른 곳 정보·내 기록). 축제·반값은 지금 개수를 같이 보여 줌 */
   const QK_H = {ko:{title:"어디 갈지 고민이라면", sub:o=>`${o} 출발 · 1인 기준`, how:"지금 가기 좋은 곳.", howB:"누르면 경비가 바로 나와요", go:"경비 보기", find:"어디 갈까?", bud:"지도에서 찾기", budSub:"예산·테마로", mmBud:"예산으로 찾기", mmTheme:"테마로 찾기", mmBudD:(m,n)=>`1인 ${m}만 원 이하로 갈 수 있는 ${n}곳`, mmThemeD:"축제·아이와·부모님과·드라마 촬영지 등", mmAsk:"어떻게 찾을까요?", mcBudQ:"1인 얼마까지 쓸까요?", mcThQ:"어떤 여행을 원하세요?", mcAny:"상관없이", mcCap:v=>`${v}만 원`, mcCapS:n=>`이하 · ${n}곳`, mcAnyS:n=>`전체 ${n}곳`, wishB:n=>`찜 ${n}`, budN:(m,n)=>`${m}만 원 이하 ${n}곳`, prep:n=>`${n} 여행 준비`, festN:n=>`${n}곳`, halfN:n=>`${n}곳 신청 중`, wishN:n=>`${n}곳`},
-    en:{title:"Not sure where to go?", sub:o=>`From ${o} · per person`, how:"Good to go now.", howB:"Tap a card for the full cost", go:"See costs", find:"Where to go?", bud:"Find on the map", budSub:"By budget or theme", mmBud:"By budget", mmTheme:"By theme", mmBudD:(m,n)=>`${n} places under ${ENS()}${Math.round(m*10000/ENR())} per person`, mmThemeD:"Festivals, with kids, with parents, K-drama spots and more", mmAsk:"How do you want to look?", mcBudQ:"How much per person?", mcThQ:"What kind of trip?", mcAny:"Any", mcCap:v=>`${ENS()}${Math.round(v*10000/ENR())}`, mcCapS:n=>`or less · ${n}`, mcAnyS:n=>`All ${n}`, wishB:n=>`Saved ${n}`, budN:(m,n)=>`${n} under ${ENS()}${Math.round(m*10000/ENR())}`, prep:n=>`Plan for ${n}`, festN:n=>`${n} places`, halfN:n=>`${n} open`, wishN:n=>`${n} saved`},
+    en:{title:"Not sure where to go?", sub:o=>`From ${o} · per person`, how:"Good to go now.", howB:"Tap a card for the full cost", go:"See costs", find:"Where to go?", bud:"On the map", budSub:"Budget or theme", mmBud:"By budget", mmTheme:"By theme", mmBudD:(m,n)=>`${n} places under ${ENS()}${Math.round(m*10000/ENR())} per person`, mmThemeD:"Festivals, with kids, with parents, K-drama spots and more", mmAsk:"How do you want to look?", mcBudQ:"How much per person?", mcThQ:"What kind of trip?", mcAny:"Any", mcCap:v=>`${ENS()}${Math.round(v*10000/ENR())}`, mcCapS:n=>`or less · ${n}`, mcAnyS:n=>`All ${n}`, wishB:n=>`Saved ${n}`, budN:(m,n)=>`${n} under ${ENS()}${Math.round(m*10000/ENR())}`, prep:n=>`Plan for ${n}`, festN:n=>`${n} places`, halfN:n=>`${n} open`, wishN:n=>`${n} saved`},
     ja:{title:"行き先に迷ったら", sub:o=>`${o}出発・1人あたり`, how:"今おすすめの場所。", howB:"押すと旅費がすぐ出ます", go:"費用を見る", find:"どこへ行く?", bud:"地図で探す", budSub:"予算・テーマで", mmBud:"予算で探す", mmTheme:"テーマで探す", mmBudD:(m,n)=>`1人${JPY(m*10000).toLocaleString("ja-JP")}円以下で行ける${n}か所`, mmThemeD:"お祭り・子連れ・親と・ドラマのロケ地など", mmAsk:"どうやって探しますか?", mcBudQ:"1人いくらまで?", mcThQ:"どんな旅にしますか?", mcAny:"こだわらない", mcCap:v=>`${JPY(v*10000).toLocaleString("ja-JP")}円`, mcCapS:n=>`以下・${n}か所`, mcAnyS:n=>`全${n}か所`, wishB:n=>`保存 ${n}`, budN:(m,n)=>`${JPY(m*10000).toLocaleString("ja-JP")}円以下${n}か所`, prep:n=>`${n}の旅の準備`, festN:n=>`${n}か所`, halfN:n=>`${n}か所受付中`, wishN:n=>`${n}件`},
     zh:{title:"还没想好去哪儿？", sub:o=>`从${o}出发 · 每人`, how:"现在适合去的地方。", howB:"点卡片马上算旅费", go:"看费用", find:"去哪儿?", bud:"在地图上找", budSub:"按预算或主题", mmBud:"按预算找", mmTheme:"按主题找", mmBudD:(m,n)=>`每人${CNY(m*10000).toLocaleString("zh-CN")}元内可去${n}处`, mmThemeD:"节庆、带孩子、带父母、韩剧取景地等", mmAsk:"想怎么找?", mcBudQ:"每人花多少?", mcThQ:"想要什么样的旅行?", mcAny:"不限", mcCap:v=>`${CNY(v*10000).toLocaleString("zh-CN")}元`, mcCapS:n=>`以内・${n}处`, mcAnyS:n=>`全部${n}处`, wishB:n=>`收藏 ${n}`, budN:(m,n)=>`${CNY(m*10000).toLocaleString("zh-CN")}元内${n}处`, prep:n=>`${n}旅行准备`, festN:n=>`${n}处`, halfN:n=>`${n}处申请中`, wishN:n=>`${n}处`}};
   function renderQuick(){
@@ -5511,7 +5523,7 @@ if (typeof document !== "undefined") {
       ...(lang === "ko" ? [] : [["phrase", Q.phrase, "", () => { const k = $("kit"); if (k) { k.querySelectorAll("details.kfold").forEach(d => d.open = true); k.scrollIntoView({behavior: reduce ? "auto" : "smooth"}); } }]]),
       ["rv", lang === "ko" ? "여행 후기" : RWT().listTitle, "", () => rpOpen()]];
     const all = [...find, ...prep];
-    const b = (it, i) => `<button type="button" class="qk-b" data-qk="${i}"${it[0] === "rv" ? " data-qk-rv hidden" : ""}><span class="qk-t">${esc(it[1])}</span>${it[2] ? `<small class="qk-n">${esc(it[2])}</small>` : ""}${it[0] === "rv" ? `<i class="rv-dot" hidden></i>` : ""}</button>`;
+    const b = (it, i) => `<button type="button" class="qk-b" data-qk="${i}"${it[0] === "rv" ? " data-qk-rv hidden" : ""}>${ICONS[it[0]] ? iconSvg(it[0], 40) : ""}<span class="qk-tx"><span class="qk-t">${esc(it[1])}</span>${it[2] ? `<small class="qk-n">${esc(it[2])}</small>` : ""}</span>${it[0] === "rv" ? `<i class="rv-dot" hidden></i>` : ""}</button>`;
     /* v190: 제목 한 줄 + (기준 알약 · 할 일) 한 줄, 버튼은 2칸 바둑판(옆으로 넘기지 않음) */
     $("qk").innerHTML = `<div class="qk-head"><div class="qk-h1"><h2 class="qk-title">${esc(H.title)}</h2>${WISH.length ? `<button type="button" class="qk-wish" id="qk-wish">${heartSvg(true)}${esc(H.wishB(WISH.length))}</button>` : ""}</div><div class="qk-sub2"><small>${esc(H.sub(L.name(byId(state.origin))))}</small><p class="qk-how"><b>${esc(H.howB || H.how)}</b></p></div></div>`
       + `<div class="qk-row qk-one qk-grid">${all.map((it, i) => b(it, i)).join("")}</div>`;
