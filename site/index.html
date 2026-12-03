@@ -2063,6 +2063,25 @@ html.cal-on{overflow:hidden}
 .sheet-x:hover,.rv-x:not(#qt-back):hover,.cal-x:hover{filter:brightness(1.15)}
 .sheet-x:focus-visible,.rv-x:not(#qt-back):focus-visible,.cal-x:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .rv-x[disabled]{visibility:hidden}
+/* v192: 지도 — 첫 화면에서 예산/테마 고르기, 위쪽 두 칸 탭으로 오가기 */
+#map[data-mm="choose"] .mapcol>:not(#map-choose),#map[data-mm="choose"] .panel,#map[data-mm="choose"] .sheet-go{display:none!important}
+#map:not([data-mm="choose"]) #map-choose{display:none}
+#map[data-mm="bud"] #legend,#map[data-mm="bud"] #theme-list{display:none}
+#map[data-mm="theme"] .map-head .budget{display:none}
+#map[data-mm="theme"] #legend{order:-1}#map[data-mm="theme"] #map-mode{order:-3}#map[data-mm="theme"] .map-head{order:-2}
+.map-choose{display:grid;gap:10px;padding:8px 0 20px}
+.mc-ask{margin:4px 2px 4px;font-size:20px;font-weight:800;color:var(--ink)}
+.mc-card{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:16px;border:0;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),0 2px 8px rgba(0,0,0,.05);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mc-card:hover{box-shadow:inset 0 0 0 2px var(--accent)}.mc-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mc-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-size:22px;font-weight:900}
+.mc-tx{display:grid;gap:3px;min-width:0}.mc-tx b{font-size:18px;font-weight:800}.mc-tx small{font-size:14px;color:var(--muted);line-height:1.4;word-break:keep-all}
+.map-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2)}
+.map-mode button{min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.map-mode button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.map-mode button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#qk .qk-h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qk-wish{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.qk-wish svg{width:16px;height:16px;color:#e0475a}
 /* v186: 지도 시트 버튼 — 옆으로 넘기지 않고 한눈에(줄바꿈·칸 나누기) */
 .mapcol .bud-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;margin:2px 0 6px}
 .mapcol .bud-chips button{min-height:50px;padding:5px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;text-align:center;font-size:13.5px}
@@ -2394,6 +2413,8 @@ html.cal-on{overflow:hidden}
   <div class="wrap">
     <div class="explore-grid">
       <div class="mapcol">
+        <div class="map-choose" id="map-choose"><p class="mc-ask" id="mc-ask"></p><button type="button" class="mc-card" data-mm="bud"><span class="mc-ic" aria-hidden="true">₩</span><span class="mc-tx"><b id="mc-bud-t"></b><small id="mc-bud-d"></small></span></button><button type="button" class="mc-card" data-mm="theme"><span class="mc-ic" aria-hidden="true">#</span><span class="mc-tx"><b id="mc-th-t"></b><small id="mc-th-d"></small></span></button></div>
+        <div class="map-mode" id="map-mode" role="group"><button type="button" data-mm="bud" id="mm-bud"></button><button type="button" data-mm="theme" id="mm-th"></button></div>
         <div class="map-head">
           <h2 id="map-title" data-i="mapTitle"></h2>
           <div class="budget"><label for="budget" id="budget-label"></label><input type="range" id="budget" min="5" max="60" step="1" value="60"></div>
@@ -5373,33 +5394,32 @@ if (typeof document !== "undefined") {
   let RT_NOTE = "";
   function qkCourseAuto(){ RT_NOTE = T[lang].qk.courseAuto(T[lang].name(byId(state.dest))); rtOpen(); }
   /* v148: 바로가기를 목적별 두 묶음으로 — "어디 갈까?"(여행지 찾기) / "○○ 여행 준비"(고른 곳 정보·내 기록). 축제·반값은 지금 개수를 같이 보여 줌 */
-  const QK_H = {ko:{title:"어디 갈지 고민이라면", sub:o=>`${o} 출발 · 1인 기준`, how:"지금 가기 좋은 곳.", howB:"누르면 경비가 바로 나와요", go:"경비 보기", find:"어디 갈까?", bud:"예산으로 찾기", budN:(m,n)=>`${m}만 원 이하 ${n}곳`, prep:n=>`${n} 여행 준비`, festN:n=>`${n}곳`, halfN:n=>`${n}곳 신청 중`, wishN:n=>`${n}곳`},
-    en:{title:"Not sure where to go?", sub:o=>`From ${o} · per person`, how:"Good to go now.", howB:"Tap a card for the full cost", go:"See costs", find:"Where to go?", bud:"By budget", budN:(m,n)=>`${n} under ${ENS()}${Math.round(m*10000/ENR())}`, prep:n=>`Plan for ${n}`, festN:n=>`${n} places`, halfN:n=>`${n} open`, wishN:n=>`${n} saved`},
-    ja:{title:"行き先に迷ったら", sub:o=>`${o}出発・1人あたり`, how:"今おすすめの場所。", howB:"押すと旅費がすぐ出ます", go:"費用を見る", find:"どこへ行く?", bud:"予算で探す", budN:(m,n)=>`${JPY(m*10000).toLocaleString("ja-JP")}円以下${n}か所`, prep:n=>`${n}の旅の準備`, festN:n=>`${n}か所`, halfN:n=>`${n}か所受付中`, wishN:n=>`${n}件`},
-    zh:{title:"还没想好去哪儿？", sub:o=>`从${o}出发 · 每人`, how:"现在适合去的地方。", howB:"点卡片马上算旅费", go:"看费用", find:"去哪儿?", bud:"按预算找", budN:(m,n)=>`${CNY(m*10000).toLocaleString("zh-CN")}元内${n}处`, prep:n=>`${n}旅行准备`, festN:n=>`${n}处`, halfN:n=>`${n}处申请中`, wishN:n=>`${n}处`}};
+  const QK_H = {ko:{title:"어디 갈지 고민이라면", sub:o=>`${o} 출발 · 1인 기준`, how:"지금 가기 좋은 곳.", howB:"누르면 경비가 바로 나와요", go:"경비 보기", find:"어디 갈까?", bud:"지도에서 찾기", budSub:"예산·테마로", mmBud:"예산으로 찾기", mmTheme:"테마로 찾기", mmBudD:(m,n)=>`1인 ${m}만 원 이하로 갈 수 있는 곳 ${n}곳`, mmThemeD:"축제·아이와·부모님과·드라마 촬영지 등", mmAsk:"어떻게 찾을까요?", wishB:n=>`찜 ${n}`, budN:(m,n)=>`${m}만 원 이하 ${n}곳`, prep:n=>`${n} 여행 준비`, festN:n=>`${n}곳`, halfN:n=>`${n}곳 신청 중`, wishN:n=>`${n}곳`},
+    en:{title:"Not sure where to go?", sub:o=>`From ${o} · per person`, how:"Good to go now.", howB:"Tap a card for the full cost", go:"See costs", find:"Where to go?", bud:"Find on the map", budSub:"By budget or theme", mmBud:"By budget", mmTheme:"By theme", mmBudD:(m,n)=>`${n} places under ${ENS()}${Math.round(m*10000/ENR())} per person`, mmThemeD:"Festivals, with kids, with parents, K-drama spots and more", mmAsk:"How do you want to look?", wishB:n=>`Saved ${n}`, budN:(m,n)=>`${n} under ${ENS()}${Math.round(m*10000/ENR())}`, prep:n=>`Plan for ${n}`, festN:n=>`${n} places`, halfN:n=>`${n} open`, wishN:n=>`${n} saved`},
+    ja:{title:"行き先に迷ったら", sub:o=>`${o}出発・1人あたり`, how:"今おすすめの場所。", howB:"押すと旅費がすぐ出ます", go:"費用を見る", find:"どこへ行く?", bud:"地図で探す", budSub:"予算・テーマで", mmBud:"予算で探す", mmTheme:"テーマで探す", mmBudD:(m,n)=>`1人${JPY(m*10000).toLocaleString("ja-JP")}円以下で行ける${n}か所`, mmThemeD:"お祭り・子連れ・親と・ドラマのロケ地など", mmAsk:"どうやって探しますか?", wishB:n=>`保存 ${n}`, budN:(m,n)=>`${JPY(m*10000).toLocaleString("ja-JP")}円以下${n}か所`, prep:n=>`${n}の旅の準備`, festN:n=>`${n}か所`, halfN:n=>`${n}か所受付中`, wishN:n=>`${n}件`},
+    zh:{title:"还没想好去哪儿？", sub:o=>`从${o}出发 · 每人`, how:"现在适合去的地方。", howB:"点卡片马上算旅费", go:"看费用", find:"去哪儿?", bud:"在地图上找", budSub:"按预算或主题", mmBud:"按预算找", mmTheme:"按主题找", mmBudD:(m,n)=>`每人${CNY(m*10000).toLocaleString("zh-CN")}元内可去${n}处`, mmThemeD:"节庆、带孩子、带父母、韩剧取景地等", mmAsk:"想怎么找?", wishB:n=>`收藏 ${n}`, budN:(m,n)=>`${CNY(m*10000).toLocaleString("zh-CN")}元内${n}处`, prep:n=>`${n}旅行准备`, festN:n=>`${n}处`, halfN:n=>`${n}处申请中`, wishN:n=>`${n}处`}};
   function renderQuick(){
     const L = T[lang], Q = L.qk, H = QK_H[lang] || QK_H.en;
     const soon = new Date(Date.parse(TODAY) + 30 * 864e5).toISOString().slice(0, 10);
     const festN = new Set(liveFests().filter(f => (f.start || TODAY) <= soon).map(f => f.place)).size;
     const halfN = lang === "ko" ? [...HALF].filter(id => halfState(id) === "open").length : 0;
     /* v150: '지도로 고르기' → '예산으로 찾기': 1인 15만 원 이하로 갈 수 있는 곳을 지도에 바로(막대로 바꿀 수 있음) */
-    const budN = PLACES.filter(p => p.id !== "dokdo" && p.id !== state.origin).filter(p => { const v = priceOf(p); return v != null && v <= 150000; }).length;
-    const find = [
-      ["map", H.bud, H.budN(15, budN), () => { state.budget = 15; $("budget").value = "15"; renderBudget(); openMap(); }],
-      ["fest", Q.fest, festN ? H.festN(festN) : "", () => { state.filter = "fest"; themeN = 8; renderTools(); openMap(); }],
+        const find = [
+      ["map", H.bud, H.budSub, () => openMap()],   // v192: 지도에서 찾기 → 첫 화면에서 예산/테마 고르기
+      ["fest", Q.fest, festN ? H.festN(festN) : "", () => { state.filter = "fest"; themeN = 8; renderTools(); openMap("theme"); }],
       ...(lang === "ko" ? [["half", Q.half, halfN ? H.halfN(halfN) : "", () => hpOpen()]] : []),
-      ["drama", Q.drama, "", () => { state.filter = "drama"; themeN = 8; renderTools(); openMap(); }]];
+];   // v192: 드라마 촬영지는 지도 '테마로 찾기' 안에 있음
     /* v181: 첫 화면은 '어디 갈지'만 — 테마 코스·착한 밥집은 결과의 놀 곳·먹을 곳 탭에 있음. 찜은 있을 때만 */
     const prep = [
       ...(lang === "ko" ? [] : [["phrase", Q.phrase, "", () => { const k = $("kit"); if (k) { k.querySelectorAll("details.kfold").forEach(d => d.open = true); k.scrollIntoView({behavior: reduce ? "auto" : "smooth"}); } }]]),
-      ...(WISH.length ? [["wish", Q.wish, H.wishN(WISH.length), () => openWish()]] : []),
       ["rv", lang === "ko" ? "여행 후기" : RWT().listTitle, "", () => rpOpen()]];
     const all = [...find, ...prep];
     const b = (it, i) => `<button type="button" class="qk-b" data-qk="${i}"${it[0] === "rv" ? " data-qk-rv hidden" : ""}><span class="qk-t">${esc(it[1])}</span>${it[2] ? `<small class="qk-n">${esc(it[2])}</small>` : ""}${it[0] === "rv" ? `<i class="rv-dot" hidden></i>` : ""}</button>`;
     /* v190: 제목 한 줄 + (기준 알약 · 할 일) 한 줄, 버튼은 2칸 바둑판(옆으로 넘기지 않음) */
-    $("qk").innerHTML = `<div class="qk-head"><h2 class="qk-title">${esc(H.title)}</h2><div class="qk-sub2"><small>${esc(H.sub(L.name(byId(state.origin))))}</small><p class="qk-how"><b>${esc(H.howB || H.how)}</b></p></div></div>`
+    $("qk").innerHTML = `<div class="qk-head"><div class="qk-h1"><h2 class="qk-title">${esc(H.title)}</h2>${WISH.length ? `<button type="button" class="qk-wish" id="qk-wish">${heartSvg(true)}${esc(H.wishB(WISH.length))}</button>` : ""}</div><div class="qk-sub2"><small>${esc(H.sub(L.name(byId(state.origin))))}</small><p class="qk-how"><b>${esc(H.howB || H.how)}</b></p></div></div>`
       + `<div class="qk-row qk-one qk-grid">${all.map((it, i) => b(it, i)).join("")}</div>`;
     $("qk").querySelectorAll("[data-qk]").forEach(x => x.onclick = all[+x.dataset.qk][3]);
+    { const qw = $("qk-wish"); if (qw) qw.onclick = () => openWish(); }
     try { rvSync(); } catch(e) {}
   }
   /* 매일 다른 순서로 보여 줘서 질리지 않게(날짜로 정해서 같은 날엔 같은 순서) */
@@ -6255,6 +6275,7 @@ if (typeof document !== "undefined") {
   setupAC("origin"); setupAC("dest");
   $("swap").addEventListener("click", () => { const o = state.origin, d = state.dest; state.origin = d; state.dest = o; state.half = halfOpen(o); state.picks = []; render(); });
   $("budget").addEventListener("input", e => { const v = +e.target.value; state.budget = v >= +e.target.max ? null : v; renderBudget(); drawMap(); });
+  $("map").addEventListener("click", e => { const b = e.target.closest("#map-choose [data-mm], #map-mode [data-mm]"); if (!b) return; setMapMode(b.dataset.mm); if (b.closest("#map-choose")) { const t = $("map-mode").querySelector(`[data-mm="${b.dataset.mm}"]`); if (t) t.focus({preventScroll: true}); } });
   $("bud-chips").addEventListener("click", e => { const b = e.target.closest("[data-bud]"); if (!b) return; const v = b.dataset.bud ? +b.dataset.bud : null; state.budget = v; $("budget").value = v == null ? $("budget").max : v; renderBudget(); drawMap(); });
   $("bar-go").addEventListener("click", () => toResult());
   try { new IntersectionObserver(es => { $("bar").dataset.off = es[0].isIntersecting ? "1" : "0"; }, {threshold: .6}).observe($("sum")); } catch(e) { $("bar").dataset.off = "0"; }
@@ -6551,9 +6572,25 @@ if (typeof document !== "undefined") {
   const MODES = ["transit","car","flight","ferry"];
   function stopVoice(){ try { if (voice) voice.stop(); } catch(e) {} }
   let mapOpener = null;
-  function openMap(){
+  /* v192: 지도는 '예산으로 찾기'와 '테마로 찾기' 두 가지. 모드 없이 열면 첫 화면에서 고르기 */
+  function mapModeTexts(){
+    const H = QK_H[lang] || QK_H.en, n = PLACES.filter(p => p.id !== "dokdo" && p.id !== state.origin).filter(p => { const v = priceOf(p); return v != null && v <= 150000; }).length;
+    $("mc-ask").textContent = H.mmAsk; $("mc-bud-t").textContent = $("mm-bud").textContent = H.mmBud; $("mc-th-t").textContent = $("mm-th").textContent = H.mmTheme;
+    $("mc-bud-d").textContent = H.mmBudD(15, n); $("mc-th-d").textContent = H.mmThemeD; $("map-mode").setAttribute("aria-label", H.mmAsk);
+  }
+  function setMapMode(m, init){
+    $("map").dataset.mm = m;
+    $("map-mode").querySelectorAll("[data-mm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mm === m)));
+    if (m === "bud") { if (!init) { state.filter = null; themeN = 8; renderTools(); } if (state.budget == null) { state.budget = 15; } $("budget").value = String(state.budget); renderBudget(); }
+    if (m === "theme") { state.budget = null; $("budget").value = $("budget").max; renderBudget(); }
+    if (m !== "choose") { drawMap(); sheetPick(); }
+    $("map").scrollTop = 0;
+  }
+  function openMap(mode){
     mapOpener = document.activeElement; $("map").hidden = false; document.documentElement.classList.add("sheet-open");
-    $("map").scrollTop = 0; drawMap(); sheetPick(); $("map-close").focus({preventScroll: true});
+    mapModeTexts(); setMapMode(mode || "choose", true);
+    if (mode) { drawMap(); sheetPick(); }
+    $("map-close").focus({preventScroll: true});
   }
   function closeMap(toPass){
     if ($("map").hidden) return;
@@ -8060,7 +8097,7 @@ if (typeof document !== "undefined") {
       const id = b.dataset.hpGo; hpClose(); if (ui === "senior") setUi("junior", true);
       state.dest = id; state.picked = id; state.half = halfOpen(id); state.picks = []; if (state.origin === id) state.origin = id === "seoul" ? "busan" : "seoul";
       render(); setTimeout(() => toResult(), 60); }));
-    $("hp-map").addEventListener("click", () => { hpClose(); if (ui === "senior") setUi("junior", true); state.filter = "half"; themeN = 8; renderTools(); openMap(); });
+    $("hp-map").addEventListener("click", () => { hpClose(); if (ui === "senior") setUi("junior", true); state.filter = "half"; themeN = 8; renderTools(); openMap("theme"); });
   }
   /* ===== v111 루트 짜기 ('직접' 화면). 블록(명소·밥집·숙소·체험·직접 입력)을 날짜별로 넣고, 순서·거리를 바로 점검. 거리는 직선 × 1.2 추정 ===== */
   const RT_TX = {
