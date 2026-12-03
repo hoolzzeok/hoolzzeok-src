@@ -2097,6 +2097,46 @@ html.cal-on{overflow:hidden}
 .mc-th button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 10px;border:0;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .mc-bud button:hover,.mc-th button:hover{box-shadow:inset 0 0 0 2px var(--accent)}
 .mc-bud button:focus-visible,.mc-th button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* v194: 지도 첫 화면 카드 — 실제 데이터 그림 + 화면 전환 움직임 */
+.map-choose{gap:14px;padding:10px 0 28px}
+.mc-ask{margin:2px 2px 4px;font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.mc-card{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0;overflow:hidden;border-radius:22px;box-shadow:0 0 0 1px var(--line),0 6px 22px -12px rgba(16,40,36,.35);transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s}
+.mc-card:hover{box-shadow:0 0 0 1.5px var(--accent),0 10px 26px -12px rgba(16,40,36,.45)}
+.mc-card:active,.mc-card.picked{transform:scale(.975)}
+.mc-art{position:relative;display:block;height:124px;padding:36px 20px 12px;background:var(--surface-2)}
+.mc-bud-c .mc-art{background:var(--accent-soft)}
+.mc-th-c .mc-art{background:var(--surface-2);background:color-mix(in srgb,#e8833a 12%,var(--surface))}
+.mc-art svg{display:block;width:100%;height:100%;overflow:visible}
+.mc-art rect{fill:color-mix(in srgb,var(--accent) 22%,var(--surface));transform-box:fill-box;transform-origin:50% 100%}
+.mc-art rect.on{fill:var(--accent)}
+.mc-art .cut{stroke:var(--ink);stroke-width:.6;stroke-dasharray:1.6 1.6;vector-effect:non-scaling-stroke}
+.mc-tag{position:absolute;top:8px;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+.mc-icos{display:flex;align-items:center;justify-content:center;height:100%;gap:0}
+.mc-ico{display:grid;place-items:center;width:58px;height:58px;margin:0 -6px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,#e8833a 12%,var(--surface)),0 4px 12px -6px rgba(0,0,0,.35)}
+.mc-ico:nth-child(even){transform:translateY(10px)}.mc-ico:nth-child(odd){transform:translateY(-8px)}
+.mc-ico svg{width:30px;height:30px}
+.mc-body{display:flex;align-items:center;gap:12px;padding:16px 16px 18px 20px}
+.mc-body .mc-tx{flex:1}
+.mc-body .mc-tx b{font-size:19px}
+.mc-go{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg)}
+.mc-go svg{width:20px;height:20px}
+@keyframes mcUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes mcBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes mcPop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@keyframes mcOut{to{opacity:0;transform:translateY(-12px) scale(.985);filter:blur(2px)}}
+@keyframes mmIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes dotIn{from{opacity:0}to{opacity:1}}
+#map.mc-in .mc-ask{animation:mcUp .42s cubic-bezier(.2,.7,.2,1) both}
+#map.mc-in .mc-card{animation:mcUp .5s cubic-bezier(.2,.7,.2,1) both}
+#map.mc-in .mc-card:nth-of-type(1){animation-delay:.05s}#map.mc-in .mc-card:nth-of-type(2){animation-delay:.12s}
+#map.mc-in .mc-art rect{animation:mcBar .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.18s + var(--d))}
+#map.mc-in .mc-ico{animation:mcPop .45s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(.22s + var(--d))}
+#map.mc-leave #map-choose{animation:mcOut .24s ease-in both}
+#map.mm-enter .mapcol>:not(#map-choose),#map.mm-enter .panel,#map.mm-enter .sheet-go{animation:mmIn .44s cubic-bezier(.2,.7,.2,1) both}
+#map.mm-enter #map-mode{animation-delay:0s}#map.mm-enter .map-head{animation-delay:.05s}#map.mm-enter #legend{animation-delay:.08s}#map.mm-enter #zooms{animation-delay:.1s}#map.mm-enter .mapbox{animation-delay:.13s}#map.mm-enter .panel,#map.mm-enter .hint{animation-delay:.2s}#map.mm-enter .sheet-go{animation-delay:.22s}
+#map.mm-enter #korea .place{animation:dotIn .5s ease-out both;animation-delay:.3s}
+#map.mm-enter #korea .place:nth-child(3n){animation-delay:.38s}#map.mm-enter #korea .place:nth-child(3n+1){animation-delay:.46s}#map.mm-enter #korea .place:nth-child(5n){animation-delay:.54s}
+@media (prefers-reduced-motion:reduce){#map.mc-in *,#map.mm-enter *,#map.mc-leave *{animation:none!important}.mc-card{transition:none}}
 /* v186: 지도 시트 버튼 — 옆으로 넘기지 않고 한눈에(줄바꿈·칸 나누기) */
 .mapcol .bud-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;margin:2px 0 6px}
 .mapcol .bud-chips button{min-height:50px;padding:5px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;text-align:center;font-size:13.5px}
@@ -5409,7 +5449,7 @@ if (typeof document !== "undefined") {
   let RT_NOTE = "";
   function qkCourseAuto(){ RT_NOTE = T[lang].qk.courseAuto(T[lang].name(byId(state.dest))); rtOpen(); }
   /* v148: 바로가기를 목적별 두 묶음으로 — "어디 갈까?"(여행지 찾기) / "○○ 여행 준비"(고른 곳 정보·내 기록). 축제·반값은 지금 개수를 같이 보여 줌 */
-  const QK_H = {ko:{title:"어디 갈지 고민이라면", sub:o=>`${o} 출발 · 1인 기준`, how:"지금 가기 좋은 곳.", howB:"누르면 경비가 바로 나와요", go:"경비 보기", find:"어디 갈까?", bud:"지도에서 찾기", budSub:"예산·테마로", mmBud:"예산으로 찾기", mmTheme:"테마로 찾기", mmBudD:(m,n)=>`1인 ${m}만 원 이하로 갈 수 있는 곳 ${n}곳`, mmThemeD:"축제·아이와·부모님과·드라마 촬영지 등", mmAsk:"어떻게 찾을까요?", mcBudQ:"1인 얼마까지 쓸까요?", mcThQ:"어떤 여행을 원하세요?", mcAny:"상관없이", mcCap:v=>`${v}만 원`, mcCapS:n=>`이하 · ${n}곳`, mcAnyS:n=>`전체 ${n}곳`, wishB:n=>`찜 ${n}`, budN:(m,n)=>`${m}만 원 이하 ${n}곳`, prep:n=>`${n} 여행 준비`, festN:n=>`${n}곳`, halfN:n=>`${n}곳 신청 중`, wishN:n=>`${n}곳`},
+  const QK_H = {ko:{title:"어디 갈지 고민이라면", sub:o=>`${o} 출발 · 1인 기준`, how:"지금 가기 좋은 곳.", howB:"누르면 경비가 바로 나와요", go:"경비 보기", find:"어디 갈까?", bud:"지도에서 찾기", budSub:"예산·테마로", mmBud:"예산으로 찾기", mmTheme:"테마로 찾기", mmBudD:(m,n)=>`1인 ${m}만 원 이하로 갈 수 있는 ${n}곳`, mmThemeD:"축제·아이와·부모님과·드라마 촬영지 등", mmAsk:"어떻게 찾을까요?", mcBudQ:"1인 얼마까지 쓸까요?", mcThQ:"어떤 여행을 원하세요?", mcAny:"상관없이", mcCap:v=>`${v}만 원`, mcCapS:n=>`이하 · ${n}곳`, mcAnyS:n=>`전체 ${n}곳`, wishB:n=>`찜 ${n}`, budN:(m,n)=>`${m}만 원 이하 ${n}곳`, prep:n=>`${n} 여행 준비`, festN:n=>`${n}곳`, halfN:n=>`${n}곳 신청 중`, wishN:n=>`${n}곳`},
     en:{title:"Not sure where to go?", sub:o=>`From ${o} · per person`, how:"Good to go now.", howB:"Tap a card for the full cost", go:"See costs", find:"Where to go?", bud:"Find on the map", budSub:"By budget or theme", mmBud:"By budget", mmTheme:"By theme", mmBudD:(m,n)=>`${n} places under ${ENS()}${Math.round(m*10000/ENR())} per person`, mmThemeD:"Festivals, with kids, with parents, K-drama spots and more", mmAsk:"How do you want to look?", mcBudQ:"How much per person?", mcThQ:"What kind of trip?", mcAny:"Any", mcCap:v=>`${ENS()}${Math.round(v*10000/ENR())}`, mcCapS:n=>`or less · ${n}`, mcAnyS:n=>`All ${n}`, wishB:n=>`Saved ${n}`, budN:(m,n)=>`${n} under ${ENS()}${Math.round(m*10000/ENR())}`, prep:n=>`Plan for ${n}`, festN:n=>`${n} places`, halfN:n=>`${n} open`, wishN:n=>`${n} saved`},
     ja:{title:"行き先に迷ったら", sub:o=>`${o}出発・1人あたり`, how:"今おすすめの場所。", howB:"押すと旅費がすぐ出ます", go:"費用を見る", find:"どこへ行く?", bud:"地図で探す", budSub:"予算・テーマで", mmBud:"予算で探す", mmTheme:"テーマで探す", mmBudD:(m,n)=>`1人${JPY(m*10000).toLocaleString("ja-JP")}円以下で行ける${n}か所`, mmThemeD:"お祭り・子連れ・親と・ドラマのロケ地など", mmAsk:"どうやって探しますか?", mcBudQ:"1人いくらまで?", mcThQ:"どんな旅にしますか?", mcAny:"こだわらない", mcCap:v=>`${JPY(v*10000).toLocaleString("ja-JP")}円`, mcCapS:n=>`以下・${n}か所`, mcAnyS:n=>`全${n}か所`, wishB:n=>`保存 ${n}`, budN:(m,n)=>`${JPY(m*10000).toLocaleString("ja-JP")}円以下${n}か所`, prep:n=>`${n}の旅の準備`, festN:n=>`${n}か所`, halfN:n=>`${n}か所受付中`, wishN:n=>`${n}件`},
     zh:{title:"还没想好去哪儿？", sub:o=>`从${o}出发 · 每人`, how:"现在适合去的地方。", howB:"点卡片马上算旅费", go:"看费用", find:"去哪儿?", bud:"在地图上找", budSub:"按预算或主题", mmBud:"按预算找", mmTheme:"按主题找", mmBudD:(m,n)=>`每人${CNY(m*10000).toLocaleString("zh-CN")}元内可去${n}处`, mmThemeD:"节庆、带孩子、带父母、韩剧取景地等", mmAsk:"想怎么找?", mcBudQ:"每人花多少?", mcThQ:"想要什么样的旅行?", mcAny:"不限", mcCap:v=>`${CNY(v*10000).toLocaleString("zh-CN")}元`, mcCapS:n=>`以内・${n}处`, mcAnyS:n=>`全部${n}处`, wishB:n=>`收藏 ${n}`, budN:(m,n)=>`${CNY(m*10000).toLocaleString("zh-CN")}元内${n}处`, prep:n=>`${n}旅行准备`, festN:n=>`${n}处`, halfN:n=>`${n}处申请中`, wishN:n=>`${n}处`}};
@@ -6294,7 +6334,15 @@ if (typeof document !== "undefined") {
     const cb = e.target.closest("#map-choose [data-mcb]"); if (cb) { setMapMode("bud"); state.budget = cb.dataset.mcb ? +cb.dataset.mcb : null; $("budget").value = state.budget == null ? $("budget").max : String(state.budget); renderBudget(); drawMap(); sheetPick(); $("mm-bud").focus({preventScroll: true}); return; }
     const ct = e.target.closest("#map-choose [data-mct]"); if (ct) { setMapMode("theme"); state.filter = ct.dataset.mct; themeN = 8; renderTools(); drawMap(); sheetPick(); $("mm-th").focus({preventScroll: true}); return; }
   });
-  $("map").addEventListener("click", e => { const b = e.target.closest("#map-choose [data-mm], #map-mode [data-mm]"); if (!b) return; setMapMode(b.dataset.mm); if (b.closest("#map-choose")) { const t = $("map-mode").querySelector(`[data-mm="${b.dataset.mm}"]`); if (t) t.focus({preventScroll: true}); } });
+  /* v194: 화면이 바뀔 때 — 고른 카드가 살짝 눌리고, 첫 화면은 흐려지며 빠지고, 지도는 아래에서 차례로 떠오르고 점이 하나씩 켜짐 */
+  let mmBusy = false;
+  $("map").addEventListener("click", e => { const b = e.target.closest("#map-choose [data-mm], #map-mode [data-mm]"); if (!b || mmBusy) return;
+    const fromChoose = !!b.closest("#map-choose"), m = b.dataset.mm;
+    if (!fromChoose && $("map").dataset.mm === m) return;
+    const done = () => { setMapMode(m); if (!reduce) mmEnter(); mmBusy = false; if (fromChoose) { const t = $("map-mode").querySelector(`[data-mm="${m}"]`); if (t) t.focus({preventScroll: true}); } };
+    if (fromChoose && !reduce) { mmBusy = true; b.classList.add("picked"); $("map").classList.add("mc-leave"); setTimeout(() => { $("map").classList.remove("mc-leave"); b.classList.remove("picked"); done(); }, 240); }
+    else done();
+  });
   $("bud-chips").addEventListener("click", e => { const b = e.target.closest("[data-bud]"); if (!b) return; const v = b.dataset.bud ? +b.dataset.bud : null; state.budget = v; $("budget").value = v == null ? $("budget").max : v; renderBudget(); drawMap(); });
   $("bar-go").addEventListener("click", () => toResult());
   try { new IntersectionObserver(es => { $("bar").dataset.off = es[0].isIntersecting ? "1" : "0"; }, {threshold: .6}).observe($("sum")); } catch(e) { $("bar").dataset.off = "0"; }
@@ -6595,14 +6643,21 @@ if (typeof document !== "undefined") {
   function mapModeTexts(){
     const H = QK_H[lang] || QK_H.en, n = PLACES.filter(p => p.id !== "dokdo" && p.id !== state.origin).filter(p => { const v = priceOf(p); return v != null && v <= 150000; }).length;
     $("mm-bud").textContent = H.mmBud; $("mm-th").textContent = H.mmTheme; $("map-mode").setAttribute("aria-label", H.mmAsk);
-    /* v193: 첫 화면에서 바로 고르기 — 예산 금액 4개 / 테마 버튼. 누르면 그 조건으로 지도가 바로 열림 */
-    const vs = PLACES.filter(p => p.id !== "dokdo" && p.id !== state.origin).map(priceOf).filter(v => v != null).sort((a, b) => a - b);
-    const qs = [...new Set([.25, .5, .75].map(q => vs.length ? Math.ceil(vs[Math.min(vs.length - 1, Math.floor(vs.length * q))] / 10000) : null).filter(Boolean))];
-    const cnt = c => vs.filter(v => v <= c * 10000).length, L = T[lang];
-    const themes = ["fest","kids","parents","drama","wx","pick","food","trad","act","half","con"].filter(k => (k !== "half" && k !== "con") || lang === "ko");
-    $("map-choose").innerHTML = `<section class="mc-sec"><h3>${esc(H.mmBud)}</h3><p>${esc(H.mcBudQ)}</p><div class="mc-bud">${qs.map(c => `<button type="button" data-mcb="${c}"><b>${esc(H.mcCap(c))}</b><small>${esc(H.mcCapS(cnt(c)))}</small></button>`).join("")}<button type="button" data-mcb=""><b>${esc(H.mcAny)}</b><small>${esc(H.mcAnyS(vs.length))}</small></button></div></section>`
-      + `<section class="mc-sec"><h3>${esc(H.mmTheme)}</h3><p>${esc(H.mcThQ)}</p><div class="mc-th">${themes.map(k => `<button type="button" data-mct="${k}">${iconSvg(k, 20)}<span>${esc(L.legend[k])}</span></button>`).join("")}</div></section>`;
+    /* v194: 첫 화면은 두 갈래 카드. 그림은 실제 데이터 — 예산 카드는 이 출발지의 1인 경비 분포(15만 원 이하 강조), 테마 카드는 실제 테마 아이콘 */
+    const vs = PLACES.filter(p => p.id !== "dokdo" && p.id !== state.origin).map(priceOf).filter(v => v != null).map(v => v / 10000).sort((a, b) => a - b);
+    const lo = Math.floor(vs[0] || 0), hi = Math.min(Math.ceil(vs[vs.length - 1] || 30), lo + 12), bins = [];
+    for (let x = lo; x <= hi; x++) bins.push(vs.filter(v => v > x - 1 && v <= x).length + (x === hi ? vs.filter(v => v > hi).length : 0));
+    const mx = Math.max(1, ...bins), bw = 100 / bins.length;
+    const bars = bins.map((n, i) => `<rect class="${lo + i <= 15 ? "on" : ""}" x="${(i * bw + bw * .14).toFixed(2)}" y="${(46 - 44 * n / mx).toFixed(2)}" width="${(bw * .72).toFixed(2)}" height="${Math.max(1.5, 44 * n / mx).toFixed(2)}" rx="1.2" style="--d:${i * 22}ms"/>`).join("");
+    const cut = ((15 - lo + 1) * bw).toFixed(2);
+    const artBud = `<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${bars}<line class="cut" x1="${cut}" x2="${cut}" y1="4" y2="48"/></svg><span class="mc-tag" style="left:calc(20px + (100% - 40px) * ${cut} / 100)">${esc(H.mcCap(15))}</span>`;
+    const icons = ["fest","kids","parents","drama","wx","trad"].map((k, i) => `<span class="mc-ico" style="--d:${i * 45}ms">${iconSvg(k, 30)}</span>`).join("");
+    const go = `<span class="mc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    $("map-choose").innerHTML = `<h3 class="mc-ask">${esc(H.mmAsk)}</h3>`
+      + `<button type="button" class="mc-card mc-bud-c" data-mm="bud"><span class="mc-art">${artBud}</span><span class="mc-body"><span class="mc-tx"><b>${esc(H.mmBud)}</b><small>${esc(H.mmBudD(15, vs.filter(v => v <= 15).length))}</small></span>${go}</span></button>`
+      + `<button type="button" class="mc-card mc-th-c" data-mm="theme"><span class="mc-art"><span class="mc-icos">${icons}</span></span><span class="mc-body"><span class="mc-tx"><b>${esc(H.mmTheme)}</b><small>${esc(H.mmThemeD)}</small></span>${go}</span></button>`;
   }
+  function mmEnter(){ const m = $("map"); m.classList.remove("mm-enter"); void m.offsetWidth; m.classList.add("mm-enter"); clearTimeout(mmEnter.t); mmEnter.t = setTimeout(() => m.classList.remove("mm-enter"), 1100); }
   function setMapMode(m, init){
     $("map").dataset.mm = m;
     $("map-mode").querySelectorAll("[data-mm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mm === m)));
@@ -6614,6 +6669,7 @@ if (typeof document !== "undefined") {
   function openMap(mode){
     mapOpener = document.activeElement; $("map").hidden = false; document.documentElement.classList.add("sheet-open");
     mapModeTexts(); setMapMode(mode || "choose", true);
+    if (!reduce) { const m = $("map"); m.classList.remove("mc-in"); void m.offsetWidth; m.classList.add("mc-in"); setTimeout(() => m.classList.remove("mc-in"), 700); if (mode) mmEnter(); }
     if (mode) { drawMap(); sheetPick(); }
     $("map-close").focus({preventScroll: true});
   }
