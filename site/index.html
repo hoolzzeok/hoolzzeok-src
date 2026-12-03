@@ -2199,6 +2199,24 @@ html.cal-on{overflow:hidden}
 #junior[data-sub="plan"] #dest-info>.h3-row{position:absolute;top:28px;right:28px;z-index:2;margin:0}
 #junior[data-sub="plan"] #dest-info>.h3-row .wish-btn{background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.2)}
 #junior[data-sub="plan"] #dest-info>.ph-hero{margin-top:0}
+/* v203: 루트 채우는 방법 3칸 — 추천(강조) / 테마 코스 / 직접 */
+.rt-fill-box{display:grid;gap:8px;margin:0 0 12px}
+.rt-fh{margin:0;font-size:15px;font-weight:800;color:var(--ink)}
+.rt-fms{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.rt-fm{display:grid;justify-items:start;gap:2px;min-height:82px;padding:12px;border:0;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.rt-fm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;color:var(--accent);margin-bottom:2px}
+.rt-fm b{font-size:15px;font-weight:800;line-height:1.25;word-break:keep-all}.rt-fm small{font-size:12.5px;color:var(--muted);line-height:1.3;word-break:keep-all}
+.rt-fm[aria-pressed="true"]{background:var(--accent);color:var(--bg);box-shadow:0 8px 18px -10px var(--accent)}
+.rt-fm[aria-pressed="true"] svg{color:var(--bg)}.rt-fm[aria-pressed="true"] small{color:var(--bg);opacity:.85}
+.rt-fm[data-fm="rec"]:not([aria-pressed="true"]){box-shadow:inset 0 0 0 2px var(--accent)}
+.rt-fm:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rt-fm:active{transform:scale(.97)}
+.rt-ths{padding:12px;border-radius:14px;background:var(--surface-2)}.rt-ths p{margin:0 0 8px;font-weight:800}.rt-ths small{font-weight:600;color:var(--muted);margin-left:4px}
+#rt-fmsg:empty{display:none}
+@keyframes rtPop{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rt-list.rt-pop .rt-blk{animation:rtPop .35s cubic-bezier(.2,.7,.2,1) both}
+.rt-list.rt-pop .rt-blk:nth-child(2){animation-delay:.04s}.rt-list.rt-pop .rt-blk:nth-child(3){animation-delay:.08s}.rt-list.rt-pop .rt-blk:nth-child(4){animation-delay:.12s}.rt-list.rt-pop .rt-blk:nth-child(n+5){animation-delay:.16s}
+@media (prefers-reduced-motion:reduce){.rt-list.rt-pop .rt-blk{animation:none}}
 /* v200: 좁은 폰 — '뭐하지?' 버튼 줄이고, '더 싸게' 줄은 이름을 위 한 줄로 */
 @media (max-width:359px){.go-plan{gap:10px;padding:8px 10px 8px 8px}.gp-ph{width:52px;height:52px;border-radius:12px}.gp-tx b{font-size:17px}.gp-tx small:last-child{font-size:12.5px}.gp-ar{width:34px;height:34px}
 #save-box .save li{grid-template-columns:minmax(0,1fr) auto}#save-box .save li>.save-l{grid-column:1/-1}}
@@ -8405,6 +8423,24 @@ if (typeof document !== "undefined") {
       txHalf2:v => `After the half-price refund: about ${v} each`, txOpen:"Hoolzzeok estimate. Open the route"}
   };
   const rtL = () => RT_TX[lang] || RT_TX.en;
+  /* v203: 루트 채우는 방법 3가지 — 추천(딸깍) / 테마 코스 / 직접 */
+  const RT_FILL = {ko:{h:"어떻게 채울까요?", rec:"추천으로", recS:"한 번에 딸깍", th:"테마 코스로", thS:"취향대로 골라서", self:"직접", selfS:"비우고 하나씩", thQ:"어떤 코스로 채울까요?", thDay:n => `${n}일째에 넣어요`, selfMsg:"비웠어요. 아래 '블록 넣기'에서 하나씩 넣어 보세요."},
+    en:{h:"How should we fill it?", rec:"Suggested", recS:"One tap", th:"Theme course", thS:"Pick a style", self:"Myself", selfS:"Start empty", thQ:"Which course?", thDay:n => `Goes into day ${n}`, selfMsg:"Cleared. Add stops one by one below."},
+    ja:{h:"どう埋めますか?", rec:"おすすめで", recS:"ワンタップ", th:"テーマコースで", thS:"好みで選ぶ", self:"自分で", selfS:"空にして1つずつ", thQ:"どのコースにしますか?", thDay:n => `${n}日目に入れます`, selfMsg:"空にしました。下から1つずつ追加してください。"},
+    zh:{h:"怎么安排?", rec:"按推荐", recS:"一键完成", th:"按主题路线", thS:"按喜好选", self:"自己来", selfS:"清空后逐个加", thQ:"选哪条路线?", thDay:n => `放进第${n}天`, selfMsg:"已清空。请在下方逐个添加。"}};
+  const rtFT = () => RT_FILL[lang] || RT_FILL.en;
+  let rtMode = "rec", rtThOpen = false;
+  function rtFromTheme(th){
+    const d = byId(state.dest), spots = (INFO[d.id] || {spots: []}).spots, goods = GOOD[d.id] || [], hubs = hubRaw(d.id) || [], c = acBuild(d.id, th);
+    const blocks = c.stops.map(x => {
+      if (x.k === "spot") { const nm = x.ko || x.nm, i = spots.findIndex(s => s[0] === nm); if (i >= 0) return "s" + i; const u = hubs.findIndex(h => h[0] === nm); return u >= 0 ? "u" + u : rtEnc(nm); }
+      if (x.k === "meal") { const i = goods.findIndex(g => g[0] === x.nm); return i >= 0 ? "m" + i : null; }
+      if (x.k === "cafe") return x.nm ? rtEnc(x.nm) : null;
+      return null;
+    }).filter(Boolean);
+    const base = rtFromPlan(), di = Math.min(rtDay, base.length - 1), keep = (base[di] || []).filter(b => b.k === "h");   // 숙소는 그대로 남김
+    base[di] = rtNorm([blocks])[0].concat(keep); return base;
+  }
   try { $("rt-open-t").textContent = rtL().open; $("rt-open-s").textContent = rtL().openSub; } catch(e) {}   // v124: 처음 열 때 외국어 화면에 한국어가 남던 것 고침
   let RT = null, rtDay = 0, rtTab = "s", rtQ = "", rtDrag = null;
   const rtKey = () => [state.dest, state.nights].join("|");
@@ -8502,7 +8538,11 @@ if (typeof document !== "undefined") {
     if (RT_NOTE) h += `<p class="rt-auto" role="status">${esc(RT_NOTE)}</p>`;
     h += `<p class="rt-sum">${esc(c ? R.head(L.name(o), state.people, L.won(halfEff() ? c.final : c.total)) : "")}${nActs ? `<small>${esc(R.acts(nActs))}</small>` : ""}<small>${esc(R.dist(Math.round(tot)))}</small></p>`;
     h += `<div class="rt-check${chk.out.filter(x => !x.info).length ? " warn" : ""}" aria-live="polite"><b>${R.check}</b>${chk.out.length ? `<ul>${chk.out.map(x => `<li${x.info ? ' class="info"' : ""}>${esc(x.tx)}${x.fix != null ? ` <button type="button" class="rt-fix" data-fix="${x.fix}">${R.fix}</button>` : ""}</li>`).join("")}</ul>` : `<p>${R.ok}</p>`}${chk.noGeo ? `<small>${R.noGeo}</small>` : ""}</div>`;
-    h += `<div class="rt-tools"><button type="button" class="rt-tool" id="rt-fill">${R.fill}</button><button type="button" class="rt-tool" id="rt-clear">${R.clear}</button></div>`;
+    { const F = rtFT(), ths = acThemes(d.id), ic = k => ({rec: '<path d="M11 2 4 12h5l-1 6 7-10h-5l1-6z"/>', th: '<path d="M4 4h12v4H4zM4 10h7v6H4zM13 10h3v6h-3z"/>', self: '<path d="M4 15.5V16h.5L14 6.5 13.5 6zM12.5 5l2.5 2.5"/>'}[k]);
+      const opt = (k, t, sub) => `<button type="button" class="rt-fm" data-fm="${k}" aria-pressed="${rtMode === k}"><svg viewBox="0 0 20 20" aria-hidden="true">${ic(k)}</svg><b>${esc(t)}</b><small>${esc(sub)}</small></button>`;
+      h += `<div class="rt-fill-box"><p class="rt-fh">${esc(F.h)}</p><div class="rt-fms">${opt("rec", F.rec, F.recS)}${ths.length ? opt("th", F.th, F.thS) : ""}${opt("self", F.self, F.selfS)}</div>`;
+      if (rtThOpen && ths.length) h += `<div class="rt-ths"><p>${esc(F.thQ)} <small>${esc(F.thDay(rtDay + 1))}</small></p><div class="c-chips">${ths.map(t => `<button type="button" class="c-chip" data-rth="${t}">${esc(L.acTh[t])}</button>`).join("")}</div></div>`;
+      h += `<p class="hint" id="rt-fmsg" aria-live="polite"></p></div>`; }
     if (RT.days.length > 1) h += `<div class="rt-days" role="tablist">${RT.days.map((l, i) => `<button type="button" role="tab" aria-selected="${i === rtDay}" data-day="${i}">${R.day(i + 1)} <small>${l.length}</small></button>`).join("")}</div>`;
     if (list.length > 1) h += `<p class="rt-hint">${R.dragHint}</p>`;
     h += `<ol class="rt-list" id="rt-list">`;
@@ -8526,8 +8566,13 @@ if (typeof document !== "undefined") {
     body.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { RT.days[rtDay].splice(+b.dataset.del, 1); rtSync(); rtRender(); }));
     body.querySelectorAll("[data-move]").forEach(s => s.addEventListener("change", () => { if (s.value === "") return; const [bk] = RT.days[rtDay].splice(+s.dataset.move, 1); RT.days[+s.value].push(bk); rtSync(); rtRender(); }));
     body.querySelectorAll("[data-fix]").forEach(b => b.addEventListener("click", () => { const di = +b.dataset.fix; RT.days[di] = rtNN(RT.days[di]); rtDay = di; rtSync(); rtRender(); }));
-    $("rt-fill").addEventListener("click", () => { RT.days = rtFromPlan(); rtDay = 0; rtSync(); rtRender(); });
-    $("rt-clear").addEventListener("click", () => { RT.days = RT.days.map(() => []); rtSync(); rtRender(); });
+    body.querySelectorAll("[data-fm]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.fm;
+      if (k === "rec") { rtMode = "rec"; rtThOpen = false; RT.days = rtFromPlan(); rtDay = 0; rtSync(); rtRender(); rtFlash(); }
+      else if (k === "th") { rtThOpen = !rtThOpen || rtMode !== "th"; rtMode = "th"; rtRender(); const t = $("rt-body").querySelector("[data-rth]"); if (t) t.focus({preventScroll: true}); }
+      else { rtMode = "self"; rtThOpen = false; RT.days = RT.days.map(() => []); rtSync(); rtRender(); const m = $("rt-fmsg"); if (m) m.textContent = rtFT().selfMsg; const a = $("rt-pal"); if (a) a.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"}); }
+    }));
+    body.querySelectorAll("[data-rth]").forEach(b => b.addEventListener("click", () => { RT.days = rtFromTheme(b.dataset.rth); rtThOpen = false; rtSync(); rtRender(); rtFlash(); }));
     body.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { rtTab = b.dataset.tab; rtQ = ""; body.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b))); rtPal(); }));
     body.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => rtCopy(b.dataset.copy)));
     // PC: 끌어다 놓기
@@ -8639,6 +8684,7 @@ if (typeof document !== "undefined") {
     const done = ok => { msg.textContent = ok ? R.copied : R.copyFail; ta.hidden = ok; if (!ok) { ta.value = txt; ta.focus(); ta.select(); } };
     try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch(e) { done(false); }
   }
+  function rtFlash(){ if (reduce) return; const l = $("rt-list"); if (!l) return; l.classList.remove("rt-pop"); void l.offsetWidth; l.classList.add("rt-pop"); }
   function rtOpen(){
     if (!RT || RT.key !== rtKey()) { const saved = rtLoad(); RT = {key: rtKey(), days: saved || rtFromPlan()}; rtDay = 0; }
     rtSync();
