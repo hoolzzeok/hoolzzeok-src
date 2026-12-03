@@ -5927,7 +5927,7 @@ if (typeof document !== "undefined") {
       box.before(bar);
       const set = () => { tl.forEach(x => { const on = tabOf(x) === DTAB; x.hidden = !on; if (!on) x.open = false; });
         bar.querySelectorAll(".dtab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.dtab === DTAB)));
-        const vis = tl.filter(x => !x.hidden); if (vis.length === 1) vis[0].open = true; };
+        /* v201: 칸이 하나뿐인 탭(잘 곳 등)도 자동으로 펼치지 않음 — 누르면 열림 */ };
       bar.addEventListener("click", e => { const b = e.target.closest(".dtab"); if (!b) return; DTAB = b.dataset.dtab; set(); });
       bar.addEventListener("keydown", e => { if (!/^Arrow(Left|Right)$/.test(e.key)) return; const bs = [...bar.querySelectorAll(".dtab")], i = bs.findIndex(b => b.dataset.dtab === DTAB), n = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; DTAB = n.dataset.dtab; set(); n.focus(); });
       set(); }
