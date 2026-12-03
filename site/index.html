@@ -2161,6 +2161,32 @@ html.cal-on{overflow:hidden}
 /* v198: 바로가기로 이동한 칸 잠깐 강조 */
 @keyframes jumpHl{0%,60%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 #dest-info details.jump-hl{animation:jumpHl 1.6s ease-out}
+/* v199: 결과 두 화면 — 경비(cost) / 뭐하지(plan) */
+#junior[data-stage="result"]:not([data-sub="plan"]) #plan-head,#junior[data-stage="result"]:not([data-sub="plan"]) #plan-box,#junior[data-stage="result"]:not([data-sub="plan"]) #dest-info{display:none}
+#junior[data-stage="result"][data-sub="plan"] #pass,#junior[data-stage="result"][data-sub="plan"] #go-plan{display:none}
+#junior:not([data-stage="result"]) #go-plan,#junior:not([data-stage="result"]) #plan-head{display:none}
+.go-plan{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 4px;padding:10px 12px 10px 10px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font:inherit;text-align:left;cursor:pointer;box-shadow:0 10px 26px -14px rgba(0,0,0,.55);transition:transform .15s}
+.go-plan:active{transform:scale(.985)}
+.go-plan:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.gp-ph{flex:none;width:68px;height:68px;border-radius:14px;background:var(--line) center/cover no-repeat}
+.gp-tx{flex:1;display:grid;gap:2px;min-width:0}
+.gp-tx small:first-child{font-size:12.5px;font-weight:800;letter-spacing:.02em;opacity:.65}
+.gp-tx b{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.25;word-break:keep-all}
+.gp-tx small:last-child{font-size:13.5px;opacity:.75;word-break:keep-all}
+.gp-ar{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff}.gp-ar svg{width:20px;height:20px}
+.plan-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:2px 0 12px}
+.pl-back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 8px;border:0;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.pl-back svg{width:20px;height:20px}
+.pl-t{margin:0;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.plan-box{display:grid;gap:10px;margin:12px 0 14px}
+.plan-box .pass-more{margin:0;border:0;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);padding:0 12px}
+.plan-box .rt-open{margin:0}
+@keyframes subIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes subBack{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+#junior.sub-in #plan-head,#junior.sub-in #plan-box,#junior.sub-in #dest-info,#junior.sub-in #trip-strip{animation:subIn .38s cubic-bezier(.2,.7,.2,1) both}
+#junior.sub-in #dest-info{animation-delay:.05s}#junior.sub-in #plan-box{animation-delay:.1s}
+#junior.sub-back #pass,#junior.sub-back #go-plan,#junior.sub-back #trip-strip{animation:subBack .34s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){#junior.sub-in *,#junior.sub-back *{animation:none!important}}
 #qk .qk-grid .qk-t,#qk .qk-grid .qk-n{text-align:left;line-break:strict}
 :lang(ja) #qk .qk-grid .qk-t,:lang(zh) #qk .qk-grid .qk-t,:lang(zh-Hant) #qk .qk-grid .qk-t{font-size:14.5px;word-break:normal}
 :is(:lang(ja),:lang(zh)) #qk .qk-grid>.qk-b{gap:8px;padding:10px}:is(:lang(ja),:lang(zh)) #qk .qk-grid>.qk-b>svg.ic{width:32px;height:32px}
@@ -2465,7 +2491,10 @@ html.cal-on{overflow:hidden}
         <details class="pass-more" id="pass-more"><summary><span class="pm-t" data-i="pmTitle"></span><small class="pm-s" id="pm-sum"></small><span class="chev" aria-hidden="true"></span></summary><div class="pm-body" id="pm-body"></div></details>
         <p class="ticket-foot" data-i="ticketFoot"></p>
       </article>
+      <button type="button" class="go-plan" id="go-plan"><span class="gp-ph" id="gp-ph" aria-hidden="true"></span><span class="gp-tx"><small id="gp-k"></small><b id="gp-t"></b><small id="gp-s"></small></span><span class="gp-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <div class="plan-head" id="plan-head"><button type="button" class="pl-back" id="pl-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="pl-back-t"></span></button><h2 class="pl-t" id="pl-t"></h2></div>
       <div class="info dest-card" id="dest-info" aria-live="polite"></div>
+      <div class="plan-box" id="plan-box"></div>
     </div>
     <p class="proto" data-i="proto"></p>
   </div>
@@ -5367,12 +5396,13 @@ if (typeof document !== "undefined") {
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("wish").hidden) closeWish(); });
   /* ===== v120 직접 화면 3단계: 입력 → 잠깐 계산(실제 숫자를 하나씩 보여 줌) → 결과 + '이 여행지 한눈에' =====
      계산은 바로 끝나지만, 무엇을 계산했는지 보여 주는 1초 남짓. 움직임 줄이기 설정이면 0.4초, 누르면 바로 넘어감 */
+  let PSUB = "cost";   // v199: 결과 안의 두 화면
   let JSTAGE = EMBED ? "all" : "form", clTimer = null, clDone = null, stgPushed = false;
   /* 직접 화면 '더 싸게 가는 법'은 결과가 보일 때만 계산(입력 중엔 계산하지 않아 가볍게) */
   function saveBoxSync(){ const sb = $("save-box"), cb = $("cmp-box"); if (!sb) return; if (EMBED || JSTAGE === "form") { sb.innerHTML = ""; if (cb) cb.innerHTML = ""; return; } sb.innerHTML = saveHtml(); saveBind(sb);
     if (cb) { cb.innerHTML = cmpHtml(); cmpBind(cb, saveBoxSync); }
     { const fb = $("fb-box"); if (fb) { const k = fbOn() ? fbKey() + (rvOk() ? "|rv" : "") : ""; if (fb.dataset.k !== k) { fb.dataset.k = k; fb.innerHTML = fbHtml(); fbBind(fb); } } } }
-  function setStage(sg){ JSTAGE = sg; if (sg === "result") setTimeout(saveBoxSync, 0); $("junior").dataset.stage = sg; document.documentElement.classList.toggle("stg-result", sg === "result"); stageSync();
+  function setStage(sg){ JSTAGE = sg; if (sg !== "result") { PSUB = "cost"; $("junior").dataset.sub = "cost"; } if (sg === "result") setTimeout(saveBoxSync, 0); $("junior").dataset.stage = sg; document.documentElement.classList.toggle("stg-result", sg === "result"); stageSync();
     if (sg === "result") { const b = $("dig-open"); b.classList.remove("nudge"); setTimeout(() => b.classList.add("nudge"), 900); setTimeout(() => b.classList.remove("nudge"), 3000); } }
   function stageSync(){
     try { if (!JSTAGE) return; } catch(e) { return; }
@@ -5382,6 +5412,7 @@ if (typeof document !== "undefined") {
     const h = heroOf(d); $("dg-ph").style.backgroundImage = h ? `url('${h.img}')` : "";
     $("dg-t").textContent = L.digQ(L.name(d)); $("dg-s").textContent = L.digSub;
     $("dig-open").hidden = true;   // v175: 아래 도착지 정보와 겹쳐서 뺌
+    try { planSync(); } catch(e) {}
   }
   function toResult(loading = true){
     if (JSTAGE !== "form") { $("pass").scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); return; }
@@ -5411,6 +5442,11 @@ if (typeof document !== "undefined") {
   /* v175: 결과 카드 정리 — 합계 → 더 싸게 → 루트 짜기만 보이고 나머지는 '더 보기'로 (끼워넣기 화면은 그대로) */
   if (!document.documentElement.classList.contains("embed")) {
     const pb = $("pm-body"); [$("cmp-box"), $("fb-box"), document.querySelector("#pass .half-wrap"), $("shop")].forEach(x => { if (x && pb) pb.appendChild(x); });
+    /* v199: '뭐하지?' 화면으로 옮김 — 루트 짜기, 비교·후기·준비물 더 보기. 경비 화면엔 합계·더 싸게·안내 문구만 */
+    { const bx = $("plan-box"); if (bx) { [$("rt-open"), $("pass-more")].forEach(x => { if (x) bx.appendChild(x); }); } }
+    $("go-plan").addEventListener("click", () => setSub("plan", true));
+    $("pl-back").addEventListener("click", () => { if (history.state && history.state.plan) history.back(); else setSub("cost"); });
+    $("junior").dataset.sub = "cost";
     /* 추천 영역 한 칸으로: '어디 갈까' 칩을 훌쩍요원 추천 안으로 */
     const qk = $("qk"), pf = $("picks-fold"); if (qk && pf) { pf.querySelector("summary").after(qk); $("quick").hidden = true; }
     /* v184: 출처 줄·시제품 안내는 맨 아래 '더 보기'(바닥글 접힘) 안으로 — 화면에선 숨기고, 결과엔 '참고용 예상 범위' 한 줄만 */
@@ -5433,6 +5469,8 @@ if (typeof document !== "undefined") {
   }
   $("ts-edit").addEventListener("click", () => { setStage("form"); try { if (stgPushed && history.state && history.state.stg) { stgPushed = false; history.back(); } else if (history.state && history.state.stg) history.replaceState(Object.assign({}, history.state, {stg: 0}), ""); } catch(e) {} window.scrollTo(0, 0); });
   window.addEventListener("popstate", () => {
+    if (JSTAGE === "result" && PSUB === "plan" && !(history.state && history.state.plan) && ["rt", "hp", "rp", "ac", "rv", "map"].every(id => !$(id) || $(id).hidden)) { setSub("cost"); return; }
+    if (JSTAGE === "result" && PSUB !== "plan" && history.state && history.state.plan) { setSub("plan"); return; }
     if (JSTAGE !== "result" || (history.state && history.state.stg)) return;
     if (!["rt", "hp", "rp", "ac", "rv", "map"].every(id => !$(id) || $(id).hidden)) return;
     stgPushed = false; setStage("form"); window.scrollTo(0, 0);
@@ -5501,11 +5539,28 @@ if (typeof document !== "undefined") {
   /* v175: 도착지 정보 탭 */
   const DTABS = [{k: "play", cls: ["c-tile", "t-spots", "t-hub", "t-acts", "t-fest"]}, {k: "eat", cls: ["good", "t-cafe", "t-musts", "t-season", "special"]}, {k: "stay", cls: ["good-stay"]}, {k: "know", cls: []}];
   let DTAB = "play";
-  function openTile(cls){ if (JSTAGE === "form") toResult(false); const t = document.querySelector(`#dest-info details.${cls}`); if (t) { if (t.hidden) { const k = DTABS.find(x => x.cls.includes(cls))?.k || "know"; const b = document.querySelector(`#dest-info .dtab[data-dtab="${k}"]`); if (b) b.click(); } t.open = true; t.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); return true; } return false; }
+  function openTile(cls){ if (JSTAGE === "form") toResult(false); if (PSUB !== "plan") setSub("plan", true); const t = document.querySelector(`#dest-info details.${cls}`); if (t) { if (t.hidden) { const k = DTABS.find(x => x.cls.includes(cls))?.k || "know"; const b = document.querySelector(`#dest-info .dtab[data-dtab="${k}"]`); if (b) b.click(); } t.open = true; t.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); return true; } return false; }
   /* v145: 테마 코스가 없는 도착지(무주 등)는 도착지를 바꾸지 않고, 추천 일정 생성기로 '딸깍' 일정을 바로 짜서 루트 짜기 화면으로 엶 */
   let RT_NOTE = "";
   function qkCourseAuto(){ RT_NOTE = T[lang].qk.courseAuto(T[lang].name(byId(state.dest))); rtOpen(); }
   /* v148: 바로가기를 목적별 두 묶음으로 — "어디 갈까?"(여행지 찾기) / "○○ 여행 준비"(고른 곳 정보·내 기록). 축제·반값은 지금 개수를 같이 보여 줌 */
+  /* v199: 결과를 두 화면으로 — '얼마 들지?'(경비) → '뭐하지?'(놀 곳·먹을 곳·잘 곳·루트) */
+  const PLAN_T = {ko:{k:"다음", t:n=>`${n}에서 뭐하지?`, s:"놀 곳·먹을 곳·잘 곳·루트 짜기", back:"얼마 들지?"},
+    en:{k:"Next", t:n=>`What to do in ${n}?`, s:"Sights, food, stays and your route", back:"Costs"},
+    ja:{k:"次へ", t:n=>`${n}で何する?`, s:"遊ぶ・食べる・泊まる・ルート作り", back:"費用"},
+    zh:{k:"下一步", t:n=>`在${n}做什么?`, s:"玩·吃·住·安排路线", back:"费用"}};
+  function planSync(){
+    const P = PLAN_T[lang] || PLAN_T.en, L = T[lang], d = byId(state.dest); if (!d || !$("go-plan")) return;
+    $("gp-k").textContent = P.k; $("gp-t").textContent = $("pl-t").textContent = P.t(L.name(d)); $("gp-s").textContent = P.s; $("pl-back-t").textContent = P.back;
+    const h = heroOf(d); $("gp-ph").style.backgroundImage = h ? `url('${h.img}')` : "";
+  }
+  function setSub(sub, push){
+    if (EMBED) return;
+    const j = $("junior"), prev = PSUB; PSUB = sub; j.dataset.sub = sub; planSync();
+    if (push && sub === "plan") { try { history.pushState(Object.assign({}, history.state || {}, {stg: 1, plan: 1}), ""); } catch(e) {} }
+    if (prev !== sub && !reduce) { j.classList.remove("sub-in", "sub-back"); void j.offsetWidth; j.classList.add(sub === "plan" ? "sub-in" : "sub-back"); setTimeout(() => j.classList.remove("sub-in", "sub-back"), 600); }
+    if (prev !== sub) window.scrollTo(0, 0);
+  }
   const QK_H = {ko:{title:"어디 갈지 고민이라면", sub:o=>`${o} 출발 · 1인 기준`, how:"지금 가기 좋은 곳.", howB:"누르면 경비가 바로 나와요", go:"경비 보기", find:"어디 갈까?", bud:"지도에서 찾기", budSub:"예산·테마로", mmBud:"예산으로 찾기", mmTheme:"테마로 찾기", mmBudD:(m,n)=>`1인 ${m}만 원 이하로 갈 수 있는 ${n}곳`, mmThemeD:"축제·아이와·부모님과·드라마 촬영지 등", mmAsk:"어떻게 찾을까요?", mcBudQ:"1인 얼마까지 쓸까요?", mcThQ:"어떤 여행을 원하세요?", mcAny:"상관없이", mcCap:v=>`${v}만 원`, mcCapS:n=>`이하 · ${n}곳`, mcAnyS:n=>`전체 ${n}곳`, wishB:n=>`찜 ${n}`, budN:(m,n)=>`${m}만 원 이하 ${n}곳`, prep:n=>`${n} 여행 준비`, festN:n=>`${n}곳`, halfN:n=>`${n}곳 신청 중`, wishN:n=>`${n}곳`},
     en:{title:"Not sure where to go?", sub:o=>`From ${o} · per person`, how:"Good to go now.", howB:"Tap a card for the full cost", go:"See costs", find:"Where to go?", bud:"On the map", budSub:"Budget or theme", mmBud:"By budget", mmTheme:"By theme", mmBudD:(m,n)=>`${n} places under ${ENS()}${Math.round(m*10000/ENR())} per person`, mmThemeD:"Festivals, with kids, with parents, K-drama spots and more", mmAsk:"How do you want to look?", mcBudQ:"How much per person?", mcThQ:"What kind of trip?", mcAny:"Any", mcCap:v=>`${ENS()}${Math.round(v*10000/ENR())}`, mcCapS:n=>`or less · ${n}`, mcAnyS:n=>`All ${n}`, wishB:n=>`Saved ${n}`, budN:(m,n)=>`${n} under ${ENS()}${Math.round(m*10000/ENR())}`, prep:n=>`Plan for ${n}`, festN:n=>`${n} places`, halfN:n=>`${n} open`, wishN:n=>`${n} saved`},
     ja:{title:"行き先に迷ったら", sub:o=>`${o}出発・1人あたり`, how:"今おすすめの場所。", howB:"押すと旅費がすぐ出ます", go:"費用を見る", find:"どこへ行く?", bud:"地図で探す", budSub:"予算・テーマで", mmBud:"予算で探す", mmTheme:"テーマで探す", mmBudD:(m,n)=>`1人${JPY(m*10000).toLocaleString("ja-JP")}円以下で行ける${n}か所`, mmThemeD:"お祭り・子連れ・親と・ドラマのロケ地など", mmAsk:"どうやって探しますか?", mcBudQ:"1人いくらまで?", mcThQ:"どんな旅にしますか?", mcAny:"こだわらない", mcCap:v=>`${JPY(v*10000).toLocaleString("ja-JP")}円`, mcCapS:n=>`以下・${n}か所`, mcAnyS:n=>`全${n}か所`, wishB:n=>`保存 ${n}`, budN:(m,n)=>`${JPY(m*10000).toLocaleString("ja-JP")}円以下${n}か所`, prep:n=>`${n}の旅の準備`, festN:n=>`${n}か所`, halfN:n=>`${n}か所受付中`, wishN:n=>`${n}件`},
@@ -6526,6 +6581,7 @@ if (typeof document !== "undefined") {
   function jumpTo(k){
     if (k === "acts") { if (JSTAGE === "result") setStage("form"); $("acts-box").open = true; $("acts-box").scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"}); return; }
     /* v198: 탭(놀 곳·먹을 곳·잘 곳)으로 나뉜 뒤 숨은 칸으로 가던 버그 — 그 탭을 먼저 열고 펼친 다음 스크롤, 잠깐 테두리 반짝 */
+    if (PSUB !== "plan") setSub("plan", true);
     const cls = k === "stay" ? "good-stay" : "good", det = document.querySelector(`#dest-info details.${cls}`);
     if (!det) return;
     if (k === "good" && goodView.src !== "good") { const sb = det.querySelector('.good-src [data-src="good"]'); if (sb) sb.click(); }   // 버튼이 "착한가격 밥집 N곳"이라 목록도 착한가격만
