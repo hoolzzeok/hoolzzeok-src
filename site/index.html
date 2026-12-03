@@ -2187,6 +2187,18 @@ html.cal-on{overflow:hidden}
 #junior.sub-in #dest-info{animation-delay:.05s}#junior.sub-in #plan-box{animation-delay:.1s}
 #junior.sub-back #pass,#junior.sub-back #go-plan,#junior.sub-back #trip-strip{animation:subBack .34s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){#junior.sub-in *,#junior.sub-back *{animation:none!important}}
+/* v202: '뭐하지?' 화면 빈 공간 줄이기 — 뒤로 버튼과 제목을 한 줄로, 카드 위 도시 이름 중복 숨김(찜 하트는 사진 위로) */
+#junior[data-sub="plan"] #trip-strip{margin-bottom:0}
+#junior[data-sub="plan"] .plan-head{flex-direction:row;align-items:center;gap:10px;margin:0}
+#junior[data-sub="plan"] .pl-back{flex:none;width:44px;height:44px;min-height:0;padding:0;justify-content:center}
+#junior[data-sub="plan"] .pl-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#junior[data-sub="plan"] .pl-back svg{width:22px;height:22px}
+#junior[data-sub="plan"] .pl-t{font-size:24px;min-width:0;word-break:keep-all}
+#junior[data-stage="result"][data-sub="plan"] #dest-info{margin-top:0;position:relative;padding-top:16px}
+#junior[data-sub="plan"] #dest-info>.prov,#junior[data-sub="plan"] #dest-info>.h3-row h3{display:none}
+#junior[data-sub="plan"] #dest-info>.h3-row{position:absolute;top:28px;right:28px;z-index:2;margin:0}
+#junior[data-sub="plan"] #dest-info>.h3-row .wish-btn{background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#junior[data-sub="plan"] #dest-info>.ph-hero{margin-top:0}
 /* v200: 좁은 폰 — '뭐하지?' 버튼 줄이고, '더 싸게' 줄은 이름을 위 한 줄로 */
 @media (max-width:359px){.go-plan{gap:10px;padding:8px 10px 8px 8px}.gp-ph{width:52px;height:52px;border-radius:12px}.gp-tx b{font-size:17px}.gp-tx small:last-child{font-size:12.5px}.gp-ar{width:34px;height:34px}
 #save-box .save li{grid-template-columns:minmax(0,1fr) auto}#save-box .save li>.save-l{grid-column:1/-1}}
