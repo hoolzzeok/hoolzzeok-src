@@ -8657,43 +8657,60 @@ if (typeof document !== "undefined") {
   }
   /* v115 짧은 링크: ?r=출발-도착-인원-1일째~2일째. 블록은 붙여 씀(s0m4h0). 박수는 날 수로 앎.
      자주 쓰는 글(한잔·쉬기·자유 시간·시장 구경)은 한 글자, 직접 쓴 글만 c+base64url, 뒤에 '.'(그날 끝이면 생략). 빈 날은 x */
-  const rtStd = () => { const L = T[lang], d = byId(state.dest); return {w: L.srWalkDrink, z: L.srStayIn, f: L.srFree, k: L.srMarket(L.name(d))}; };
+  const rtStd = () => { const L = T[lang], d = byId(state.dest); return {w: L.srWalkDrink, z: L.srStayIn, f: L.srFree, k: L.srMarket(L.name(d)), e: L.srEve}; };   // v205: e = 저녁 뒤 한잔/장보기 (링크 짧게)
   function rtLink(){
     const std = rtStd(), last = l => l.length - 1;
     const r = RT.days.map(l => l.length ? l.map((b, i) => { if (b.k !== "c") return b.c; const k = Object.keys(std).find(x => std[x] === b.t); return k || b.c + (i < last(l) ? "." : ""); }).join("") : "x").join("~");
     return `https://www.hoolzzeok.com/?r=${state.origin}-${state.dest}-${state.people}-${r}`;
   }
   function rtParse(day){
-    const out = [], re = /c([A-Za-z0-9_-]*)(?:\.|$)|([smha]\d+)|([wzfk])/y, std = rtStd(); let m;
+    const out = [], re = /c([A-Za-z0-9_-]*)(?:\.|$)|([smhau]\d+)|([wzfke])/y, std = rtStd(); let m;
     while (re.lastIndex < day.length) { const at = re.lastIndex; m = re.exec(day); if (!m) { re.lastIndex = at + 1; continue; } { const v = m[1] != null ? "c" + m[1] : m[2] || (std[m[3]] ? rtEnc(std[m[3]]) : ""); if (v) out.push(v); } if (re.lastIndex === at) re.lastIndex++; }
     return out;
   }
+  /* v205: 단톡방에 보낼 글 — 이모지 머리표, 항목마다 한 줄, 금액은 원 단위, 링크는 '자세히 보기' 아래, 안내 한 줄 */
+  const RT_MSG = {
+    ko:{head:(o, n, ni, p) => `${o} → ${n} ${ni} (${p}명)`, per:v => `1인 약 ${v}`, all:(p, v) => `${p}명 모두 약 ${v}`, parts:{t:"교통", h:"숙박", f:"식비", l:"현지 이동", a:"체험", m:"기념품"},
+      half:v => `반값여행 환급 받으면 1인 약 ${v}`, day:i => `${i}일째`, lb:{b:"아침", l:"점심", d:"저녁", n:"밤", h:"숙소", a:"체험"}, more:"일정·경비 자세히 보기", route:"루트 그대로 열기", note:"※ 훌쩍이 계산한 예상 금액이에요. 날짜·예약처에 따라 달라져요.", noteR:"※ 거리·순서는 훌쩍 추정이에요."},
+    en:{head:(o, n, ni, p) => `${o} → ${n}, ${ni} (${p} ${p > 1 ? "people" : "person"})`, per:v => `About ${v} per person`, all:(p, v) => `About ${v} for all ${p}`, parts:{t:"Travel", h:"Stay", f:"Food", l:"Local rides", a:"Activities", m:"Souvenirs"},
+      half:v => `With the half-price refund: about ${v} each`, day:i => `Day ${i}`, lb:{b:"Breakfast", l:"Lunch", d:"Dinner", n:"Night", h:"Stay", a:"Activity"}, more:"See the plan and costs", route:"Open this route", note:"※ Hoolzzeok estimate. Real prices change with dates and sellers.", noteR:"※ Distances and order are Hoolzzeok estimates."},
+    ja:{head:(o, n, ni, p) => `${o} → ${n} ${ni}（${p}人）`, per:v => `1人 約${v}`, all:(p, v) => `${p}人で約${v}`, parts:{t:"交通", h:"宿泊", f:"食費", l:"現地移動", a:"体験", m:"おみやげ"},
+      half:v => `半額旅行の払い戻し後 1人 約${v}`, day:i => `${i}日目`, lb:{b:"朝", l:"昼", d:"夜ごはん", n:"夜", h:"宿", a:"体験"}, more:"日程と費用をくわしく見る", route:"このルートを開く", note:"※ Hoolzzeokの予想金額です。日付や予約先で変わります。", noteR:"※ 距離と順番はHoolzzeokの推定です。"},
+    zh:{head:(o, n, ni, p) => `${o} → ${n} ${ni}（${p}人）`, per:v => `每人约${v}`, all:(p, v) => `${p}人共约${v}`, parts:{t:"交通", h:"住宿", f:"餐费", l:"当地交通", a:"体验", m:"纪念品"},
+      half:v => `半价旅行返还后每人约${v}`, day:i => `第${i}天`, lb:{b:"早餐", l:"午餐", d:"晚餐", n:"夜晚", h:"住宿", a:"体验"}, more:"查看行程和费用", route:"打开这条路线", note:"※ Hoolzzeok 估算金额，会因日期和预订平台而不同。", noteR:"※ 距离和顺序为 Hoolzzeok 估算。"}};
   function rtText(kind){
-    const R = rtL(), L = T[lang], o = byId(state.origin), d = byId(state.dest), c = srCalc(), ko = lang === "ko", lines = [];
+    const M = RT_MSG[lang] || RT_MSG.en, L = T[lang], o = byId(state.origin), d = byId(state.dest), c = srCalc(), lines = [];
     const plain = t => String(t).replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
-    const sw = v => ko ? L.easy(v).replace(/ 원$/, "") : L.won(v);
-    lines.push(R.txHead(L.name(o), L.name(d), L.nights(state.nights), state.people));
+    const modeIc = {transit: "🚄", car: "🚗", flight: "✈️", ferry: "⛴️"}[state.mode] || "🧳";
+    lines.push(`🧳 ${M.head(L.name(o), L.name(d), L.nights(state.nights), state.people)}`);
+    if (kind !== "r" && c) {
+      const all = (halfEff() ? c.final : c.total) * state.people;
+      lines.push("", `💸 ${M.per(L.won(c.total))}`);
+      if (state.people > 1) lines.push(`👥 ${M.all(state.people, L.won(all))}`);
+      lines.push("");
+      [["t", modeIc === "🧳" ? "🚄" : modeIc, c.transport], ["h", "🛏️", c.lodging], ["f", "🍚", c.food], ["l", "🚕", c.local], ["a", "🎟️", c.act], ["m", "🎁", c.misc]]
+        .filter(x => x[2] > 0).forEach(x => lines.push(`${x[1]} ${M.parts[x[0]]} ${L.won(x[2])}`));
+      if (halfEff() && c.refund > 0) lines.push("", `💚 ${M.half(L.won(c.final))}`);
+    }
     if (kind !== "c") RT.days.forEach((l, i) => {
       if (!l.length) return;
       const out = []; let spots = [];
-      const flush = () => { if (spots.length) { out.push("· " + spots.join(", ")); spots = []; } };
-      /* 끼니 이름: 하루 셋이면 아침·점심·저녁, 둘이면 점심·저녁, 하나면 숙소 뒤면 저녁 아니면 점심 */
+      const flush = () => { if (spots.length) { out.push("📍 " + spots.join(" → ")); spots = []; } };
       const meals = l.filter(b => b.k === "m"), hi = l.findIndex(b => b.k === "h");
-      const mealLb = (b, j) => { const n = meals.indexOf(b); return meals.length >= 3 ? [R.lb.b, R.lb.l, R.lb.d][Math.min(n, 2)] : meals.length === 2 ? [R.lb.l, R.lb.d][n] : hi >= 0 && j > hi ? R.lb.d : R.lb.l; };
+      const mealLb = (b, j) => { const n = meals.indexOf(b); return meals.length >= 3 ? [M.lb.b, M.lb.l, M.lb.d][Math.min(n, 2)] : meals.length === 2 ? [M.lb.l, M.lb.d][n] : hi >= 0 && j > hi ? M.lb.d : M.lb.l; };
       l.forEach((b, j) => {
-        if ((b.k === "s" || b.k === "u") && !b.night) spots.push(plain(b.t));
-        else { flush(); out.push("· " + (b.k === "m" ? `${mealLb(b, j)} ${b.t}` : b.k === "s" ? `${R.lb.n} ${plain(b.t)}` : b.k === "h" ? `${R.lb.h} ${b.t}` : b.k === "a" ? `${R.lb.a} ${plain(b.t)}` : plain(b.t))); }
+        if ((b.k === "s" || b.k === "u") && !b.night) { spots.push(plain(b.t)); return; }
+        flush();
+        if (b.k === "m") out.push(`🍽️ ${mealLb(b, j)} ${b.t}`);
+        else if (b.k === "s" || b.k === "u") out.push(`🌃 ${M.lb.n} ${plain(b.t)}`);
+        else if (b.k === "h") out.push(`🛏️ ${M.lb.h} ${b.t}`);
+        else if (b.k === "a") out.push(`🎟️ ${plain(b.t)}`);
+        else out.push(`· ${plain(b.t)}`);
       });
       flush();
-      lines.push("", R.day(i + 1), ...out);
+      lines.push("", `🗓️ ${M.day(i + 1)}`, ...out);
     });
-    if (kind !== "r" && c) {
-      const all = (halfEff() ? c.final : c.total) * state.people, P = R.txParts;
-      lines.push("", R.txMoney(ko ? L.easy(c.total) : L.won(c.total), state.people, ko ? L.easy(all) : L.won(all)));
-      lines.push([[P.t, c.transport], [P.h, c.lodging], [P.f, c.food], [P.l, c.local], [P.a, c.act], [P.m, c.misc]].filter(x => x[1] > 0).map(x => `${x[0]} ${sw(x[1])}`).join(", "));
-      if (halfEff() && c.refund > 0) lines.push(R.txHalf2(sw(c.final)));
-    }
-    lines.push("", kind === "r" ? R.txLink : R.txOpen, rtLink());
+    lines.push("", `👉 ${kind === "r" ? M.route : M.more}`, rtLink(), "", kind === "r" ? M.noteR : M.note);
     return lines.join("\n");
   }
   function rtCopy(kind){
