@@ -2199,6 +2199,74 @@ html.cal-on{overflow:hidden}
 #junior[data-sub="plan"] #dest-info>.h3-row{position:absolute;top:28px;right:28px;z-index:2;margin:0}
 #junior[data-sub="plan"] #dest-info>.h3-row .wish-btn{background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.2)}
 #junior[data-sub="plan"] #dest-info>.ph-hero{margin-top:0}
+/* v209: 쉽게 화면 — 훌쩍요원 오프닝, 세 장(어디·얼마·뭐) 진행 표시, 장 표지, 경비 공개, 전환 움직임 */
+#senior.intro-on .sr-agent,#senior.intro-on .sr-tools,#senior.intro-on .sr-body,#senior.intro-on .sr-links,#senior.intro-on #sr-ask,#senior.intro-on .sr-nav,#senior.intro-on .sr-chap{display:none!important}
+#senior .sr-step,#senior .sr-track{display:none}
+.sr-intro{display:grid;justify-items:center;text-align:center;gap:14px;padding:18px 0 28px;min-height:calc(100svh - 160px);align-content:center}
+.si-stage{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.si-agent{position:relative;z-index:1;width:132px;height:132px;display:block;animation:siPop .7s cubic-bezier(.3,1.5,.5,1) both}
+.si-agent svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 22px rgba(13,90,80,.35))}
+.si-ring{position:absolute;inset:6px;border-radius:50%;border:3px solid var(--accent);opacity:0;animation:siRing 2.4s ease-out .5s infinite}
+.si-ring.r2{animation-delay:1.7s}
+.si-hi{margin:4px 0 0;font-size:26px;font-weight:900;letter-spacing:-.03em;animation:siUp .5s cubic-bezier(.2,.7,.2,1) .45s both}
+.si-bub{position:relative;margin:0;max-width:30ch;min-height:3.2em;font-size:20px;font-weight:700;line-height:1.5;color:var(--ink);word-break:keep-all}
+.si-caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--accent);animation:siBlink .8s steps(2) infinite}
+.sr-intro.typed .si-caret{display:none}
+.si-ch{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px;width:100%;max-width:420px}
+.si-ch li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),0 6px 16px -12px rgba(0,0,0,.3);text-align:left;animation:siSlide .55s cubic-bezier(.2,.7,.2,1) var(--d) both}
+.si-n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:900;font-size:16px}
+.si-ch svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.si-t{display:grid}.si-t b{font-size:20px;font-weight:900;letter-spacing:-.02em}.si-t small{font-size:15px;color:var(--muted)}
+.si-go{margin-top:8px;min-height:60px;padding:0 36px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 12px 26px -12px rgba(0,0,0,.55);animation:siUp .5s cubic-bezier(.2,.7,.2,1) 2.5s both}
+.si-go:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.si-go:active{transform:scale(.97)}
+.sr-intro.si-out{animation:siOut .42s ease-in both}
+@keyframes siPop{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes siRing{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes siUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes siSlide{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes siBlink{50%{opacity:0}}
+@keyframes siOut{to{opacity:0;transform:scale(.96);filter:blur(6px)}}
+.sr-chap{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sr-chap li{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:15px;transition:background .25s,color .25s}
+.sr-chap li .n{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px;font-weight:900}
+.sr-chap li b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-chap li.on{background:var(--accent);color:var(--bg);box-shadow:0 8px 18px -12px var(--accent)}.sr-chap li.on .n{background:var(--bg);color:var(--accent)}
+.sr-chap li.done{color:var(--accent)}.sr-chap li.done .n{background:var(--accent);color:var(--bg)}
+.sr-chb{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:18px;background:var(--accent-soft)}
+.sr-chb .n{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--bg);font-size:22px;font-weight:900}
+.sr-chb b{display:block;font-size:22px;font-weight:900;letter-spacing:-.03em}.sr-chb small{font-size:15px;color:var(--muted)}
+.sr-cost{margin:0 0 14px;padding:20px 18px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);text-align:center}
+.sc-k{margin:0;font-size:17px;font-weight:700;color:var(--muted)}
+.sc-v{margin:4px 0 2px;font-size:44px;font-weight:900;letter-spacing:-.04em;color:var(--accent)}
+.sc-all{margin:0 0 12px;font-size:18px;font-weight:800}
+.sc-bars{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;text-align:left}
+.sc-bars li{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;align-items:center;gap:10px;font-size:17px}
+.sc-l{font-weight:700}.sc-bars b{font-weight:800}
+.sc-b{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.sc-b i{display:block;height:100%;width:var(--w);border-radius:99px;background:var(--accent);transform-origin:left;animation:scGrow .7s cubic-bezier(.2,.7,.2,1) var(--d) both}
+@keyframes scGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.sr-btn.sr-th{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
+.sr-btn.sr-th .sr-th-ic{grid-row:1/3}.sr-btn.sr-th .sr-th-ic svg{width:44px;height:44px;display:block}
+.sr-btn.sr-go-next{background:var(--ink);color:var(--bg);box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}.sr-btn.sr-go-next b{color:var(--bg)}
+.sr-btn.sr-th-none{background:transparent}
+@keyframes srIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes srBackIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+#sr-body.sr-in>*,#sr-body.sr-in .sr-grid>*{animation:srIn .42s cubic-bezier(.2,.7,.2,1) both}
+#sr-body.sr-back-in>*{animation:srBackIn .32s ease-out both}
+#sr-body.sr-in .sr-grid>*:nth-child(2){animation-delay:.05s}#sr-body.sr-in .sr-grid>*:nth-child(3){animation-delay:.1s}#sr-body.sr-in .sr-grid>*:nth-child(4){animation-delay:.15s}#sr-body.sr-in .sr-grid>*:nth-child(n+5){animation-delay:.2s}
+#sr-say.sr-say-in{animation:srIn .38s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.sr-intro *,.sr-intro,#sr-body *,#sr-say,.sc-b i{animation:none!important}.si-ring{display:none}}
+.sr-chap li.pulse{animation:chPulse .9s cubic-bezier(.3,1.4,.5,1)}
+#senior.intro-on #qt-go2{display:none!important}
+@media (max-width:400px){.sr-chap li{gap:4px;padding:4px}.sr-chap li b{white-space:normal;font-size:13.5px;line-height:1.15;text-align:left;overflow:visible}.sr-chap li .n{width:20px;height:20px;font-size:12px}}
+@keyframes chPulse{0%{transform:scale(.9)}40%{transform:scale(1.06)}100%{transform:none}}
+.sr-recap{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.sr-recap li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);animation:srIn .45s cubic-bezier(.2,.7,.2,1) var(--d) both}
+.rc-n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:900;animation:rcStamp .5s cubic-bezier(.3,1.6,.5,1) calc(var(--d) + .25s) both}
+.rc-t{flex:1;display:grid;min-width:0}.rc-t small{font-size:14px;font-weight:800;color:var(--accent)}.rc-t b{font-size:20px;font-weight:900;letter-spacing:-.02em;word-break:keep-all}.rc-t em{font-style:normal;font-size:15px;color:var(--muted);word-break:keep-all}
+.rc-ed{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.rc-ed:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@keyframes rcStamp{from{opacity:0;transform:scale(2.2) rotate(-20deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sr-recap li,.rc-n,.sr-chap li.pulse{animation:none!important}}
 /* v203: 루트 채우는 방법 3칸 — 추천(강조) / 테마 코스 / 직접 */
 .rt-fill-box{display:grid;gap:8px;margin:0 0 12px}
 .rt-fh{margin:0;font-size:15px;font-weight:800;color:var(--ink)}
@@ -2678,6 +2746,8 @@ html.cal-on{overflow:hidden}
 <section class="senior" id="senior" hidden>
   <div class="wrap">
     <button type="button" class="qt-go" id="qt-go2" hidden></button>
+    <div class="sr-intro" id="sr-intro" hidden><div class="si-stage" aria-hidden="true"><span class="si-ring"></span><span class="si-ring r2"></span><span class="si-agent" id="si-agent"></span></div><p class="si-hi" id="si-hi"></p><p class="si-bub"><span class="sr-only" id="si-full"></span><span id="si-type" aria-hidden="true"></span><i class="si-caret" aria-hidden="true"></i></p><ol class="si-ch" id="si-ch"></ol><button type="button" class="si-go" id="si-go"></button></div>
+    <ol class="sr-chap" id="sr-chap" aria-label="진행 단계"></ol>
     <div class="sr-agent">
       <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="var(--accent)"/><g transform="translate(100 102) scale(1.16) translate(-100 -96)"><g fill="#F3EDDC" stroke="#1B2230" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M54 72C32 96 28 132 36 156L44 144L48 160L58 146L62 154C66 130 66 100 62 80Z"/><path d="M146 72C168 96 172 132 164 156L156 144L152 160L142 146L138 154C134 130 134 100 138 80Z"/><path d="M52 88C52 58 70 44 84 40L76 30L94 34L100 26L106 34L124 30L116 40C130 44 148 58 148 88C148 112 144 128 140 138L132 152L126 144L118 160L110 150L100 166L90 150L82 160L74 144L68 152L60 138C56 128 52 112 52 88Z"/></g><circle cx="80" cy="96" r="15" fill="#1B2230"/><circle cx="120" cy="96" r="15" fill="#1B2230"/><path d="M93 93Q100 88 107 93" fill="none" stroke="#1B2230" stroke-width="5"/><path d="M58 88C66 70 82 62 100 62C118 62 134 70 142 88L132 82L128 96L118 78L112 94L104 72L100 90L96 72L88 94L82 78L72 96L68 82Z" fill="#F3EDDC" stroke="#1B2230" stroke-width="6" stroke-linejoin="round"/><path d="M90 118C90 111 110 111 110 118C110 124 104 127 100 128C96 127 90 124 90 118Z" fill="#1B2230"/><path d="M100 128V133M88 133Q94 140 100 133Q106 140 112 133" fill="none" stroke="#1B2230" stroke-width="5" stroke-linecap="round"/></g>
       </svg>
@@ -4049,11 +4119,12 @@ const ICONS = {
   wxHot:'<circle class="fill" r="3.4"/><path d="M0 -6.6v1.2M0 5.4v1.2M-6.6 0h1.2M5.4 0h1.2M-4.7 -4.7l.9.9M3.8 3.8l.9.9M-4.7 4.7l.9-.9M3.8 -3.8l.9-.9"/>',
   wxRain:'<path d="M-5.5 0a5.5 5.5 0 0 1 11 0z"/><path d="M0 0v4.4a1.5 1.5 0 0 1-3 0"/>',
   /* v197: 홈 4칸 아이콘 */
+  nature:'<path d="M-6 4.5 -2 -2.5 0.5 1 2.5 -1.5 6 4.5z"/><circle class="fill" cx="3.4" cy="-4.2" r="1.3"/>',
   map:'<path d="M0 6.2S-4.6 1.6-4.6-1.6a4.6 4.6 0 0 1 9.2 0C4.6 1.6 0 6.2 0 6.2z"/><circle class="fill" cy="-1.7" r="1.7"/>',
   rv:'<path d="M-5.6 -4.6h11.2v7.4H-.4L-3.6 5.4V2.8h-2z"/><line x1="-3" y1="-1.8" x2="3" y2="-1.8"/><line x1="-3" y1=".4" x2="1" y2=".4"/>',
   phrase:'<text class="fill" x="0" y="3.4" text-anchor="middle" font-size="8.6" font-weight="800" font-family="sans-serif">가</text>'
 };
-const ICON_COLOR = {map:"#0D9488", rv:"#6366F1", phrase:"#0EA5E9", wx:"#0EA5E9", wxCold:"#3B82F6", wxCool:"#64748B", wxMild:"#16A34A", wxWarm:"#F59E0B", wxHot:"#EF4444", wxRain:"#0284C7", fest:"var(--i-fest)", food:"var(--i-food)", trad:"var(--i-trad)", half:"var(--i-half)", pick:"var(--accent)", con:"var(--i-con)", act:"var(--i-act)", drama:"var(--i-drama)", kids:"var(--i-kids)", parents:"var(--i-parents)"};
+const ICON_COLOR = {nature:"#16A34A", map:"#0D9488", rv:"#6366F1", phrase:"#0EA5E9", wx:"#0EA5E9", wxCold:"#3B82F6", wxCool:"#64748B", wxMild:"#16A34A", wxWarm:"#F59E0B", wxHot:"#EF4444", wxRain:"#0284C7", fest:"var(--i-fest)", food:"var(--i-food)", trad:"var(--i-trad)", half:"var(--i-half)", pick:"var(--accent)", con:"var(--i-con)", act:"var(--i-act)", drama:"var(--i-drama)", kids:"var(--i-kids)", parents:"var(--i-parents)"};
 /* v72 소개 칸 아이콘: 선은 잉크색, 면은 4가지 색(라임·해·분홍·바다) */
 /* 여행객 흐름: 한국관광공사 「빅데이터 지역별 방문자수」(KT·SK텔레콤 통신 자료, 데이터랩). 외지인 = 그 지역 생활권 밖에서 온 방문자(관광객과 같지 않음).
    [최근4주 외지인 하루평균, 작년 같은 기간 대비 %, 달별 지수(1년 평균=100) 1~12월, 주말/평일×100, 최근3주 외국인 하루평균] */
@@ -7116,23 +7187,55 @@ if (typeof document !== "undefined") {
     const pickSum = state.picks.length ? state.picks.reduce((s,i) => s + (ACTS[i][9] || 0), 0) : null;
     return calcBudget(o, d, state.nights, state.mode, state.style, halfEff(), pickSum);
   }
-  const SR_KEYS = ["from","to","plan","month","nights","people","lodge","mode","style"];   // 다음 칸 = 결과. 숙소는 당일이면 건너뜀
+  const SR_KEYS = ["from","to","month","nights","people","lodge","mode","style","cost","plan"];   // v209: 어디 가지?(from·to) → 얼마 들지?(month~style, cost) → 뭐하지?(plan) → 결과. 숙소는 당일이면 건너뜀
   const SR_DONE = SR_KEYS.length, SR_LODGE = SR_KEYS.indexOf("lodge");
-  let SR_PLAN = false, SR_WEEK_OPEN = false;   // "추천해 주세요"를 골랐는지
+  let SR_PLAN = false, SR_WEEK_OPEN = false, SR_THEME = null, SR_INTRO_SEEN = (() => { try { return sessionStorage.getItem("hz-sr-intro") === "1" || /[?&]intro=0/.test(location.search) || (navigator.webdriver && !/[?&]intro=1/.test(location.search)); } catch(e) { return false; } })();   // 자동 점검(webdriver)은 오프닝 건너뜀, ?intro=1이면 보임   // "추천해 주세요"를 골랐는지
   /* 일행 합계: 둘 이상은 한 분 값 × 인원(숙박은 둘이 방 하나 기준). 혼자면 방값·자차 비용을 나눌 사람이 없음 */
   function srParty(c){
     const p = state.people || 2;
     return {per: c.total, all: c.total * p};
   }
   const srMonthNum = () => (TRAVEL_MONTH ?? KST_MONTH) + 1;
+  /* v209: 쉽게 화면 = 훌쩍요원이 세 단계로 안내. 어디 가지? → 얼마 들지? → 뭐하지? */
+  const SR_CH = {
+    ko:{ch:["어디 가지?", "얼마 들지?", "뭐하지?"], chS:["갈 곳을 정해요", "경비를 계산해요", "할 일을 골라요"], hi:"안녕하세요! 훌쩍요원이에요.",
+      intro:"어디 갈지, 얼마 들지, 뭐 할지. 제가 하나씩 도와드릴게요.", go:"좋아요, 시작해요", stepOf:(i, n) => `${i} / ${n}`,
+      from:"먼저 어디 갈지 정해요. 어디에서 출발하세요?", month:d => `좋아요, ${d}! 이제 얼마 들지 알아볼게요. 언제쯤 가세요?`, style:"돈은 어느 정도 쓰실 생각이세요?",
+      cost:v => `계산 끝! 한 분에 약 ${v}이에요.`, plan:d => `이제 ${d}에서 뭐 할지 정해요. 어떤 여행이 좋으세요?`,
+      costK:"한 분 예상 경비", costAll:(p, v) => `${p}명 모두 약 ${v}`, costGo:"좋아요, 이제 뭐 할지 정해요", parts:{t:"교통", h:"숙박", f:"식비", l:"현지 이동", a:"체험", m:"기념품"},
+      th:{best:"처음 가면 이걸로", nature:"산·바다·공원 위주", history:"옛 건물·박물관 위주", fun:"체험·놀거리 위주", cafe:"카페 들르며 쉬엄쉬엄", market:"시장·먹거리 위주"}, none:["일정은 빼고 경비만 볼게요", "할 일은 나중에 직접 정할게요"]},
+    en:{ch:["Where to?", "How much?", "What to do?"], chS:["Pick a place", "Work out the cost", "Choose what to do"], hi:"Hi! I'm Agent Hoolzzeok.",
+      intro:"Where to go, how much it costs, what to do. I'll help you with each, one by one.", go:"OK, let's start", stepOf:(i, n) => `${i} / ${n}`,
+      from:"First, where to go. Where are you starting from?", month:d => `Great, ${d}! Now let's see how much it costs. When are you going?`, style:"How much would you like to spend?",
+      cost:v => `Done! About ${v} per person.`, plan:d => `Now, what to do in ${d}. What kind of trip do you like?`,
+      costK:"Estimated cost per person", costAll:(p, v) => `About ${v} for all ${p}`, costGo:"Great, now what to do", parts:{t:"Travel", h:"Stay", f:"Food", l:"Local rides", a:"Activities", m:"Souvenirs"},
+      th:{best:"Best for a first visit", nature:"Mountains, sea and parks", history:"Old buildings and museums", fun:"Hands-on fun", cafe:"Slow day with cafés", market:"Markets and local food"}, none:["Just the cost, no plan", "I'll plan the day myself later"]},
+    ja:{ch:["どこ行く?", "いくら?", "何する?"], chS:["行き先を決める", "費用を計算", "やることを選ぶ"], hi:"こんにちは!Hoolzzeokエージェントです。",
+      intro:"どこへ行くか、いくらかかるか、何をするか。ひとつずつお手伝いします。", go:"はい、始めます", stepOf:(i, n) => `${i} / ${n}`,
+      from:"まず行き先から。どこから出発しますか?", month:d => `いいですね、${d}!次は費用を調べます。いつごろ行きますか?`, style:"予算はどのくらいですか?",
+      cost:v => `計算完了!1人約${v}です。`, plan:d => `次は${d}で何をするか決めましょう。どんな旅がいいですか?`,
+      costK:"1人あたりの予想費用", costAll:(p, v) => `${p}人で約${v}`, costGo:"では、何をするか決めましょう", parts:{t:"交通", h:"宿泊", f:"食費", l:"現地移動", a:"体験", m:"おみやげ"},
+      th:{best:"初めてならこれ", nature:"山・海・公園中心", history:"古い建物・博物館中心", fun:"体験・遊び中心", cafe:"カフェでのんびり", market:"市場・グルメ中心"}, none:["予定はなしで費用だけ", "やることは後で自分で決めます"]},
+    zh:{ch:["去哪里?", "花多少?", "做什么?"], chS:["选目的地", "算费用", "选要做的事"], hi:"您好!我是Hoolzzeok助手。",
+      intro:"去哪里、花多少、做什么，我一步一步帮您。", go:"好，开始吧", stepOf:(i, n) => `${i} / ${n}`,
+      from:"先定去哪里。您从哪里出发?", month:d => `好的，${d}!接下来算算要花多少。大概什么时候去?`, style:"打算花多少钱?",
+      cost:v => `算好了!每人约${v}。`, plan:d => `接下来定在${d}做什么。喜欢什么样的旅行?`,
+      costK:"每人预计费用", costAll:(p, v) => `${p}人共约${v}`, costGo:"好，接下来定做什么", parts:{t:"交通", h:"住宿", f:"餐费", l:"当地交通", a:"体验", m:"纪念品"},
+      th:{best:"第一次去选这个", nature:"山·海·公园为主", history:"古建筑·博物馆为主", fun:"体验·游玩为主", cafe:"逛咖啡馆慢慢玩", market:"市场·美食为主"}, none:["不排行程，只看费用", "做什么以后自己定"]}};
+  const srCh = () => SR_CH[lang] || SR_CH.en;
+  const srChOf = k => k === "from" || k === "to" ? 0 : k === "plan" ? 2 : 1;
   function srSay(){
-    const L = T[lang], o = byId(state.origin), d = byId(state.dest);
-    if (sr.step < SR_DONE) return [L.srSay0, L.srSay1(L.name(o)), L.srSayPlan(L.name(d)), L.srSayWhen, L.srSayNights, L.srSayPeople, L.srSayLodge, L.srSay3, L.srSay4][sr.step];
+    const L = T[lang], o = byId(state.origin), d = byId(state.dest), C = srCh(), k = SR_KEYS[sr.step];
+    if (sr.step < SR_DONE) {
+      if (k === "cost") { const c = srCalc(); return c ? C.cost(L.easy(srParty(c).per)) : L.hintSame; }
+      return ({from: C.from, to: L.srSay1(L.name(o)), month: C.month(L.name(d)), nights: L.srSayNights, people: L.srSayPeople, lodge: L.srSayLodge, mode: L.srSay3, style: C.style, plan: C.plan(L.name(d))})[k];
+    }
     const c = srCalc(); if (!c) return L.hintSame;
     const pt = srParty(c);
     return L.srSay5(L.name(o), L.name(d), L.nights(state.nights), L.easy(pt.per), state.people, L.easy(pt.all));
   }
-  function srGo(step){ sr.step = step; renderSenior(); window.scrollTo(0, 0); }
+  function srGo(step){ const prev = sr.step; sr.step = step; if (step === 0) SR_THEME = null; SR_DIR = step >= prev ? 1 : -1; renderSenior(); window.scrollTo(0, 0); }
+  let SR_DIR = 1, SR_CH_LAST = -1;
   function srPick(fn){ fn(); render(); let n = sr.step + 1; if (n === SR_LODGE && state.nights === 0) { LODGE_PREF = null; n = SR_LODGE + 1; } srGo(n); }
   /* 추천 일정 (1단계). 명소 순서는 거리 계산이 아님 → 화면에 표시. 좌표(TourAPI) 연결은 2단계 */
   const kSearch = q => `https://map.kakao.com/link/search/${encodeURIComponent(q)}`;
@@ -7153,6 +7256,8 @@ if (typeof document !== "undefined") {
       const sorted = day.slice().sort((a, b) => proj(a) - proj(b));
       day.splice(0, day.length, ...sorted); SR_ORDERED = true;
     }
+    /* v209: '뭐하지?'에서 고른 테마 명소를 앞으로(같은 테마끼리 먼저 하루에) */
+    if (SR_THEME && SR_THEME !== "best" && SR_THEME !== "cafe") { try { const P = acPool(d.id), has = s => { const o = P.find(x => x.ko === s[0]); return !!(o && o.th.has(SR_THEME)); }; const a = day.filter(has); if (a.length) { day.splice(0, day.length, ...a, ...day.filter(s => !has(s))); SR_ORDERED = false; } } catch(e) {} }
     /* 끼니로 맞는 집만: 5천 원 이상 메뉴가 있고 김밥·분식·커피·빵 같은 간식 위주가 아닌 곳 */
     const SNACK = /김밥|분식|떡볶|튀김|어묵|커피|아메리카노|라떼|음료|에이드|빵|토스트|핫도그|호떡|와플|아이스|빙수|도넛/;
     const okMenu = m => m[1] >= 5000 && !SNACK.test(m[0]), okMeal = g => g[3].some(okMenu) && !/카페|커피|분식|베이커리|제과/.test(g[0]);
@@ -7353,6 +7458,25 @@ if (typeof document !== "undefined") {
     return [head, body, links.join("\n")].filter(Boolean).join("\n\n");
   }
   function srPlanText(){ const L = T[lang]; return srPlanDays().map((it, i) => `${L.srPlanDay(i + 1)}: ` + it.map(x => `${L.srSlot[x.slot]} ${x.t}${x.sub && x.slot !== "go" ? " (" + x.sub + ")" : ""}`).join(" → ")).join("\n"); }
+  function srIntro(){
+    const box = $("sr-intro"), sec = $("senior"), on = !SR_INTRO_SEEN && sr.step === 0 && ui === "senior";
+    box.hidden = !on; sec.classList.toggle("intro-on", on); if (!on || box.dataset.ran === lang) return;
+    box.dataset.ran = lang; const C = srCh();
+    const ag = document.querySelector(".sr-agent svg"); if (ag && !$("si-agent").firstChild) $("si-agent").innerHTML = ag.outerHTML;
+    $("si-hi").textContent = C.hi; $("si-full").textContent = C.hi + " " + C.intro; $("si-go").textContent = C.go;
+    const ic = ['<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9.5 10 15l2-4 2 4 1.5-5.5M8 12h8"/>', '<path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'];
+    $("si-ch").innerHTML = C.ch.map((t, i) => `<li style="--d:${(reduce ? 0 : 1.5 + i * .28).toFixed(2)}s"><span class="si-n">${i + 1}</span><svg viewBox="0 0 24 24" aria-hidden="true">${ic[i]}</svg><span class="si-t"><b>${esc(t)}</b><small>${esc(C.chS[i])}</small></span></li>`).join("");
+    const ty = $("si-type"); ty.textContent = ""; box.classList.remove("typed");
+    if (reduce) { ty.textContent = C.intro; box.classList.add("typed"); return; }
+    let i = 0; clearInterval(srIntro.t); setTimeout(() => { srIntro.t = setInterval(() => { ty.textContent = C.intro.slice(0, ++i); if (i >= C.intro.length) { clearInterval(srIntro.t); box.classList.add("typed"); } }, 34); }, 700);
+  }
+  function srIntroDone(){
+    SR_INTRO_SEEN = true; try { sessionStorage.setItem("hz-sr-intro", "1"); } catch(e) {}
+    clearInterval(srIntro.t);
+    const box = $("sr-intro"), fin = () => { box.classList.remove("si-out"); SR_DIR = 1; renderSenior(); const b = $("sr-body").querySelector(".sr-btn"); if (b) b.focus({preventScroll: true}); };
+    if (reduce) { fin(); return; }
+    box.classList.add("si-out"); setTimeout(fin, 420);
+  }
   function renderSenior(){
     if (ui !== "senior") return;
     const L = T[lang], o = byId(state.origin), d = byId(state.dest), body = $("sr-body");
@@ -7360,12 +7484,19 @@ if (typeof document !== "undefined") {
     $("sr-say").textContent = srSay();
     $("sr-step").textContent = sr.step < SR_DONE ? L.srStep(sr.step + 1) : L.srDone;
     $("sr-bar").style.width = (sr.step / SR_DONE * 100) + "%";
+    { const C = srCh(), k = SR_KEYS[sr.step], cur = sr.step >= SR_DONE ? 3 : srChOf(k);
+      $("sr-chap").setAttribute("aria-label", ({ko: "진행 단계", en: "Progress", ja: "進み具合", zh: "进度"})[lang] || "Progress");
+      $("sr-chap").innerHTML = C.ch.map((t, i) => `<li class="${i < cur ? "done" : i === cur ? "on" : ""}"${i === cur ? ' aria-current="step"' : ""}><span class="n" aria-hidden="true">${i < cur ? "✓" : i + 1}</span><b>${esc(t)}</b></li>`).join(""); }
+    srIntro();
     $("sr-back").hidden = sr.step === 0; $("sr-reset").hidden = sr.step === 0; $("sr-nav").hidden = sr.step === 0;
     $("sr-ask").hidden = !(sr.step === SR_DONE && askClaude);
     srSizes();
     $("sr-in").placeholder = L.srAskPh;
     const btn = (label, sub, on, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "sr-btn" + (cls ? " " + cls : ""); b.innerHTML = `<b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}`; b.addEventListener("click", on); return b; };
     body.innerHTML = "";
+    /* v209: 단계마다 위에서부터 차례로 떠오름. 각 장(어디·얼마·뭐)의 첫 질문엔 장 표지 */
+    if (!reduce) { body.classList.remove("sr-in", "sr-back-in"); void body.offsetWidth; body.classList.add(SR_DIR < 0 ? "sr-back-in" : "sr-in"); const sa = $("sr-say"); sa.classList.remove("sr-say-in"); void sa.offsetWidth; sa.classList.add("sr-say-in"); }
+    { const cur = sr.step >= SR_DONE ? 3 : srChOf(SR_KEYS[sr.step]); if (!reduce && cur !== SR_CH_LAST) { const li = $("sr-chap").children[Math.min(cur, 2)]; if (li) { li.classList.add("pulse"); setTimeout(() => li.classList.remove("pulse"), 900); } } SR_CH_LAST = cur; }
     const grid = document.createElement("div"); grid.className = "sr-grid"; body.appendChild(grid);
     if (sr.step <= 1) {
       const from = sr.step === 0;
@@ -7392,8 +7523,21 @@ if (typeof document !== "undefined") {
         list.forEach(p => hits.appendChild(btn(L.name(p), about(p), () => set(p.id))));
       });
     } else if (SR_KEYS[sr.step] === "plan") {
-      const has = !!(INFO[d.id] && INFO[d.id].spots.length);
-      [false, true].forEach((v, i) => grid.appendChild(btn(L.srPlan[i][0], v && !has ? L.srPlanNoSpots : L.srPlan[i][1], () => srPick(() => { SR_PLAN = v; }), "wide")));
+      const has = !!(INFO[d.id] && INFO[d.id].spots.length), C = srCh(), ths = (() => { try { return acThemes(d.id).filter(t => t !== "cafe"); } catch(e) { return []; } })();
+      if (has && ths.length) {
+        ths.forEach(t => { const b = btn(L.acTh[t], C.th[t], () => srPick(() => { SR_PLAN = true; SR_THEME = t; }), "wide sr-th"); b.insertAdjacentHTML("afterbegin", `<span class="sr-th-ic" aria-hidden="true">${iconSvg({best: "pick", nature: "nature", history: "trad", fun: "act", market: "food"}[t] || "pick", 34)}</span>`); grid.appendChild(b); });
+        grid.appendChild(btn(C.none[0], C.none[1], () => srPick(() => { SR_PLAN = false; SR_THEME = null; }), "wide sr-th-none"));
+      } else [false, true].forEach((v, i) => grid.appendChild(btn(L.srPlan[i][0], v && !has ? L.srPlanNoSpots : L.srPlan[i][1], () => srPick(() => { SR_PLAN = v; SR_THEME = null; }), "wide")));
+    } else if (SR_KEYS[sr.step] === "cost") {
+      /* v209: '얼마 들지?' 끝 — 금액이 올라가며 드러나고 항목별 막대가 자람 */
+      const c = srCalc(), C = srCh();
+      if (c) { const pt = srParty(c), parts = [["t", c.transport], ["h", c.lodging], ["f", c.food], ["l", c.local], ["a", c.act], ["m", c.misc]].filter(x => x[1] > 0), mx = Math.max(...parts.map(x => x[1]));
+        const box = document.createElement("div"); box.className = "sr-cost";
+        box.innerHTML = `<p class="sc-k">${esc(C.costK)}</p><p class="sc-v num" aria-live="polite"><span id="sc-num" data-to="${pt.per}">${esc(L.won(reduce ? pt.per : 0))}</span></p>${state.people > 1 ? `<p class="sc-all">${esc(C.costAll(state.people, L.won(pt.all)))}</p>` : ""}<ul class="sc-bars">${parts.map((x, i) => `<li style="--w:${Math.max(6, Math.round(x[1] / mx * 100))}%;--d:${.35 + i * .08}s"><span class="sc-l">${esc(C.parts[x[0]])}</span><span class="sc-b"><i></i></span><b class="num">${esc(L.won(x[1]))}</b></li>`).join("")}</ul>`;
+        body.insertBefore(box, grid);
+        if (!reduce) { const el = box.querySelector("#sc-num"), to = pt.per, t0 = performance.now(), dur = 900; const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = L.won(Math.round(to * e / 1000) * 1000); if (k < 1) requestAnimationFrame(step); else el.textContent = L.won(to); }; requestAnimationFrame(step); }
+      }
+      grid.appendChild(btn(C.costGo, "", () => srPick(() => {}), "wide sr-go-next"));
     } else if (SR_KEYS[sr.step] === "month") {
       [0,1,2,3].forEach(i => {
         const m = ((KST_MONTH + i) % 12) + 1, lab = L.srMonth(i, m);
@@ -7430,7 +7574,11 @@ if (typeof document !== "undefined") {
       };
       const info = INFO[d.id], fest = liveFests().find(f => f.place === d.id);
       const pt = srParty(c), mNow = srMonthNum();
-      let h = `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num">${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}</div>`;
+      /* v209: 결과 맨 위 — 요원이 세 장을 정리. 줄을 누르면 그 장으로 돌아가 다시 고름 */
+      const C = srCh(), thN = SR_PLAN && SR_THEME ? L.acTh[SR_THEME] : "", sp3 = SR_PLAN ? (() => { try { return srPlanDays().flat().filter(x => x.slot === "am" || x.slot === "pm").slice(0, 3).map(x => String(x.t).replace(/\s*\([^)]*\)/g, "")).join(", "); } catch(e) { return ""; } })() : "";
+      const rc = (i, v, sub, step) => `<li style="--d:${(i * .12).toFixed(2)}s"><span class="rc-n" aria-hidden="true">✓</span><span class="rc-t"><small>${esc(C.ch[i])}</small><b>${esc(v)}</b>${sub ? `<em>${esc(sub)}</em>` : ""}</span><button type="button" class="rc-ed" data-srgo="${step}">${esc(L.srEdit || ({ko: "바꾸기", en: "Change", ja: "変更", zh: "修改"})[lang] || "Change")}</button></li>`;
+      let h = `<ol class="sr-recap">${rc(0, `${L.name(o)} → ${L.name(d)}`, `${L.nights(state.nights)} · ${L.srPeople[Math.min(3, state.people - 1)][0]}`, SR_KEYS.indexOf("to"))}${rc(1, L.easy(pt.per), C.costK, SR_KEYS.indexOf("style"))}${rc(2, SR_PLAN ? (thN || L.srPlan[1][0]) : C.none[0], sp3, SR_KEYS.indexOf("plan"))}</ol>`;
+      h += `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num">${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}</div>`;
       if (isHalf(d.id) && halfOpen(d.id)) h += `<p class="sr-half">${L.srHalf(L.easy(Math.min(Math.floor((c.lodging + c.food + c.act + c.misc) * .5 / 100) * 100, halfCap())))}</p>`;
       if (isHalf(d.id) && !EMBED) h += halfCalHtml(d.id);
       h += saveHtml();
@@ -7490,6 +7638,7 @@ if (typeof document !== "undefined") {
       /* v175: 홍보 카드 뺌 */
       h += `<div class="sr-card sr-copy"><button type="button" class="sr-btn dark" id="sr-share"><b>${L.srShare}</b></button><p class="sr-note" id="sr-share-msg" aria-live="polite"></p><textarea id="sr-share-txt" readonly hidden></textarea></div>`;
       body.innerHTML = h; bindPromo(body); srSwapBind(body);
+      body.querySelectorAll("[data-srgo]").forEach(b => b.addEventListener("click", () => srGo(+b.dataset.srgo)));
       body.querySelectorAll("[data-went]").forEach(b => { b.hidden = !rvOk() || fbOn(); b.addEventListener("click", () => rvWentGo()); });
       { const wk = body.querySelector("details.sr-week"); if (wk) wk.addEventListener("toggle", () => { SR_WEEK_OPEN = wk.open; }); }
       saveBind(body); cmpBind(body, () => renderSenior()); halfCalBind(body); fbBind(body);
@@ -7662,6 +7811,7 @@ if (typeof document !== "undefined") {
   $("ui-junior").addEventListener("click", () => setUi("junior"));
   $("ui-senior").addEventListener("click", () => { setUi("senior"); window.scrollTo(0, 0); });
   $("sr-to-jr").addEventListener("click", () => { setUi("junior"); window.scrollTo(0, 0); });
+  $("si-go").addEventListener("click", srIntroDone);
   $("sr-back").addEventListener("click", () => { let n = Math.max(0, sr.step - 1); if (n === SR_LODGE && state.nights === 0) n = SR_LODGE - 1; srGo(n); });
   $("sr-reset").addEventListener("click", () => { sr.turns = []; $("sr-answer").hidden = true; srGo(0); });
   $("sr-form").addEventListener("submit", e => { e.preventDefault(); askAgent($("sr-in").value); });
