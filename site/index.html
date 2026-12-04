@@ -2262,6 +2262,26 @@ html.cal-on{overflow:hidden}
 #senior .sr-links{display:none!important}
 .sr-nav #sr-reset{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;gap:6px}
 .sr-nav #sr-reset::before{content:"↺";font-size:20px;line-height:1;font-weight:700}
+/* v211: 쉽게 결과 — 페이지로 나눔 */
+.sr-pg-dots{list-style:none;margin:0 0 12px;padding:4px;display:flex;gap:4px;border-radius:14px;background:var(--surface-2);overflow-x:auto;scrollbar-width:none}
+.sr-pg-dots::-webkit-scrollbar{display:none}
+.sr-pg-dots li{flex:1 0 auto}
+.sr-pg-dots button{width:100%;min-height:40px;padding:0 10px;border:0;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:14.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+.sr-pg-dots button[aria-current]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.sr-pg{display:grid;gap:12px}.sr-pg[hidden]{display:none}
+.sr-pg[data-pg="0"] .sr-big{display:none}
+#senior.pg-n .sr-agent,#senior.pg-n .sr-tools{display:none}
+#sr-body .sr-share-top small{color:inherit;opacity:.85}
+.sr-pg-dots button{padding:0 8px;font-size:14px}
+.sr-pg-next{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 4px;padding:16px 16px 16px 20px;border:0;border-radius:20px;background:var(--accent);color:var(--bg);font:inherit;text-align:left;cursor:pointer;box-shadow:0 12px 26px -14px var(--accent)}
+.sr-pg-next>span:first-child{flex:1;display:grid;gap:2px}.sr-pg-next small{font-size:15px;font-weight:700;opacity:.85}.sr-pg-next b{font-size:22px;font-weight:900;letter-spacing:-.02em}
+.sr-pg-ar{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg);color:var(--accent)}
+.sr-pg-ar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sr-pg-next:active{transform:scale(.985)}.sr-pg-next:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@keyframes pgIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes pgBack{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.sr-pg.pg-in{animation:pgIn .36s cubic-bezier(.2,.7,.2,1) both}.sr-pg.pg-back{animation:pgBack .32s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.sr-pg.pg-in,.sr-pg.pg-back{animation:none}}
 @keyframes chPulse{0%{transform:scale(.9)}40%{transform:scale(1.06)}100%{transform:none}}
 .sr-recap{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
 .sr-recap li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);animation:srIn .45s cubic-bezier(.2,.7,.2,1) var(--d) both}
@@ -7238,7 +7258,7 @@ if (typeof document !== "undefined") {
     const pt = srParty(c);
     return L.srSay5(L.name(o), L.name(d), L.nights(state.nights), L.easy(pt.per), state.people, L.easy(pt.all));
   }
-  function srGo(step){ const prev = sr.step; sr.step = step; if (step === 0) SR_THEME = null; SR_DIR = step >= prev ? 1 : -1; renderSenior(); window.scrollTo(0, 0); }
+  function srGo(step){ const prev = sr.step; sr.step = step; SR_PG = 0; $("senior").classList.remove("pg-n"); if (step === 0) SR_THEME = null; SR_DIR = step >= prev ? 1 : -1; renderSenior(); window.scrollTo(0, 0); }
   let SR_DIR = 1, SR_CH_LAST = -1;
   function srPick(fn){ fn(); render(); let n = sr.step + 1; if (n === SR_LODGE && state.nights === 0) { LODGE_PREF = null; n = SR_LODGE + 1; } srGo(n); }
   /* 추천 일정 (1단계). 명소 순서는 거리 계산이 아님 → 화면에 표시. 좌표(TourAPI) 연결은 2단계 */
@@ -7481,6 +7501,17 @@ if (typeof document !== "undefined") {
     if (reduce) { fin(); return; }
     box.classList.add("si-out"); setTimeout(fin, 420);
   }
+  let SR_PG = 0;
+  function srPage(i){
+    const body = $("sr-body"), pgs = [...body.querySelectorAll(".sr-pg")]; if (!pgs[i]) return;
+    const back = i < SR_PG; SR_PG = i;
+    pgs.forEach((x, j) => { x.hidden = j !== i; });
+    body.querySelectorAll(".sr-pg-dots [data-pgto]").forEach(b => { if (+b.dataset.pgto === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    if (!reduce) { const p = pgs[i]; p.classList.remove("pg-in", "pg-back"); void p.offsetWidth; p.classList.add(back ? "pg-back" : "pg-in"); }
+    $("senior").classList.toggle("pg-n", i > 0);   // 둘째 장부터는 요원 말풍선·글씨 크기 줄을 접어 바로 내용이 보이게
+    window.scrollTo({top: 0, behavior: "auto"});
+    const f = pgs[i].querySelector("h3, b, button"); if (f) { f.tabIndex = f.tabIndex < 0 ? -1 : f.tabIndex; }
+  }
   function renderSenior(){
     if (ui !== "senior") return;
     const L = T[lang], o = byId(state.origin), d = byId(state.dest), body = $("sr-body");
@@ -7577,23 +7608,32 @@ if (typeof document !== "undefined") {
         return `<li><div class="sr-ln"><span>${n}</span><span class="sr-ln-r">${b}<b class="num">${L.easy(v)}</b></span></div>${has && !one ? `<div class="sr-ln-more" hidden>${lineMore(a)}</div>` : ""}</li>`;
       };
       const info = INFO[d.id], fest = liveFests().find(f => f.place === d.id);
-      const pt = srParty(c), mNow = srMonthNum();
+      const pt = srParty(c), mNow = srMonthNum(); let SR_P3 = "", SR_FB = "";
       /* v209: 결과 맨 위 — 요원이 세 장을 정리. 줄을 누르면 그 장으로 돌아가 다시 고름 */
       const C = srCh(), thN = SR_PLAN && SR_THEME ? L.acTh[SR_THEME] : "", sp3 = SR_PLAN ? (() => { try { return srPlanDays().flat().filter(x => x.slot === "am" || x.slot === "pm").slice(0, 3).map(x => String(x.t).replace(/\s*\([^)]*\)/g, "")).join(", "); } catch(e) { return ""; } })() : "";
       const rc = (i, v, sub, step) => `<li style="--d:${(i * .12).toFixed(2)}s"><span class="rc-n" aria-hidden="true">✓</span><span class="rc-t"><small>${esc(C.ch[i])}</small><b>${esc(v)}</b>${sub ? `<em>${esc(sub)}</em>` : ""}</span><button type="button" class="rc-ed" data-srgo="${step}">${esc(L.srEdit || ({ko: "바꾸기", en: "Change", ja: "変更", zh: "修改"})[lang] || "Change")}</button></li>`;
-      let h = `<ol class="sr-recap">${rc(0, `${L.name(o)} → ${L.name(d)}`, `${L.nights(state.nights)} · ${L.srPeople[Math.min(3, state.people - 1)][0]}`, SR_KEYS.indexOf("to"))}${rc(1, L.easy(pt.per), C.costK, SR_KEYS.indexOf("style"))}${rc(2, SR_PLAN ? (thN || L.srPlan[1][0]) : C.none[0], sp3, SR_KEYS.indexOf("plan"))}</ol>`;
+      /* v211: 결과를 눌러서 넘기는 쪽으로 — 1 한눈에 → 2 경비·예약 → 3 일정 → 4 가기 전에. 스크롤 대신 '다음' 버튼 */
+      const PGT = ({ko: ["한눈에", "예약", "아끼기", "일정", "가기 전에"], en: ["Summary", "Book", "Save", "Plan", "Before you go"], ja: ["まとめ", "予約", "節約", "日程", "出発前に"], zh: ["概览", "预订", "省钱", "行程", "出发前"]})[lang] || ["Summary", "Book", "Save", "Plan", "Before you go"];
+      const PGS = [0, 1, 2, ...(SR_PLAN ? [3] : []), 4], pgOpen = k => `<section class="sr-pg" data-pg="${k}"${k === PGS[SR_PG] ? "" : " hidden"}>`;
+      const pgNext = k => { const i = PGS.indexOf(k), n = PGS[i + 1]; return n == null ? "" : `<button type="button" class="sr-pg-next" data-pgto="${i + 1}"><span><small>${esc(({ko: "다음", en: "Next", ja: "次へ", zh: "下一步"})[lang] || "Next")} · ${i + 2}/${PGS.length}</small><b>${esc(PGT[n])}</b></span><span class="sr-pg-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>`; };
+      const pgDots = `<ol class="sr-pg-dots" aria-label="${esc(PGT[PGS[SR_PG]])}">${PGS.map((k, i) => `<li><button type="button" data-pgto="${i}"${i === SR_PG ? ' aria-current="step"' : ""}>${esc(PGT[k])}</button></li>`).join("")}</ol>`;
+      let h = pgDots + pgOpen(0) + `<ol class="sr-recap">${rc(0, `${L.name(o)} → ${L.name(d)}`, `${L.nights(state.nights)} · ${L.srPeople[Math.min(3, state.people - 1)][0]}`, SR_KEYS.indexOf("to"))}${rc(1, L.easy(pt.per), state.people > 1 ? `${C.costK} · ${C.costAll(state.people, L.easy(pt.all))}` : C.costK, SR_KEYS.indexOf("style"))}${rc(2, SR_PLAN ? (thN || L.srPlan[1][0]) : C.none[0], sp3, SR_KEYS.indexOf("plan"))}</ol>`;
       h += `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num">${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}</div>`;
       if (isHalf(d.id) && halfOpen(d.id)) h += `<p class="sr-half">${L.srHalf(L.easy(Math.min(Math.floor((c.lodging + c.food + c.act + c.misc) * .5 / 100) * 100, halfCap())))}</p>`;
       if (isHalf(d.id) && !EMBED) h += halfCalHtml(d.id);
-      h += saveHtml();
+      h += pgNext(0) + `</section>` + pgOpen(1);
       { const ps = state.picks.length ? state.picks.reduce((s2, i) => s2 + (ACTS[i][9] || 0), 0) : null, H = lineHows(o, d, c, ps);
-        h += `<ul class="sr-rows">${rows.map(srRow).join("")}</ul>${EMBED ? "" : `<button type="button" class="sr-btn dark sr-share-top" id="sr-share-top"><b>${L.srShareTop}</b><small>${L.srShareTopSub}</small></button>`}${calcBox(rows, H)}${EMBED ? "" : cmpHtml()}${fbHtml()}`; }
+        h += `<ul class="sr-rows">${rows.map(srRow).join("")}</ul>${EMBED ? "" : `<button type="button" class="sr-btn dark sr-share-top" id="sr-share-top"><b>${L.srShareTop}</b><small>${L.srShareTopSub}</small></button>`}`;
+        SR_P3 = saveHtml() + calcBox(rows, H) + (EMBED ? "" : cmpHtml()); SR_FB = fbHtml(); }
       if (state.nights > 0 && TRIP_GO) h += `<p class="sr-note">${esc(md(TRIP_GO) + "~" + md(addDays(TRIP_GO, state.nights)) + ". " + L.dNote(tripNightsKind(state.nights)))}</p>`;
       if (state.nights > 0 && !TRIP_GO) { const sk = WKND || "avg", r = weekR(d), sd = satOptDiffs();
         h += `<details class="sr-week"${SR_WEEK_OPEN || WKND ? " open" : ""}><summary><b>${L.lSat}</b><small>${({ko: "지금", en: "Now", ja: "現在", zh: "当前"})[lang] || "Now"}: ${L.satKind[sk]}</small></summary><div class="seg seg-wrap">${["avg", "none", "fri", "sat", "both"].filter(k => k !== "both" || state.nights > 1).map(k => `<button type="button" data-sat="${k}" aria-pressed="${k === sk}"><span>${L.satKind[k]}</span><small class="sat-d">${k === "avg" ? "" : (sd[k] != null ? satDiffTxt(sd[k]) : "")}</small></button>`).join("")}</div><p class="sr-note">${WKND == null ? L.srWeekNote + " " : ""}${L.satNote(r, 1 + FRI_POS * (r - 1))}</p></details>`; }
       h += `<button type="button" class="sr-souv" data-souv aria-pressed="${SOUV_ON}">${SOUV_ON ? L.srSouvDel : L.srSouvAdd(L.easy(c.souv.total))}</button>`;
       /* v128: 결과 화면 줄이기 — 일정을 위로(경비 바로 다음), 주말 고르기는 접기, 제철·날씨는 한 칸, 아래 '더 알아보기'는 3줄 + 더 보기 */
-      if (SR_PLAN) h += srPlanHtml();
+      h += pgNext(1) + `</section>` + pgOpen(2) + SR_P3 + pgNext(2) + `</section>`;
+      if (SR_PLAN) h += pgOpen(3) + srPlanHtml() + pgNext(3) + `</section>`;
+      h += pgOpen(4);
+      h += SR_FB;   // 실제와 비슷했나요? — 마지막 장으로
       /* v128: 예매 전 확인할 것 (쉽게·한국어). 기차: 2026-10-01부터 2개월 전 오전 7시 예매(국토부, 매일신문·KB 2곳), 9-1부터 KTX·SRT는 '코레일+' 한 앱(정책브리핑),
          같은 구간 앞뒤 7일 열차로 출발 30분 전까지 1번 위약금 없이 변경(뉴시스 2026-08-20, KB) */
       if (lang === "ko" && !EMBED) { const ck = [];
@@ -7641,7 +7681,9 @@ if (typeof document !== "undefined") {
       if (folds.length) h += `<div class="sr-card sr-frs">${folds.slice(0, 3).join("")}${folds.length > 3 ? `<details class="sr-fr-more"><summary>${({ko: "더 보기", en: "Show more", ja: "もっと見る", zh: "查看更多"})[lang] || "Show more"} (${folds.length - 3})</summary>${folds.slice(3).join("")}</details>` : ""}</div>`;
       /* v175: 홍보 카드 뺌 */
       h += `<div class="sr-card sr-copy"><button type="button" class="sr-btn dark" id="sr-share"><b>${L.srShare}</b></button><p class="sr-note" id="sr-share-msg" aria-live="polite"></p><textarea id="sr-share-txt" readonly hidden></textarea></div>`;
+      h += `</section>`;
       body.innerHTML = h; bindPromo(body); srSwapBind(body);
+      body.querySelectorAll("[data-pgto]").forEach(b => b.addEventListener("click", () => srPage(+b.dataset.pgto)));
       body.querySelectorAll("[data-srgo]").forEach(b => b.addEventListener("click", () => srGo(+b.dataset.srgo)));
       body.querySelectorAll("[data-went]").forEach(b => { b.hidden = !rvOk() || fbOn(); b.addEventListener("click", () => rvWentGo()); });
       { const wk = body.querySelector("details.sr-week"); if (wk) wk.addEventListener("toggle", () => { SR_WEEK_OPEN = wk.open; }); }
@@ -7816,6 +7858,7 @@ if (typeof document !== "undefined") {
   $("ui-senior").addEventListener("click", () => { setUi("senior"); window.scrollTo(0, 0); });
   $("sr-to-jr").addEventListener("click", () => { setUi("junior"); window.scrollTo(0, 0); });
   $("si-go").addEventListener("click", srIntroDone);
+  $("sr-back").addEventListener("click", e => { if (sr.step === SR_DONE && SR_PG > 0) { e.stopImmediatePropagation(); srPage(SR_PG - 1); } }, true);
   $("sr-back").addEventListener("click", () => { let n = Math.max(0, sr.step - 1); if (n === SR_LODGE && state.nights === 0) n = SR_LODGE - 1; srGo(n); });
   $("sr-reset").addEventListener("click", () => { sr.turns = []; $("sr-answer").hidden = true; srGo(0); });
   $("sr-form").addEventListener("submit", e => { e.preventDefault(); askAgent($("sr-in").value); });
