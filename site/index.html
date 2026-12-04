@@ -1902,6 +1902,8 @@ footer{padding-block-end:8px}
 .sr-half.sr-mon b{color:var(--accent)}
 .sr-frs.sr-frs-all{padding:4px 0}.sr-frs-all .sr-fr+.sr-fr{border-top:1px solid var(--line)}
 .sr-pg[data-pg="4"] .sr-notes{margin-top:4px;text-align:center}
+.sr-dest-mount #dest-info{margin-top:0}
+.sr-dest-mount #dest-info .tile-tip,.sr-dest-mount #dest-info>.prov{display:none}
 #half-box a,.half-wrap a{color:var(--accent)}
 /* v167 벤치마킹(여기어때·야놀자·마이리얼트립·트립닷컴 공통 원칙) — 글꼴 Pretendard, 행동 색은 훌쩍 초록 하나, 카드 1px·14px, 선택은 옅은 초록 */
 html:lang(ja){--font-body:"Pretendard Variable",Pretendard,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif}
@@ -7029,7 +7031,11 @@ if (typeof document !== "undefined") {
     const L = T[lang], p = byId(state.picked), v = priceOf(p);
     $("sheet-pick").innerHTML = `<b>${L.name(p)}</b>${v != null ? ` <span class="num">${L.short(v)}</span> <small>${L.recFrom}</small>` : ""}`;
   }
+  /* v213: 쉽게 결과 마지막 장에 '직접'과 같은 도착지 카드(사진 + 놀 곳·먹을 곳·잘 곳 탭 + 두 칸 바둑판)를 그대로 빌려 씀 */
+  let DI_HOME = null;
+  function diHome(){ const di = $("dest-info"); if (!di) return; if (!DI_HOME) { DI_HOME = document.createComment("dest-info-home"); di.before(DI_HOME); return; } if (di.previousSibling !== DI_HOME) DI_HOME.after(di); }
   function setUi(v, keep){
+    diHome();
     if (v === "senior") closeMap();
     ui = v; if (!EMBED) { try { localStorage.setItem("hz-ui", v); } catch(e) {} }
     document.documentElement.dataset.ui = v;
@@ -7516,6 +7522,7 @@ if (typeof document !== "undefined") {
   }
   function renderSenior(){
     if (ui !== "senior") return;
+    diHome();
     const L = T[lang], o = byId(state.origin), d = byId(state.dest), body = $("sr-body");
     stopVoice();
     $("sr-say").textContent = srSay();
@@ -7634,7 +7641,7 @@ if (typeof document !== "undefined") {
       /* v128: 결과 화면 줄이기 — 일정을 위로(경비 바로 다음), 주말 고르기는 접기, 제철·날씨는 한 칸, 아래 '더 알아보기'는 3줄 + 더 보기 */
       h += pgNext(1) + `</section>` + pgOpen(2) + SR_P3 + pgNext(2) + `</section>`;
       if (SR_PLAN) h += pgOpen(3) + srPlanHtml() + pgNext(3) + `</section>`;
-      h += pgOpen(4);
+      h += pgOpen(4) + `<div id="sr-dest-mount" class="sr-dest-mount"></div>`;
       /* v212: 마지막 장은 한 카드 안의 같은 모양 줄로 정리(아이콘·제목·한 줄). 테마 코스는 '뭐하지?'에서 골랐으니 뺌 */
       const folds = [];
       const srFold = (ic, h3, peek, inner) => folds.push(`<details class="sr-fr"><summary><span class="sr-fr-ic t-ic" aria-hidden="true">${TILE_IC[ic] ? `<svg viewBox="0 0 36 36">${TILE_IC[ic]}</svg>` : ic}</span><span class="sr-fr-t"><b>${h3}</b><small>${peek}</small></span><span class="chev" aria-hidden="true"></span></summary><div class="fold-body">${inner}</div></details>`);
@@ -7654,7 +7661,8 @@ if (typeof document !== "undefined") {
           if (ln.length) srFold("t-sos", L.sr65T, [state.mode === "transit" ? L.sr65PkTrain : "", pal ? L.sr65PkPalace : ""].filter(Boolean).join(", "), `<ul>${ln.map(x => `<li>${x}</li>`).join("")}</ul><p class="sr-note">${L.sr65Note}</p>`, "sr-65"); }
         else if (pal) srFold("t-sos", L.freeT, L.freePk, `<p>${L.freeTxt}</p>`); }
       const seaM = seasonOf(d.id).filter(s => s[2].includes(mNow)).map(s => lang === "ko" ? s[0] : s[1]);
-      { const ln = []; if (seaM.length) ln.push(`${L.srWhenSeason(mNow)}, <b>${seaM.join(", ")}</b>`);
+      const folds0 = folds.length;
+      if (false) { const ln = []; if (seaM.length) ln.push(`${L.srWhenSeason(mNow)}, <b>${seaM.join(", ")}</b>`);
         const nr = wxNear(d); if (nr) { const w = CLIMATE.st[nr.id]; ln.push(L.srWx(mNow, w.t[mNow - 1].toFixed(1), Math.round(w.p[mNow - 1]), L.name(byId(nr.id)))); }
         if (ln.length) h += `<p class="sr-half sr-mon">${ln.join("<br>")}</p>`; }
       let srNotes = "";
@@ -7680,13 +7688,14 @@ if (typeof document !== "undefined") {
       const sp = specialItems(d); if (sp.length) { const nm = [...(mallFor(d) ? [mallFor(d)[0]] : []), ...sp.map(x => x.q)]; srFold("special", L.hSpecial, peekOf(nm.slice(0, 2), nm.length - 2, true), specialList(sp, d)); }
       /* v79: 외국인 시니어 — 문장·택시 두 줄을 하나로. 누르면 주니어와 같은 '상대방에게 보여주기' 카드가 아래에서 올라옴 */
       if (lang !== "ko") folds.push(`<details class="sr-fr sr-link" data-kit-open><summary><span class="sr-fr-ic t-ic" aria-hidden="true"><svg viewBox="0 0 36 36">${TILE_IC["t-talk"]}</svg></span><span class="sr-fr-t"><b>${L.kitTaxi}</b><small lang="ko">${esc(d.ko.replace(/\(.*\)/, ""))}까지 가 주세요.</small></span><span class="chev go" aria-hidden="true"></span></summary></details>`);
-      if (folds.length) h += `<div class="sr-card sr-frs sr-frs-all">${folds.join("")}</div>`;
+      { const fk = folds.filter((x, i) => i < folds0 || x.includes("data-kit-open")); if (fk.length) h += `<div class="sr-card sr-frs sr-frs-all">${fk.join("")}</div>`; }
       h += SR_FB + srNotes;   // 실제와 비슷했나요? → 계산 기준 안내 순
       /* v175: 홍보 카드 뺌 */
       h += `<div class="sr-card sr-copy"><button type="button" class="sr-btn dark" id="sr-share"><b>${L.srShare}</b></button><p class="sr-note" id="sr-share-msg" aria-live="polite"></p><textarea id="sr-share-txt" readonly hidden></textarea></div>`;
       h += `</section>`;
       body.innerHTML = h; bindPromo(body); srSwapBind(body);
       body.querySelectorAll("[data-pgto]").forEach(b => b.addEventListener("click", () => srPage(+b.dataset.pgto)));
+      { const mt = $("sr-dest-mount"), di = $("dest-info"); if (mt && di) { diHome(); mt.appendChild(di); } }
       body.querySelectorAll("[data-srgo]").forEach(b => b.addEventListener("click", () => srGo(+b.dataset.srgo)));
       body.querySelectorAll("[data-went]").forEach(b => { b.hidden = !rvOk() || fbOn(); b.addEventListener("click", () => rvWentGo()); });
       { const wk = body.querySelector("details.sr-week"); if (wk) wk.addEventListener("toggle", () => { SR_WEEK_OPEN = wk.open; }); }
