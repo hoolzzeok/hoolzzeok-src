@@ -1900,6 +1900,8 @@ footer{padding-block-end:8px}
 .sr-act:hover{background:var(--accent-soft);color:var(--accent)}
 .sr-half.sr-mon{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
 .sr-half.sr-mon b{color:var(--accent)}
+.sr-frs.sr-frs-all{padding:4px 0}.sr-frs-all .sr-fr+.sr-fr{border-top:1px solid var(--line)}
+.sr-pg[data-pg="4"] .sr-notes{margin-top:4px;text-align:center}
 #half-box a,.half-wrap a{color:var(--accent)}
 /* v167 벤치마킹(여기어때·야놀자·마이리얼트립·트립닷컴 공통 원칙) — 글꼴 Pretendard, 행동 색은 훌쩍 초록 하나, 카드 1px·14px, 선택은 옅은 초록 */
 html:lang(ja){--font-body:"Pretendard Variable",Pretendard,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif}
@@ -7633,7 +7635,9 @@ if (typeof document !== "undefined") {
       h += pgNext(1) + `</section>` + pgOpen(2) + SR_P3 + pgNext(2) + `</section>`;
       if (SR_PLAN) h += pgOpen(3) + srPlanHtml() + pgNext(3) + `</section>`;
       h += pgOpen(4);
-      h += SR_FB;   // 실제와 비슷했나요? — 마지막 장으로
+      /* v212: 마지막 장은 한 카드 안의 같은 모양 줄로 정리(아이콘·제목·한 줄). 테마 코스는 '뭐하지?'에서 골랐으니 뺌 */
+      const folds = [];
+      const srFold = (ic, h3, peek, inner) => folds.push(`<details class="sr-fr"><summary><span class="sr-fr-ic t-ic" aria-hidden="true">${TILE_IC[ic] ? `<svg viewBox="0 0 36 36">${TILE_IC[ic]}</svg>` : ic}</span><span class="sr-fr-t"><b>${h3}</b><small>${peek}</small></span><span class="chev" aria-hidden="true"></span></summary><div class="fold-body">${inner}</div></details>`);
       /* v128: 예매 전 확인할 것 (쉽게·한국어). 기차: 2026-10-01부터 2개월 전 오전 7시 예매(국토부, 매일신문·KB 2곳), 9-1부터 KTX·SRT는 '코레일+' 한 앱(정책브리핑),
          같은 구간 앞뒤 7일 열차로 출발 30분 전까지 1번 위약금 없이 변경(뉴시스 2026-08-20, KB) */
       if (lang === "ko" && !EMBED) { const ck = [];
@@ -7643,23 +7647,21 @@ if (typeof document !== "undefined") {
         if (state.mode === "car") ck.push("숙소에 주차가 되는지, 주차비가 따로 있는지 물어보세요.");
         if (state.nights > 0) ck.push("숙소는 <b>무료 취소가 언제까지</b>인지 먼저 보세요.", "입실·퇴실 시간과 인원 추가 요금(아이·어른)을 확인하세요.");
         ck.push("예매 문자·화면은 사진으로 찍어 가족에게도 보내 두세요.");
-        h += cardFold("예매 전 확인할 것", ck.length + "가지 · " + (state.mode === "transit" ? "기차표는 2개월 전 오전 7시부터" : "무료 취소 기한부터"), `<ul class="sr-ck">${ck.map((x, i) => `<li><label><input type="checkbox"><span>${x}</span></label></li>`).join("")}</ul>${state.mode === "transit" ? `<p class="sr-note">기차 예매 기준: 국토교통부 2026-10-01 시행(2개월 전 예매), 코레일+ 통합(2026-09-01). 명절은 따로 예매 일정이 있어요. 바뀔 수 있으니 예매 화면에서 한 번 더 보세요.</p>` : ""}`, "sr-ckf"); }
+        srFold("t-note", "예매 전 확인할 것", ck.length + "가지 · " + (state.mode === "transit" ? "기차표는 2개월 전 오전 7시부터" : "무료 취소 기한부터"), `<ul class="sr-ck">${ck.map((x, i) => `<li><label><input type="checkbox"><span>${x}</span></label></li>`).join("")}</ul>${state.mode === "transit" ? `<p class="sr-note">기차 예매 기준: 국토교통부 2026-10-01 시행(2개월 전 예매), 코레일+ 통합(2026-09-01). 명절은 따로 예매 일정이 있어요. 바뀔 수 있으니 예매 화면에서 한 번 더 보세요.</p>` : ""}`, "sr-ckf"); }
       if (!EMBED) h += `<button type="button" class="went sr-went" data-went hidden><b>${RWT().wentT}</b><small>${RWT().wentS}</small></button>`;
       { const pal = !!(info && info.spots.some(sp => /(궁|릉)(\s|\(|$)/.test(sp[0]))), ln = [];
         if (lang === "ko") { if (state.mode === "transit") ln.push(L.sr65Train, L.sr65Bus); if (pal) ln.push(L.sr65Palace);
-          if (ln.length) h += cardFold(L.sr65T, [state.mode === "transit" ? L.sr65PkTrain : "", pal ? L.sr65PkPalace : ""].filter(Boolean).join(", "), `<ul>${ln.map(x => `<li>${x}</li>`).join("")}</ul><p class="sr-note">${L.sr65Note}</p>`, "sr-65"); }
-        else if (pal) h += cardFold(L.freeT, L.freePk, `<p>${L.freeTxt}</p>`, "sr-65"); }
+          if (ln.length) srFold("t-sos", L.sr65T, [state.mode === "transit" ? L.sr65PkTrain : "", pal ? L.sr65PkPalace : ""].filter(Boolean).join(", "), `<ul>${ln.map(x => `<li>${x}</li>`).join("")}</ul><p class="sr-note">${L.sr65Note}</p>`, "sr-65"); }
+        else if (pal) srFold("t-sos", L.freeT, L.freePk, `<p>${L.freeTxt}</p>`); }
       const seaM = seasonOf(d.id).filter(s => s[2].includes(mNow)).map(s => lang === "ko" ? s[0] : s[1]);
       { const ln = []; if (seaM.length) ln.push(`${L.srWhenSeason(mNow)}, <b>${seaM.join(", ")}</b>`);
         const nr = wxNear(d); if (nr) { const w = CLIMATE.st[nr.id]; ln.push(L.srWx(mNow, w.t[mNow - 1].toFixed(1), Math.round(w.p[mNow - 1]), L.name(byId(nr.id)))); }
         if (ln.length) h += `<p class="sr-half sr-mon">${ln.join("<br>")}</p>`; }
-      h += `<details class="more-fold sr-notes"><summary>${L.srInfoT}</summary><p class="sr-note">${L.srSumLabel}, ${L.srRoomNote}</p><p class="sr-note">${L.la.bookNote}${lang !== "ko" && L.fxNote ? " " + L.fxNote : ""}</p>${curSw()}</details>`;
-      if (COURSES[d.id]) h += cardFold(L.cTitle, COURSES[d.id].map(x => (x.t[lang] || x.t.en)).join(", "), courseHtml(d.id, false), "c-fold");
-      if (info) h += cardFold(L.srPlace(L.name(d)), esc(lx(info.desc)), heroHtml(d) + storyHtml(d), "sr-story");
+      let srNotes = "";
+      srNotes += `<details class="more-fold sr-notes"><summary>${L.srInfoT}</summary><p class="sr-note">${L.srSumLabel}, ${L.srRoomNote}</p><p class="sr-note">${L.la.bookNote}${lang !== "ko" && L.fxNote ? " " + L.fxNote : ""}</p>${curSw()}</details>`;
+      if (info) srFold("t-spots", L.srPlace(L.name(d)), esc(lx(info.desc)), heroHtml(d) + storyHtml(d));
       const meals = (GOOD[d.id] || []).filter(g => (g[1] === "k" || g[1] === "c") && g[3].some(isMealMenu)).slice(0, 3);
       /* v59: 접는 칸을 한 카드 안의 줄로 묶고, 닫힌 상태에서도 무엇이 들었는지 미리보기 한 줄을 보여 줌 */
-      const folds = [];
-      const srFold = (ic, h3, peek, inner) => folds.push(`<details class="sr-fr"><summary><span class="sr-fr-ic t-ic" aria-hidden="true">${TILE_IC[ic] ? `<svg viewBox="0 0 36 36">${TILE_IC[ic]}</svg>` : ic}</span><span class="sr-fr-t"><b>${h3}</b><small>${peek}</small></span><span class="chev" aria-hidden="true"></span></summary><div class="fold-body">${inner}</div></details>`);
       const peekOf = (names, more, things) => esc(names.join(", ")) + (more > 0 ? (things ? L.srMoreK(more) : L.srMoreN(more)) : "");
       { const h = hubParts(d.id, lang); if (h) srFold("t-hub", L.hHub, esc(h.sub), h.html); }
       { const c = crowdParts(d.id, lang, srMonthNum() - 1); if (c) srFold("t-crowd", L.hCrowd, esc(c.sub), c.html); }
@@ -7678,7 +7680,8 @@ if (typeof document !== "undefined") {
       const sp = specialItems(d); if (sp.length) { const nm = [...(mallFor(d) ? [mallFor(d)[0]] : []), ...sp.map(x => x.q)]; srFold("special", L.hSpecial, peekOf(nm.slice(0, 2), nm.length - 2, true), specialList(sp, d)); }
       /* v79: 외국인 시니어 — 문장·택시 두 줄을 하나로. 누르면 주니어와 같은 '상대방에게 보여주기' 카드가 아래에서 올라옴 */
       if (lang !== "ko") folds.push(`<details class="sr-fr sr-link" data-kit-open><summary><span class="sr-fr-ic t-ic" aria-hidden="true"><svg viewBox="0 0 36 36">${TILE_IC["t-talk"]}</svg></span><span class="sr-fr-t"><b>${L.kitTaxi}</b><small lang="ko">${esc(d.ko.replace(/\(.*\)/, ""))}까지 가 주세요.</small></span><span class="chev go" aria-hidden="true"></span></summary></details>`);
-      if (folds.length) h += `<div class="sr-card sr-frs">${folds.slice(0, 3).join("")}${folds.length > 3 ? `<details class="sr-fr-more"><summary>${({ko: "더 보기", en: "Show more", ja: "もっと見る", zh: "查看更多"})[lang] || "Show more"} (${folds.length - 3})</summary>${folds.slice(3).join("")}</details>` : ""}</div>`;
+      if (folds.length) h += `<div class="sr-card sr-frs sr-frs-all">${folds.join("")}</div>`;
+      h += SR_FB + srNotes;   // 실제와 비슷했나요? → 계산 기준 안내 순
       /* v175: 홍보 카드 뺌 */
       h += `<div class="sr-card sr-copy"><button type="button" class="sr-btn dark" id="sr-share"><b>${L.srShare}</b></button><p class="sr-note" id="sr-share-msg" aria-live="polite"></p><textarea id="sr-share-txt" readonly hidden></textarea></div>`;
       h += `</section>`;
