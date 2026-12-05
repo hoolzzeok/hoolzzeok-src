@@ -15,14 +15,15 @@ for f in glob.glob(f'{OUT}/**/*.html', recursive=True):
         if 'src=' in a or 'ld+json' in a: continue
         hashes.add("'sha256-" + base64.b64encode(hashlib.sha256(body.encode('utf-8')).digest()).decode() + "'")
 CF = 'https://static.cloudflareinsights.com'
+KAKAO_SDK = 'https://t1.kakaocdn.net'   # v217 카카오톡 공유(공식 JS SDK, SRI 고정 버전). 키가 없으면 불러오지 않음
 def csp(frame):
     return '; '.join([
         "default-src 'self'",
-        "script-src 'self' " + ' '.join(sorted(hashes)) + f" {CF}",
+        "script-src 'self' " + ' '.join(sorted(hashes)) + f" {CF} {KAKAO_SDK}",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
         f"img-src 'self' data: blob: {SB}",
-        f"connect-src 'self' {SB} {SB.replace('https', 'wss')} https://cloudflareinsights.com",
+        f"connect-src 'self' {SB} {SB.replace('https', 'wss')} https://cloudflareinsights.com https://sharer.kakao.com https://kapi.kakao.com",
         "object-src 'none'", "base-uri 'self'", "form-action 'self'", f"frame-ancestors {frame}", "upgrade-insecure-requests"])
 common = ('  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n'
           '  Strict-Transport-Security: max-age=31536000\n'
