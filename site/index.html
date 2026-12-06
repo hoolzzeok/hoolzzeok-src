@@ -2972,15 +2972,15 @@ const HALF = new Set(["pyeongchang","yeongwol","hoengseong","jecheon","gochang",
   "sancheong","yeongcheon","andong","hwacheon","hamyang","seocheon","taean","jangheung"]);
 /* v99: 반값여행(2026 지역사랑 휴가지원) 25곳. 한국관광공사 공식 '대한민국 반값여행'(korean.visitkorea.or.kr/dgtourcard/tour50.do)을
    2026-11-27에 확인(거창 3차는 '준비중'이라 open:false). 지역마다 가장 최근 차수만 적음. open = 그 차수 신청을 받는 중. 상태는 매일 바뀌므로 기준일에서 14일이 지나면 자동으로 '확인 필요'로 처리 */
-const HALF_ASOF = "2026-11-27";
+const HALF_ASOF = "2026-12-07";   // 2026-12-07 공식 페이지 두 번 확인: 신청 중 9곳, 밀양 8차는 12-07 10시 접수 시작
 const HALF_URL = "https://korean.visitkorea.or.kr/dgtourcard/tour50.do";   // 반값여행 공식 안내(관광공사)
 const HALF_INFO = {
   "goseong-gn":{r:"4차", t:["12-01","12-13"], open:true}, jangheung:{r:"4차", t:["12-01","12-13"], open:true},
   yeongcheon:{r:"4차", t:["12-01","12-13"], open:true}, sancheong:{r:"4차", t:["11-18","12-10"], open:true},
-  hwacheon:{r:"2차", t:["11-01","12-31"], open:true}, wando:{r:"6차", t:["11-01","11-30"], open:true},
-  gangjin:{r:"3차", t:["10-20","11-30"], open:true}, yeonggwang:{r:"9차", t:["11-21","11-30"], open:true},
-  geochang:{r:"3차", t:["12-01","12-20"], open:false}, hamyang:{r:"3차", t:["11-01","12-10"], open:false},
-  taean:{r:"3차", t:["11-09","11-23"], open:false}, miryang:{r:"7차", t:["10-31","11-30"], open:false},
+  hwacheon:{r:"2차", t:["11-01","12-31"], open:true}, wando:{r:"7차", t:["12-01","12-15"], open:true},
+  gangjin:{r:"4차", t:["12-01","01-03"], open:true}, hamyang:{r:"4차", t:["12-01","12-10"], open:true},
+  geochang:{r:"3차", t:["12-01","12-20"], open:true}, miryang:{r:"8차", t:["12-08","12-21"], open:true, a:"12-07"},
+  yeonggwang:{r:"9차", t:["11-21","11-30"], open:false}, taean:{r:"4차", t:["12-07","12-31"], open:false},
   namhae:{r:"4차", t:["10-01","10-31"], open:false}, hadong:{r:"4차", t:["07-08","07-19"], open:false},
   yeongwol:{r:"6차", t:["11-07","11-22"], open:false}, pyeongchang:{r:"3차", t:["10-01","10-31"], open:false},
   yeongam:{r:"6차", t:["11-01","12-13"], open:false}, seocheon:{r:"4차", t:["11-19","12-06"], open:false},
@@ -2989,10 +2989,10 @@ const HALF_INFO = {
   hapcheon:{r:"3차", t:["09-22","10-11"], open:false}, jecheon:{r:"3차", t:["10-07","11-15"], open:false},
   hoengseong:{r:"4차", t:["11-17","12-11"], open:false}};
 HALF.add("goseong-gn");
-const HALF_END = Object.fromEntries(Object.entries(HALF_INFO).map(([k, v]) => [k, "2026-" + v.t[1]]));
+const HALF_END = Object.fromEntries(Object.entries(HALF_INFO).map(([k, v]) => [k, (v.t[1] < v.t[0] ? "2027-" : "2026-") + v.t[1]]));   // 강진 12-01~01-03처럼 해를 넘기면 다음 해
 const TODAY_KST = new Date(Date.now() + 9*3600*1000).toISOString().slice(0, 10);
 const HALF_FRESH = TODAY_KST <= new Date(Date.parse(HALF_ASOF) + 14 * 864e5).toISOString().slice(0, 10);
-const halfState = id => !HALF.has(id) ? "no" : !HALF_FRESH || !HALF_INFO[id] ? "check" : HALF_INFO[id].open && TODAY_KST <= HALF_END[id] ? "open" : "closed";
+const halfState = id => !HALF.has(id) ? "no" : !HALF_FRESH || !HALF_INFO[id] ? "check" : HALF_INFO[id].open && TODAY_KST <= HALF_END[id] && (!HALF_INFO[id].a || TODAY_KST >= "2026-" + HALF_INFO[id].a) ? "open" : "closed";
 const halfOpen = id => halfState(id) === "open";
 /* 축제 (2026-11-27 갱신. 두 곳 이상에서 날짜 확인, 한 곳만 확인한 것은 whereKo에 표시. 끝난 축제는 지움, 끝난 날이 지나면 화면에서도 자동으로 숨김) */
 const FESTS = [
@@ -8707,7 +8707,7 @@ if (typeof document !== "undefined") {
      신청 받는 중이면 여행 기간 끝 3일 전(이미 지났으면 내일) 오전 9시, 아직 시작 전이면 시작일 오전 9시 */
   function halfRemind(id){
     const h = HALF_INFO[id], p = byId(id); if (!h || !p) return null;
-    const st = "2026-" + h.t[0], en = "2026-" + h.t[1], ymd = d => d.toISOString().slice(0, 10), add = (x, n) => ymd(new Date(Date.parse(x + "T12:00:00Z") + n * 864e5));
+    const st = "2026-" + h.t[0], en = HALF_END[id], ymd = d => d.toISOString().slice(0, 10), add = (x, n) => ymd(new Date(Date.parse(x + "T12:00:00Z") + n * 864e5));
     const nm = T.ko.name(p), per = `${+h.t[0].slice(0, 2)}월 ${+h.t[0].slice(3)}일~${+h.t[1].slice(0, 2)}월 ${+h.t[1].slice(3)}일`;
     if (halfState(id) === "open" && en > TODAY) { let d = add(en, -3); if (d <= TODAY) d = add(TODAY, 1); if (d > en) d = en;
       return {id, date: d, title: `[훌쩍] ${nm} 반값여행 ${h.r} 신청 서두르기`, desc: `여행 기간 ${per}. 신청은 여행 하루 전까지, 승인받고 떠나야 해요. 예산이 떨어지면 일찍 마감돼요. 공식 안내: ${HALF_URL}`, btn: "📅 마감 전 알림 달력에 넣기"}; }
