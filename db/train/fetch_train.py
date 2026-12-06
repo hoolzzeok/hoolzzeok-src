@@ -16,13 +16,16 @@ def get(**q):
             return it if isinstance(it, list) else [it]
         except Exception as e: err = e; time.sleep(3 + a)
     raise err
+def ts(v):   # 2026-12-07: TAGO가 시각 뒤에 밀리초(예: ...999)를 붙여 보내기 시작 → 앞 14자리(연월일시분초)만 씀
+    d = ''.join(c for c in str(v) if c.isdigit())[:14]
+    return datetime.datetime.strptime(d, '%Y%m%d%H%M%S')
 today = datetime.date.today(); dt = today + datetime.timedelta(days=(2 - today.weekday()) % 7 + 7)   # 다음다음 수요일(평일 기준)
 out = {'date': dt.strftime('%Y%m%d'), 'r': {}}
 for a, b in ROUTES:
     for x, y in ((a, b), (b, a)):
         it = [i for i in get(depPlaceId=ST[x], arrPlaceId=ST[y], depPlandTime=out['date']) if i['traingradename'].startswith('KTX')]
         if not it: print(x, y, 'none'); continue
-        mins = [(datetime.datetime.strptime(str(i['arrplandtime']), '%Y%m%d%H%M%S') - datetime.datetime.strptime(str(i['depplandtime']), '%Y%m%d%H%M%S')).seconds // 60 for i in it]
+        mins = [(ts(i['arrplandtime']) - ts(i['depplandtime'])).seconds // 60 for i in it]
         fare = Counter(int(i['adultcharge']) for i in it if int(i['adultcharge']) > 0).most_common(1)[0][0]
         t = sorted(str(i['depplandtime'])[8:12] for i in it)
         out['r'][f'{x}-{y}'] = {'n': len(it), 'first': t[0][:2] + ':' + t[0][2:], 'last': t[-1][:2] + ':' + t[-1][2:], 'min': int(statistics.median(mins)), 'fare': fare}

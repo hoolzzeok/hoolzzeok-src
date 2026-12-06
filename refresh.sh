@@ -23,9 +23,9 @@ cd "$SRC/db"
 log "날씨"; (cd weather && python3 fetch_weather.py | tail -1)
 log "환율"; (cd fx && python3 fetch_fx.py | tail -1) || echo "  환율 받기 실패 → 이전 값 유지"   # v170 서울외국환중개 매매기준율(실패해도 배포는 계속)
 if [ "$MODE" = weekly ]; then
-  log "혼잡 예측"; (cd crowd && python3 fetch_crowd.py | tail -1)
-  log "KTX"; (cd train && python3 fetch_train.py | tail -1)
-  Y=$(TZ=Asia/Seoul date +%Y); log "공휴일"; (cd holiday && python3 fetch_holiday.py "$Y" "$((Y+1))" | head -1)
+  log "혼잡 예측"; (cd crowd && python3 fetch_crowd.py | tail -1) || echo "  혼잡 받기 실패 → 이전 값 유지"
+  log "KTX"; (cd train && cp train.json /tmp/train.bak 2>/dev/null; python3 fetch_train.py | tail -1) || { echo "  KTX 받기 실패 → 이전 값 유지"; cp /tmp/train.bak train/train.json 2>/dev/null || true; }   # 2026-12-07: 하나 실패로 주간 갱신 전체가 멈추지 않게
+  Y=$(TZ=Asia/Seoul date +%Y); log "공휴일"; (cd holiday && python3 fetch_holiday.py "$Y" "$((Y+1))" | head -1) || echo "  공휴일 받기 실패 → 이전 값 유지"
 fi
 python3 crowd/build_qtdata.py
 log "사이트 만들기"; bash build_all.sh "$WWW" | tail -1
