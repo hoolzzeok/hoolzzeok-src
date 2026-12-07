@@ -474,6 +474,16 @@ footer b{color:var(--ink)}
 .fold>summary .chev{flex:none;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
 .fold[open]>summary .chev{transform:rotate(225deg) translateY(-3px)}
 .fold>.fold-body{display:grid;gap:8px;padding:0 10px 12px}
+/* v225 버스 시간표 */
+.bus-tt{margin-top:10px}
+.btt-dir{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface)}
+.btt-h{margin:0;font-size:13px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.btt-h small{font-weight:400;color:var(--muted);font-size:12px}
+.btt-chips{display:flex;flex-wrap:wrap;gap:5px}
+.btt-c{display:inline-flex;flex-direction:column;align-items:center;min-width:52px;padding:4px 6px;border-radius:9px;background:var(--surface-2);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;line-height:1.2}
+.btt-c small{font-size:10px;font-weight:500;color:var(--muted)}
+.btt-c.nt{opacity:.62}
+.btt-src{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
 .fold .good-list li{background:var(--surface)}
 .sr-card.fold{background:var(--surface);padding:0}
 .sr-card.fold>summary{min-height:64px;padding:14px 18px}
@@ -2753,6 +2763,7 @@ html.cal-on{overflow:hidden}
             <span><span id="half-label"></span><small data-i="halfSmall"></small><button type="button" class="half-how" id="half-how" data-i="halfHow"></button></span>
           </label>
         </div>
+        <div id="bus-tt-box"></div>
         <div class="book" id="book">
           <p class="hint" id="book-note"></p>
           <p class="hint" id="fx-note" hidden></p>
@@ -3385,6 +3396,23 @@ const ROAD_FACTOR = 1.2;
 const BUS = {fix:750, perKm:109.5};
 const BUS_REAL = {"andong|seoul":[26800,"e"],"ansan|busan":[43900,"s"],"ansan|daejeon":[13600,"s"],"ansan|gwangju":[33300,"e"],"ansan|seoul":[6300,"s"],"anseong|daejeon":[10500,"s"],"anseong|seoul":[7300,"e"],"anyang|gwangju":[35100,"e"],"asan|daejeon":[9300,"s"],"asan|seoul":[11000,"s"],"boeun|daejeon":[8200,"s"],"boeun|seoul":[17700,"e"],"bonghwa|seoul":[28100,"e"],"boryeong|daejeon":[13300,"s"],"boryeong|seoul":[14100,"e"],"boseong|gwangju":[11400,"s"],"boseong|seoul":[43500,"e"],"buan|gwangju":[10300,"s"],"buan|seoul":[18500,"e"],"bucheon|daejeon":[20600,"s"],"bucheon|gwangju":[33700,"s"],"busan|changwon":[8000,"s"],"busan|cheongju":[31500,"e"],"busan|chuncheon":[47500,"s"],"busan|chungju":[31400,"s"],"busan|daegu":[8200,"e"],"busan|dangjin":[39900,"e"],"busan|gangneung":[42900,"s"],"busan|gunsan":[38000,"s"],"busan|gwangju":[21700,"e"],"busan|gwangyang":[21700,"e"],"busan|hongseong":[45000,"e"],"busan|icheon":[38600,"s"],"busan|incheon":[45500,"e"],"busan|jeonju":[30100,"e"],"busan|naju":[35600,"e"],"busan|nonsan":[33000,"e"],"busan|pohang":[14400,"s"],"busan|seongnam":[42800,"e"],"busan|seosan":[45800,"e"],"busan|seoul":[29100,"e"],"busan|sokcho":[50700,"s"],"busan|suncheon":[22600,"e"],"busan|tongyeong":[23200,"s"],"busan|yeongcheon":[11800,"s"],"busan|yeongju":[31100,"s"],"busan|yeosu":[26800,"e"],"busan|yongin":[42200,"e"],"buyeo|seoul":[20400,"e"],"changwon|daejeon":[25600,"s"],"changwon|gwangju":[25400,"e"],"changwon|seoul":[27000,"e"],"cheonan|daejeon":[6500,"s"],"cheonan|gwangju":[24200,"e"],"cheonan|seoul":[7400,"e"],"cheongju|daejeon":[5200,"s"],"cheongju|gwangju":[24500,"e"],"cheongju|seoul":[9900,"e"],"cheongyang|seoul":[13100,"e"],"cheorwon|seoul":[14900,"e"],"chuncheon|daegu":[34500,"e"],"chuncheon|daejeon":[26800,"s"],"chuncheon|gwangju":[46100,"e"],"chuncheon|seoul":[9400,"s"],"chungju|daejeon":[16900,"s"],"chungju|gwangju":[34900,"s"],"chungju|seoul":[9700,"e"],"daegu|guri":[31600,"e"],"daegu|gwangju":[24900,"e"],"daegu|incheon":[34900,"e"],"daegu|jeonju":[23100,"e"],"daegu|jinju":[11600,"e"],"daegu|mokpo":[33500,"e"],"daegu|seoul":[22100,"e"],"daegu|uijeongbu":[35000,"e"],"daegu|wonju":[26200,"e"],"daejeon|dangjin":[10300,"e"],"daejeon|geochang":[14300,"s"],"daejeon|geumsan":[5400,"s"],"daejeon|gongju":[6100,"s"],"daejeon|gunsan":[12900,"s"],"daejeon|gwangju":[14400,"e"],"daejeon|hongseong":[13700,"s"],"daejeon|icheon":[14100,"s"],"daejeon|incheon":[20600,"e"],"daejeon|jeonju":[11300,"e"],"daejeon|muju":[6000,"s"],"daejeon|nonsan":[6200,"s"],"daejeon|samcheok":[39700,"s"],"daejeon|seocheon":[16000,"s"],"daejeon|seongnam":[17100,"s"],"daejeon|seosan":[10500,"e"],"daejeon|seoul":[12400,"e"],"daejeon|sokcho":[39700,"s"],"daejeon|suwon":[15500,"s"],"daejeon|taean":[17500,"e"],"daejeon|tongyeong":[24100,"s"],"daejeon|uijeongbu":[23100,"s"],"daejeon|wonju":[14900,"s"],"daejeon|yeoju":[18000,"s"],"daejeon|yeongju":[27400,"s"],"daejeon|yeosu":[32000,"s"],"daejeon|yongin":[16300,"s"],"damyang|gwangju":[3200,"s"],"damyang|seoul":[25500,"e"],"dangjin|gwangju":[37600,"s"],"dangjin|seoul":[8500,"e"],"donghae|seoul":[22900,"e"],"eumseong|seoul":[11800,"s"],"gangjin|gwangju":[12800,"s"],"gangjin|seoul":[43800,"e"],"gangneung|gwangju":[54400,"s"],"gangneung|seoul":[24300,"e"],"geochang|seoul":[34100,"s"],"geumsan|seoul":[22300,"e"],"gimcheon|seoul":[26200,"s"],"gimhae|gwangju":[31300,"e"],"gimhae|seoul":[42700,"e"],"gimje|seoul":[26600,"e"],"gochang|gwangju":[5000,"s"],"gochang|seoul":[21700,"e"],"goesan|seoul":[14700,"e"],"goheung|seoul":[42800,"e"],"gongju|gwangju":[20300,"e"],"gongju|seoul":[10200,"e"],"goyang|gwangju":[41800,"e"],"gumi|gwangju":[27300,"s"],"gumi|seoul":[26400,"e"],"gunsan|gwangju":[15600,"s"],"gunsan|seoul":[16400,"e"],"gunwi|seoul":[38400,"s"],"guri|gwangju":[33400,"e"],"gurye|gwangju":[10600,"s"],"gurye|seoul":[31900,"e"],"gwangju|gyeongju":[30600,"e"],"gwangju|haenam":[15000,"s"],"gwangju|hongcheon":[55800,"e"],"gwangju|icheon":[31500,"s"],"gwangju|incheon":[35800,"e"],"gwangju|jangheung":[12500,"s"],"gwangju|jeongeup":[5500,"s"],"gwangju|jeonju":[8600,"e"],"gwangju|jindo":[16500,"s"],"gwangju|jinju":[19300,"e"],"gwangju|mokpo":[10200,"e"],"gwangju|muan":[8500,"s"],"gwangju|muju":[21000,"s"],"gwangju|naju":[7400,"s"],"gwangju|namwon":[6900,"s"],"gwangju|nonsan":[16600,"e"],"gwangju|osan":[31100,"s"],"gwangju|pohang":[33200,"e"],"gwangju|sejong":[22500,"e"],"gwangju|seongnam":[22200,"e"],"gwangju|seoul":[22700,"e"],"gwangju|siheung":[35700,"e"],"gwangju|sunchang":[6100,"s"],"gwangju|suncheon":[14400,"e"],"gwangju|suwon":[30300,"e"],"gwangju|taebaek":[73700,"s"],"gwangju|tongyeong":[23000,"s"],"gwangju|uijeongbu":[37000,"e"],"gwangju|ulsan":[36700,"e"],"gwangju|wando":[22300,"s"],"gwangju|wonju":[38300,"e"],"gwangju|yeonggwang":[8000,"s"],"gwangju|yeosu":[14100,"s"],"gwangju|yongin":[31700,"e"],"gwangyang|seoul":[37800,"e"],"gyeongju|seoul":[36700,"e"],"gyeryong|seoul":[22000,"s"],"hadong|seoul":[29900,"s"],"haenam|seoul":[46200,"e"],"hampyeong|seoul":[38800,"e"],"hamyang|seoul":[32000,"s"],"hapcheon|seoul":[39000,"s"],"hoengseong|seoul":[11200,"e"],"hongcheon|seoul":[11500,"s"],"hongseong|seoul":[11100,"e"],"hwacheon|seoul":[18900,"s"],"hwasun|seoul":[37300,"e"],"icheon|seoul":[7300,"e"],"iksan|seoul":[23800,"e"],"imsil|seoul":[25100,"s"],"incheon|seoul":[6200,"s"],"jangheung|seoul":[48100,"e"],"jangseong|seoul":[29800,"e"],"jangsu|seoul":[34800,"s"],"jecheon|seoul":[12700,"e"],"jeongeup|seoul":[20400,"e"],"jeongseon|seoul":[27300,"e"],"jeonju|seoul":[16400,"e"],"jeungpyeong|seoul":[11000,"e"],"jinan|seoul":[27500,"e"],"jincheon|seoul":[12300,"s"],"jindo|seoul":[44600,"e"],"jinju|seoul":[27700,"s"],"mokpo|seoul":[36700,"e"],"muan|seoul":[36500,"e"],"namhae|seoul":[42000,"s"],"namwon|seoul":[20400,"e"],"nonsan|seoul":[12700,"e"],"osan|seoul":[5700,"s"],"pocheon|seoul":[7000,"e"],"pohang|seoul":[25300,"e"],"pyeongtaek|seoul":[6300,"e"],"samcheok|seoul":[25200,"e"],"sangju|seoul":[15700,"e"],"sejong|seoul":[14200,"s"],"seosan|seoul":[10300,"e"],"seoul|sokcho":[17300,"s"],"seoul|sunchang":[27500,"e"],"seoul|suncheon":[24800,"e"],"seoul|taean":[11700,"e"],"seoul|taebaek":[38200,"e"],"seoul|tongyeong":[31500,"s"],"seoul|uiryeong":[45000,"s"],"seoul|uljin":[41600,"e"],"seoul|ulsan":[40500,"s"],"seoul|wando":[48000,"e"],"seoul|wonju":[9300,"e"],"seoul|yanggu":[16700,"s"],"seoul|yangyang":[16700,"e"],"seoul|yecheon":[26800,"e"],"seoul|yeoju":[8600,"e"],"seoul|yeongam":[42100,"e"],"seoul|yeongcheon":[22400,"e"],"seoul|yeongdeok":[40100,"e"],"seoul|yeonggwang":[33300,"e"],"seoul|yeongju":[23200,"e"],"seoul|yeongwol":[23000,"e"],"seoul|yeongyang":[40200,"s"],"seoul|yeosu":[39600,"e"],"seoul|yesan":[9500,"e"],"seoul|yongin":[3900,"e"]};
 const busReal = (a, b) => { const r = BUS_REAL[[a.id, b.id].sort().join("|")]; return r ? r[0] : null; };
+/* v225: 실제 버스 시간표(국토교통부 TAGO 고속·시외버스 운행정보). 큰 도시 5곳 ↔ 지역 구간, 가는 편은 d1(토)·오는 편은 d2(일) 운행분.
+   r["출발>도착"] = [출발 터미널, 도착 터미널, "e"고속|"s"시외, 편마다 7글자("HHMM" + 등급 g의 번호 한 글자 + 걸린 분 두 글자 36진수), 운행일 "1"=d1 "2"=d2]. 자동 갱신이 이 줄을 바꿈 */
+const BUS_TT = {date: "", d1: "", d2: "", g: [], r: {}};
+function busTT(a, b){
+  const r = BUS_TT.r[`${a}>${b}`]; if (!r) return null;
+  const s = r[3], tr = [];
+  for (let i = 0; i + 7 <= s.length; i += 7) tr.push({t: s.slice(i, i + 2) + ":" + s.slice(i + 2, i + 4), g: BUS_TT.g[parseInt(s[i + 4], 36)] || "", m: parseInt(s.slice(i + 5, i + 7), 36)});
+  if (!tr.length) return null;
+  const ms = tr.map(x => x.m).filter(x => x > 0).sort((x, y) => x - y);
+  return {from: r[0], to: r[1], exp: r[2] === "e", trips: tr, n: tr.length, first: tr[0].t, last: tr[tr.length - 1].t, min: ms.length ? ms[ms.length >> 1] : 0,
+    day: r[4] === "2" ? BUS_TT.d2 : BUS_TT.d1};   // 그 편을 조회한 운행일(토 또는 일)
+}
+function busAsOf(l){
+  if (!BUS_TT.date) return ({ko: "2026-11 조회", en: "checked Nov 2026", ja: "2026年11月確認", zh: "2026年11月查询"})[l];
+  const [y, m, d] = BUS_TT.date.split("-").map(Number);
+  return ({ko: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} 조회`, en: `checked ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]} ${d}, ${y}`, ja: `${y}年${m}月${d}日確認`, zh: `${y}年${m}月${d}日查询`})[l];
+}
 const CAR = {fuelPerL:1854, kmPerL:11.88, tollBase:900, tollPerKm:44.3, share:2};
 /* v223: 시도별 보통휘발유 평균(한국석유공사 오피넷, 자동 갱신이 매일 이 줄을 바꿈). 비어 있으면 위 CAR.fuelPerL(손으로 넣은 전국값) */
 const FUEL = {date: "2026-12-07", src: "한국석유공사 오피넷", nat: 1853, sido: {"강원":1865,"경기":1848,"경남":1846,"경북":1846,"대구":1825,"대전":1835,"부산":1836,"서울":1897,"세종":1850,"울산":1831,"인천":1842,"전남":1857,"전북":1854,"제주":1884,"충남":1859,"충북":1860}};
@@ -4912,7 +4940,7 @@ ko:{
   hintSame:"출발지와 도착지가 같아요. 다른 곳을 골라주세요.",
   hintIsland:"제주는 비행기나 배로 가요.",
   hintJejuFerry:"가까운 항구(완도·목포·진도)까지 버스 + 왕복 배삯(가장 싼 객실, 정상운임)이에요. 유류할증료는 따로 붙을 수 있어요.",
-  calcBus:km=>`일반 고속·시외버스, 편도 약 ${km}km (실제 요금 243개 구간에 맞춘 어림값)`, calcBusReal:km=>`조회된 가장 싼 고속·시외버스 실제 요금 × 왕복 (국토교통부 TAGO, 2026-11 조회), 편도 약 ${km}km`, calcCar:km=>`${CAR_EV ? "충전비+통행료(전기차 할인)" : "기름값+통행료"} ${DV("ko")}, 편도 약 ${km}km`, calcFlightVia:(a,km)=>`${a}공항까지 약 ${km}km 버스 왕복`, airport:{seoul:"김포",incheon:"인천",busan:"김해",daegu:"대구",gwangju:"광주",cheongju:"청주",ulsan:"울산",pohang:"포항경주",yeosu:"여수",sacheon:"사천",gunsan:"군산",wonju:"원주"}, calcFlight:"주중 할인운임 왕복 (유류할증료·공항이용료 포함)", calcFlightEst:"왕복, 이 공항은 요금 미확인이라 부산·청주 요금으로 가정",
+  calcBus:km=>`일반 고속·시외버스, 편도 약 ${km}km (실제 요금 243개 구간에 맞춘 어림값)`, calcBusReal:km=>`조회된 가장 싼 고속·시외버스 실제 요금 × 왕복 (국토교통부 TAGO, ${busAsOf("ko")}), 편도 약 ${km}km`, calcCar:km=>`${CAR_EV ? "충전비+통행료(전기차 할인)" : "기름값+통행료"} ${DV("ko")}, 편도 약 ${km}km`, calcFlightVia:(a,km)=>`${a}공항까지 약 ${km}km 버스 왕복`, airport:{seoul:"김포",incheon:"인천",busan:"김해",daegu:"대구",gwangju:"광주",cheongju:"청주",ulsan:"울산",pohang:"포항경주",yeosu:"여수",sacheon:"사천",gunsan:"군산",wonju:"원주"}, calcFlight:"주중 할인운임 왕복 (유류할증료·공항이용료 포함)", calcFlightEst:"왕복, 이 공항은 요금 미확인이라 부산·청주 요금으로 가정",
   hintNoFlight:"이 구간은 예시 항공 노선에 없어요.",
   hintSea:"울릉은 배로만 가요. 가까운 항구(포항·동해 묵호)까지 버스 + 왕복 배삯(가장 싼 좌석, 2026년 정상운임)이에요. 유류할증료는 따로 붙을 수 있고 겨울엔 결항이 잦아요.",
   hintSeaNo:"제주와 울릉 사이는 바로 가는 배·비행기가 없어요. 육지 도시를 출발지로 골라 주세요.",
@@ -5013,7 +5041,7 @@ en:{
   hintSame:"Start and destination are the same. Pick another place.",
   hintIsland:"Jeju is reached by flight or ferry.",
   hintJejuFerry:"Bus to the nearest port (Wando, Mokpo or Jindo) plus a round-trip ferry in the cheapest cabin at the standard fare. A fuel surcharge may be added.",
-  calcBus:km=>`Standard express or intercity bus, about ${km} km one way (estimate fitted to 243 real fares)`, calcBusReal:km=>`Cheapest real bus fare found × round trip (MOLIT TAGO, checked Nov 2026), about ${km} km one way`, calcCar:km=>`${CAR_EV ? "Charging + tolls (EV discount)" : "Fuel + tolls"} ${DV("en")}, about ${km} km one way`, calcFlightVia:(a,km)=>`Bus to ${a} Airport, about ${km} km, both ways`, airport:{seoul:"Gimpo",incheon:"Incheon",busan:"Gimhae",daegu:"Daegu",gwangju:"Gwangju",cheongju:"Cheongju",ulsan:"Ulsan",pohang:"Pohang Gyeongju",yeosu:"Yeosu",sacheon:"Sacheon",gunsan:"Gunsan",wonju:"Wonju"}, calcFlight:"Weekday discount fare, round trip (fuel surcharge and airport fee included)", calcFlightEst:"Round trip, fare not confirmed for this airport, assumed same as Busan/Cheongju",
+  calcBus:km=>`Standard express or intercity bus, about ${km} km one way (estimate fitted to 243 real fares)`, calcBusReal:km=>`Cheapest real bus fare found × round trip (MOLIT TAGO, ${busAsOf("en")}), about ${km} km one way`, calcCar:km=>`${CAR_EV ? "Charging + tolls (EV discount)" : "Fuel + tolls"} ${DV("en")}, about ${km} km one way`, calcFlightVia:(a,km)=>`Bus to ${a} Airport, about ${km} km, both ways`, airport:{seoul:"Gimpo",incheon:"Incheon",busan:"Gimhae",daegu:"Daegu",gwangju:"Gwangju",cheongju:"Cheongju",ulsan:"Ulsan",pohang:"Pohang Gyeongju",yeosu:"Yeosu",sacheon:"Sacheon",gunsan:"Gunsan",wonju:"Wonju"}, calcFlight:"Weekday discount fare, round trip (fuel surcharge and airport fee included)", calcFlightEst:"Round trip, fare not confirmed for this airport, assumed same as Busan/Cheongju",
   hintNoFlight:"This route is not in our sample flight routes.",
   hintSea:"Ulleung is reached by ferry only. We add a bus to the nearest port (Pohang or Donghae Mukho) and a round-trip ferry in the cheapest seat at the 2026 standard fare. A fuel surcharge may be added; winter sailings are often cancelled.",
   hintSeaNo:"There is no direct ferry or flight between Jeju and Ulleung. Please start from a mainland city.",
@@ -5072,7 +5100,7 @@ T.ja = Object.setPrototypeOf({
   acPopular:"人気", acNone:"見つかりません。市や郡の名前で探してください。", acKeep:n=>`見つからないため${n}のままです。リストから選んでください`, findLabel:"都市を探す", county:"郡", city:"市", islet:"島（鬱陵郡）",
   calcTitle:"いくらかかる？", barGo:"内訳を見る", metaPerson:"1人あたり", totalLabel:"1人あたりの目安",
   lnTrans:"往復の交通", lnLodge:"宿泊", lnFood:"食費", lnLocal:"現地の交通", srRouteKm:km=>`選んだ日程の移動 約${km}km で計算`, calcLocalRoute:(km,b,x,wk,v)=>`日程どおり約${km}km:${[b && `バス${b}回`, x && `タクシー${x}回(同乗者で割り勘)`, wk && `近い${wk}区間は徒歩`].filter(Boolean).join("、")}、合計${v}`, calcLocalRouteCar:(km,v)=>`日程どおり約${km}km走行 ${DV("ja")}、合計${v}(駐車代別)`, lnLocalCar:"現地の燃料費", lnAct:"体験・入場料", lnMisc:"おみやげ・特産品",
-  calcBus:km=>`一般高速・市外バス・片道 約${km}km（実運賃243区間に合わせた目安）`, calcBusReal:km=>`確認できた最安バス実運賃×往復（国土交通部TAGO、2026年11月確認）・片道 約${km}km`, calcCar:km=>`${CAR_EV ? "充電費＋高速料金（EV割引）" : "燃料＋高速料金"} ${DV("ja")}・片道 約${km}km`, calcFlightVia:(a,km)=>`${a}空港まで約${km}kmのバス往復`, airport:{seoul:"金浦",incheon:"仁川",busan:"金海",daegu:"大邱",gwangju:"光州",cheongju:"清州",ulsan:"蔚山",pohang:"浦項慶州",yeosu:"麗水",sacheon:"泗川",gunsan:"群山",wonju:"原州"}, calcFlight:"平日割引運賃・往復（燃油・空港使用料込み）", calcFlightEst:"往復・この空港の運賃は未確認のため釜山・清州と同じと仮定",
+  calcBus:km=>`一般高速・市外バス・片道 約${km}km（実運賃243区間に合わせた目安）`, calcBusReal:km=>`確認できた最安バス実運賃×往復（国土交通部TAGO、${busAsOf("ja")}）・片道 約${km}km`, calcCar:km=>`${CAR_EV ? "充電費＋高速料金（EV割引）" : "燃料＋高速料金"} ${DV("ja")}・片道 約${km}km`, calcFlightVia:(a,km)=>`${a}空港まで約${km}kmのバス往復`, airport:{seoul:"金浦",incheon:"仁川",busan:"金海",daegu:"大邱",gwangju:"光州",cheongju:"清州",ulsan:"蔚山",pohang:"浦項慶州",yeosu:"麗水",sacheon:"泗川",gunsan:"群山",wonju:"原州"}, calcFlight:"平日割引運賃・往復（燃油・空港使用料込み）", calcFlightEst:"往復・この空港の運賃は未確認のため釜山・清州と同じと仮定",
   calcFerry:(port,km)=>`${port}港まで約${km}km＋往復フェリー`, port:{pohang:"浦項",donghae:"墨湖（東海）",wando:"莞島",mokpo:"木浦",jindo:"珍島"},
   lStay:"宿のタイプ", stayKind:{auto:"スタイルどおり", dorm:"ゲストハウス・ホステル", hotel:"ホテル", pension:"ペンション"}, srLodgeDorm:["ゲストハウス・ホステル","相部屋などのベッド1つ分。いちばん安い（仮の調査値）"], calcLodge0:"日帰り", calcLodgeK:(k,v,n)=> k==="dorm" ? `ゲストハウスのベッド ${v} × ${n}泊（仮の調査値）` : `${({motel:"モーテル",hotel:"ホテル",pension:"ペンション"})[k]} 1室 ${v}${RV("ja")} × ${n}泊（地域の${(TRAVEL_MONTH ?? KST_MONTH) + 1}月平均。連休や大型イベント中は2〜3倍になることも）`,
   calcFood:(f,n,dn,w)=>{ const N=({budget:["カルグクス","キムチチゲ定食",""],standard:["ビビンバ","サムギョプサル1.5人前","アメリカーノ"],comfort:["サムゲタン","サムギョプサル1.5人前と冷麺","カフェラテ"]})[f.style]; return `昼 ${N[0]} ${w(f.lunch)} × ${n}回＋夜 ${N[1]} ${w(f.dinner)} × ${dn}回${f.coffee ? `＋${N[2]} ${w(f.coffee)} × ${n}杯` : ""}。朝食は含みません（地域の外食平均、2026年9月）`; },
@@ -5160,7 +5188,7 @@ T.zh = Object.setPrototypeOf({
   acPopular:"热门", acNone:"没有找到。请输入市或郡的名称。", acKeep:n=>`没有找到，仍是${n}。请在列表中选择`, findLabel:"查找城市", county:"郡", city:"市", islet:"岛（郁陵郡）",
   calcTitle:"要花多少钱？", barGo:"查看明细", metaPerson:"每人", totalLabel:"每人估算",
   lnTrans:"往返交通", lnLodge:"住宿", lnFood:"餐饮", lnLocal:"当地交通", srRouteKm:km=>`按所选行程约${km}公里计算`, calcLocalRoute:(km,b,x,wk,v)=>`按行程约${km}公里：${[b && `公交${b}次`, x && `出租车${x}次(同行分摊)`, wk && `${wk}段近距离步行`].filter(Boolean).join("，")}，合计${v}`, calcLocalRouteCar:(km,v)=>`按行程行驶约${km}公里 ${DV("zh")}，合计${v}(停车费另计)`, lnLocalCar:"当地油费", lnAct:"体验·门票", lnMisc:"纪念品·特产",
-  calcBus:km=>`普通高速·市外巴士·单程约${km}公里（按243条实际票价推算）`, calcBusReal:km=>`查到的最便宜巴士实际票价×往返（国土交通部TAGO，2026年11月查询）·单程约${km}公里`, calcCar:km=>`${CAR_EV ? "充电费＋高速费（电动车优惠）" : "油费＋高速费"} ${DV("zh")}·单程约${km}公里`, calcFlightVia:(a,km)=>`往返${a}机场的巴士，约${km}公里`, airport:{seoul:"金浦",incheon:"仁川",busan:"金海",daegu:"大邱",gwangju:"光州",cheongju:"清州",ulsan:"蔚山",pohang:"浦项庆州",yeosu:"丽水",sacheon:"泗川",gunsan:"群山",wonju:"原州"}, calcFlight:"平日折扣票价·往返（含燃油附加费和机场费）", calcFlightEst:"往返·该机场票价未确认，按釜山·清州计算",
+  calcBus:km=>`普通高速·市外巴士·单程约${km}公里（按243条实际票价推算）`, calcBusReal:km=>`查到的最便宜巴士实际票价×往返（国土交通部TAGO，${busAsOf("zh")}）·单程约${km}公里`, calcCar:km=>`${CAR_EV ? "充电费＋高速费（电动车优惠）" : "油费＋高速费"} ${DV("zh")}·单程约${km}公里`, calcFlightVia:(a,km)=>`往返${a}机场的巴士，约${km}公里`, airport:{seoul:"金浦",incheon:"仁川",busan:"金海",daegu:"大邱",gwangju:"光州",cheongju:"清州",ulsan:"蔚山",pohang:"浦项庆州",yeosu:"丽水",sacheon:"泗川",gunsan:"群山",wonju:"原州"}, calcFlight:"平日折扣票价·往返（含燃油附加费和机场费）", calcFlightEst:"往返·该机场票价未确认，按釜山·清州计算",
   calcFerry:(port,km)=>`到${port}港约${km}公里＋往返轮船`, port:{pohang:"浦项",donghae:"墨湖（东海）",wando:"莞岛",mokpo:"木浦",jindo:"珍岛"},
   lStay:"住宿类型", stayKind:{auto:"按风格", dorm:"青旅·客栈", hotel:"酒店", pension:"民宿"}, srLodgeDorm:["青旅·客栈","合住或小房间的一个床位，最便宜（临时抽样价）"], calcLodge0:"一日游", calcLodgeK:(k,v,n)=> k==="dorm" ? `青旅床位 ${v} × ${n}晚（临时抽样值）` : `${({motel:"汽车旅馆",hotel:"酒店",pension:"民宿"})[k]} 1间 ${v}${RV("zh")} × ${n}晚（当地${(TRAVEL_MONTH ?? KST_MONTH) + 1}月平均；假期和大型活动期间可能贵2到3倍）`,
   calcFood:(f,n,dn,w)=>{ const N=({budget:["韩式刀切面","泡菜汤套餐",""],standard:["拌饭","五花肉1.5人份","美式咖啡"],comfort:["参鸡汤","五花肉1.5人份加冷面","拿铁"]})[f.style]; return `午餐${N[0]} ${w(f.lunch)} × ${n}次＋晚餐${N[1]} ${w(f.dinner)} × ${dn}次${f.coffee ? `＋${N[2]} ${w(f.coffee)} × ${n}杯` : ""}。不含早餐（地区外食平均，2026年9月）`; },
@@ -5393,6 +5421,45 @@ T.ja.toursIn = d => `${d}のツアー・体験`; T.zh.toursIn = d => `${d}的旅
 
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
+  /* v225: 버스 시간표 카드(직접 모드 결과, 대중교통일 때) */
+  const BTX = {
+    ko: {t: "버스 시간표", go: "가는 버스", back: "오는 버스", sum: (a, b, n, f, l, d) => `${a} → ${b} · 하루 ${n}대 · 첫차 ${f} · 막차 ${l}${d ? " · 약 " + d : ""}`,
+      day: d => `${d.getMonth() + 1}월 ${d.getDate()}일(${"일월화수목금토"[d.getDay()]}) 운행표`, dur: (h, m) => h ? `${h}시간${m ? " " + m + "분" : ""}` : `${m}분`, none: "이 방향은 시간표를 못 찾았어요",
+      src: s => `국토교통부 TAGO 고속·시외버스 운행정보(${s}). 시간은 출발 시각이에요. 요금·남은 자리는 예매처에서 다시 확인하세요.`, night: "심야", easy: (n, f, l) => `버스 하루 ${n}대 · 첫차 ${f} · 막차 ${l}`},
+    en: {t: "Bus timetable", go: "Outbound", back: "Return", sum: (a, b, n, f, l, d) => `${a} → ${b} · ${n} buses a day · first ${f} · last ${l}${d ? " · about " + d : ""}`,
+      day: d => `Timetable for ${d.toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"})}`, dur: (h, m) => h ? `${h}h${m ? " " + m + "m" : ""}` : `${m}m`, none: "No timetable found for this direction",
+      src: s => `MOLIT TAGO express and intercity bus data (${s}). Times are departures; check fares and seats when you book.`, night: "night", easy: (n, f, l) => `${n} buses a day · first ${f} · last ${l}`},
+    ja: {t: "バス時刻表", go: "行きのバス", back: "帰りのバス", sum: (a, b, n, f, l, d) => `${a} → ${b}・1日${n}便・始発 ${f}・最終 ${l}${d ? "・約" + d : ""}`,
+      day: d => `${d.getMonth() + 1}月${d.getDate()}日(${"日月火水木金土"[d.getDay()]})の時刻表`, dur: (h, m) => h ? `${h}時間${m ? m + "分" : ""}` : `${m}分`, none: "この方向の時刻表は見つかりませんでした",
+      src: s => `国土交通部TAGO 高速・市外バス運行情報（${s}）。時刻は出発時刻です。運賃・空席は予約時に確認してください。`, night: "深夜", easy: (n, f, l) => `バス1日${n}便・始発 ${f}・最終 ${l}`},
+    zh: {t: "巴士时刻表", go: "去程巴士", back: "回程巴士", sum: (a, b, n, f, l, d) => `${a} → ${b} · 每天${n}班 · 首班 ${f} · 末班 ${l}${d ? " · 约" + d : ""}`,
+      day: d => `${d.getMonth() + 1}月${d.getDate()}日（周${"日一二三四五六"[d.getDay()]}）时刻表`, dur: (h, m) => h ? `${h}小时${m ? m + "分" : ""}` : `${m}分钟`, none: "没有找到这个方向的时刻表",
+      src: s => `国土交通部TAGO 高速·市外巴士运行信息（${s}）。时间为出发时间，票价和余座请在订票时确认。`, night: "深夜", easy: (n, f, l) => `巴士每天${n}班 · 首班 ${f} · 末班 ${l}`}
+  };
+  const btx = () => BTX[lang] || BTX.en;
+  const busDur = m => m > 0 ? btx().dur(Math.floor(m / 60), Math.round(m % 60 / 5) * 5 % 60 || (m % 60 ? 5 : 0)) : "";
+  function busTTHtml(o, d){
+    if (!BUS_TT.date) return "";
+    const go = busTT(o.id, d.id), back = busTT(d.id, o.id); if (!go && !back) return "";
+    const X = btx(), ko = lang === "ko", nm = (tt, p) => ko && tt ? tt : T[lang].name(p);
+    const dir = (tt, a, b, label) => {
+      if (!tt) return `<div class="btt-dir"><p class="btt-h">${esc(label)} <small>${esc(X.none)}</small></p></div>`;
+      const dd = new Date(tt.day + "T12:00:00");
+      return `<div class="btt-dir"><p class="btt-h">${esc(label)} <small>${esc(X.day(dd))} · ${esc(X.sum(nm(tt.from, a), nm(tt.to, b), tt.n, tt.first, tt.last, busDur(tt.min)))}</small></p>
+        <div class="btt-chips">${tt.trips.map(x => { const nt = x.g.includes("심야"); return `<span class="btt-c${nt ? " nt" : ""}">${x.t}${ko ? `<small>${esc(x.g)}</small>` : nt ? `<small>${esc(X.night)}</small>` : ""}</span>`; }).join("")}</div></div>`;
+    };
+    const head = go || back, A = go ? o : d, B = go ? d : o;
+    return `<details class="fold bus-tt" id="bus-tt"${BUS_TT_OPEN ? " open" : ""}><summary><span><h4>${IE("🚌")} ${esc(X.t)}</h4><small>${esc(X.sum(nm(head.from, A), nm(head.to, B), head.n, head.first, head.last, busDur(head.min)))}</small></span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="fold-body">${dir(go, o, d, X.go)}${dir(back, d, o, X.back)}<p class="btt-src">${esc(X.src(busAsOf(lang)))}</p></div></details>`;
+  }
+  let BUS_TT_OPEN = false;
+  function busTTSync(o, d){
+    const box = $("bus-tt-box"); if (!box) return;
+    const v = state.mode === "transit" && o && d && o.id !== d.id ? busTTHtml(o, d) : "";
+    if (box.dataset.v === v) return;
+    box.innerHTML = v; box.dataset.v = v;
+    const f = $("bus-tt"); if (f) f.addEventListener("toggle", e => { BUS_TT_OPEN = e.target.open; });
+  }
   let lang = "ko";
   const MEAT_TAG = () => ({ko:"고기", en:"grill", ja:"焼肉", zh:"烤肉"})[lang] || "고기";
   const spotName = (pid, a) => { if (lang === "ko") return a[0]; const r = lang !== "en" && TOUR_I18N[lang] && TOUR_I18N[lang][pid] && TOUR_I18N[lang][pid][a[0]]; return r && r[0] ? r[0] : a[1]; };
@@ -7137,6 +7204,7 @@ if (typeof document !== "undefined") {
     $("t-lines").innerHTML = "";
     $("bar-route").textContent = L.name(o) + " → " + L.name(d) + ", " + L.nights(state.nights) + ", " + L.peopleN(state.people) + ", " + (state.mode === "car" && CAR_KIND !== "avg" ? L.carK[CAR_KIND] : L.mode[state.mode]);
     $("book").hidden = !ok;
+    try { busTTSync(o, d); } catch(e) {}   // v225 버스 시간표
     if (!ok) { $("calc-go-sub").textContent = ""; stageSync(); $("t-total").textContent = "—"; $("bar-total").textContent = "—"; $("t-refund").hidden = true; $("t-party").textContent = ""; return; }
     const pickSum = state.picks.length ? state.picks.reduce((s,i) => s + (ACTS[i][9] || 0), 0) : null;
     planRouteSet("junior");
@@ -7950,7 +8018,8 @@ if (typeof document !== "undefined") {
         let a = LA[k]; if (a && a.jump) a = {...a, jump: null};
         const has = a && (a.links.length || a.eats || a.note), one = has && a.links.length === 1 && !a.eats && !a.note;
         const b = !has ? "" : one ? `<a class="sr-act" href="${esc(a.links[0][1])}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.btn + ", " + a.links[0][0])}">${a.btn}</a>` : `<button type="button" class="sr-act" data-more aria-expanded="false">${a.btn}</button>`;
-        const sub = k === "local" && c.localInfo.routed ? `<small class="sr-ln-sub">${esc(L.srRouteKm(c.localInfo.km))}</small>` : "";
+        const btt = k === "trans" && state.mode === "transit" && BUS_TT.date ? busTT(o.id, d.id) : null;   // v225: 쉽게 모드도 버스 하루 몇 대·첫차·막차
+        const sub = k === "local" && c.localInfo.routed ? `<small class="sr-ln-sub">${esc(L.srRouteKm(c.localInfo.km))}</small>` : btt ? `<small class="sr-ln-sub">${esc(btx().easy(btt.n, btt.first, btt.last))}</small>` : "";
         return `<li><div class="sr-ln"><span>${n}${sub}</span><span class="sr-ln-r">${b}<b class="num">${L.easy(v)}</b></span></div>${has && !one ? `<div class="sr-ln-more" hidden>${lineMore(a)}</div>` : ""}</li>`;
       };
       const info = INFO[d.id], fest = liveFests().find(f => f.place === d.id);

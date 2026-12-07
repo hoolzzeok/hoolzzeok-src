@@ -63,7 +63,9 @@ with ThreadPoolExecutor(4) as ex:
         a, b, kind, dep, arr, day = j
         if e: errs.append((a, b, e)); continue
         if not t: continue
-        res[f'{a}>{b}'] = {'k': kind, 'dep': dep, 'arr': arr, 'trips': t}
+        k = f'{a}>{b}'
+        if k in res and res[k]['day'] == '1' and day != sat: continue   # 같은 방향이 두 번이면(큰 도시끼리) 토요일 것
+        res[k] = {'k': kind, 'dep': dep, 'arr': arr, 'trips': t, 'day': '1' if day == sat else '2'}
 # 터미널 이름: 응답에 있는 출발·도착지 이름을 쓰려고 한 번 더 부르지 않고, 받아 둔 터미널 목록에서 찾음
 names = {}
 for f in ('ExpBusInfo_terminals.json', 'SuburbsBusInfo_terminals.json'):
@@ -77,7 +79,7 @@ r = {}; cheap = {}; changes = []
 for k, v in sorted(res.items()):
     ts = v['trips']; durs = [t[1] for t in ts if t[1]]
     md = int(statistics.median(durs)) if durs else 0
-    r[k] = [names.get(v['dep'], ''), names.get(v['arr'], ''), v['k'][0], ''.join(t[0] + B36[grades.index(t[3])] + b2(t[1] or md) for t in ts)]
+    r[k] = [names.get(v['dep'], ''), names.get(v['arr'], ''), v['k'][0], ''.join(t[0] + B36[grades.index(t[3])] + b2(t[1] or md) for t in ts), v['day']]
     day_fares = [t[2] for t in ts if t[2] > 0 and '심야' not in t[3]]
     if day_fares: cheap[k] = min(day_fares)
 for key, v in fares.items():   # 요금 바뀐 것 견주기(가는 편 기준)
