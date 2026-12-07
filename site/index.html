@@ -6775,7 +6775,7 @@ if (typeof document !== "undefined") {
     try { noticeSync(); } catch(e) {}
     const L = T[lang];
     setTimeout(() => { try { qtHero(); } catch(e) {} }, 0);
-    document.documentElement.lang = lang === "zh" && zhT ? "zh-Hant-TW" : ({zh:"zh-Hans"})[lang] || lang; document.title = L.brand;
+    document.documentElement.lang = lang === "zh" && zhT ? "zh-Hant-TW" : ({zh:"zh-Hans"})[lang] || lang; document.title = ({ko: "훌쩍 | 국내여행 경비 계산기", en: "Hoolzzeok | Korea travel cost calculator", ja: "Hoolzzeok | 韓国国内旅行の費用計算", zh: "Hoolzzeok | 韩国国内旅行费用计算"})[lang] || L.brand;   // 2026-12-07: 네이버가 화면을 그린 뒤 제목을 읽어 "훌쩍"만 보였음
     setTimeout(ztSync, 0);
     document.querySelectorAll("[data-i]").forEach(el => { const v = L[el.dataset.i]; if (typeof v === "string") el.textContent = v; });
     $("swap").setAttribute("aria-label", L.swap);

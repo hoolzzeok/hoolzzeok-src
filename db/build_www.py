@@ -9,7 +9,7 @@ body = open(f'{SRC}/index.html', encoding='utf-8').read()
 body = body.replace('<title>훌쩍</title>\n', '').replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 for key in [k for k in (os.environ.get('TOURAPI_KEY', '')[:16], os.environ.get('DATA_KEY', '')[:16]) if k] + ['serviceKey=']:   # 키는 파일에 적지 않고 환경변수에서만 비교
     assert key not in body, f'secret-like text found: {key}'
-desc = '출발지와 도착지만 넣으면 국내여행 1인 예상 경비가 바로 나와요. 교통·숙박·식비·현지 교통을 공공데이터로 계산하고, 시니어 큰 글씨 모드와 영어·일본어·중국어 화면을 지원해요.'
+desc = '출발지와 도착지만 넣으면 교통·숙박·식비까지 국내여행 1인 경비가 바로 나와요. 쉽게 모드·외국어 지원.'   # 2026-12-07: 네이버 권장 80자 이내
 head = f'''<!doctype html>
 <html lang="ko">
 <head>
