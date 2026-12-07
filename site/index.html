@@ -370,7 +370,7 @@ section.band{padding-block:30px 6px}
 .card p{margin:0;font-size:13px;color:var(--muted)}
 .soon{font-size:12px;color:var(--muted);background:var(--surface-2);border-radius:var(--r-sm);padding:10px;text-align:center}
 .steps{margin:0;padding-left:20px;display:grid;gap:6px}
-footer{margin-top:28px;border-top:1px solid var(--line);padding-block:22px 110px;font-size:12px;color:var(--muted);display:grid;gap:8px}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-block:20px 8px;font-size:12px;color:var(--muted);display:grid;gap:8px}
 footer b{color:var(--ink)}
 
 /* 아래 고정 합계 바 */
@@ -775,7 +775,7 @@ body.rv-lock{overflow:hidden}
 .sr-sizes button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .senior[data-z="1"] .wrap{zoom:1.12}
 .senior[data-z="2"] .wrap{zoom:1.25}
-.senior .wrap{padding-bottom:110px}
+.senior .wrap{padding-bottom:12px}
 .sr-nav{position:fixed;left:0;right:0;bottom:0;z-index:25;justify-content:center;background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 -1px 0 var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .sr-nav .sr-mini{flex:1 1 0;max-width:300px;justify-content:center;min-height:56px;font-size:18px;white-space:nowrap}
 .senior[data-z="1"] .sr-nav,.senior[data-z="2"] .sr-nav{zoom:1}
@@ -925,6 +925,29 @@ html.one-card #mode-hint.hint-info,html.one-card #form>p.hint[data-i="styleHint"
 .cmp-t td.cmp-lo{color:var(--accent);font-weight:800}
 .cmp-go{border:0;border-radius:12px;padding:12px 14px;min-height:48px;background:var(--ink);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 #cmp-box .cmp{margin:12px 0 0}
+/* v221 움직임 규칙: 들어올 땐 같은 곡선(--m-ease)·0.42초, 여러 개는 0.05초씩 차례로. 줄이기 설정이면 모두 끔 */
+:root{--m-ease:cubic-bezier(.22,.8,.24,1);--m-in:.42s}
+@keyframes hzUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hzFade{from{opacity:0}to{opacity:1}}
+@keyframes hzFold{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* 쉽게 결과 장 넘김: 장 전체가 미끄러지는 대신 위에서부터 차례로 */
+.sr-pg.pg-in,.sr-pg.pg-back{animation:hzFade .2s ease-out both}
+.sr-pg.pg-in>*,.sr-pg.pg-back>*{animation:hzUp var(--m-in) var(--m-ease) both}
+.sr-pg.pg-back>*{animation-duration:.32s}
+.sr-pg>*:nth-child(2){animation-delay:.05s}.sr-pg>*:nth-child(3){animation-delay:.1s}.sr-pg>*:nth-child(4){animation-delay:.15s}.sr-pg>*:nth-child(5){animation-delay:.2s}.sr-pg>*:nth-child(n+6){animation-delay:.24s}
+.sr-pg-dots button{transition:background .25s var(--m-ease),color .25s,box-shadow .25s}
+/* 직접 결과가 처음 나올 때: 구간 줄 → 표 → 줄마다 차례로 → 합계 */
+#junior.res-in #trip-strip,#junior.res-in #pass{animation:hzUp var(--m-in) var(--m-ease) both}
+#junior.res-in #pass{animation-delay:.06s}
+#junior.res-in #t-lines>*{animation:hzUp .36s var(--m-ease) both}
+#junior.res-in #t-lines>*:nth-child(1){animation-delay:.14s}#junior.res-in #t-lines>*:nth-child(2){animation-delay:.18s}#junior.res-in #t-lines>*:nth-child(3){animation-delay:.22s}#junior.res-in #t-lines>*:nth-child(4){animation-delay:.26s}#junior.res-in #t-lines>*:nth-child(5){animation-delay:.3s}#junior.res-in #t-lines>*:nth-child(n+6){animation-delay:.34s}
+#junior.res-in #sum{animation:hzUp .42s var(--m-ease) .38s both}
+/* 접힌 칸을 눌러 펼칠 때 속 내용이 살짝 내려오며 나타남(다시 그릴 때는 안 움직임) */
+details.fold-in>*:not(summary){animation:hzFold .3s var(--m-ease) both}
+/* 누를 때 살짝 눌리는 느낌 통일 */
+.sc>summary,.sr-fr>summary,.te-b,.cmp-chip,.qk-b,.sr-th{transition:transform .12s ease,background .2s,box-shadow .2s}
+.sc>summary:active,.sr-fr>summary:active,.cmp-chip:active,.qk-b:active,.sr-th:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){.sr-pg.pg-in,.sr-pg.pg-back,.sr-pg.pg-in>*,.sr-pg.pg-back>*,#junior.res-in *,#junior.res-in #pass,#junior.res-in #trip-strip,details.fold-in>*{animation:none!important}}
 /* v220 '준비 끝' 카드 */
 .te{margin:16px 0 8px;padding:18px 16px 16px;border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 9%,var(--surface)),var(--surface) 60%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,var(--line));display:grid;gap:14px}
 .te-top{display:flex;align-items:center;gap:12px}
@@ -2304,7 +2327,10 @@ html.cal-on{overflow:hidden}
 @keyframes scGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .sr-btn.sr-th{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
 .sr-btn.sr-th .sr-th-ic{grid-row:1/3}.sr-btn.sr-th .sr-th-ic svg{width:44px;height:44px;display:block}
-.sr-btn.sr-go-next{background:var(--ink);color:var(--bg);box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}.sr-btn.sr-go-next b{color:var(--bg)}
+.sr-btn.sr-go-next{position:relative;padding-right:72px;background:var(--accent);color:var(--on-accent,#fff);box-shadow:0 12px 26px -14px var(--accent)}.sr-btn.sr-go-next b{color:inherit}
+.sr-btn.sr-go-next::after{content:"";position:absolute;right:16px;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:50%;background:var(--bg)}
+.sr-btn.sr-go-next::before{content:"";position:absolute;z-index:1;right:35px;top:50%;width:9px;height:9px;margin-top:-5px;border-top:2.6px solid var(--accent);border-right:2.6px solid var(--accent);transform:rotate(45deg)}
+.sr-btn.sr-go-next:active{background:color-mix(in srgb,var(--accent) 88%,#000)}
 .sr-btn.sr-th-none{background:transparent}
 @keyframes srIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes srBackIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
@@ -5706,7 +5732,8 @@ if (typeof document !== "undefined") {
     if (cb) { cb.innerHTML = cmpHtml(); cmpBind(cb, saveBoxSync); }
     teSync();
     { const fb = $("fb-box"); if (fb) { const k = fbOn() ? fbKey() + (rvOk() ? "|rv" : "") : ""; if (fb.dataset.k !== k) { fb.dataset.k = k; fb.innerHTML = fbHtml(); fbBind(fb); } } } }
-  function setStage(sg){ JSTAGE = sg; if (sg !== "result") { PSUB = "cost"; $("junior").dataset.sub = "cost"; } if (sg === "result") setTimeout(saveBoxSync, 0); $("junior").dataset.stage = sg; document.documentElement.classList.toggle("stg-result", sg === "result"); stageSync();
+  function setStage(sg){ const was = JSTAGE; JSTAGE = sg;
+    if (sg === "result" && was !== "result" && !reduce) { const j = $("junior"); j.classList.remove("res-in"); void j.offsetWidth; j.classList.add("res-in"); setTimeout(() => j.classList.remove("res-in"), 1100); } if (sg !== "result") { PSUB = "cost"; $("junior").dataset.sub = "cost"; } if (sg === "result") setTimeout(saveBoxSync, 0); $("junior").dataset.stage = sg; document.documentElement.classList.toggle("stg-result", sg === "result"); stageSync();
     if (sg === "result") { const b = $("dig-open"); b.classList.remove("nudge"); setTimeout(() => b.classList.add("nudge"), 900); setTimeout(() => b.classList.remove("nudge"), 3000); } }
   function stageSync(){
     try { if (!JSTAGE) return; } catch(e) { return; }
@@ -7367,6 +7394,7 @@ if (typeof document !== "undefined") {
     root.querySelectorAll(".te").forEach(el => { if (!("IntersectionObserver" in window)) { el.classList.add("seen"); return; }
       const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { el.classList.add("seen"); io.disconnect(); } }, {threshold: .4}); io.observe(el); });
   }
+  document.addEventListener("toggle", e => { const d = e.target; if (!d || d.tagName !== "DETAILS" || !d.open || reduce) return; d.classList.remove("fold-in"); void d.offsetWidth; d.classList.add("fold-in"); setTimeout(() => d.classList.remove("fold-in"), 420); }, true);   // v221
   function teSync(){ const te = $("trip-end"); if (te) { if (EMBED || JSTAGE === "form") { te.innerHTML = ""; return; } te.innerHTML = teHtml(); teBind(te); } }
   /* v154: "이 금액, 실제와 비슷했나요?" — 다녀온 분이 한 번 눌러 알려 주는 경비 의견. 가입 없이, 이름·연락처 없이 Supabase 표(cost_feedback)에 넣기만.
      HZ_SUPA.fb(설정 feedback)가 켜진 정식 사이트에서만 보임. 같은 여행 조건은 기기당 한 번 */
