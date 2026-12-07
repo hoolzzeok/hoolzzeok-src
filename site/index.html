@@ -3400,7 +3400,8 @@ const busReal = (a, b) => { const r = BUS_REAL[[a.id, b.id].sort().join("|")]; r
    r["출발>도착"] = [출발 터미널, 도착 터미널, "e"고속|"s"시외, 편마다 7글자("HHMM" + 등급 g의 번호 한 글자 + 걸린 분 두 글자 36진수), 운행일 "1"=d1 "2"=d2]. 자동 갱신이 이 줄을 바꿈 */
 const BUS_TT = {date: "", d1: "", d2: "", g: [], r: {}};
 function busTT(a, b){
-  const r = BUS_TT.r[`${a}>${b}`]; if (!r) return null;
+  const r = BUS_TT.r[`${a}>${b}`]; if (!r || !BUS_TT.date) return null;
+  if ((Date.now() - new Date(BUS_TT.date + "T00:00:00+09:00")) / 864e5 > 14) return null;   // 2주 넘게 못 고친 시간표는 숨김
   const s = r[3], tr = [];
   for (let i = 0; i + 7 <= s.length; i += 7) tr.push({t: s.slice(i, i + 2) + ":" + s.slice(i + 2, i + 4), g: BUS_TT.g[parseInt(s[i + 4], 36)] || "", m: parseInt(s.slice(i + 5, i + 7), 36)});
   if (!tr.length) return null;
@@ -5425,16 +5426,16 @@ if (typeof document !== "undefined") {
   const BTX = {
     ko: {t: "버스 시간표", go: "가는 버스", back: "오는 버스", sum: (a, b, n, f, l, d) => `${a} → ${b} · 하루 ${n}대 · 첫차 ${f} · 막차 ${l}${d ? " · 약 " + d : ""}`,
       day: d => `${d.getMonth() + 1}월 ${d.getDate()}일(${"일월화수목금토"[d.getDay()]}) 운행표`, dur: (h, m) => h ? `${h}시간${m ? " " + m + "분" : ""}` : `${m}분`, none: "이 방향은 시간표를 못 찾았어요",
-      src: s => `국토교통부 TAGO 고속·시외버스 운행정보(${s}). 시간은 출발 시각이에요. 요금·남은 자리는 예매처에서 다시 확인하세요.`, night: "심야", easy: (n, f, l) => `버스 하루 ${n}대 · 첫차 ${f} · 막차 ${l}`},
+      src: s => `국토교통부 TAGO 고속·시외버스 운행정보(${s}). 시간은 출발 시각이고 요일·날짜에 따라 조금 달라요. 요금·남은 자리는 예매처에서 다시 확인하세요.`, night: "심야", easy: (n, f, l) => `버스 하루 ${n}대 · 첫차 ${f} · 막차 ${l}`},
     en: {t: "Bus timetable", go: "Outbound", back: "Return", sum: (a, b, n, f, l, d) => `${a} → ${b} · ${n} buses a day · first ${f} · last ${l}${d ? " · about " + d : ""}`,
       day: d => `Timetable for ${d.toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"})}`, dur: (h, m) => h ? `${h}h${m ? " " + m + "m" : ""}` : `${m}m`, none: "No timetable found for this direction",
-      src: s => `MOLIT TAGO express and intercity bus data (${s}). Times are departures; check fares and seats when you book.`, night: "night", easy: (n, f, l) => `${n} buses a day · first ${f} · last ${l}`},
+      src: s => `MOLIT TAGO express and intercity bus data (${s}). Times are departures and vary a little by day; check fares and seats when you book.`, night: "night", easy: (n, f, l) => `${n} buses a day · first ${f} · last ${l}`},
     ja: {t: "バス時刻表", go: "行きのバス", back: "帰りのバス", sum: (a, b, n, f, l, d) => `${a} → ${b}・1日${n}便・始発 ${f}・最終 ${l}${d ? "・約" + d : ""}`,
       day: d => `${d.getMonth() + 1}月${d.getDate()}日(${"日月火水木金土"[d.getDay()]})の時刻表`, dur: (h, m) => h ? `${h}時間${m ? m + "分" : ""}` : `${m}分`, none: "この方向の時刻表は見つかりませんでした",
-      src: s => `国土交通部TAGO 高速・市外バス運行情報（${s}）。時刻は出発時刻です。運賃・空席は予約時に確認してください。`, night: "深夜", easy: (n, f, l) => `バス1日${n}便・始発 ${f}・最終 ${l}`},
+      src: s => `国土交通部TAGO 高速・市外バス運行情報（${s}）。時刻は出発時刻で、曜日・日付により少し変わります。運賃・空席は予約時に確認してください。`, night: "深夜", easy: (n, f, l) => `バス1日${n}便・始発 ${f}・最終 ${l}`},
     zh: {t: "巴士时刻表", go: "去程巴士", back: "回程巴士", sum: (a, b, n, f, l, d) => `${a} → ${b} · 每天${n}班 · 首班 ${f} · 末班 ${l}${d ? " · 约" + d : ""}`,
       day: d => `${d.getMonth() + 1}月${d.getDate()}日（周${"日一二三四五六"[d.getDay()]}）时刻表`, dur: (h, m) => h ? `${h}小时${m ? m + "分" : ""}` : `${m}分钟`, none: "没有找到这个方向的时刻表",
-      src: s => `国土交通部TAGO 高速·市外巴士运行信息（${s}）。时间为出发时间，票价和余座请在订票时确认。`, night: "深夜", easy: (n, f, l) => `巴士每天${n}班 · 首班 ${f} · 末班 ${l}`}
+      src: s => `国土交通部TAGO 高速·市外巴士运行信息（${s}）。时间为出发时间，不同日期略有差异，票价和余座请在订票时确认。`, night: "深夜", easy: (n, f, l) => `巴士每天${n}班 · 首班 ${f} · 末班 ${l}`}
   };
   const btx = () => BTX[lang] || BTX.en;
   const busDur = m => m > 0 ? btx().dur(Math.floor(m / 60), Math.round(m % 60 / 5) * 5 % 60 || (m % 60 ? 5 : 0)) : "";

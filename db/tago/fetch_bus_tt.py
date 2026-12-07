@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v225: 국토교통부 TAGO 고속·시외버스 운행정보 → 실제 시간표(bus_tt.json).
 - 구간: fares.json(서울·부산·대구·광주·대전 출발 243개, 가장 싼 등급 요금을 찾은 그 터미널 쌍)
-- 가는 편: 다가오는 토요일 (큰 도시 → 지역), 오는 편: 그다음 일요일 (지역 → 큰 도시). 주말 1박 2일 기준
+- 가는 편(큰 도시 → 지역)·오는 편(지역 → 큰 도시) 모두 '내일' 운행분. API가 오늘~모레까지만 줘서 매일 다시 받음
 - 편마다 출발 시각·걸린 분·등급·요금. 요금은 심야 등급을 뺀 가장 싼 값도 따로(사이트 BUS_REAL 갱신용)
 키: 환경변수 DATA_KEY(공공데이터포털 일반 인증키). 파일·로그에 안 씀. OUT_DIR가 있으면 진단 요약도 남김."""
 import os, sys, json, time, datetime, statistics, urllib.request, urllib.parse
@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 K = os.environ.get('DATA_KEY', '').strip()
 if not K: print('키 없음, 그대로'); sys.exit(0)
 KST = datetime.timezone(datetime.timedelta(hours=9)); now = datetime.datetime.now(KST)
-sat = (now + datetime.timedelta(days=(5 - now.weekday()) % 7 or 7)).date(); sun = sat + datetime.timedelta(days=1)
+sat = sun = (now + datetime.timedelta(days=1)).date()   # TAGO 버스 시간표는 오늘~모레까지만 나옴(2026-12-07 진단) → 매일 '내일' 운행표
 SVC = {'exp': ('ExpBusInfo', 'GetStrtpntAlocFndExpbusInfo'), 'sub': ('SuburbsBusInfo', 'GetStrtpntAlocFndSuberbsBusInfo')}
 def call(kind, dep, arr, day):
     svc, op = SVC[kind]
@@ -64,7 +64,7 @@ with ThreadPoolExecutor(4) as ex:
         if e: errs.append((a, b, e)); continue
         if not t: continue
         k = f'{a}>{b}'
-        if k in res and res[k]['day'] == '1' and day != sat: continue   # 같은 방향이 두 번이면(큰 도시끼리) 토요일 것
+        if k in res: continue   # 같은 방향이 두 번이면(큰 도시끼리) 먼저 받은 것
         res[k] = {'k': kind, 'dep': dep, 'arr': arr, 'trips': t, 'day': '1' if day == sat else '2'}
 # 터미널 이름: 응답에 있는 출발·도착지 이름을 쓰려고 한 번 더 부르지 않고, 받아 둔 터미널 목록에서 찾음
 names = {}
