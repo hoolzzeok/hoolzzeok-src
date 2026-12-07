@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""v225: 국토교통부 TAGO 고속·시외버스 운행정보 → 실제 시간표(bus_tt.json).
+- 구간: fares.json(서울·부산·대구·광주·대전 출발 243개, 가장 싼 등급 요금을 찾은 그 터미널 쌍)
+- 가는 편: 다가오는 토요일 (큰 도시 → 지역), 오는 편: 그다음 일요일 (지역 → 큰 도시). 주말 1박 2일 기준
+- 편마다 출발 시각·걸린 분·등급·요금. 요금은 심야 등급을 뺀 가장 싼 값도 따로(사이트 BUS_REAL 갱신용)
+키: 환경변수 DATA_KEY(공공데이터포털 일반 인증키). 파일·로그에 안 씀. OUT_DIR가 있으면 진단 요약도 남김."""
+import os, sys, json, time, datetime, statistics, urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+HERE = os.path.dirname(os.path.abspath(__file__))
+K = os.environ.get('DATA_KEY', '').strip()
+if not K: print('키 없음, 그대로'); sys.exit(0)
+KST = datetime.timezone(datetime.timedelta(hours=9)); now = datetime.datetime.now(KST)
+sat = (now + datetime.timedelta(days=(5 - now.weekday()) % 7 or 7)).date(); sun = sat + datetime.timedelta(days=1)
+SVC = {'exp': ('ExpBusInfo', 'GetStrtpntAlocFndExpbusInfo'), 'sub': ('SuburbsBusInfo', 'GetStrtpntAlocFndSuberbsBusInfo')}
+def call(kind, dep, arr, day):
+    svc, op = SVC[kind]
+    u = (f'https://apis.data.go.kr/1613000/{svc}/{op}?serviceKey={urllib.parse.quote(K, safe="")}&_type=json&numOfRows=500&pageNo=1&'
+         + urllib.parse.urlencode({'depTerminalId': dep, 'arrTerminalId': arr, 'depPlandTime': day.strftime('%Y%m%d')}))
+    err = None
+    for a in range(3):
+        try:
+            with urllib.request.urlopen(u, timeout=40) as r: d = json.loads(r.read().decode('utf-8', 'replace'))
+            h = d['response']['header']
+            if h.get('resultCode') != '00': raise RuntimeError(f"{h.get('resultCode')} {h.get('resultMsg')}")
+            it = d['response']['body'].get('items') or {}
+            it = it.get('item', []) if isinstance(it, dict) else []
+            return it if isinstance(it, list) else [it]
+        except Exception as e:
+            err = repr(e).replace(K, '***')[:160]
+            if 'LIMITED' in err: break
+            time.sleep(1.5 + 2 * a)
+    raise RuntimeError(err)
+def hm(v):
+    s = str(v or '')
+    return s[8:12] if len(s) >= 12 and s[:12].isdigit() else None
+def mins(a, b):   # 'HHMM' 두 개 → 분(자정 넘김 처리)
+    x = int(a[:2]) * 60 + int(a[2:]); y = int(b[:2]) * 60 + int(b[2:]); return (y - x) % 1440
+def trips(items):
+    out = {}
+    for i in items:
+        t, ta = hm(i.get('depPlandTime')), hm(i.get('arrPlandTime'))
+        if not t or t > '2359' or t[2:] > '59': continue
+        dur = mins(t, ta) if ta and ta[2:] <= '59' else None
+        g = str(i.get('gradeNm') or '').strip() or '일반'
+        try: c = int(i.get('charge') or 0)
+        except Exception: c = 0
+        k = (t, g)
+        if k not in out or (c and c < out[k][2]): out[k] = (t, dur, c, g)
+    return sorted(out.values())
+fares = json.load(open(os.path.join(HERE, 'fares.json'), encoding='utf-8'))
+jobs = []
+for key, v in fares.items():
+    if not v: continue
+    hub, pid = key.split('-', 1); fare, kind, dep, arr = v
+    jobs += [(hub, pid, kind, dep, arr, sat), (pid, hub, kind, arr, dep, sun)]
+res = {}; errs = []
+def one(j):
+    a, b, kind, dep, arr, day = j
+    try: return j, trips(call(kind, dep, arr, day)), None
+    except Exception as e: return j, None, str(e)
+with ThreadPoolExecutor(4) as ex:
+    for j, t, e in ex.map(one, jobs):
+        a, b, kind, dep, arr, day = j
+        if e: errs.append((a, b, e)); continue
+        if not t: continue
+        res[f'{a}>{b}'] = {'k': kind, 'dep': dep, 'arr': arr, 'trips': t}
+# 터미널 이름: 응답에 있는 출발·도착지 이름을 쓰려고 한 번 더 부르지 않고, 받아 둔 터미널 목록에서 찾음
+names = {}
+for f in ('ExpBusInfo_terminals.json', 'SuburbsBusInfo_terminals.json'):
+    try:
+        for t in json.load(open(os.path.join(HERE, f), encoding='utf-8')): names[t['terminalId']] = t['terminalNm']
+    except Exception: pass
+grades = sorted({tr[3] for v in res.values() for tr in v['trips']})
+B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
+def b2(n): n = max(0, min(1295, int(n))); return B36[n // 36] + B36[n % 36]
+r = {}; cheap = {}; changes = []
+for k, v in sorted(res.items()):
+    ts = v['trips']; durs = [t[1] for t in ts if t[1]]
+    md = int(statistics.median(durs)) if durs else 0
+    r[k] = [names.get(v['dep'], ''), names.get(v['arr'], ''), v['k'][0], ''.join(t[0] + B36[grades.index(t[3])] + b2(t[1] or md) for t in ts)]
+    day_fares = [t[2] for t in ts if t[2] > 0 and '심야' not in t[3]]
+    if day_fares: cheap[k] = min(day_fares)
+for key, v in fares.items():   # 요금 바뀐 것 견주기(가는 편 기준)
+    if not v: continue
+    hub, pid = key.split('-', 1); n = cheap.get(f'{hub}>{pid}')
+    if n and n != v[0]: changes.append((key, v[0], n))
+info = {'sat': str(sat), 'sun': str(sun), 'jobs': len(jobs), 'got': len(res), 'empty': len(jobs) - len(res) - len(errs), 'errs': errs[:8], 'nerr': len(errs),
+        'grades': grades, 'deps': sum(len(v['trips']) for v in res.values()), 'fare_changes': changes[:30], 'nchange': len(changes),
+        'sample': {k: res[k]['trips'][:5] for k in list(res)[:3]}}
+if os.environ.get('OUT_DIR'):
+    os.makedirs(os.environ['OUT_DIR'], exist_ok=True); json.dump(info, open(os.path.join(os.environ['OUT_DIR'], 'bus_tt_info.json'), 'w'), ensure_ascii=False, indent=1)
+if len(errs) > len(jobs) * 0.2 or len(res) < 300:
+    print('실패: 버스 시간표가 모자람', {k: info[k] for k in ('jobs', 'got', 'nerr')}, errs[:2]); sys.exit(1)
+out = {'date': now.strftime('%Y-%m-%d'), 'd1': str(sat), 'd2': str(sun), 'g': grades, 'r': r, 'cheap': cheap}
+json.dump(out, open(os.path.join(HERE, 'bus_tt.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+if os.environ.get('OUT_DIR'): json.dump(out, open(os.path.join(os.environ['OUT_DIR'], 'bus_tt.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('버스 시간표', out['date'], f'{sat}·{sun}', '구간', len(r), '/', len(jobs), '편', info['deps'], '요금 바뀜', len(changes), '오류', len(errs))
