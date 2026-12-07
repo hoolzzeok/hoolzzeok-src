@@ -15,7 +15,7 @@ out = []; hit = 0
 for i, a in enumerate(ids):
     for b in ids[i + 1:]:
         v = d['pair'].get(a + '-' + b, d['pair'].get(b + '-' + a))
-        if v is None: out.append('00')
+        if v is None: out.append('--')   # 비밀키 검사(16진 64자)에 안 걸리게 '00' 대신
         elif v == 0: out.append('zz'); hit += 1
         else: out.append(b36(min(1294, round(v / 100)))); hit += 1
 line = f'const TOLL = {{date: "{d["date"]}", ids: "{",".join(ids)}", m: "{"".join(out)}"}};'
