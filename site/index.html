@@ -925,6 +925,8 @@ html.one-card #mode-hint.hint-info,html.one-card #form>p.hint[data-i="styleHint"
 .cmp-t td.cmp-lo{color:var(--accent);font-weight:800}
 .cmp-go{border:0;border-radius:12px;padding:12px 14px;min-height:48px;background:var(--ink);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 #cmp-box .cmp{margin:12px 0 0}
+.cmp-f .cmp-body{display:grid;gap:10px;padding:2px 16px 16px}
+#cmp-box .cmp-f{margin:12px 0 0}
 /* v151 자세한 계산 */
 .sc{margin:14px 0;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 .sc>summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
@@ -7222,7 +7224,7 @@ if (typeof document !== "undefined") {
     en:{t:"Compare with another place", s:"Same start, length, group and style, side by side", find:"Type another place", total:"Per person", km:"One way", go:n=>`Switch to ${n}`, cheaper:(n,v)=>`${n} is ${v} cheaper per person`, same:"About the same", no:"Not reachable with these settings"},
     ja:{t:"ほかの場所と比べる", s:"同じ条件（出発・日程・人数・スタイル）で並べて計算", find:"ほかの場所を入力", total:"1人の合計", km:"片道距離", go:n=>`${n}に変える`, cheaper:(n,v)=>`${n}の方が1人${v}安い`, same:"ほぼ同じ", no:"この条件では行けません"},
     zh:{t:"和别处比较", s:"同样条件（出发地、行程、人数、风格）并排计算", find:"输入其他地方", total:"每人合计", km:"单程距离", go:n=>`换成${n}`, cheaper:(n,v)=>`${n}每人便宜${v}`, same:"差不多", no:"这个条件去不了"}};
-  let CMP_ID = null;
+  let CMP_ID = null, CMP_OPEN = false;   // v219: 비교는 접어 둠(궁금한 사람만 펼침)
   function josa(w, a, b){ const c = String(w).replace(/\s*\(.*\)$/, ""); const k = c.charCodeAt(c.length - 1) - 0xAC00; if (k < 0 || k >= 11172) return b; const j = k % 28; return j && !(a === "으로" && j === 8) ? a : b; }
   function cmpCands(){
     const d = byId(state.dest), o = byId(state.origin), seen = new Set([d.id, o.id, "dokdo"]), out = [];
@@ -7242,12 +7244,12 @@ if (typeof document !== "undefined") {
     const q = byId(id), c1 = cmpCalcFor(id);
     const t0 = halfEff() ? c0.final : c0.total, t1 = c1 ? (halfOpen(id) && lang === "ko" ? c1.final : c1.total) : null;
     const chips = [...new Set([id, ...cands])].slice(0, 5).map(k => `<button type="button" class="cmp-chip" data-cmp="${k}" aria-pressed="${k === id}">${esc(L.name(byId(k)))}</button>`).join("");
-    const rowsK = [["transport", L.srRow.trans], ["lodging", L.srRow.lodge], ["food", L.srRow.food], ["local", L.srRow.local], ["act", L.srRow.act]].filter(([k]) => (c0[k] || 0) + ((c1 && c1[k]) || 0) > 0);
+    const rowsK = [["transport", L.srRow.trans], ["lodging", L.srRow.lodge], ["food", L.srRow.food], ["local", L.srRow.local], ["act", L.srRow.act], ["misc", L.srRow.souv]].filter(([k]) => (c0[k] || 0) + ((c1 && c1[k]) || 0) > 0);
     const cell = (v, other) => `<td class="num${other != null && v < other - 500 ? " cmp-lo" : ""}">${wonJ(v)}</td>`;
     let verdict = "";
     if (t1 != null) { const df = t0 - t1; verdict = Math.abs(df) < 1000 ? X.same : df > 0 ? X.cheaper(L.name(q), wonJ(df)) : X.cheaper(L.name(d), wonJ(-df)); }
     const dl = PLACES.filter(p => p.id !== "dokdo" && p.id !== d.id).map(p => `<option value="${esc(L.name(p))}"></option>`).join("");
-    return `<section class="cmp" aria-label="${esc(X.t)}"><div class="save-h"><b>${IE("⚖️")} ${esc(X.t)}</b><small>${esc(X.s)}</small></div>
+    return `<details class="sc cmp-f"${CMP_OPEN ? " open" : ""}><summary><span class="sc-ic" aria-hidden="true">${IE("⚖️")}</span><span class="sc-t"><b>${esc(X.t)}</b><small>${esc(X.s)}</small></span><span class="chev" aria-hidden="true"></span></summary><div class="cmp-body">
       <div class="cmp-chips">${chips}<input class="cmp-in" type="text" list="cmp-dl" placeholder="${esc(X.find)}" aria-label="${esc(X.find)}" autocomplete="off"><datalist id="cmp-dl">${dl}</datalist></div>
       ${t1 == null ? `<p class="cmp-no">${esc(L.name(q))}: ${esc(X.no)}</p>` : `<p class="cmp-v">${esc(verdict)}</p>
       <div class="cmp-tw"><table class="cmp-t"><thead><tr><th></th><th>${esc(L.name(d))}</th><th>${esc(L.name(q))}</th></tr></thead><tbody>
@@ -7255,9 +7257,10 @@ if (typeof document !== "undefined") {
         ${rowsK.map(([k, n]) => `<tr><th>${esc(n)}</th>${cell(c0[k] || 0, c1[k] || 0)}${cell(c1[k] || 0, c0[k] || 0)}</tr>`).join("")}
         <tr><th>${esc(X.km)}</th><td class="num">${Math.round(c0.km)}km</td><td class="num">${Math.round(c1.km)}km</td></tr>
       </tbody></table></div>
-      <button type="button" class="cmp-go" data-cmp-go="${id}">${esc(X.go(L.name(q)))}</button>`}</section>`;
+      <button type="button" class="cmp-go" data-cmp-go="${id}">${esc(X.go(L.name(q)))}</button>`}</div></details>`;
   }
   function cmpBind(root, rerender){
+    root.querySelectorAll(".cmp-f").forEach(x => x.addEventListener("toggle", () => { CMP_OPEN = x.open; }));
     root.querySelectorAll("[data-cmp]").forEach(b => b.addEventListener("click", () => { CMP_ID = b.dataset.cmp; rerender(); }));
     const inp = root.querySelector(".cmp-in");
     if (inp) inp.addEventListener("change", () => { const v = inp.value.trim(), L = T[lang]; const p = PLACES.find(x => L.name(x) === v || x.ko === v || x.en === v); if (p && p.id !== CMP_ID) { CMP_ID = p.id; setTimeout(rerender, 0); } });
