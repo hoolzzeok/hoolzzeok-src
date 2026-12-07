@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v225: bus_tt.json → 사이트(index.html) `const BUS_TT = {...};` 줄 + BUS_REAL 실제 요금 갱신(멱등).
-요금은 가는 편(큰 도시 → 지역) 심야 아닌 가장 싼 값. 예전 값과 35% 넘게 다르면 이상한 값일 수 있어 그대로 두고 알림."""
+요금은 가는 편(큰 도시 → 지역) 심야 아닌 가장 싼 값. 내려간 값(40% 안)·12% 안 오른 값만 바꿈. 더 크게 오르면 그날 싼 등급이 안 다닌 것일 수 있어 그대로 두고 알림."""
 import os, re, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__)); p = sys.argv[1]
 f = os.path.join(HERE, 'bus_tt.json')
@@ -21,7 +21,7 @@ for k, n in d.get('cheap', {}).items():
     if kk not in br: continue
     o = br[kk][0]
     if n == o: continue
-    if abs(n - o) / o > 0.35: odd.append((kk, o, n)); continue
+    if n > o * 1.12 or n < o * 0.6: odd.append((kk, o, n)); continue   # 크게 오르면 그날 싼 등급이 안 다니는 것일 수 있어 둠(요금 인상은 보통 10% 안)
     br[kk][0] = n; upd.append((kk, o, n))
 s = s[:mb.start()] + 'const BUS_REAL = ' + json.dumps(br, ensure_ascii=False, separators=(',', ':')) + ';' + s[mb.end():]
 open(p, 'w', encoding='utf-8').write(s)
