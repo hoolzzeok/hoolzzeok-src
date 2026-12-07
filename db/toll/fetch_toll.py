@@ -100,4 +100,5 @@ date = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).str
 gate = {k: v[0][0] for k, v in cand.items()}
 json.dump({'date': date, 'src': '한국도로공사', 'pair': pair, 'gate': {k: [loc[g][0], cand[k][0][1]] for k, g in gate.items()}},
           open(os.path.join(HERE, 'toll.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+if os.environ.get('OUT_DIR'): import shutil; shutil.copy(os.path.join(HERE, 'toll.json'), os.path.join(os.environ['OUT_DIR'], 'toll.json'))
 print('통행료', date, '영업소', len(need), '요금', len(fare), '지역쌍', len(pair), '빈쌍', miss, f'{info["sec"]}초')

@@ -7,6 +7,7 @@ cd /home/claude/hoolzzeok_db
 if [ -z "${SKIP_SYNC:-}" ] && [ -d "$OUT/.github/srcdata" ]; then cp -r "$OUT/.github/srcdata/." /home/claude/hoolzzeok_db/ && python3 crowd/build_qtdata.py >/dev/null; fi
 python3 fx/apply_fx.py /home/claude/hoolzzeok_site/index.html   # v170 환율(fx.json → FX 줄, 멱등)
 python3 fuel/apply_fuel.py /home/claude/hoolzzeok_site/index.html   # v223 시도별 기름값(fuel.json → FUEL 줄, 멱등)
+python3 toll/apply_toll.py /home/claude/hoolzzeok_site/index.html   # v224 지역끼리 통행료(toll.json → TOLL 줄, 멱등)
 python3 tidy_data.py /home/claude/hoolzzeok_site/index.html   # v132 공공데이터 글 다듬기(멱등)
 NODE_PATH=$(npm root -g) node gen_zhtw.cjs /home/claude/hoolzzeok_site/index.html   # v133 번체 사전(멱등)
 python3 build_www.py "$OUT"
