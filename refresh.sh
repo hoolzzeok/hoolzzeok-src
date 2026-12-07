@@ -37,7 +37,7 @@ R2=$(timeout 400 node csp.js 2>&1 | grep 'VIOLATIONS' || true)
 echo "  $R1 / $R2"
 echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' || { echo "실패: 점검 통과 못 함 → 배포 안 함"; exit 3; }
 safe(){ # 커밋 직전: 인증키 값 자체가 섞였으면 중단
-  if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY" || { [ -n "${OPINET_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$OPINET_KEY"; }; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
+  if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY" || { [ -n "${OPINET_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$OPINET_KEY"; } || { [ -n "${EX_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$EX_KEY"; }; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
 [ "$DRY" = --dry ] && { echo "점검 통과(--dry라 배포 안 함)"; exit 0; }
 if [ "${SKIP_SRC_PUSH:-}" = 1 ]; then   # GitHub Actions: 원본 저장소엔 못 올리므로 받은 데이터를 사이트 저장소에 같이 보관(다음 수동 빌드가 이걸 씀)
   mkdir -p "$WWW/.github/srcdata"; for f in weather/weather.json fx/fx.json fuel/fuel.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json; do
