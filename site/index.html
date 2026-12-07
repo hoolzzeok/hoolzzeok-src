@@ -3398,6 +3398,28 @@ function fuelTxt(l){   // 설명 문구: 쓴 기름값과 기준(어느 지역·
     ja: `${nn}ウォン/L（${pe ? pe + " 平均・" : ""}${m}月${d}日 Opinet）`, zh: `每升${nn}韩元（${pe ? pe + " 平均，" : ""}${m}月${d}日 Opinet）`})[l];
 }
 const fuelOf = prov => FUEL.sido[prov] || FUEL.nat || CAR.fuelPerL;
+/* v224: 지역끼리 승용차(1종) 고속도로 통행료(한국도로공사 영업소간 통행요금, 각 지역에서 가장 가까운 요금소 기준). 자동 갱신이 이 줄을 바꿈.
+   ids = 지역 순서, m = 위 삼각형(i<j) 칸마다 두 글자 36진수(요금÷100). "00" 모름 → 예전 공식, "zz" 같은 요금소(통행료 0) */
+const TOLL = {date: "", ids: "", m: ""};
+let TOLL_IX = null, TOLL_N = 0, TOLL_USED = null;
+function tollOf(a, b){
+  if (!TOLL.date) return null;
+  if (!TOLL_IX) { const L2 = TOLL.ids.split(","); TOLL_N = L2.length; TOLL_IX = new Map(L2.map((id, i) => [id, i])); }
+  let i = TOLL_IX.get(a), j = TOLL_IX.get(b);
+  if (i == null || j == null || i === j) return null;
+  if (i > j) [i, j] = [j, i];
+  const c = TOLL.m.substr((i * TOLL_N - i * (i + 1) / 2 + (j - i - 1)) * 2, 2);
+  if (c === "zz") return 0;
+  const v = parseInt(c, 36); return v > 0 ? v * 100 : null;
+}
+function tollTxt(l){   // 설명 문구 안쪽: 실제 요금을 썼으면 그 값·출처, 아니면 예전 공식
+  const v = TOLL_USED, F = {ko: "900원+44.3원/km", en: "900 won + 44.3 won/km", ja: "900ウォン＋44.3ウォン/km", zh: "900韩元＋每公里44.3韩元"};
+  if (v == null || !TOLL.date) return F[l];
+  const [, m, d] = TOLL.date.split("-").map(Number), n = v.toLocaleString("en-US");
+  if (v === 0) return ({ko: "가까운 요금소가 같아 0원", en: "0 won, same nearest tollgate", ja: "最寄りの料金所が同じため0ウォン", zh: "最近收费站相同，0韩元"})[l];
+  return ({ko: `편도 ${n}원, 한국도로공사 ${m}월 ${d}일 요금·가까운 요금소 기준`, en: `${n} won one way, Korea Expressway Corp. fares as of ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]} ${d}, nearest tollgates`,
+    ja: `片道${n}ウォン、韓国道路公社 ${m}月${d}日の料金・最寄り料金所基準`, zh: `单程${n}韩元，韩国道路公社${m}月${d}日收费·按最近收费站`})[l];
+}
 /* v143 차종 (테스터 피드백 "차종에 따라 다를 텐데"). 연비는 모두 제조사 공인 복합연비(표준모드), 2026-11-26 기아 제원표에서 확인:
    경차 = 기아 레이 1.0 가솔린 14인치 12.9km/L (기아 제원 페이지·카탈로그 2곳 같은 값). 경차(1,000cc 미만)는 고속도로 통행료 50% 감면(정책브리핑).
    SUV = 기아 쏘렌토 2.5 가솔린 터보 2WD 18인치 10.8km/L. 하이브리드 = 쏘렌토 1.6 터보 하이브리드 2WD 5인승 17인치 15.7km/L (하이브리드는 통행료 감면 없음).
@@ -3625,7 +3647,7 @@ function calcBudget(o, d, nights, mode, style, half, actPick){
     transport = round1000(2 * (busReal(land, port) ?? busFare(km)) + 2 * FERRY[group][port.id]);
   }
   else if (mode === "transit") { const r = busReal(o, d); transport = round1000(2 * (r ?? busFare(km))); busIsReal = r != null; }
-  else if (mode === "car") { const fp = Math.round((fuelOf(o.prov) + fuelOf(d.prov)) / 2); FUEL_USED = {p: fp, a: o.prov, b: d.prov}; transport = round1000(2 * (km * carPerKm(false, fp) + (CAR.tollBase + CAR.tollPerKm * km) * carTollF()) / carShare()); }   // v223: 출발·도착 시도 평균 기름값
+  else if (mode === "car") { const fp = Math.round((fuelOf(o.prov) + fuelOf(d.prov)) / 2); FUEL_USED = {p: fp, a: o.prov, b: d.prov}; const tv = tollOf(o.id, d.id); TOLL_USED = tv; transport = round1000(2 * (km * carPerKm(false, fp) + (tv ?? (CAR.tollBase + CAR.tollPerKm * km)) * carTollF()) / carShare()); }   // v224: 실제 통행료가 있으면 그 값   // v223: 출발·도착 시도 평균 기름값
   else { const f = flightOne(o, d); est = f.est;
     if (f.via) { const m = o.island ? d : o; km = roadKm(m, f.via); transport = round1000(2 * (busReal(m, f.via) ?? busFare(km)) + 2 * f.fare); via = f.via.id; }
     else transport = 2 * f.fare; }
@@ -4895,7 +4917,7 @@ ko:{
   hintSea:"울릉은 배로만 가요. 가까운 항구(포항·동해 묵호)까지 버스 + 왕복 배삯(가장 싼 좌석, 2026년 정상운임)이에요. 유류할증료는 따로 붙을 수 있고 겨울엔 결항이 잦아요.",
   hintSeaNo:"제주와 울릉 사이는 바로 가는 배·비행기가 없어요. 육지 도시를 출발지로 골라 주세요.",
   port:{pohang:"포항",donghae:"동해 묵호",wando:"완도",mokpo:"목포",jindo:"진도"}, calcFerry:(port,km)=>`${port}항까지 약 ${km}km + 왕복 배삯`, ctaFerry:"배편 예매, 공식 예매처 연결 예정",
-  get hintCar(){ if (CAR_EV) return `전기차: 공공 급속충전 ${EV.wonPerKWh}원/kWh(100~200kW, 2026.8.1부터), 고속도로 전비 ${EV.kmPerKWh}km/kWh(기아 EV3 공인 값), 고속도로 통행료 ${Math.round(evTollDisc()*100)}% 할인으로 계산했어요. 집이나 회사에서 완속 충전하면 더 싸고, 민간 초급속은 더 비싸요. ${DV("ko")}`; return `${T.ko.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}, 휘발유 ${fuelTxt("ko")}, 고속도로 통행료(900원+44.3원/km${CAR_KIND === "light" ? ", 경차 50% 할인" : ""})로 계산해 ${PARTY === 1 ? "혼자 내는 금액이에요." : carCount() > 1 ? `${PARTY}명이 차 ${carCount()}대(5인승)에 나눠 타고 나눈 1인 몫이에요.` : PARTY + "명이 나눈 1인 몫이에요."}`; },
+  get hintCar(){ if (CAR_EV) return `전기차: 공공 급속충전 ${EV.wonPerKWh}원/kWh(100~200kW, 2026.8.1부터), 고속도로 전비 ${EV.kmPerKWh}km/kWh(기아 EV3 공인 값), 고속도로 통행료 ${Math.round(evTollDisc()*100)}% 할인으로 계산했어요. 집이나 회사에서 완속 충전하면 더 싸고, 민간 초급속은 더 비싸요. ${DV("ko")}`; return `${T.ko.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}, 휘발유 ${fuelTxt("ko")}, 고속도로 통행료(${tollTxt("ko")}${CAR_KIND === "light" ? ", 경차 50% 할인" : ""})로 계산해 ${PARTY === 1 ? "혼자 내는 금액이에요." : carCount() > 1 ? `${PARTY}명이 차 ${carCount()}대(5인승)에 나눠 타고 나눈 1인 몫이에요.` : PARTY + "명이 나눈 1인 몫이에요."}`; },
   hintTransit:"가장 싼 등급인 일반 고속·시외버스 기준이에요 (2026년 10월 9% 인상 반영). KTX는 더 비싸요.",
   hintFlight:"항공사 공시 주중 할인운임 기준이에요 (11월 유류할증료 25,300원 포함). 특가는 더 싸고 주말·성수기는 더 비싸요.",
   halfOn:"반값여행 시범 지역이에요", halfOff:"반값여행 대상 지역으로 가요", halfOpenTil:e=>`반값여행 신청 받는 중, 여행 기간 ${e}까지`, halfClosed:"반값여행 지역이지만 지금 차수는 신청이 마감됐어요", halfEnded:e=>`반값여행 지역, 확인된 올해 여행 기간(${e}까지)이 지났어요`, halfUnknown:"반값여행 지역, 올해 여행 기간은 공식 안내에서 확인하세요", barAfter:v=>`환급 후 (환급 전 ${v})`,
@@ -4920,7 +4942,7 @@ ko:{
   critTitle:"채택 기준", cr1:"실제로 다녀온 일정과 쓴 금액이 구체적일 것", cr2:"칭찬이 아니라 정보가 충실할 것 (좋았던 점, 아쉬운 점 모두)", cr3:"사진은 직접 찍은 것만",
   critNote:"지원금을 받은 글에는 \"훌쩍 지원을 받아 작성\" 표시가 붙어요.", soonShare:"루트 올리기 준비 중",
   ftAdT:"광고 표시", ftAd:"지금 예매·예약 링크는 모두 공식 사이트로 가는 일반 링크예요. 수수료를 받는 제휴 링크가 생기면 링크 옆에 표시할게요.",
-  ftSrcT:"데이터 출처", ftSrc:"교통: 국토교통부 열차·버스 정보(TAGO) · 기름값: 한국석유공사 오피넷(시도별 평균) · 날씨: 기상청 · 관광지·축제: 한국관광공사 TourAPI · 식비: 한국소비자원 참가격 · 환율: 서울외국환중개",
+  ftSrcT:"데이터 출처", ftSrc:"교통: 국토교통부 열차·버스 정보(TAGO) · 기름값: 한국석유공사 오피넷(시도별 평균) · 통행료: 한국도로공사 · 날씨: 기상청 · 관광지·축제: 한국관광공사 TourAPI · 식비: 한국소비자원 참가격 · 환율: 서울외국환중개",
   ftMapT:"지도", ftMap:"주요 해안선 좌표로 그린 단순화 지도예요. 시·군 위치는 시청·군청 부근 대략 좌표이고, 가까운 여행지 거리는 직선거리예요. 섬 지역인 옹진군은 아직 넣지 않았어요.",
   ftCostT:"경비 정보", ftCost:"교통·숙박·식비·현지 교통·기념품은 조사한 가격으로 계산한 예상 값이에요. 실제 가격은 날짜와 예약처에 따라 달라요.",
   ftProto:"시제품", won:v=>v.toLocaleString("ko-KR")+"원", name:p=>p.ko, prov:p=>(p.prov === "광주" || p.prov === "전남") ? PROV_MERGE.ko : p.prov
@@ -4996,7 +5018,7 @@ en:{
   hintSea:"Ulleung is reached by ferry only. We add a bus to the nearest port (Pohang or Donghae Mukho) and a round-trip ferry in the cheapest seat at the 2026 standard fare. A fuel surcharge may be added; winter sailings are often cancelled.",
   hintSeaNo:"There is no direct ferry or flight between Jeju and Ulleung. Please start from a mainland city.",
   port:{pohang:"Pohang",donghae:"Mukho (Donghae)",wando:"Wando",mokpo:"Mokpo",jindo:"Jindo"}, calcFerry:(port,km)=>`About ${km} km to ${port} port + round-trip ferry`, ctaFerry:"Book ferries, official booking link coming",
-  get hintCar(){ if (CAR_EV) return `EV: public fast charging at ${EV.wonPerKWh} won/kWh (100–200 kW, from Aug 1, 2026), highway efficiency ${EV.kmPerKWh} km/kWh (Kia EV3 official figure), and a ${Math.round(evTollDisc()*100)}% expressway toll discount. Charging at home is cheaper; private ultra-fast chargers cost more. ${DV("en")}`; return `${T.en.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}, petrol at ${fuelTxt("en")}, and expressway tolls (900 won + 44.3 won/km${CAR_KIND === "light" ? ", 50% off for compact cars" : ""}), ${PARTY === 1 ? "paid by one person." : carCount() > 1 ? `${PARTY} people in ${carCount()} five-seat cars, split per person.` : `split between ${PARTY} people.`}`; },
+  get hintCar(){ if (CAR_EV) return `EV: public fast charging at ${EV.wonPerKWh} won/kWh (100–200 kW, from Aug 1, 2026), highway efficiency ${EV.kmPerKWh} km/kWh (Kia EV3 official figure), and a ${Math.round(evTollDisc()*100)}% expressway toll discount. Charging at home is cheaper; private ultra-fast chargers cost more. ${DV("en")}`; return `${T.en.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}, petrol at ${fuelTxt("en")}, and expressway tolls (${tollTxt("en")}${CAR_KIND === "light" ? ", 50% off for compact cars" : ""}), ${PARTY === 1 ? "paid by one person." : carCount() > 1 ? `${PARTY} people in ${carCount()} five-seat cars, split per person.` : `split between ${PARTY} people.`}`; },
   hintTransit:"Based on the cheapest class: standard express and intercity buses (after the 9% rise in October 2026). KTX costs more.",
   hintFlight:"Airline-published weekday discount fares (incl. the November fuel surcharge of 25,300 won). Promo fares are lower; weekends and peak season are higher.",
   halfOn:"This is a half-price pilot region", halfOff:"My destination is in the half-price program", barAfter:v=>`after refund (before: ${v})`,
@@ -5021,7 +5043,7 @@ en:{
   critTitle:"How we select routes", cr1:"A real trip with specific places and amounts", cr2:"Useful detail over praise, including what didn't go well", cr3:"Only photos you took yourself",
   critNote:"Rewarded posts are labeled \"Written with support from Hoolzzeok\".", soonShare:"Route sharing coming soon",
   ftAdT:"Advertising", ftAd:"Booking links currently go straight to official sites with no commission. If we add affiliate links, each one will be labeled.",
-  ftSrcT:"Data sources", ftSrc:"Transport: MOLIT train & bus data (TAGO) · Fuel: Korea National Oil Corporation Opinet (regional averages) · Weather: Korea Meteorological Administration · Sights & festivals: Korea Tourism Organization TourAPI · Meals: Korea Consumer Agency Price Portal · Exchange rates: Seoul Money Brokerage",
+  ftSrcT:"Data sources", ftSrc:"Transport: MOLIT train & bus data (TAGO) · Fuel: Korea National Oil Corporation Opinet (regional averages) · Tolls: Korea Expressway Corporation · Weather: Korea Meteorological Administration · Sights & festivals: Korea Tourism Organization TourAPI · Meals: Korea Consumer Agency Price Portal · Exchange rates: Seoul Money Brokerage",
   ftMapT:"Map", ftMap:"A simplified map drawn from key coastline points. City and county positions are approximate, and nearby distances are straight-line. The island county of Ongjin is not included yet.",
   ftCostT:"About costs", ftCost:"Transport, lodging, food, local transport and souvenirs are estimates from surveyed prices. Real prices change with dates and where you book.",
   ftProto:"Prototype", won:v=>{ const u = v/ENR(); return ENS() + (u > 0 && u < 10 ? u.toFixed(1).replace(/\.0$/, "") : Math.round(u).toLocaleString("en-US")); }, name:p=>p.en, prov:p=>(p.prov === "광주" || p.prov === "전남") ? PROV_MERGE.en : PROV_EN[p.prov]
@@ -5063,7 +5085,7 @@ T.ja = Object.setPrototypeOf({
   hintNoFlight:"この区間は調査した航空路線にありません。",
   hintSea:"鬱陵島へは船のみです。最寄りの港（浦項・墨湖）までのバスと、最も安い席の往復フェリー（2026年標準運賃）を加えています。燃油サーチャージが別にかかる場合があり、冬は欠航が多いです。",
   hintSeaNo:"済州と鬱陵の間に直行の船・飛行機はありません。本土の都市から出発してください。",
-  get hintCar(){ if (CAR_EV) return `電気自動車：公共急速充電 ${EV.wonPerKWh}ウォン/kWh（100〜200kW、2026年8月1日から）、高速道路の電費 ${EV.kmPerKWh}km/kWh（起亜EV3公認値）、高速料金${Math.round(evTollDisc()*100)}%割引で計算。自宅充電ならもっと安く、民間の超急速は高めです。${DV("ja")}`; return `${T.ja.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}、ガソリン${fuelTxt("ja")}、高速料金（900ウォン＋44.3ウォン/km${CAR_KIND === "light" ? "、軽自動車50%割引" : ""}）${PARTY === 1 ? "。1人で負担。" : carCount() > 1 ? `。${PARTY}人が5人乗り${carCount()}台に分乗して割り勘。` : `を${PARTY}人で割り勘。`}`; },
+  get hintCar(){ if (CAR_EV) return `電気自動車：公共急速充電 ${EV.wonPerKWh}ウォン/kWh（100〜200kW、2026年8月1日から）、高速道路の電費 ${EV.kmPerKWh}km/kWh（起亜EV3公認値）、高速料金${Math.round(evTollDisc()*100)}%割引で計算。自宅充電ならもっと安く、民間の超急速は高めです。${DV("ja")}`; return `${T.ja.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}、ガソリン${fuelTxt("ja")}、高速料金（${tollTxt("ja")}${CAR_KIND === "light" ? "、軽自動車50%割引" : ""}）${PARTY === 1 ? "。1人で負担。" : carCount() > 1 ? `。${PARTY}人が5人乗り${carCount()}台に分乗して割り勘。` : `を${PARTY}人で割り勘。`}`; },
   hintTransit:"最も安い等級（一般高速・市外バス、2026年10月の9%値上げ後）で計算。KTXはもっと高いです。",
   hintFlight:"航空会社の平日割引運賃（11月の燃油サーチャージ25,300ウォン込み）。セール運賃はもっと安く、週末・繁忙期は高くなります。",
   styleHint:"スタイルによって宿と食事が変わります。何で計算したかは内訳に出ます。",
@@ -5109,7 +5131,7 @@ T.ja = Object.setPrototypeOf({
   srRules:"あなたは韓国国内を旅行する外国人向けの予算アシスタント「Hoolzzeokエージェント」です。旅行者は40〜69歳です。韓国の半額旅行の払い戻しは韓国国民のみが対象なので、決して勧めないでください。ルール：1) 下の[자료]の情報だけで答える。情報にないことは「その情報はありません」と言い、作り話をしない。2) やさしい日本語で3文以内、専門用語・記号・マークダウンは使わない。3) 金額は情報にある数字をそのまま使い、新しく計算しない。4) 出発地・目的地・泊数・移動手段・予算の変更を頼まれたら、change_tripツールがある場合だけそれで変更し、返ってきた金額で答える。ツールがなければ「最初から」ボタンを押すよう案内する。5) 予約や支払いの代行はできない。画面の予約ボタンを案内する。",
   shareTitle:"旅のルートを共有", shareP:"実際に行ったルート・写真・食堂・宿・使った金額を共有すると、ほかの旅行者がそのまま参考にできます。", critTitle:"ルートの選び方", cr1:"具体的な場所と金額がある実際の旅", cr2:"ほめ言葉より役立つ情報（よくなかった点も）", cr3:"自分で撮った写真だけ", critNote:"謝礼を受けた投稿には表示を付けます。", soonShare:"ルート共有は準備中",
   ftAdT:"広告", ftAd:"予約リンクは現在すべて公式サイトへの通常リンクです。手数料を受け取る提携リンクには表示を付けます。",
-  ftSrcT:"データの出典", ftSrc:"交通：国土交通部 列車・バス情報（TAGO）・ガソリン代：韓国石油公社 Opinet（地域平均）・天気：気象庁・観光地・祭り：韓国観光公社 TourAPI・食費：韓国消費者院・為替：ソウル外国為替仲介",
+  ftSrcT:"データの出典", ftSrc:"交通：国土交通部 列車・バス情報（TAGO）・ガソリン代：韓国石油公社 Opinet（地域平均）・高速料金：韓国道路公社・天気：気象庁・観光地・祭り：韓国観光公社 TourAPI・食費：韓国消費者院・為替：ソウル外国為替仲介",
   ftMapT:"地図", ftMap:"主な海岸線の点から描いた簡略地図です。市・郡の位置はおおよそで、近くの距離は直線距離です。", ftCostT:"費用について", ftCost:"交通・宿泊・食費・現地交通・おみやげは調査した価格による目安です。実際の料金は日程や予約先で変わります。", ftProto:"試作版",
   kitTitle:"韓国旅行準備キット", kitLede:"外国人旅行者の不満は、アプリ・電話番号認証・支払い・情報探しに集中しています。出発前に準備しましょう。", kitBefore:"出発前のチェック", kitSaved:"チェックはこの端末にだけ保存されます。",
   kitTaxi:"相手に見せる韓国語", kitTaxiLab:"タクシーで", kitTake:d=>`「${d}までお願いします」この画面を見せるか、再生を押してください。`, kitPlay:"再生", kitFind:"Klookで探す", kitNotice:"案内を見る",
@@ -5151,7 +5173,7 @@ T.zh = Object.setPrototypeOf({
   hintNoFlight:"该航线不在我们调查的航线中。",
   hintSea:"去郁陵岛只能坐船。已加入到最近港口（浦项·墨湖）的巴士和最便宜座位的往返轮船（2026年标准票价）。可能另加燃油附加费，冬季常停航。",
   hintSeaNo:"济州和郁陵之间没有直达的船或航班，请从本土城市出发。",
-  get hintCar(){ if (CAR_EV) return `电动车：公共快充每千瓦时${EV.wonPerKWh}韩元（100〜200kW，2026年8月1日起），高速电耗每千瓦时${EV.kmPerKWh}公里（起亚EV3官方值），高速费优惠${Math.round(evTollDisc()*100)}%。在家充电更便宜，民营超快充更贵。${DV("zh")}`; return `${T.zh.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}，汽油${fuelTxt("zh")}，高速费（900韩元＋每公里44.3韩元${CAR_KIND === "light" ? "，轻型车五折" : ""}），${PARTY === 1 ? "独自承担。" : carCount() > 1 ? `${PARTY}人分乘${carCount()}辆五座车分摊。` : `${PARTY}人分摊。`}`; },
+  get hintCar(){ if (CAR_EV) return `电动车：公共快充每千瓦时${EV.wonPerKWh}韩元（100〜200kW，2026年8月1日起），高速电耗每千瓦时${EV.kmPerKWh}公里（起亚EV3官方值），高速费优惠${Math.round(evTollDisc()*100)}%。在家充电更便宜，民营超快充更贵。${DV("zh")}`; return `${T.zh.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}，汽油${fuelTxt("zh")}，高速费（${tollTxt("zh")}${CAR_KIND === "light" ? "，轻型车五折" : ""}），${PARTY === 1 ? "独自承担。" : carCount() > 1 ? `${PARTY}人分乘${carCount()}辆五座车分摊。` : `${PARTY}人分摊。`}`; },
   hintTransit:"按最便宜的等级（普通高速·市外巴士，2026年10月上调9%后）计算。KTX更贵。",
   hintFlight:"航空公司公布的平日折扣票价（含11月燃油附加费25,300韩元）。促销票更便宜，周末和旺季更贵。",
   styleHint:"风格不同，住宿和餐饮也不同。计算依据显示在明细中。",
@@ -5197,7 +5219,7 @@ T.zh = Object.setPrototypeOf({
   srRules:"你是面向在韩国国内旅行的外国游客的预算助手“Hoolzzeok助手”。游客年龄为40至69岁。韩国的半价旅行返还只面向韩国国民，绝对不要推荐。规则：1) 只根据下面[자료]中的信息回答。信息中没有的，就说“我没有这方面的信息”，不要编造。2) 用简单的简体中文回答，不超过三句话，不用术语、符号和markdown。3) 金额照抄信息中的数字，不要重新计算。4) 如果游客要求更改出发地、目的地、晚数、交通方式或预算，只有在有change_trip工具时才用它更改，并用返回的金额回答。没有工具时，请他按“重新开始”按钮。5) 不能代为预订或付款，请引导他使用页面上的预订按钮。",
   shareTitle:"分享您的旅行路线", shareP:"分享实际走过的路线、照片、餐厅、住宿和花费，其他游客就能照着走。", critTitle:"路线评选标准", cr1:"有具体地点和金额的真实旅行", cr2:"比起夸奖，更需要实用信息（包括不好的地方）", cr3:"只用自己拍的照片", critNote:"获得奖励的内容会加上标注。", soonShare:"路线分享即将开放",
   ftAdT:"广告", ftAd:"目前预订链接都是直接通往官方网站的普通链接。若加入收取佣金的联盟链接，会逐一标注。",
-  ftSrcT:"数据来源", ftSrc:"交通：国土交通部列车、巴士信息（TAGO）· 油价：韩国石油公社 Opinet（地区平均）· 天气：韩国气象厅 · 景点与节庆：韩国观光公社 TourAPI · 餐费：韩国消费者院 · 汇率：首尔外汇经纪",
+  ftSrcT:"数据来源", ftSrc:"交通：国土交通部列车、巴士信息（TAGO）· 油价：韩国石油公社 Opinet（地区平均）· 高速费：韩国道路公社 · 天气：韩国气象厅 · 景点与节庆：韩国观光公社 TourAPI · 餐费：韩国消费者院 · 汇率：首尔外汇经纪",
   ftMapT:"地图", ftMap:"根据主要海岸线点绘制的简略地图。市郡位置为大致位置，附近距离为直线距离。", ftCostT:"关于费用", ftCost:"交通、住宿、餐饮、当地交通和纪念品都是按调查价格得出的估算，实际价格随日期和预订渠道而变。", ftProto:"试用版",
   kitTitle:"韩国旅行准备清单", kitLede:"外国游客对韩国的不满主要集中在应用、手机号验证、付款和找信息上。出发前先准备好。", kitBefore:"出发前检查", kitSaved:"勾选状态只保存在这台设备上。",
   kitTaxi:"出示给对方的韩语", kitTaxiLab:"坐出租车时", kitTake:d=>`“请带我去${d}。”请出示此页面，或点击播放。`, kitPlay:"播放", kitFind:"在Klook查找", kitNotice:"查看公告",
@@ -7101,7 +7123,7 @@ if (typeof document !== "undefined") {
     document.querySelectorAll("#sat-seg button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.sat === (WKND || "avg"))); b.hidden = b.dataset.sat === "both" && state.nights < 2; });
     document.querySelectorAll("#stay-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.stay === (LODGE_PREF || "auto"))));
     const ok = o.id !== d.id && avail[state.mode];
-    if (o.prov && d.prov) FUEL_USED = {p: Math.round((fuelOf(o.prov) + fuelOf(d.prov)) / 2), a: o.prov, b: d.prov};   // v223: 안내 문구가 이번 출발·도착 기름값을 쓰게
+    if (o.prov && d.prov) { FUEL_USED = {p: Math.round((fuelOf(o.prov) + fuelOf(d.prov)) / 2), a: o.prov, b: d.prov}; TOLL_USED = tollOf(o.id, d.id); }   // v223·v224: 안내 문구가 이번 출발·도착 기름값·통행료를 쓰게
     let hint;
     if (o.id === d.id) hint = L.hintSame;
     else if (sea) hint = avail.ferry ? L.hintSea : L.hintSeaNo;
