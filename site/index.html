@@ -8561,7 +8561,8 @@ if (typeof document !== "undefined") {
   const cmSum = c => +c.total > 0 ? +c.total : CM_COSTS.reduce((s, [k]) => s + (+c[k] || 0), 0);
   /* v122 경제적 이해관계 표시(공정위 추천·보증 심사지침): 베타 기간 지인 후기는 보상을 주므로 카드 맨 위 첫 줄에 표시.
      until = 이 시각 전에 쓴 후기에 표시 (null이면 지금 쓰는 후기 전부). 보상은 좋고 나쁨과 상관없이 같게 */
-  const REVIEW_PAID = {until: null, head: "훌쩍에서 보상받고 쓴 후기", rest: "지인 베타 테스트, 좋고 나쁨과 상관없이 같은 보상", txt: "훌쩍에서 보상받고 쓴 후기예요 (지인 베타 테스트). 좋고 나쁨과 상관없이 같은 보상이에요."};
+  const REVIEW_PAID = {until: "2026-12-31T15:00:00Z",   // 2026-12-07 사용자 결정: 지인 베타 보상은 2026-12-31(한국 시간 자정 전)까지. 그 전에 쓴 후기에만 표시
+    head: "훌쩍에서 보상받고 쓴 후기", rest: "지인 베타 테스트, 좋고 나쁨과 상관없이 같은 보상", txt: "훌쩍에서 보상받고 쓴 후기예요 (지인 베타 테스트). 좋고 나쁨과 상관없이 같은 보상이에요."};
   const reviewPaid = r => REVIEW_PAID.until == null || String(r.at || "") < REVIEW_PAID.until;
   /* v134 외국인 후기 보상: 추첨 없이 "승인된 후기 선착순 정액"(운이 없어 각국 경품 규정 대상 아님). 외국어 화면에서 본인이 고른 경우만.
      매달 승인 순 20건, 1건 US$5 디지털 기프트카드(Tremendous, 가입 이메일로). 처리방침 시행일(12/1)부터. 끄려면 on:false */
@@ -9982,7 +9983,7 @@ if (typeof document !== "undefined") {
     $("cm-send").setAttribute("aria-disabled", String(!cmF.star));
     $("cm-send").textContent = cmF.star ? RWT().send : RWT().sendNeedStar;
     /* 지인 베타 보상 안내는 한국어 화면에만. 외국어 화면은 v134 기프트카드 신청 칸(직접 고른 사람만) */
-    $("rv-paid-note").hidden = lang !== "ko";
+    $("rv-paid-note").hidden = lang !== "ko" || (!!REVIEW_PAID.until && new Date().toISOString() >= REVIEW_PAID.until);   // 베타 끝나면 쓰기 화면 안내도 숨김
     { const g = $("rw-gift"), show = lang !== "ko" && GIFT.on, X = RWT(); g.hidden = !show;
       if (show && g.dataset.lg !== lang + (TODAY < GIFT.start)) { const was = !!($("cm-gift") && $("cm-gift").checked); g.dataset.lg = lang + (TODAY < GIFT.start);
         g.innerHTML = TODAY < GIFT.start ? `<p class="rw-paid">${IE("🎁")} ${X.giftSoon(GIFT.usd)}</p>`
