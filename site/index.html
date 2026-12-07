@@ -797,6 +797,7 @@ body.rv-lock{overflow:hidden}
 .sr-big b{font-size:clamp(34px,10vw,44px);font-weight:700;line-height:1.2}
 .sr-big em{font-style:normal;font-size:18px;opacity:.85}
 .sr-copy{display:grid;gap:8px}
+.sr-share-ta{width:100%;min-height:150px;max-height:220px;margin-top:8px;border:0;border-radius:14px;padding:12px;font-family:inherit;font-size:15px;line-height:1.6;color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line)}
 .sr-copy textarea{width:100%;min-height:150px;border:0;border-radius:14px;padding:12px;background:var(--surface-2);font-size:16px;color:var(--ink)}
 .sr-mic{justify-self:start}
 .sr-mic[aria-pressed="true"]{background:var(--deal);color:#fff;box-shadow:none}
@@ -8103,7 +8104,8 @@ if (typeof document !== "undefined") {
       { const fk = folds.filter((x, i) => i < folds0 || x.includes("data-kit-open")); if (fk.length) h += `<div class="sr-card sr-frs sr-frs-all">${fk.join("")}</div>`; }
       h += SR_FB + srNotes;   // 실제와 비슷했나요? → 계산 기준 안내 순
       /* v175: 홍보 카드 뺌 */
-      h += `<div class="sr-card sr-copy"><button type="button" class="sr-btn dark" id="sr-share"><b>${L.srShare}</b></button><p class="sr-note" id="sr-share-msg" aria-live="polite"></p><textarea id="sr-share-txt" readonly hidden></textarea></div>`;
+      /* v226: '가족에게 보낼 글 복사'는 예약 장의 보내기 칸(카톡·문자·복사)과 겹쳐 뺌. 보내기 칸이 없을 때만 남김 */
+      if (!h.includes('id="sr-share-top"')) h += `<div class="sr-card sr-copy"><button type="button" class="sr-btn dark" id="sr-share"><b>${L.srShare}</b></button><p class="sr-note" id="sr-share-msg" aria-live="polite"></p><textarea id="sr-share-txt" readonly hidden></textarea></div>`;
       h += `<div class="sr-te">${teHtml()}</div>`;   // v220: 마지막은 '준비 끝' 카드 → 후기·같이 갈 사람
       h += `</section>`;
       body.innerHTML = h; bindPromo(body); srSwapBind(body);
@@ -8121,9 +8123,12 @@ if (typeof document !== "undefined") {
       if ($("sr-share-top")) { kakaoReady(); $("sr-share-top").querySelectorAll("[data-msg]").forEach(b => b.addEventListener("click", async () => {
         const r = await msgSend(b.dataset.msg, shareTxt, srShareUrl(), L.msgOpen), nt = $("sr-share-top").querySelector(".msg-note");
         if (r === "copied" || r === "copiedK") { nt.textContent = r === "copiedK" && L.srCopiedK ? L.srCopiedK : L.srCopied; b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 1600); }
-        else if (r === "fail") { $("sr-share").click(); $("sr-share").scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"}); }
+        else if (r === "fail") {   // 공유도 복사도 안 되면 글을 그 자리에 펼쳐 직접 고르게
+          let ta = $("sr-share-top").querySelector("textarea"); if (!ta) { ta = document.createElement("textarea"); ta.readOnly = true; ta.className = "sr-share-ta"; $("sr-share-top").appendChild(ta); }
+          nt.textContent = L.srCopyFail; ta.value = shareTxt; ta.focus(); ta.select();
+        }
       })); }
-      $("sr-share").addEventListener("click", () => {
+      if ($("sr-share")) $("sr-share").addEventListener("click", () => {
         const done = ok => { $("sr-share-msg").textContent = ok ? L.srCopied : L.srCopyFail; if (!ok) { const ta = $("sr-share-txt"); ta.hidden = false; ta.value = shareTxt; ta.focus(); ta.select(); } };
         try { navigator.clipboard.writeText(shareTxt).then(() => done(true), () => done(false)); } catch(e) { done(false); }
       });
