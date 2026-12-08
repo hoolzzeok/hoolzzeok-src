@@ -2416,6 +2416,12 @@ html.cal-on{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.sr-pg.pg-in,.sr-pg.pg-back{animation:none}}
 @keyframes chPulse{0%{transform:scale(.9)}40%{transform:scale(1.06)}100%{transform:none}}
 .sr-recap{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.sr-qc{margin:0 0 12px;display:grid;gap:8px}
+.sr-qc p{margin:0;font-size:13px;color:var(--muted)}
+.sr-qc-row{display:flex;flex-wrap:wrap;gap:6px}
+.sr-qc-b{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 14px;border:0;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:transform .12s var(--m-ease,ease)}
+.sr-qc-b:active{transform:scale(.96)}
+.sr-qc-b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
 .sr-recap li{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);animation:srIn .45s cubic-bezier(.2,.7,.2,1) var(--d) both}
 .rc-n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:900;animation:rcStamp .5s cubic-bezier(.3,1.6,.5,1) calc(var(--d) + .25s) both}
 .rc-t{flex:1;display:grid;min-width:0}.rc-t small{font-size:14px;font-weight:800;color:var(--accent)}.rc-t b{font-size:20px;font-weight:900;letter-spacing:-.02em;word-break:keep-all}.rc-t em{font-style:normal;font-size:15px;color:var(--muted);word-break:keep-all}
@@ -4893,7 +4899,7 @@ ko:{
   srSay0:"안녕하세요, 훌쩍요원이에요. 아홉 가지만 여쭤볼게요. 먼저, 어디에서 출발하세요?", srSay1:o=>`${o}에서 출발하시는군요. 어디로 가고 싶으세요?`, srSay2:d=>`${d}, 좋은 곳이에요. 언제쯤 가실 건가요?`, srSayNights:"몇 밤 주무실 건가요?", srSayPeople:"누구와 함께 가세요?",
   srSay3:"무엇을 타고 가실 건가요?", srSay4:"마지막이에요. 돈은 어느 정도 쓰실 생각이세요?", srSay5:(o,d,n,v,p,all)=>p>1?`${o}에서 ${d}까지 ${n}, ${["","한","두","세","네"][p]||p} 분 모두 약 ${all} 들어요. 한 분에 약 ${v}이에요.`:`${o}에서 ${d}까지 ${n}, 혼자 가시면 약 ${all} 들어요.`,
   srStep:n=>`${n} / 9`, srDone:"계산 끝", srSpeak:"소리로 듣기", srBack:"이전으로", srReset:"처음부터 다시", srPickTag:"요원 추천", srAbout:v=>`약 ${v}`,
-  srPriceNote:n=>`금액은 ${n}, 보통 씀씀이로 미리 계산한 한 분 값이에요. 다음 질문에서 바꿀 수 있어요.`, srSameFrom:"출발하는 곳과 같은 지역이에요. 다른 곳을 적어 주세요.", srOther:"여기에 없으면 지역 이름을 적어 주세요", srOtherPh:"예: 통영",
+  srPriceNote:n=>`금액은 ${n}, 보통 씀씀이로 미리 계산한 한 분 값이에요. 고르면 바로 계산하고, 날짜·인원은 결과에서 바꿀 수 있어요.`, srSameFrom:"출발하는 곳과 같은 지역이에요. 다른 곳을 적어 주세요.", srOther:"여기에 없으면 지역 이름을 적어 주세요", srOtherPh:"예: 통영",
   srNight:n=>n===0?"하루 만에 다녀오기":`${n}밤 자고 오기`,
   srMode:{transit:["버스·기차","가장 싼 고속·시외버스 요금으로 계산해요"], car:["내 차","기름값과 통행료를 같이 타는 분들이 나눠 내는 것으로 계산해요"], flight:["비행기","공항까지 버스비와 가장 싼 평일 요금을 더해요"], ferry:["배","항구까지 가는 버스비와 뱃삯을 더해요"]},
   srStyle:{budget:["아껴서","점심 칼국수, 저녁 백반. 이동은 버스로"], standard:["보통으로","점심 비빔밥, 저녁 삼겹살. 버스에 택시 가끔"], comfort:["넉넉하게","점심 삼계탕, 저녁 삼겹살과 냉면. 택시로 편하게"]},
@@ -4997,7 +5003,7 @@ en:{
   srSay0:"Hello, I'm Agent Hoolzzeok. I'll ask nine short questions. First, where are you starting from?", srSay1:o=>`Starting from ${o}. Where would you like to go?`, srSay2:d=>`${d} is a good choice. When are you going?`, srSayNights:"How many nights will you stay?", srSayPeople:"Who is going with you?",
   srSay3:"How will you get there?", srSay4:"Last one. How much do you plan to spend?", srSay5:(o,d,n,v,p,all)=>p>1?`${o} to ${d}, ${n}: about ${all} for ${p} people, ${v} each.`:`${o} to ${d}, ${n}: about ${all} traveling alone.`,
   srStep:n=>`${n} / 9`, srDone:"Done", srSpeak:"Read aloud", srBack:"Back", srReset:"Start over", srPickTag:"popular with visitors", srAbout:v=>`about ${v}`,
-  srPriceNote:n=>`Prices are per person for ${n} at standard spending. You can change both in the next questions.`, srSameFrom:"That is where you are leaving from. Try another place.", srOther:"Not listed? Type the place name", srOtherPh:"e.g. Tongyeong",
+  srPriceNote:n=>`Prices are per person for ${n} at standard spending. Tap one to see the full cost now; change dates and people on the result.`, srSameFrom:"That is where you are leaving from. Try another place.", srOther:"Not listed? Type the place name", srOtherPh:"e.g. Tongyeong",
   srNight:n=>n===0?"There and back in a day":`Stay ${n} night${n>1?"s":""}`,
   srMode:{transit:["Bus or train","Uses the cheapest express or intercity bus fare"], car:["My car","Fuel and tolls, split among everyone in the car"], flight:["Flight","Bus to the airport plus the cheapest weekday fare"], ferry:["Ferry","Bus to the port plus the ferry fare"]},
   srStyle:{budget:["Save money","Simple meals, buses to get around"], standard:["Standard","Ordinary restaurants, buses and the odd taxi"], comfort:["Comfortable","Nicer restaurants, taxis to get around"]},
@@ -5156,7 +5162,7 @@ T.ja = Object.setPrototypeOf({
   srSayNights:"何泊しますか？", srSayPeople:"どなたと行きますか？", srSay3:"何で行きますか？", srSay4:"最後です。予算はどのくらいにしますか？",
   srSay5:(o,d,n,v,p,all)=>p>1?`${o}から${d}まで${n}、${p}人で${all}です。1人あたり${v}です。`:`${o}から${d}まで${n}、お1人で${all}です。`,
   srDone:"計算完了", srSpeak:"読み上げ", srBack:"戻る", srReset:"最初から", srPickTag:"外国人に人気", srAbout:v=>v,
-  srPriceNote:n=>`金額は${n}・標準スタイルでの1人あたりの目安です。次の質問で変えられます。`, srSameFrom:"出発地と同じ地域です。別の場所を入力してください。", srOther:"ここにない場合は地名を入力してください", srOtherPh:"例：統営 / Tongyeong",
+  srPriceNote:n=>`金額は${n}・標準スタイルでの1人あたりの目安です。選ぶとすぐ計算し、日程・人数は結果で変えられます。`, srSameFrom:"出発地と同じ地域です。別の場所を入力してください。", srOther:"ここにない場合は地名を入力してください", srOtherPh:"例：統営 / Tongyeong",
   srNight:n=>n===0?"日帰りで行ってくる":`${n}泊する`,
   srMode:{transit:["バス・鉄道","いちばん安い高速・市外バス料金で計算"], car:["自分の車","燃料費と高速料金を同乗者で割り勘"], flight:["飛行機","空港までのバス代＋いちばん安い平日運賃"], ferry:["船","港までのバス代＋船代"]},
   srStyle:{budget:["節約して","食事は手軽に、移動はバスで"], standard:["ふつうに","一般の食堂で食べ、バスと時々タクシー"], comfort:["ゆったりと","良い店で食べ、移動はタクシーで楽に"]},
@@ -5244,7 +5250,7 @@ T.zh = Object.setPrototypeOf({
   srSayNights:"住几晚？", srSayPeople:"和谁一起去？", srSay3:"怎么去？", srSay4:"最后一个问题。预算大概多少？",
   srSay5:(o,d,n,v,p,all)=>p>1?`从${o}到${d}，${n}，${p}人共${all}，每人${v}。`:`从${o}到${d}，${n}，一个人${all}。`,
   srDone:"计算完成", srSpeak:"朗读", srBack:"上一步", srReset:"重新开始", srPickTag:"外国游客热门", srAbout:v=>v,
-  srPriceNote:n=>`金额为${n}、标准风格下的每人估算，下一个问题可以修改。`, srSameFrom:"这是您的出发地，请输入其他地方。", srOther:"没有的话请输入地名", srOtherPh:"例如：统营 / Tongyeong",
+  srPriceNote:n=>`金额为${n}、标准风格下的每人估算，选好就马上计算，日程和人数可在结果里修改。`, srSameFrom:"这是您的出发地，请输入其他地方。", srOther:"没有的话请输入地名", srOtherPh:"例如：统营 / Tongyeong",
   srNight:n=>n===0?"当天往返":`住${n}晚`,
   srMode:{transit:["巴士·火车","按最便宜的高速·市外巴士票价计算"], car:["自驾","油费和高速费由同车的人分摊"], flight:["飞机","到机场的巴士费＋最便宜的平日票价"], ferry:["轮船","到港口的巴士费＋船费"]},
   srStyle:{budget:["省着花","吃得简单，坐巴士出行"], standard:["普通","在普通餐厅吃，巴士为主偶尔打车"], comfort:["宽裕","吃好一点，打车出行更轻松"]},
@@ -7708,7 +7714,21 @@ if (typeof document !== "undefined") {
   }
   function srGo(step){ const prev = sr.step; sr.step = step; SR_PG = 0; $("senior").classList.remove("pg-n"); if (step === 0) SR_THEME = null; SR_DIR = step >= prev ? 1 : -1; renderSenior(); window.scrollTo(0, 0); }
   let SR_DIR = 1, SR_CH_LAST = -1;
-  function srPick(fn){ fn(); render(); let n = sr.step + 1; if (n === SR_LODGE && state.nights === 0) { LODGE_PREF = null; n = SR_LODGE + 1; } srGo(n); }
+  /* v229 딸깍: 출발·도착 두 번만 누르면 바로 결과(이번 달·1박 2일·둘이서·숙소 상관없음·탈 수 있는 교통·보통·많이 찾는 곳). 나머지는 결과 위 칩을 눌러 하나씩 바꾸고, 바꾸면 곧장 결과로 돌아옴.
+     ?quick=0 이면 예전처럼 하나씩 물어봄(점검용) */
+  const SR_QUICK = !/[?&]quick=0/.test(location.search);
+  let SR_RET = false, SR_POP = false;
+  function srDefaults(){
+    const o = byId(state.origin), d = byId(state.dest);
+    if (!modeAvailable(o, d, state.mode)) { const m = ["transit", "flight", "ferry", "car"].find(x => modeAvailable(o, d, x)); if (m) state.mode = m; }
+    let ths = []; try { ths = acThemes(d.id).filter(t => t !== "cafe"); } catch(e) {}
+    if (INFO[d.id] && INFO[d.id].spots.length && ths.includes("best")) { SR_PLAN = true; SR_THEME = "best"; } else { SR_PLAN = !!(INFO[d.id] && INFO[d.id].spots.length); SR_THEME = null; }
+  }
+  function srPick(fn){
+    fn(); render();
+    if (SR_RET || (SR_QUICK && sr.step === 1)) { if (!SR_RET) { srDefaults(); render(); SR_POP = true; } SR_RET = false; srGo(SR_DONE); return; }
+    let n = sr.step + 1; if (n === SR_LODGE && state.nights === 0) { LODGE_PREF = null; n = SR_LODGE + 1; } srGo(n);
+  }
   /* 추천 일정 (1단계). 명소 순서는 거리 계산이 아님 → 화면에 표시. 좌표(TourAPI) 연결은 2단계 */
   const kSearch = q => `https://map.kakao.com/link/search/${encodeURIComponent(q)}`;
   let SR_ORDERED = false, SR_SWAP = {}, SR_SWAP_SIG = "";
@@ -8090,8 +8110,16 @@ if (typeof document !== "undefined") {
       const PGS = [0, 1, 2, ...(SR_PLAN ? [3] : []), 4], pgOpen = k => `<section class="sr-pg" data-pg="${k}"${k === PGS[SR_PG] ? "" : " hidden"}>`;
       const pgNext = k => { const i = PGS.indexOf(k), n = PGS[i + 1]; return n == null ? "" : `<button type="button" class="sr-pg-next" data-pgto="${i + 1}"><span><small>${esc(({ko: "다음", en: "Next", ja: "次へ", zh: "下一步"})[lang] || "Next")} · ${i + 2}/${PGS.length}</small><b>${esc(PGT[n])}</b></span><span class="sr-pg-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>`; };
       const pgDots = `<ol class="sr-pg-dots" aria-label="${esc(PGT[PGS[SR_PG]])}">${PGS.map((k, i) => `<li><button type="button" data-pgto="${i}"${i === SR_PG ? ' aria-current="step"' : ""}>${esc(PGT[k])}</button></li>`).join("")}</ol>`;
-      let h = pgDots + pgOpen(0) + `<ol class="sr-recap">${rc(0, `${L.name(o)} → ${L.name(d)}`, `${L.nights(state.nights)} · ${L.srPeople[Math.min(3, state.people - 1)][0]}`, SR_KEYS.indexOf("to"))}${rc(1, L.easy(pt.per), state.people > 1 ? `${C.costK} · ${C.costAll(state.people, L.easy(pt.all))}` : C.costK, SR_KEYS.indexOf("style"))}${rc(2, SR_PLAN ? (thN || L.srPlan[1][0]) : C.none[0], sp3, SR_KEYS.indexOf("plan"))}</ol>`;
-      h += `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num">${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}</div>`;
+      let QB = `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num"${SR_POP && !reduce ? ` data-pop="${pt.all}"` : ""}>${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}</div>`;
+      if (SR_QUICK) {   // v229: 기본값으로 계산한 것들 — 누르면 그것만 바꾸고 돌아옴
+        const QT = ({ko: "이렇게 정해서 계산했어요 · 누르면 바꿔요", en: "Calculated with these · tap to change", ja: "この条件で計算 · タップで変更", zh: "按这些条件计算 · 点一下可修改"})[lang] || "Calculated with these · tap to change";
+        const ml = L.srMonth(((TRAVEL_MONTH ?? KST_MONTH) - KST_MONTH + 12) % 12, srMonthNum()), mlab = Array.isArray(ml) ? (ml[1] || ml[0]) : ml;
+        const lg = state.nights === 0 ? null : LODGE_PREF === "dorm" ? L.srLodgeDorm[0] : LODGE_PREF ? L.srLodge[["hotel", "pension"].indexOf(LODGE_PREF)][0] : (({ko: "숙소 아무 곳", en: "Any stay", ja: "宿はどこでも", zh: "住宿不限"})[lang] || "Any stay");
+        const chips = [["month", mlab], ["nights", L.nights(state.nights)], ["people", L.srPeople[Math.min(3, state.people - 1)][0]], ...(lg ? [["lodge", lg]] : []),
+          ["mode", state.mode === "car" && CAR_EV ? L.srModeEv[0] : L.srMode[state.mode][0]], ["style", L.srStyle[state.style][0]]];
+        QB += `<div class="sr-qc"><p>${esc(QT)}</p><div class="sr-qc-row">${chips.map(([k, v]) => `<button type="button" class="sr-qc-b" data-srgo="${SR_KEYS.indexOf(k)}">${esc(v)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")}</div></div>`;
+      }
+      let h = pgDots + pgOpen(0) + QB + `<ol class="sr-recap">${rc(0, `${L.name(o)} → ${L.name(d)}`, `${L.nights(state.nights)} · ${L.srPeople[Math.min(3, state.people - 1)][0]}`, SR_KEYS.indexOf("to"))}${rc(1, L.easy(pt.per), state.people > 1 ? `${C.costK} · ${C.costAll(state.people, L.easy(pt.all))}` : C.costK, SR_KEYS.indexOf("style"))}${rc(2, SR_PLAN ? (thN || L.srPlan[1][0]) : C.none[0], sp3, SR_KEYS.indexOf("plan"))}</ol>`;
       if (isHalf(d.id) && halfOpen(d.id)) h += `<p class="sr-half">${L.srHalf(L.easy(Math.min(Math.floor((c.lodging + c.food + c.act + c.misc) * .5 / 100) * 100, halfCap())))}</p>`;
       if (isHalf(d.id) && !EMBED) h += halfCalHtml(d.id);
       h += pgNext(0) + `</section>` + pgOpen(1);
@@ -8164,7 +8192,8 @@ if (typeof document !== "undefined") {
       body.innerHTML = h; bindPromo(body); srSwapBind(body);
       body.querySelectorAll("[data-pgto]").forEach(b => b.addEventListener("click", () => srPage(+b.dataset.pgto)));
       { const mt = $("sr-dest-mount"), di = $("dest-info"); if (mt && di) { diHome(); mt.appendChild(di); } }
-      body.querySelectorAll("[data-srgo]").forEach(b => b.addEventListener("click", () => srGo(+b.dataset.srgo)));
+      { const nb = body.querySelector(".sr-big [data-pop]"); if (nb) { const to = +nb.dataset.pop, t0 = performance.now(), dur = 850; const st = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); nb.textContent = L.easy(Math.round(to * e / 1000) * 1000); if (k < 1) requestAnimationFrame(st); else nb.textContent = L.easy(to); }; requestAnimationFrame(st); } SR_POP = false; }
+      body.querySelectorAll("[data-srgo]").forEach(b => b.addEventListener("click", () => { SR_RET = SR_QUICK && +b.dataset.srgo > 0; srGo(+b.dataset.srgo); }));
       body.querySelectorAll("[data-went]").forEach(b => { b.hidden = !rvOk() || fbOn(); b.addEventListener("click", () => rvWentGo()); });
       { const wk = body.querySelector("details.sr-week"); if (wk) wk.addEventListener("toggle", () => { SR_WEEK_OPEN = wk.open; }); }
       saveBind(body); cmpBind(body, () => renderSenior()); halfCalBind(body); fbBind(body); teBind(body);
@@ -8343,7 +8372,9 @@ if (typeof document !== "undefined") {
   $("sr-to-jr").addEventListener("click", () => { setUi("junior"); window.scrollTo(0, 0); });
   $("si-go").addEventListener("click", srIntroDone);
   $("sr-back").addEventListener("click", e => { if (sr.step === SR_DONE && SR_PG > 0) { e.stopImmediatePropagation(); srPage(SR_PG - 1); } }, true);
-  $("sr-back").addEventListener("click", () => { let n = Math.max(0, sr.step - 1); if (n === SR_LODGE && state.nights === 0) n = SR_LODGE - 1; srGo(n); });
+  $("sr-back").addEventListener("click", () => {
+    if (SR_QUICK && (sr.step === SR_DONE || SR_RET)) { SR_RET = false; srGo(sr.step === SR_DONE ? 1 : SR_DONE); return; }   // v229 딸깍: 결과에서 이전 = 도착지 다시 고르기, 칩으로 들어간 질문에서 이전 = 결과로
+    let n = Math.max(0, sr.step - 1); if (n === SR_LODGE && state.nights === 0) n = SR_LODGE - 1; srGo(n); });
   $("sr-reset").addEventListener("click", () => { sr.turns = []; $("sr-answer").hidden = true; srGo(0); });
   $("sr-form").addEventListener("submit", e => { e.preventDefault(); askAgent($("sr-in").value); });
   $("sr-speak").addEventListener("click", () => {
