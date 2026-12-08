@@ -45,13 +45,33 @@ echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' || { echo "�
 safe(){ # 커밋 직전: 인증키 값 자체가 섞였으면 중단
   if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY" || { [ -n "${OPINET_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$OPINET_KEY"; } || { [ -n "${EX_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$EX_KEY"; }; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
 [ "$DRY" = --dry ] && { echo "점검 통과(--dry라 배포 안 함)"; exit 0; }
-if [ "${SKIP_SRC_PUSH:-}" = 1 ]; then   # GitHub Actions: 원본 저장소엔 못 올리므로 받은 데이터를 사이트 저장소에 같이 보관(다음 수동 빌드가 이걸 씀)
-  mkdir -p "$WWW/.github/srcdata"; for f in weather/weather.json fx/fx.json fuel/fuel.json toll/toll.json tago/bus_tt.json air/air_tt.json ship/ship_tt.json ship/ship_hist.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json; do
-    mkdir -p "$WWW/.github/srcdata/$(dirname $f)"; if [ -f "$SRC/db/$f" ]; then cp "$SRC/db/$f" "$WWW/.github/srcdata/$f"; fi; done
-fi
+DATA_FILES="weather/weather.json fx/fx.json fuel/fuel.json toll/toll.json tago/bus_tt.json air/air_tt.json ship/ship_tt.json ship/ship_hist.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json"
+keep_data(){ [ "${SKIP_SRC_PUSH:-}" = 1 ] || return 0   # GitHub Actions: 원본 저장소엔 못 올리므로 받은 데이터를 사이트 저장소에 같이 보관(다음 수동 빌드가 이걸 씀)
+  for f in $DATA_FILES; do if [ -f "$SRC/db/$f" ]; then mkdir -p "$WWW/.github/srcdata/$(dirname $f)"; cp "$SRC/db/$f" "$WWW/.github/srcdata/$f"; fi; done; }
+bot_commit(){ git -c user.name="hoolzzeok-bot" -c user.email="hoolzzeok-bot@users.noreply.github.com" commit -q -m "자동 갱신($MODE): 공공데이터 $(TZ=Asia/Seoul date +%F)"; }
+push_site(){   # v230: 갱신이 도는 사이에 사람이 사이트를 먼저 올리면 겹침(2026-12-08 실제로 겹쳐 하루치 데이터가 빠짐)
+  # → 받은 데이터는 그대로 두고, 최신 원본·최신 사이트로 다시 만들어 올림(최대 3번). 예전처럼 rebase 하면 index.html이 늘 부딪힘
+  local br i; br=$(git rev-parse --abbrev-ref HEAD)
+  for i in 1 2 3; do
+    if git push -q origin HEAD 2>/tmp/push.err; then return 0; fi
+    grep -v 'moved\|new location' /tmp/push.err || true
+    log "겹침 → 최신 원본으로 다시 만들기 ($i)"
+    rm -rf /tmp/hzdata; for f in $DATA_FILES; do if [ -f "$SRC/db/$f" ]; then mkdir -p "/tmp/hzdata/$(dirname $f)"; cp "$SRC/db/$f" "/tmp/hzdata/$f"; fi; done
+    (cd "$SRC" && git fetch -q --depth 1 origin HEAD 2>/dev/null && git reset -q --hard FETCH_HEAD) || echo "  원본 새로 받기 실패 → 있던 원본으로"
+    for f in $DATA_FILES; do if [ -f "/tmp/hzdata/$f" ]; then cp "/tmp/hzdata/$f" "$SRC/db/$f"; fi; done
+    git fetch -q --depth 1 origin "$br" 2>/dev/null || true; git reset -q --hard FETCH_HEAD
+    (cd "$SRC/db" && python3 crowd/build_qtdata.py && bash build_all.sh "$WWW" | tail -1)
+    (cd "$SRC/tests" && timeout 400 node csp.js 2>&1 | grep -q 'VIOLATIONS 0') || { echo "실패: 다시 만든 사이트가 보안 점검을 못 넘음 → 배포 안 함"; return 1; }
+    keep_data; git add -A; safe
+    if git diff --cached --quiet; then echo "바뀐 것 없음"; return 0; fi
+    bot_commit
+  done
+  return 1
+}
+keep_data
 cd "$WWW"; git add -A; safe
 if git diff --cached --quiet; then echo "바뀐 것 없음"; else
-  git -c user.name="hoolzzeok-bot" -c user.email="hoolzzeok-bot@users.noreply.github.com" commit -q -m "자동 갱신($MODE): 공공데이터 $(TZ=Asia/Seoul date +%F)"; { git push -q origin HEAD 2>/dev/null || { git pull -q --rebase origin "$(git rev-parse --abbrev-ref HEAD)" && git push -q origin HEAD; }; } 2>&1 | grep -v 'moved\|new location' || true; log "배포함 $(git rev-parse --short HEAD)"; fi
+  bot_commit; push_site || { echo "실패: 사이트에 올리지 못함"; exit 5; }; log "배포함 $(git rev-parse --short HEAD)"; fi
 [ "${SKIP_SRC_PUSH:-}" = 1 ] && { echo "완료"; exit 0; }
 cd "$SRC"; git add -A; safe
 if ! git diff --cached --quiet; then git -c user.name="hoolzzeok-bot" -c user.email="hoolzzeok-bot@users.noreply.github.com" commit -q -m "자동 갱신($MODE) 데이터 $(TZ=Asia/Seoul date +%F)"; git -c push.negotiate=true push -q origin HEAD 2>&1 | grep -v 'moved\|new location' || true; fi
