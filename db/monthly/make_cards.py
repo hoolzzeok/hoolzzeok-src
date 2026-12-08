@@ -43,11 +43,11 @@ def wrap(d, text, f, maxw, cjk):
 
 TX = {
  "en": {"brand": "This month in Korea", "sub": lambda n: f"{n} things worth knowing before you go", "k": {"fest": "FESTIVAL", "food": "IN SEASON", "trend": "TRENDING NOW", "weather": "WEATHER & WHAT TO WEAR", "data": "BY THE NUMBERS", "tip": "GOOD TO KNOW"},
-        "when": "When", "cost": lambda d, c: f"Seoul → {d}, 1 night: about {c} / person", "plan": "Costs and a 3-tap plan: hoolzzeok.com", "end1": "Plan Korea in 3 taps", "end2": "No sign-up · No Korean phone number · Costs in your currency", "src": "Facts checked against 2+ sources. Prices are estimates.", "ai": ""},
+        "when": "When", "cost": lambda d, c: f"Seoul → {d}, 1 night: about {c} / person", "plan": "Costs and a quick plan: hoolzzeok.com", "end1": "Plan Korea in 3 questions", "end2": "No sign-up · No Korean phone number · Costs in your currency", "src": "Facts checked against 2+ sources. Prices are estimates.", "ai": ""},
  "ja": {"brand": "今月の韓国", "sub": lambda n: f"行く前に知っておきたい{n}つのこと", "k": {"fest": "祭り・イベント", "food": "旬の味", "trend": "いま話題", "weather": "天気と服装", "data": "データで見る", "tip": "知っておきたい"},
-        "when": "期間", "cost": lambda d, c: f"ソウル→{d}、1泊2日：1人{c}", "plan": "費用と3タップの旅程：hoolzzeok.com", "end1": "3回タップで韓国旅行プラン", "end2": "会員登録なし・韓国の電話番号なし・費用はあなたの通貨で", "src": "2つ以上の出典で確認。金額は目安です。", "ai": ""},
+        "when": "期間", "cost": lambda d, c: f"ソウル→{d}、1泊2日：1人{c}", "plan": "費用とかんたん旅程：hoolzzeok.com", "end1": "3つの質問で韓国旅行プラン", "end2": "会員登録なし・韓国の電話番号なし・費用はあなたの通貨で", "src": "2つ以上の出典で確認。金額は目安です。", "ai": ""},
  "zh": {"brand": "本月韩国", "sub": lambda n: f"出发前值得知道的{n}件事", "k": {"fest": "节庆活动", "food": "当季美食", "trend": "正在流行", "weather": "天气与穿着", "data": "数据看点", "tip": "实用提示"},
-        "when": "时间", "cost": lambda d, c: f"首尔→{d}，1晚2天：每人{c}", "plan": "费用和点3下的行程：hoolzzeok.com", "end1": "点3下规划韩国旅行", "end2": "无需注册·无需韩国手机号·用你的货币算费用", "src": "经两个以上来源核实。金额为估算。", "ai": ""},
+        "when": "时间", "cost": lambda d, c: f"首尔→{d}，1晚2天：每人{c}", "plan": "费用和快速行程：hoolzzeok.com", "end1": "回答3个问题，规划韩国旅行", "end2": "无需注册·无需韩国手机号·用你的货币算费用", "src": "经两个以上来源核实。金额为估算。", "ai": ""},
 }
 
 def main():
