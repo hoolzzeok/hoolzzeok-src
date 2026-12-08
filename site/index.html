@@ -10163,7 +10163,7 @@ if (typeof document !== "undefined") {
     const km = on && typeof KTM !== "undefined" && KTM && KTM.ym ? KTM : null, kl = lang === "zh" ? (zhT ? "zh-tw" : "zh") : lang;
     ["ktm-go", "ktm-go2"].forEach(id => { const a = $(id); if (!a) return; a.hidden = !km; if (!km) return;
       const KX = ({en: ["This month in Korea", n => `${n} things worth knowing before you go`], ja: ["今月の韓国", n => `行く前に知っておきたい${n}つのこと`], zh: ["本月韩国", n => `出发前值得知道的${n}件事`]})[lang] || ["This month in Korea", n => `${n} things worth knowing`];
-      a.href = `/${kl}/korea-this-month/${km.ym}/`;
+      a.href = `${/(^|\.)hoolzzeok\.com$/.test(location.hostname) ? "" : "https://www.hoolzzeok.com"}/${kl}/korea-this-month/${km.ym}/`; if (!/(^|\.)hoolzzeok\.com$/.test(location.hostname)) { a.target = "_blank"; a.rel = "noopener"; }   // 미리보기 창 등 다른 주소에서는 실제 사이트로
       a.innerHTML = `<span class="ktm-m" aria-hidden="true">${esc(String(+km.ym.slice(5)))}</span><span class="ktm-t"><b>${esc(KX[0])} · ${esc((km.title && (km.title[lang] || km.title.en)) || km.ym)}</b><small>${esc(KX[1](km.n || 8))}</small></span><span class="ktm-ar" aria-hidden="true">›</span>`; });
   }
 
