@@ -1826,6 +1826,12 @@ html.stg-result .bar{display:none}
 .rw .cm-fine{display:block;margin-top:10px}
 
 /* ===== v133 3번 누르면 한국 여행 ===== */
+.ktm-go{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;margin:0 0 10px;padding:12px 16px;border-radius:var(--r-lg);background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.ktm-go[hidden]{display:none}
+.ktm-m{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.ktm-t{flex:1;min-width:0;display:grid;gap:2px}.ktm-t b{font-size:16px;font-weight:800;letter-spacing:-.01em}.ktm-t small{font-size:13.5px;color:var(--muted)}
+.ktm-ar{flex:none;font-size:24px;color:var(--accent);font-weight:700}
+.ktm-go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .qt-go{display:grid;gap:4px;width:100%;max-width:560px;text-align:left;border:0;border-radius:var(--r-lg);background:var(--accent);color:var(--on-accent);padding:18px 20px;margin:0 0 10px;cursor:pointer;box-shadow:0 8px 22px rgba(11,122,117,.25)}
 .qt-go[hidden]{display:none}
 .qt-go b{font-size:20px;font-weight:800;letter-spacing:-.02em}.qt-go small{font-size:14px;opacity:.9}
@@ -2705,6 +2711,7 @@ html.cal-on{overflow:hidden}
     <h1 data-i="h1"></h1>
     <p class="lede" data-i="lede"></p>
     <button type="button" class="qt-go" id="qt-go" hidden></button>
+    <a class="ktm-go" id="ktm-go" hidden></a>
     <button type="button" class="easy-go" id="easy-go"><b data-i="heroEasy"></b><small data-i="heroEasySub"></small></button>
     <div class="search" role="search">
       <div class="od">
@@ -2935,6 +2942,7 @@ html.cal-on{overflow:hidden}
 <section class="senior" id="senior" hidden>
   <div class="wrap">
     <button type="button" class="qt-go" id="qt-go2" hidden></button>
+    <a class="ktm-go" id="ktm-go2" hidden></a>
     <div class="sr-intro" id="sr-intro" hidden><div class="si-stage" aria-hidden="true"><span class="si-ring"></span><span class="si-ring r2"></span><span class="si-agent" id="si-agent"></span></div><p class="si-hi" id="si-hi"></p><p class="si-bub"><span class="sr-only" id="si-full"></span><span id="si-type" aria-hidden="true"></span><i class="si-caret" aria-hidden="true"></i></p><ol class="si-ch" id="si-ch"></ol><button type="button" class="si-go" id="si-go"></button></div>
     <ol class="sr-chap" id="sr-chap" aria-label="진행 단계"></ol>
     <div class="sr-agent">
@@ -3753,6 +3761,8 @@ function calcBudget(o, d, nights, mode, style, half, actPick){
 if (typeof module !== "undefined") module.exports = {calcBudget, souvFor, SOUV, PLACES, modeAvailable, roadKm, HALF, nearestPort, busFare, flightOne, FERRY};
 
 /* ===== 접수 중인 공모전 (마감일 지나면 자동 숨김). 지역: place=시·군, prov=도 전체, all=전국 ===== */
+/* v233: 외국인 '이달의 한국(This month in Korea)'. db/monthly/YYYY-MM.json 중 승인되고(approved) 공개일이 지난 최신 호 하나 → 빌드 때 apply_month.py가 이 줄을 바꿈. 없으면 null(카드 숨김) */
+const KTM = null;
 const CONTESTS = [
   {place:"anseong", end:"2026-12-10", ko:"2026 안성여행 스마트폰 사진공모전 (12월 10일까지 연장)", en:"Anseong travel smartphone photo contest 2026 (extended to Dec 10)", typeKo:"스마트폰 사진 (2025년 1월 이후 안성에서 찍은 것, 1인 2점까지)", typeEn:"Smartphone photos taken in Anseong since Jan 2025 (up to 2)", prizeKo:"57명, 총 420만 원 상당 상품권", prizeEn:"57 winners, vouchers worth 4.2M won in total", whoKo:"내·외국인 누구나", whoEn:"Anyone, Korean or foreign", url:"https://www.webeconomy.co.kr/news/articleView.html?idxno=2387382"},
   {place:"seoul", end:"2026-11-27", ko:"2026 내가 소개하는 서울 숏폼 공모전", en:"‘My Seoul’ short-form contest 2026", typeKo:"숏폼 영상 (서울 정책 소개)", typeEn:"Short-form on Seoul policies", prizeKo:"총 1,000만 원 (대상 300만 원)", prizeEn:"10M won total (top 3M)", whoKo:"국내 거주 내·외국인", whoEn:"Korea residents incl. foreigners", url:"https://news.seoul.go.kr/gov/archives/581847"},
@@ -10149,6 +10159,12 @@ if (typeof document !== "undefined") {
     $("qt-go").hidden = !on; $("qt-go2").hidden = !on;
     if (on) { $("qt-go").innerHTML = $("qt-go2").innerHTML = `<b>${X.cta}</b><small>${X.ctaSub}</small>`;
       const h1 = document.querySelector("#top h1"), ld = document.querySelector("#top .lede"); if (h1) h1.textContent = X.h1; if (ld) ld.textContent = X.lede; }
+    /* v233: 이달의 한국 카드 → 월간 페이지(영·일·간체·번체) */
+    const km = on && typeof KTM !== "undefined" && KTM && KTM.ym ? KTM : null, kl = lang === "zh" ? (zhT ? "zh-tw" : "zh") : lang;
+    ["ktm-go", "ktm-go2"].forEach(id => { const a = $(id); if (!a) return; a.hidden = !km; if (!km) return;
+      const KX = ({en: ["This month in Korea", n => `${n} things worth knowing before you go`], ja: ["今月の韓国", n => `行く前に知っておきたい${n}つのこと`], zh: ["本月韩国", n => `出发前值得知道的${n}件事`]})[lang] || ["This month in Korea", n => `${n} things worth knowing`];
+      a.href = `/${kl}/korea-this-month/${km.ym}/`;
+      a.innerHTML = `<span class="ktm-m" aria-hidden="true">${esc(String(+km.ym.slice(5)))}</span><span class="ktm-t"><b>${esc(KX[0])} · ${esc((km.title && (km.title[lang] || km.title.en)) || km.ym)}</b><small>${esc(KX[1](km.n || 8))}</small></span><span class="ktm-ar" aria-hidden="true">›</span>`; });
   }
 
   $("rp-close").addEventListener("click", () => rpClose());

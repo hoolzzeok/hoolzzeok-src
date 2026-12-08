@@ -10,10 +10,12 @@ python3 fuel/apply_fuel.py /home/claude/hoolzzeok_site/index.html   # v223 시�
 python3 toll/apply_toll.py /home/claude/hoolzzeok_site/index.html   # v224 지역끼리 통행료(toll.json → TOLL 줄, 멱등)
 python3 tago/apply_bus_tt.py /home/claude/hoolzzeok_site/index.html   # v225 버스 시간표·실제 요금(bus_tt.json → BUS_TT·BUS_REAL 줄, 멱등)
 python3 air/apply_air_ship.py /home/claude/hoolzzeok_site/index.html   # v228 비행기·배 시간표·배 통제 기록(air_tt·ship_tt·ship_hist → AIR_TT·SHIP_TT 줄, 멱등)
+python3 monthly/apply_month.py /home/claude/hoolzzeok_site/index.html   # v233 외국인 '이달의 한국' 최신 호(승인·공개일 지난 것) → KTM 줄(멱등)
 python3 tidy_data.py /home/claude/hoolzzeok_site/index.html   # v132 공공데이터 글 다듬기(멱등)
 NODE_PATH=$(npm root -g) node gen_zhtw.cjs /home/claude/hoolzzeok_site/index.html   # v133 번체 사전(멱등)
 python3 build_www.py "$OUT"
 NODE_PATH=$(npm root -g) node build_seo.js "$OUT"
 NODE_PATH=$(npm root -g) node build_trip.js "$OUT"   # v135 외국인 일정·경비 페이지(영·일·번체), 사이트맵에 덧붙임
+NODE_PATH=$(npm root -g) node monthly/build_month.js "$OUT"   # v233 이달의 한국 월간 페이지(영·일·간체·번체), 사이트맵에 덧붙임
 python3 build_legal.py "$OUT"
 python3 build_headers.py "$OUT"   # v142 보안 헤더(CSP 해시)·라이브러리 사본. 반드시 마지막

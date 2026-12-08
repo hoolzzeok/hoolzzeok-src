@@ -1,0 +1,10 @@
+{"ym":"2026-12","pub":"2026-11-26","approved":true,
+ "title":{"en":"TEST December 2026","ja":"テスト 2026年12月","zh":"测试 2026年12月"},
+ "lede":{"en":"Test edition for automated checks only.","ja":"自動テスト用の号です。","zh":"仅用于自动测试的一期。"},
+ "items":[
+  {"k":"fest","dest":"hwacheon","when":"2027-01-09~2027-01-31","t":{"en":"Test festival title that is fairly long to check wrapping","ja":"テスト用の祭りのタイトル、少し長めにして折り返しを確認","zh":"测试用节庆标题，稍长一些以检查换行"},"d":{"en":"Test description sentence one. Sentence two adds a little more length to see wrapping on cards and pages.","ja":"テストの説明文です。カードとページでの折り返しを見るため、少し長くしています。","zh":"测试说明。为了检查卡片和页面的换行，写得稍长一些。"},"src":[["Example A","https://example.com/a"],["Example B","https://example.com/b"]]},
+  {"k":"food","dest":"nonsan","t":{"en":"Test food","ja":"テストの食べ物","zh":"测试美食"},"d":{"en":"Test food description.","ja":"テストの説明。","zh":"测试说明。"},"src":[["Example","https://example.com/c"]]},
+  {"k":"trend","dest":"seoul","t":{"en":"Test trend in Seoul","ja":"ソウルのテスト話題","zh":"首尔测试话题"},"d":{"en":"Seoul item: no cost line, plan link opens 3 taps.","ja":"ソウル項目：費用なし。","zh":"首尔项目：无费用。"},"src":[]},
+  {"k":"weather","t":{"en":"Test weather","ja":"テスト天気","zh":"测试天气"},"d":{"en":"No destination.","ja":"目的地なし。","zh":"无目的地。"}},
+  {"k":"tip","dest":"jeju","t":{"en":"Test Jeju tip","ja":"済州テスト","zh":"济州测试"},"d":{"en":"Jeju should use flight cost.","ja":"済州は飛行機の費用。","zh":"济州用机票费用。"},"src":[["Example","https://example.com/d"],["Example 2","https://example.com/e"]]}
+ ]}
