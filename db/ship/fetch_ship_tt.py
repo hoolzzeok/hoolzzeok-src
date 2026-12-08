@@ -2,7 +2,7 @@
 """v228: 한국해양교통안전공단 연안여객선 운항 스케줄 → (1) '내일' 배 시간표 ship_tt.json (2) 지난날 기상 통제 기록 ship_hist.json.
 항로: 사이트 FERRY에 있는 포항·묵호 ↔ 울릉, 목포·완도·진도 ↔ 제주.
 운항구분(nvg_se_nm): 정상·증선·증회 = 다님, 통제 = 기상 등으로 통제(통제사유 cntrl_rsn_nm), 비운 = 처음부터 안 다님(선박검사·휴항 등) → 시간표·통계에서 뺌.
-기록은 하루가 다 끝난 날(어제까지)만, 없으면 최근 60일을 거슬러 채움. 키: DATA_KEY. 출처: 한국해양교통안전공단(이용허락범위 제한 없음)."""
+기록은 하루가 다 끝난 날(어제까지)만, 없으면 최근 31일을 거슬러 채움. 키: DATA_KEY. 출처: 한국해양교통안전공단(이용허락범위 제한 없음)."""
 import os, sys, json, time, datetime, urllib.request, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); K = os.environ.get('DATA_KEY', '').strip()
 if not K: print('키 없음, 그대로'); sys.exit(0)
@@ -52,7 +52,7 @@ tt = {k: sorted(v) for k, v in tt.items()}
 # (2) 지난날 통제 기록(하루 단위로 쌓음)
 hp = os.path.join(HERE, 'ship_hist.json')
 hist = json.load(open(hp, encoding='utf-8')) if os.path.exists(hp) else {}
-need = [today - datetime.timedelta(days=i) for i in range(1, 61) if (today - datetime.timedelta(days=i)).strftime('%Y%m%d') not in hist][:62]
+need = [today - datetime.timedelta(days=i) for i in range(1, 32) if (today - datetime.timedelta(days=i)).strftime('%Y%m%d') not in hist]   # 최근 31일만(처음 한 번 약 15분, 그 뒤엔 하루씩)
 got = 0; herr = []
 for dd in need:
     try: rows = ours(day_rows(dd))
@@ -67,6 +67,6 @@ hist = {k: hist[k] for k in sorted(hist)[-120:]}
 json.dump(hist, open(hp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump({'date': now.strftime('%Y-%m-%d'), 'day': str(day1), 'at': now.strftime('%H:%M'), 'r': tt}, open(os.path.join(HERE, 'ship_tt.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if os.environ.get('OUT_DIR'):
-    import shutil
+    import shutil; os.makedirs(os.environ['OUT_DIR'], exist_ok=True)
     for f in ('ship_tt.json', 'ship_hist.json'): shutil.copy(os.path.join(HERE, f), os.path.join(os.environ['OUT_DIR'], f))
 print('배 시간표', day1, '방향', len(tt), '편', sum(len(v) for v in tt.values()), '| 통제 기록 새로', got, '일, 모두', len(hist), '일', ('오류 ' + str(len(herr))) if herr else '')

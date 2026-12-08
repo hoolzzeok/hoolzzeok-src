@@ -43,6 +43,6 @@ for a, b in PAIRS:
         if seen: res[f'{x}>{y}'] = sorted(seen.values())
 if len(res) < 10: print('실패: 비행기 운항편이 모자람', len(res), errs[:2]); sys.exit(1)
 json.dump({'date': now.strftime('%Y-%m-%d'), 'day': str(day), 'ap': AP, 'r': res}, open(os.path.join(HERE, 'air_tt.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-if os.environ.get('OUT_DIR'): import shutil; shutil.copy(os.path.join(HERE, 'air_tt.json'), os.path.join(os.environ['OUT_DIR'], 'air_tt.json'))
+if os.environ.get('OUT_DIR'): os.makedirs(os.environ['OUT_DIR'], exist_ok=True); import shutil; shutil.copy(os.path.join(HERE, 'air_tt.json'), os.path.join(os.environ['OUT_DIR'], 'air_tt.json'))
 if os.environ.get('OUT_DIR'): json.dump({'errs': errs, 'n': {k: len(v) for k, v in res.items()}, 'sample': {k: v[:4] for k, v in list(res.items())[:4]}}, open(os.path.join(os.environ['OUT_DIR'], 'air_info.json'), 'w'), ensure_ascii=False, indent=1)
 print('비행기 시간표', day, '구간', len(res), '편', sum(len(v) for v in res.values()), '오류', len(errs))
