@@ -54,7 +54,12 @@ def thumb(url, cid):
             im.save(p, "JPEG", quality=62, optimize=True, progressive=True)
         except Exception as e:
             print("img fail", cid, e); return ""
-    return "data:image/jpeg;base64," + base64.b64encode(open(p, "rb").read()).decode()
+    # v238: 사진을 페이지 안에 넣지 않고 파일로(첫 화면 가볍게). 사이트의 img/cs/ 에 내용 해시 이름으로
+    import hashlib, shutil
+    raw = open(p, "rb").read(); h = hashlib.sha1(raw).hexdigest()[:10]; dst = os.path.join(os.path.dirname(D), "..", "site", "img", "cs")
+    os.makedirs(dst, exist_ok=True); fn = os.path.join(dst, f"{h}.jpg")
+    if not os.path.exists(fn): shutil.copyfile(p, fn)
+    return f"img/cs/{h}.jpg"
 
 def meal_menu(eid):
     ms = [m for m in menus.get(eid, []) if 5000 <= m[1] <= 20000 and not NOT_MEAL.search(m[0])]   # v168: 2만 원 넘는 건 여럿이 먹는 메뉴(백숙 6만 원 등) → 1인 식사로 안 고름
