@@ -11,7 +11,7 @@ for(const L of LANGS){const c=await b.newContext({viewport:{width:390,height:844
   await p.goto('http://localhost:8765/?intro=0&lang='+L);await p.waitForTimeout(500);if(L!=='ko'){await p.click('#ui-senior');await p.waitForTimeout(200);}
   for(let k=0;k<2;k++){const bs=await p.$$('#sr-body .sr-btn');await bs[(s*5+k*3)%bs.length].click();await p.waitForTimeout(250);}
   if(!(await p.$('.sr-qc'))){issues.push(L+' s'+s+' 두 번 뒤 결과 아님');continue;}
-  for(let k=0;k<2;k++){const ch=await p.$$('.sr-qc-b');if(!ch.length)break;await ch[(s+k*2)%ch.length].click();await p.waitForTimeout(250);
+  for(let k=0;k<2;k++){const ch=await p.$$('.sr-qc-b:not([data-route])');if(!ch.length)break;await ch[(s+k*2)%ch.length].click();await p.waitForTimeout(250);
    const bs=await p.$$('#sr-body .sr-btn');if(bs.length){await bs[(s+k)%bs.length].click();await p.waitForTimeout(300);}
    if(!(await p.$('.sr-qc'))){issues.push(L+' s'+s+' 칩 바꾼 뒤 결과로 안 돌아옴');break;}}
   const r=await p.evaluate(scan,BADS);if(r.length)issues.push(L+' s'+s+' '+r.join('|'));else ok++;}
