@@ -2000,6 +2000,13 @@ html:not([lang="ko"]) #easy-go{opacity:.95}
 .sr-nav #sr-back{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);gap:6px}
 .sr-nav #sr-back::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transform:scaleX(-1)}
 .sr-nav #sr-reset{background:none;box-shadow:none;color:var(--muted);font-weight:700}
+.sr-nav #sr-tx{background:#0B7A75;color:#fff;box-shadow:none;gap:8px}
+.sr-nav #sr-tx::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.sr-last{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.sr-last-t{flex:1;min-width:0;display:grid;gap:2px}.sr-last-t small{font-size:14px;color:var(--accent-on-soft,var(--accent));font-weight:700}.sr-last-t b{font-size:18px;font-weight:800}
+.sr-last-ar{font-size:26px;color:var(--accent);font-weight:700}
+.sr-flash{animation:srFlash 1.5s ease}@keyframes srFlash{0%,60%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.sr-flash{animation:none}}
 /* v166 정돈 (테스터: "약간 조잡함") — 검은 버튼은 화면마다 주 행동 하나만, 초록 테두리 알약·상자 줄이기, 안내 글 줄이기 */
 .ln-act{border:0;background:var(--surface-2);color:var(--ink);font-weight:600;min-height:30px;padding:4px 10px}
 .ln-act:hover{background:var(--accent-soft);color:var(--accent)}
@@ -2978,6 +2985,7 @@ html.cal-on{overflow:hidden}
       </div>
     </details>
     <div class="sr-nav" id="sr-nav">
+      <button type="button" class="sr-mini" id="sr-tx" hidden></button>
       <button type="button" class="sr-mini" id="sr-back" data-i="srBack"></button>
       <button type="button" class="sr-mini" id="sr-reset" data-i="srReset"></button>
     </div>
@@ -7379,12 +7387,14 @@ if (typeof document !== "undefined") {
   let ui = "junior";
   { let saved = null; try { saved = localStorage.getItem("hz-ui"); } catch(e) {}
     const deep = (() => { try { const q = new URLSearchParams(location.search); return !!(q.get("from") && q.get("to")); } catch(e) { return false; } })();
-    ui = deep ? "junior" : lang === "ko" ? "senior" : saved === "junior" || saved === "senior" ? saved : "junior";   // v222: 한국어 첫 화면은 지난번 선택과 상관없이 항상 '쉽게'. 받은 경비 링크(?from&to)는 결과부터   // v133: 외국어 첫 화면은 '3번 누르기'가 보이는 화면
+    const ez = (() => { try { return new URLSearchParams(location.search).get("ez") === "1"; } catch(e) { return false; } })();
+    ui = deep && ez && !EMBED ? "senior" : deep ? "junior" : lang === "ko" ? "senior" : saved === "junior" || saved === "senior" ? saved : "junior";   // v222: 한국어 첫 화면은 지난번 선택과 상관없이 항상 '쉽게'. 받은 경비 링크(?from&to)는 결과부터   // v133: 외국어 첫 화면은 '3번 누르기'가 보이는 화면
     if (RT_LINK || (() => { try { return !!new URLSearchParams(location.search).get("r"); } catch(e) { return false; } })()) ui = "junior";   // v115: 받은 루트 링크는 쉽게 모드를 쓰던 사람도 루트로 열림
     if (EMBED) ui = "junior";
     /* v120: 받은 경비·루트 링크(?from&to, ?to, ?r)나 끼워넣기는 결과 화면부터 */
     try { const q = new URLSearchParams(location.search);
       if (EMBED) { JSTAGE = "all"; $("junior").dataset.stage = "all"; }
+      else if (ui === "senior") {}
       else if (q.get("to") || q.get("r")) { JSTAGE = "result"; $("junior").dataset.stage = "result"; document.documentElement.classList.add("stg-result"); history.replaceState(Object.assign({}, history.state || {}, {stg: 1}), ""); } } catch(e) {} }   // v106: 처음엔 '쉽게'부터
   const sr = {step:0, turns:[], busy:false, ctl:null};
   let askClaude = null, askTools = false, askTier = "quick", voice = null;
@@ -7715,7 +7725,7 @@ if (typeof document !== "undefined") {
   }
   const SR_KEYS = ["from","to","month","nights","people","lodge","mode","style","cost","plan"];   // v209: 어디 가지?(from·to) → 얼마 들지?(month~style, cost) → 뭐하지?(plan) → 결과. 숙소는 당일이면 건너뜀
   const SR_DONE = SR_KEYS.length, SR_LODGE = SR_KEYS.indexOf("lodge");
-  let SR_PLAN = false, SR_WEEK_OPEN = false, SR_THEME = null, SR_INTRO_SEEN = (() => { try { return sessionStorage.getItem("hz-sr-intro") === "1" || /[?&]intro=0/.test(location.search) || (navigator.webdriver && !/[?&]intro=1/.test(location.search)); } catch(e) { return false; } })();   // 자동 점검(webdriver)은 오프닝 건너뜀, ?intro=1이면 보임   // "추천해 주세요"를 골랐는지
+  let SR_PLAN = false, SR_WEEK_OPEN = false, SR_THEME = null, SR_INTRO_SEEN = (() => { try { return sessionStorage.getItem("hz-sr-intro") === "1" || !!localStorage.getItem("hz-last") || /[?&]intro=0/.test(location.search) || (navigator.webdriver && !/[?&]intro=1/.test(location.search)); } catch(e) { return false; } })();   // 자동 점검(webdriver)은 오프닝 건너뜀, ?intro=1이면 보임   // "추천해 주세요"를 골랐는지
   /* 일행 합계: 둘 이상은 한 분 값 × 인원(숙박은 둘이 방 하나 기준). 혼자면 방값·자차 비용을 나눌 사람이 없음 */
   function srParty(c){
     const p = state.people || 2;
@@ -8020,7 +8030,7 @@ if (typeof document !== "undefined") {
     const mine = `${({ko: "나도 계산해 보기", en: "Work out your own trip", ja: "自分でも計算してみる", zh: "我也来算算"})[lang] || "Try it yourself"}: ${srShareUrl()}${lang !== "ko" ? "&lang=" + (lang === "zh" && zhT ? "zh-tw" : lang) : ""}`;   // v234: 받은 사람이 훌쩍으로 들어오게(GTM)
     return [head, body, links.join("\n"), mine].filter(Boolean).join("\n\n");
   }
-  function srShareUrl(){ return `https://www.hoolzzeok.com/?from=${encodeURIComponent(state.origin)}&to=${encodeURIComponent(state.dest)}&nights=${state.nights}&people=${state.people}`; }
+  function srShareUrl(){ return `https://www.hoolzzeok.com/?from=${encodeURIComponent(state.origin)}&to=${encodeURIComponent(state.dest)}&nights=${state.nights}&people=${state.people}&ez=1&m=${state.mode}&s=${state.style}&th=${SR_PLAN ? (SR_THEME || "p") : "0"}${TRAVEL_MONTH != null ? "&mo=" + TRAVEL_MONTH : ""}${LODGE_PREF ? "&lg=" + LODGE_PREF : ""}${state.mode === "car" && CAR_EV ? "&ev=1" : ""}`; }   // v237: 받은 사람도 보낸 사람과 같은 쉽게 결과·같은 금액
   function srPlanText(){ const L = T[lang]; return srPlanDays().map((it, i) => `${L.srPlanDay(i + 1)}: ` + it.map(x => `${L.srSlot[x.slot]} ${x.t}${x.sub && x.slot !== "go" ? " (" + x.sub + ")" : ""}`).join(" → ")).join("\n"); }
   function srIntro(){
     const box = $("sr-intro"), sec = $("senior"), on = !SR_INTRO_SEEN && sr.step === 0 && ui === "senior";
@@ -8053,12 +8063,33 @@ if (typeof document !== "undefined") {
     box.classList.add("si-out"); setTimeout(fin, 420);
   }
   let SR_PG = 0;
+  /* v237: 결과 첫 장 아래 고정 줄 = [보내기][처음부터 다시]. '출발 → 도착' 칩이 도착지 바꾸기를 맡음. 둘째 장부터는 [이전으로][처음부터 다시] */
+  /* v237: 다시 온 사람 — 지난번 쉽게 결과를 첫 장 맨 위에서 한 번에 이어 보기(이 기기에만 저장, 30일) */
+  function srLast(){
+    const body = $("sr-body"); if (!body || EMBED) return;
+    if (sr.step === SR_DONE && SR_QUICK) { try { const o = byId(state.origin), d = byId(state.dest);
+      localStorage.setItem("hz-last", JSON.stringify({q: srShareUrl().split("?")[1], o: state.origin, d: state.dest, n: state.nights, t: Date.now()})); } catch(e) {} return; }
+    if (sr.step !== 0) return;
+    let L0 = null; try { L0 = JSON.parse(localStorage.getItem("hz-last") || "null"); } catch(e) {}
+    if (!L0 || !L0.q || Date.now() - (+L0.t || 0) > 30 * 864e5 || !byId(L0.o) || !byId(L0.d) || body.querySelector(".sr-last")) return;
+    const L = T[lang], X = ({ko: "지난번 계획 이어 보기", en: "Pick up your last plan", ja: "前回のプランを見る", zh: "接着看上次的计划"})[lang] || "Pick up your last plan";
+    const a = document.createElement("a"); a.className = "sr-last";
+    a.href = "?" + L0.q.replace(/(^|&)lang=[^&]*/g, "") + (lang !== "ko" ? "&lang=" + (lang === "zh" && zhT ? "zh-tw" : lang) : "") + "&intro=0";
+    a.innerHTML = `<span class="sr-last-t"><small>${esc(X)}</small><b>${esc(L.name(byId(L0.o)))} → ${esc(L.name(byId(L0.d)))} · ${esc(L.nights(+L0.n || 0))}</b></span><span class="sr-last-ar" aria-hidden="true">›</span>`;
+    body.prepend(a);
+  }
+  function srNavSync(){
+    const on = SR_QUICK && sr.step === SR_DONE && SR_PG === 0 && !EMBED, b = $("sr-tx"); if (!b) return;
+    b.hidden = !on; $("sr-back").hidden = on || sr.step === 0;
+    b.textContent = ({ko: "보내기", en: "Send", ja: "送る", zh: "发送"})[lang] || "Send";
+  }
   function srPage(i){
     const body = $("sr-body"), pgs = [...body.querySelectorAll(".sr-pg")]; if (!pgs[i]) return;
     const back = i < SR_PG; SR_PG = i;
     pgs.forEach((x, j) => { x.hidden = j !== i; });
     body.querySelectorAll(".sr-pg-dots [data-pgto]").forEach(b => { if (+b.dataset.pgto === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     if (!reduce) { const p = pgs[i]; p.classList.remove("pg-in", "pg-back"); void p.offsetWidth; p.classList.add(back ? "pg-back" : "pg-in"); }
+    srNavSync();
     $("senior").classList.toggle("pg-n", i > 0);   // 둘째 장부터는 요원 말풍선·글씨 크기 줄을 접어 바로 내용이 보이게
     window.scrollTo({top: 0, behavior: "auto"});
     const f = pgs[i].querySelector("h3, b, button"); if (f) { f.tabIndex = f.tabIndex < 0 ? -1 : f.tabIndex; }
@@ -8076,7 +8107,7 @@ if (typeof document !== "undefined") {
       $("sr-chap").setAttribute("aria-label", ({ko: "진행 단계", en: "Progress", ja: "進み具合", zh: "进度"})[lang] || "Progress");
       $("sr-chap").innerHTML = C.ch.map((t, i) => `<li class="${i < cur ? "done" : i === cur ? "on" : ""}"${i === cur ? ' aria-current="step"' : ""}><span class="n" aria-hidden="true">${i < cur ? "✓" : i + 1}</span><b>${esc(t)}</b></li>`).join(""); }
     srIntro();
-    $("sr-back").hidden = sr.step === 0; $("sr-reset").hidden = sr.step === 0; $("sr-nav").hidden = sr.step === 0;
+    $("sr-back").hidden = sr.step === 0; $("sr-reset").hidden = sr.step === 0; $("sr-nav").hidden = sr.step === 0; srNavSync(); setTimeout(srLast, 0);
     $("sr-ask").hidden = !(sr.step === SR_DONE && askClaude);
     srSizes();
     $("sr-in").placeholder = L.srAskPh;
@@ -8442,6 +8473,12 @@ if (typeof document !== "undefined") {
   $("sr-back").addEventListener("click", () => {
     if (SR_QUICK && (sr.step === SR_DONE || SR_RET)) { SR_RET = false; srGo(sr.step === SR_DONE ? 1 : SR_DONE); return; }   // v229 딸깍: 결과에서 이전 = 도착지 다시 고르기, 칩으로 들어간 질문에서 이전 = 결과로
     let n = Math.max(0, sr.step - 1); if (n === SR_LODGE && state.nights === 0) n = SR_LODGE - 1; srGo(n); });
+  $("sr-tx").addEventListener("click", () => {   // 휴대폰 공유 창이 있으면 바로, 없으면 '예약' 장의 보내기 칸으로
+    const more = $("sr-body").querySelector('.msg-b[data-msg="more"]');
+    if (more && navigator.share) { more.click(); return; }
+    const t = $("sr-share-top"); if (!t) return; const pg = t.closest(".sr-pg"), pgs = [...$("sr-body").querySelectorAll(".sr-pg")];
+    srPage(pgs.indexOf(pg)); setTimeout(() => { try { t.scrollIntoView({block: "center", behavior: reduce ? "auto" : "smooth"}); t.classList.add("sr-flash"); setTimeout(() => t.classList.remove("sr-flash"), 1600); } catch(e) {} }, 60);
+  });
   $("sr-reset").addEventListener("click", () => { sr.turns = []; $("sr-answer").hidden = true; srGo(0); });
   $("sr-form").addEventListener("submit", e => { e.preventDefault(); askAgent($("sr-in").value); });
   $("sr-speak").addEventListener("click", () => {
@@ -8590,7 +8627,21 @@ if (typeof document !== "undefined") {
     }
   }
   build();
+  let EZ_GO = false;
+  /* v237: 받은 쉽게 결과 링크(?from&to&ez=1&m&s&th&mo&lg) → 보낸 사람과 같은 조건으로 결과부터 */
+  try { const q = new URLSearchParams(location.search);
+    if (ui === "senior" && q.get("ez") === "1" && q.get("from") && q.get("to") && state.origin === q.get("from") && state.dest === q.get("to")) {
+      const m = q.get("m"), st = q.get("s"), th = q.get("th"), mo = q.get("mo"), lg = q.get("lg");
+      if (MODES.includes(m) && modeAvailable(byId(state.origin), byId(state.dest), m)) state.mode = m;
+      if (STYLES.includes(st)) state.style = st;
+      if (th === "0") { SR_PLAN = false; SR_THEME = null; } else { SR_PLAN = !!(INFO[state.dest] && INFO[state.dest].spots.length); SR_THEME = th && th !== "p" ? th : null; try { if (SR_THEME && !acThemes(state.dest).includes(SR_THEME)) SR_THEME = null; } catch(e) { SR_THEME = null; } }
+      if (mo != null && /^\d{1,2}$/.test(mo) && +mo >= 0 && +mo <= 11) TRAVEL_MONTH = +mo;
+      if (["dorm", "hotel", "pension"].includes(lg)) LODGE_PREF = lg;
+      if (q.get("ev") === "1" && state.mode === "car") CAR_EV = true;
+      SR_INTRO_SEEN = true; EZ_GO = true;
+    } } catch(e) {}
   setUi(ui);
+  if (EZ_GO) { try { srGo(SR_DONE); } catch(e) {} }
   /* ===== 여행 후기 커뮤니티 (한국어 화면만). 저장: Claude 페이지의 공유 데이터
      reviews/<id>           공개된 후기 (관리자만 씀)
      pending/<내 id>        내가 보낸 후기 {items:[...]} (본인이 쓰고, 관리자가 읽음)
