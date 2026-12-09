@@ -800,6 +800,14 @@ body.rv-lock{overflow:hidden}
 .sr-big span{font-size:17px;opacity:.75}
 .sr-big b{font-size:clamp(34px,10vw,44px);font-weight:700;line-height:1.2}
 .sr-big em{font-style:normal;font-size:18px;opacity:.85}
+.sr-big .sr-inc,.sr-big .sr-wk{font-size:15px;line-height:1.45;opacity:.8}.sr-big .sr-wk{opacity:1;font-weight:600}
+.sr-trust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 4px 0;font-size:14px;line-height:1.45;color:var(--muted)}
+.sr-trust-go{min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent-on-soft,var(--accent));font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sr-bk{display:grid;gap:8px;margin:0 0 12px}.sr-bk-top{margin:0;font-size:16px;font-weight:600;line-height:1.5}
+.sr-bk-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.sr-bk-card span{display:grid;gap:2px;flex:1;min-width:0}.sr-bk-card small{font-size:13px;color:var(--muted)}.sr-bk-card b{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.sr-bk-cp{flex:none;min-width:64px;min-height:44px;border-radius:12px;border:1px solid var(--accent);background:none;color:var(--accent-on-soft,var(--accent));font:inherit;font-weight:700;cursor:pointer}
+.sr-bk-note:empty{display:none}
 .sr-copy{display:grid;gap:8px}
 .sr-share-ta{width:100%;min-height:150px;max-height:220px;margin-top:8px;border:0;border-radius:14px;padding:12px;font-family:inherit;font-size:15px;line-height:1.6;color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line)}
 .sr-copy textarea{width:100%;min-height:150px;border:0;border-radius:14px;padding:12px;background:var(--surface-2);font-size:16px;color:var(--ink)}
@@ -2789,6 +2797,7 @@ html.cal-on{overflow:hidden}
           <span class="label" data-i="lMode"></span>
           <div class="seg" id="mode" role="group"></div>
           <div class="seg" id="ev-seg" role="group" hidden></div>
+          <div class="seg" id="ktx-seg" role="group" hidden></div>
           <p class="hint" id="mode-hint"></p>
         </div>
         <details class="field acts-fold" id="acts-box" hidden><summary><span class="label" data-i="lActs"></span><small id="acts-sum"></small></summary><div class="acts-pick" id="acts-pick"></div><p class="hint" data-i="actsHint"></p></details>
@@ -3528,6 +3537,8 @@ let CAR_KIND = "avg", CAR_MY = 0;
    현지 이동은 복합 전비 + 50kW급 요금. 고속도로 통행료 할인: 2026년 30%, 2027년 20%, 2027년 말 끝(데일리한국 2024-12-26, 한국경제 2026-01-05) */
 const EV = {wonPerKWh:348.4, kmPerKWh:4.8, localWonPerKWh:325.6, localKmPerKWh:5.4};
 let CAR_EV = false;
+let TRANSIT_KTX = false;   // v240: 버스 대신 KTX(국토부 TAGO 일반실 요금, 자료 있는 구간만)
+function ktxRoute(o, d){ if (!o || !d || typeof TRAIN === "undefined") return null; const a = o.id, b = d.id, k = a === "seoul" && b === "jeonju" ? "yongsan-jeonju" : b === "seoul" && a === "jeonju" ? "jeonju-yongsan" : `${a}-${b}`; return (TRAIN.r || {})[k] || null; }
 function carSet(k, my){ if (!CAR_KINDS[k]) k = "avg"; CAR_KIND = k; CAR_EV = k === "ev"; if (my != null) CAR_MY = Math.max(0, Math.min(40, +my || 0));
   try { localStorage.setItem("hz-car", JSON.stringify({k: CAR_KIND, my: CAR_MY})); } catch(e) {} }
 try { const c = JSON.parse(localStorage.getItem("hz-car") || "null"); if (c && CAR_KINDS[c.k]) { CAR_KIND = c.k; CAR_EV = c.k === "ev"; CAR_MY = Math.max(0, Math.min(40, +c.my || 0)); } } catch(e) {}
@@ -3743,13 +3754,13 @@ function modeAvailable(o, d, mode){
 function calcBudget(o, d, nights, mode, style, half, actPick){
   const days = nights + 1; let km = roadKm(o, d), busIsReal = false;
   let transport;
-  let est = false, via = null;
+  let est = false, via = null, ktx = null;
   if (mode === "ferry") {
     const group = o.island || d.island, land = o.island ? d : o, port = nearestPort(land, group);
     km = roadKm(land, port);
     transport = round1000(2 * (busReal(land, port) ?? busFare(km)) + 2 * FERRY[group][port.id]);
   }
-  else if (mode === "transit") { const r = busReal(o, d); transport = round1000(2 * (r ?? busFare(km))); busIsReal = r != null; }
+  else if (mode === "transit") { const kt = TRANSIT_KTX ? ktxRoute(o, d) : null; if (kt) { transport = round1000(2 * kt.fare); ktx = kt; } else { const r = busReal(o, d); transport = round1000(2 * (r ?? busFare(km))); busIsReal = r != null; } }
   else if (mode === "car") { const fp = Math.round((fuelOf(o.prov) + fuelOf(d.prov)) / 2); FUEL_USED = {p: fp, a: o.prov, b: d.prov}; const tv = tollOf(o.id, d.id); TOLL_USED = tv; transport = round1000(2 * (km * carPerKm(false, fp) + (tv ?? (CAR.tollBase + CAR.tollPerKm * km)) * carTollF()) / carShare()); }   // v224: 실제 통행료가 있으면 그 값   // v223: 출발·도착 시도 평균 기름값
   else { const f = flightOne(o, d); est = f.est;
     if (f.via) { const m = o.island ? d : o; km = roadKm(m, f.via); transport = round1000(2 * (busReal(m, f.via) ?? busFare(km)) + 2 * f.fare); via = f.via.id; }
@@ -3774,7 +3785,7 @@ function calcBudget(o, d, nights, mode, style, half, actPick){
   const total = transport + lodging + food + local + act + misc;
   /* v85: 환급 인정 = 숙박·식비·체험·특산품. 교통(왕복·현지)은 빼고 계산 */
   const refund = half ? Math.min(Math.floor((lodging + food + act + misc) * 0.5 / 100) * 100, halfCap()) : 0;
-  return {km, days, dinners, foodInfo, transport, est, via, busIsReal, lodge, week, localInfo: LI, lodgingNight, perDay, souv, lodging, food, local, act, misc, total, refund, final: total - refund};
+  return {km, days, dinners, foodInfo, transport, est, via, busIsReal, ktx, lodge, week, localInfo: LI, lodgingNight, perDay, souv, lodging, food, local, act, misc, total, refund, final: total - refund};
 }
 if (typeof module !== "undefined") module.exports = {calcBudget, souvFor, SOUV, PLACES, modeAvailable, roadKm, HALF, nearestPort, busFare, flightOne, FERRY};
 
@@ -4757,7 +4768,7 @@ let CUR = (() => { try { const q = new URLSearchParams(location.search).get("cur
 const ENR = () => CUR === "eur" ? FX.eur : FX.usd, ENS = () => CUR === "eur" ? "€" : "$";
 /* v133 번체: 대만 달러는 여러 시세(11/14 40.60, 11/21 40.81, 서울외국환중개 재정 40.97)를 교차 확인한 어림값. 문구도 "약"으로 표시 */
 const FX_TWD = 39.93;   // v170 자동 갱신(서울외국환중개 재정된 매매기준율)
-const ZHTW = {"c":"简簡体體尔爾罗羅庆慶济濟里裡横橫岩巖晋晉余餘礼禮宝寶咸鹹独獨议議养養泽澤东東阳陽杨楊乌烏兴興军軍义義龙龍华華骊驪宁寧论論鸡雞丽麗顺順灵靈岛島项項龟龜荣榮闻聞统統营營陕陝归歸机機张張达達涟漣铁鐵报報镇鎮阴陰锦錦长長实實务務郁鬱旧舊农農历歷结結岳嶽会會寿壽国國壮壯粤粵区區学學弥彌内內台臺灯燈参參楼樓广廣场場圣聖宫宮战戰时時岭嶺债債偿償还還运運动動纪紀园園装裝专專卖賣树樹传傳览覽桥橋萝蘿声聲儿兒验驗馆館题題汉漢队隊锅鍋远遠遗遺剧劇产產业業积積游遊骧驤凤鳳态態苏蘇莱萊芦蘆苇葦湿溼镜鏡墙牆韩韓从從发發迹跡层層弹彈观觀车車线線缆纜鳗鰻条條乡鄉画畫笼籠咨諮询詢书書炖燉烧燒驾駕鱼魚双雙说說门門来來轩軒离離纸紙酱醬艺藝术術仓倉库庫绿綠寝寢镐鎬隐隱无無与與两兩鲜鮮号號个個后後设設计計钟鍾争爭轻輕为為厅廳购購妆妝闪閃图圖着著边邊庙廟云雲蓝藍约約际際头頭浅淺滩灘温溫货貨乐樂暂暫脚腳刚剛虚虛团團带帶点點没沒较較状狀节節渊淵挟挾饭飯显顯银銀触觸万萬占佔乱亂禄祿担擔峯峰叙敘恋戀残殘将將欧歐称稱写寫尽盡黄黃当當祷禱湾灣干幹废廢奥奧献獻随隨属屬临臨于於众眾贵貴阶階筑築宽寬阔闊拥擁总總优優质質处處连連现現选選经經过過脉脈围圍环環绕繞缓緩构構开開该該权權渐漸屿嶼陆陸间間热熱采採组組亚亞创創综綜别別继繼闭閉认認叶葉适適这這鹤鶴风風绝絕鲸鯨渔漁邻鄰顷頃铺鋪顾顧织織种種汤湯单單词詞础礎维維护護关關资資访訪阅閱矿礦进進举舉划劃顶頂赐賜习習娱娛趋趨势勢闲閒征徵启啟领領们們对對梦夢赏賞爱愛级級规規险險满滿悦悅欢歡胜勝衔銜丰豐尝嘗亲親费費尸屍并並蚕蠶销銷输輸获獲类類试試钓釣复復终終样樣谈談郦酈晓曉师師确確证證据據钢鋼贞貞峡峽伟偉极極誉譽侧側滨濱烛燭耸聳异異汇匯亿億葱蔥陈陳觉覺愿願坟墳联聯庄莊弃棄厂廠气氣么麼挤擠员員电電阁閣备備圆圓导導绍紹雾霧灿燦烂爛马馬贤賢测測鸟鳥鲤鯉够夠污汙净淨捞撈忆憶盗盜扩擴厢廂驶駛讲講许許驰馳则則喷噴却卻飞飛数數轰轟鸣鳴穑穡卫衛彦彥党黨朴樸薮藪禅禪镛鏞乔喬栋棟盖蓋静靜鳖鱉兰蘭垒壘轨軌劳勞赛賽潇瀟洒灑笔筆药藥鹏鵬预預订訂续續辆輛潜潛涂塗轮輪户戶冲衝骑騎伞傘严嚴啓啟惊驚蛰蟄虫蟲昼晝麦麥红紅腌醃纷紛摄攝见見岁歲猪豬颈頸麺麵肠腸枪槍荞蕎凉涼饺餃调調鳀鯷缨纓冻凍鳐鰩浓濃脏髒鳅鰍铜銅鱿魷盘盤鲅鮁饼餅块塊鸭鴨虾蝦诺諾盐鹽缩縮蚬蜆枣棗鲍鮑贝貝壳殼丝絲鳕鱈鲶鯰蛎蠣鲽鰈坛壇鳟鱒蓟薊茎莖鲫鯽烟煙熏燻贻貽烫燙萨薩届屆评評价價钱錢话話几幾准準审審删刪吗嗎载載换換筛篩谁誰录錄账賬奖獎励勵况況骂罵袭襲诉訴请請邮郵语語译譯给給标標择擇减減额額饮飲买買贴貼签籤页頁败敗谢謝脸臉让讓码碼册冊错錯滞滯携攜税稅币幣问問帮幫摊攤办辦击擊轿轎托託驱驅应應细細栈棧舱艙网網链鏈佣傭仅僅变變馈饋键鍵钮鈕荐薦读讀赶趕详詳软軟龄齡编編夸誇绘繪检檢拨撥紧緊坚堅医醫厨廚识識断斷转轉须須难難听聽宠寵记記碍礙婴嬰辅輔讯訊误誤柜櫃储儲钥鑰纹紋齐齊档檔补補诞誕宪憲","p":{"九里":"九里","咸阳":"咸陽","农历":"農曆","薪智鳴沙十里":"薪智鳴沙十里","大田博览会桥梁":"大田博覽會橋樑","炸菠萝包和宝文山回声油酥面包":"炸菠蘿包和寶文山回聲油酥麵包","中央塔史迹公园":"中央塔史蹟公園","观光出租车":"觀光計程車","金堤阿里郎文学村路路线":"金堤阿里郎文學村路路線","高敞支石墓遗迹":"高敞支石墓遺蹟","崔济愚遗迹地区":"崔濟愚遺蹟地區","官北里遗址":"官北里遺址","大邱近代衚衕":"大邱近代巷弄","分钟到通仁市场":"分鐘到通仁市場","小时汗蒸幕放松":"小時汗蒸幕放鬆","陪父母轻松游":"陪父母輕鬆遊","远距离坐出租车":"遠距離坐計程車","打车去海东龙宫寺":"搭計程車去海東龍宮寺","分钟":"分鐘","再坐公交或打车上甘川":"再坐公車或搭計程車上甘川","打车或坐公交到松岛海水浴场":"搭計程車或坐公車到松島海水浴場","再打车":"再搭計程車","路公交或打车到佛国寺":"路公車或搭計程車到佛國寺","打车或步行到国立庆州博物馆":"搭計程車或步行到國立慶州博物館","打车":"搭計程車","分钟到韩屋村":"分鐘到韓屋村","石灰岩洞窟":"石灰岩洞窟","仙岩村":"仙岩村","設置":"設定","粗面安山岩":"粗面安山岩","溶岩":"溶岩","公里":"公里","金光石街是在已故的音乐才子金光石先生曾经居住过的大凤洞防川市场附近的胡同中以":"金光石街是在已故的音樂才子金光石先生曾經居住過的大鳳洞防川市場附近的巷弄中以","大邱近代街是漫步在大邱胡同的各个角落":"大邱近代街是漫步在大邱巷弄的各個角落","公里左右的岛屿":"公里左右的島嶼","为向国民提供一个了解和认知尖端科学技术的窗口所建立的国内唯一一处科技主题公园":"為向國民提供一個瞭解和認知尖端科學技術的窗口所建立的國內唯一一處科技主題公園","太和江国家园林十里竹林":"太和江國家園林十里竹林","米长的小胡同里":"米長的小巷弄裡","富川漫画信息中心保存和展放漫画相关资料的场所":"富川漫畫資訊中心保存和展放漫畫相關資料的場所","一山湖水公园是配合一山新都市住宅开发计划所打造的邻里公园":"一山湖水公園是配合一山新都市住宅開發計劃所打造的鄰里公園","岭线筑造的包谷式土筑山城":"嶺線築造的包穀式土築山城","首尔大公园在天赐的大自然中设置了家庭学习":"首爾大公園在天賜的大自然中設定了家庭學習","可以了解近现代美术趋势的":"可以瞭解近現代美術趨勢的","而且是人们了解隐藏在日常生中的科学原理的科学文化殿堂":"而且是人們瞭解隱藏在日常生中的科學原理的科學文化殿堂","制作人":"製作人","广泛尝到农业与畜牧业重要性的学习设施":"廣泛嚐到農業與畜牧業重要性的學習設施","美里川圣地":"美里川聖地","在美里川圣地":"在美里川聖地","运输海里捕获的鱼类而搭建的所有建筑设施":"運輸海里捕獲的魚類而搭建的所有建築設施","分钟车程":"分鐘車程","公里处":"公里處","南韩江上游山脚下的神勒寺是一座历史悠久的传统寺院":"南韓江上游山腳下的神勒寺是一座歷史悠久的傳統寺院","在陀头山与青玉山之间形成的武陵溪谷是指从虎岩沼至上游":"在陀頭山與青玉山之間形成的武陵溪谷是指從虎巖沼至上游","湫岩烛台岩石":"湫巖燭臺岩石","湫岩烛台岩石作为江原道东海市的名胜之一":"湫巖燭臺岩石作為江原道東海市的名勝之一","高高地耸立着仿佛要刺破天空":"高高地聳立著彷彿要刺破天空","宽阔的大型岩石汇集的地方被称为灵琴亭":"寬闊的大型岩石彙集的地方被稱為靈琴亭","千万年前形成的石灰岩洞窟":"千萬年前形成的石灰岩洞窟","时期的代表性遗迹":"時期的代表性遺蹟","多年历史":"多年曆史","这是韩国历史最悠久的温泉":"這是韓國曆史最悠久的溫泉","汇集了洋溢着异国风情的欧式建筑物":"彙集了洋溢著異國風情的歐式建築物","是可以进行各种体验及观览活动的复合型文化空间":"是可以進行各種體驗及觀覽活動的複合型文化空間","公里长的河流沿岸分布着泥滩和芦苇田":"公里長的河流沿岸分佈著泥灘和蘆葦田","大陵苑是庆州代表性文化遗迹之一":"大陵苑是慶州代表性文化遺蹟之一","座大大小小的古坟的史迹公园":"座大大小小的古墳的史蹟公園","宁越的仙岩村和清冷浦一样都是三面环水的村庄":"寧越的仙岩村和清冷浦一樣都是三面環水的村莊","敬天岛位于洛东江上游":"敬天島位於洛東江上游","由文信艺术胡同":"由文信藝術巷弄","马山艺术痕迹胡同与":"馬山藝術痕跡巷弄與","仓洞胡同等三大主题构成":"倉洞巷弄等三大主題構成","为了抵御海盗的入侵":"為了抵禦海盜的入侵","了解伽倻文化的好去处":"瞭解伽倻文化的好去處","是一座汇集了古代伽倻文化遗产的博物馆":"是一座彙集了古代伽倻文化遺產的博物館","万前年熔岩喷发后冷却而形成的岩石":"萬前年熔岩噴發後冷卻而形成的岩石","由火山爆发后冷却的岩石组成":"由火山爆發後冷卻的岩石組成","国立长城治愈林":"國立長城治癒林","岳阳生态公园":"岳陽生態公園","咸阳知安岭":"咸陽知安嶺","每公里":"每公里","万物复苏":"萬物復甦","谷雨":"穀雨","雨生百谷":"雨生百穀","大山面东部村的朴树":"大山面東部村的朴樹","注文津":"註文津","注文津领津海边防波堤":"註文津領津海邊防波堤","周一闭馆":"週一閉館","肉末炸酱面":"肉末炸醬麵","拉面":"拉麵","方便面":"方便麵","乌冬面":"烏冬麵","冷面":"冷麵","干白菜醒酒汤":"乾白菜醒酒湯","荞麦凉面":"蕎麥涼麵","鳀鱼汤面":"鯷魚湯麵","面条":"麵條","拌面":"拌麵","油豆腐乌冬面":"油豆腐烏冬麵","炸酱面":"炸醬麵","萝卜缨辛奇冷面":"蘿蔔纓辛奇冷麵","拌冷面":"拌冷麵","韩式海鲜辣汤面":"韓式海鮮辣湯麵","拉面辣炒年糕":"拉麵辣炒年糕","辣拌斑鳐冷面":"辣拌斑鰩冷麵","辛奇汤面":"辛奇湯麵","萝卜缨辛奇拌饭":"蘿蔔纓辛奇拌飯","内脏汤":"內臟湯","猪肉汤面":"豬肉湯麵","土豆面片汤":"土豆麵片湯","大盘荞麦凉面":"大盤蕎麥涼麵","半干":"半乾","炖半干明太鱼":"燉半乾明太魚","干炸酱面":"幹炸醬麵","红豆面包":"紅豆麵包","盐面包":"鹽麵包","萝卜缨辛奇面":"蘿蔔纓辛奇面","年糕方便面":"年糕方便麵","生姜茶":"生薑茶","姜茶":"薑茶","饭团":"飯糰","咸兴冷面":"咸興冷麵","鱼汤面":"魚湯麵","平壤冷面":"平壤冷麵","烤干明太鱼":"烤乾明太魚","金枪鱼饭团":"金槍魚飯糰","坛子面片汤":"罈子面片湯","萝卜缨辛奇":"蘿蔔纓辛奇","葛粉冷面":"葛粉冷麵","牛肉萝卜汤":"牛肉蘿蔔湯","烤半干明太鱼":"烤半乾明太魚","松糕":"鬆糕","大盘荞麦面":"大盤蕎麥麵","牛肉面条火锅":"牛肉麵條火鍋","半干明太鱼冷面":"半乾明太魚冷麵","干白菜排骨汤":"乾白菜排骨湯","登录的会员":"登入的會員","直到作者删除评价或注销账号":"直到作者刪除評價或刪除帳號","个人信息":"個人資訊","评价上会标注":"評價上會標註","我们会把你的登录邮箱提供给":"我們會把你的登入郵箱提供給","评价公开时最上方会标注":"評價公開時最上方會標註","登录后会立即发布":"登入後會立即發布","登录失败":"登入失敗","账号":"帳號","注销后账号和评价一起删除":"註銷後帳號和評價一起刪除","第一次使用会注册":"第一次使用會註冊","已注册则直接登录":"已註冊則直接登入","我的账号":"我的帳號","已登录":"已登入","退出登录":"登出","注销账号":"刪除帳號","再点一次即注销":"再點一次即註銷","注销失败":"註銷失敗","已注销":"已註銷","账号和评价已删除":"帳號和評價已刪除","注册成功":"註冊成功","注册":"註冊","旅行信息已填好":"旅行資訊已填好","账号登录":"帳號登入","注文":"註文","换算成人民币":"換算成新台幣","大字体轻松计算":"大字體輕鬆計算","自动算周末房价并提示节庆":"自動算週末房價並提示節慶","周五晚":"週五晚","周六晚":"週六晚","按周末价计算":"按週末價計算","前后一周":"前後一週","点击直接查看":"點選直接查看","点击查看照片":"點選查看照片","公里内快充站":"公里內快充站","周五晚上":"週五晚上","周六晚上":"週六晚上","周五和周六":"週五和週六","周五房价":"週五房價","周六房价":"週六房價","周日至周四":"週日至週四","周五晚约":"週五晚約","周六晚约":"週六晚約","月第一周比较预订应用价格":"月第一週比較預訂應用價格","这里周六和工作日价格几乎一样":"這裡週六和工作日價格幾乎一樣","月第一周":"月第一週","公里计算":"公里計算","公交":"公車","出租车":"計程車","人份加冷面":"人份加冷麵","航空公司公布的平日折扣票价":"航空公司公佈的平日折扣票價","周末和旺季更贵":"週末和旺季更貴","不从这些链接收取佣金":"不從這些連結收取佣金","郁陵客船信息":"鬱陵客船資訊","韩国观光公社的咖啡馆信息":"韓國觀光公社的咖啡館資訊","更多设置":"更多設定","实用信息":"實用資訊","收获期可能相差一两周":"收穫期可能相差一兩週","韩文信息":"韓文資訊","未注明":"未註明","面包":"麵包","点击查看":"點選查看","计算依据与链接说明":"計算依據與連結說明","出租车约":"計程車約","公里内没有平价住宿":"公里內沒有平價住宿","此处部分链接为联盟链接":"此處部分連結為聯盟連結","我们可能获得佣金":"我們可能獲得佣金","链接打开":"連結打開","请搜索显示的商品名":"請搜尋顯示的商品名","地图和打车用":"地圖和搭計程車用","公交地铁用":"公車地鐵用","巴士为主偶尔打车":"巴士為主偶爾搭計程車","打车出行更轻松":"搭計程車出行更輕鬆","复制给家人的消息":"複製給家人的消息","短信":"簡訊","复制":"複製","已复制":"已複製","请粘贴到聊天软件":"請粘貼到聊天軟體","请打开短信应用粘贴":"請打開簡訊應用粘貼","请长按下面的文字复制":"請長按下面的文字複製","只根据此页面的信息回答":"只根據此頁面的資訊回答","预订前请确认官方信息":"預訂前請確認官方資訊","中的信息回答":"中的資訊回答","信息中没有的":"資訊中沒有的","我没有这方面的信息":"我沒有這方面的資訊","金额照抄信息中的数字":"金額照抄資訊中的數字","更需要实用信息":"更需要實用資訊","获得奖励的内容会加上标注":"獲得獎勵的內容會加上標註","目前预订链接都是直接通往官方网站的普通链接":"目前預訂連結都是直接通往官方網站的普通連結","若加入收取佣金的联盟链接":"若加入收取佣金的聯盟連結","会逐一标注":"會逐一標註","巴士信息":"巴士資訊","根据主要海岸线点绘制的简略地图":"根據主要海岸線點繪製的簡略地圖","付款和找信息上":"付款和找資訊上","坐出租车时":"坐計程車時","或点击播放":"或點選播放","韩国很多应用用短信验证":"韓國很多應用用簡訊驗證","有当地号码能避免大部分注册问题":"有當地號碼能避免大部分註冊問題","谷歌地图的步行和公交导航功能有限":"谷歌地圖的步行和公車導航功能有限","安装打车软件":"安裝搭計程車軟體","标志":"標誌","给出租车司机看":"給計程車司機看","点击打开":"點選打開","刀削面":"刀削麵","中的餐厅和面包店":"中的餐廳和麵包店","景点顺序已按韩国观光公社的位置信息把相近的地方排在一起":"景點順序已按韓國觀光公社的位置資訊把相近的地方排在一起","点击圆点可放大":"點選圓點可放大","点击主题":"點選主題","点击在地图上查看":"點選在地圖上查看","登录已失效":"登入已失效","请重新登录后再问":"請重新登入後再問","周五":"週五","周六晚高于平均":"週六晚高於平均","周日到周四一般更低":"週日到週四一般更低","地图搜索结果不是按价格排序":"地圖搜尋結果不是按價格排序","地图的店铺信息里":"地圖的店鋪資訊裡","的地图和公交":"的地圖和公車","公交和出租车不用预约":"公車和計程車不用預約","就能坐公交和地铁":"就能坐公車和地鐵","出租车也可以用":"計程車也可以用","目的地信息":"目的地資訊","公里内":"公里內","周末和节庆期间请提前预订":"週末和節慶期間請提前預訂","无障碍信息":"無障礙資訊","无障碍信息来自韩国观光公社数据":"無障礙資訊來自韓國觀光公社數據","周末人流是平日":"週末人流是平日","周一至周四":"週一至週四","公里内没有观测站":"公里內沒有觀測站","干净舒适":"乾淨舒適","打车和预订应用都需要流量":"搭計程車和預訂應用都需要流量","市外巴士运行信息":"市外巴士運行資訊","先冲洗再下池":"先沖洗再下池","周一":"週一","周二":"週二","周三":"週三","周四":"週四","周六":"週六","周日":"週日","分摊车费和出租车费":"分攤車費和計程車費","不收姓名和联系方式":"不收姓名和聯繫方式","上传前会删除位置信息":"上傳前會刪除位置資訊","上传前会删除照片里的位置信息":"上傳前會刪除照片裡的位置資訊","无需注册":"無需註冊","不用注册":"不用註冊","新罗遗迹":"新羅遺蹟","在便利店买":"在便利商店買","交通卡坐地铁和公交":"交通卡坐地鐵和公車","这些是普通链接":"這些是普通連結","不收佣金":"不收佣金","在机场或便利店准备现金和":"在機場或便利商店準備現金和","地铁和公交":"地鐵和公車","出租车费":"計程車費","已复制链接":"已複製連結","或打车进釜山市区":"或搭計程車進釜山市區","分钟到济州市区":"分鐘到濟州市區","靠打车":"靠搭計程車","周末早点订":"週末早點訂","坐轻轨或打车去金海机场":"坐輕軌或搭計程車去金海機場","打车去济州机场":"搭計程車去濟州機場","复制文字":"複製文字","已复制行程":"已複製行程","备注":"備註"},"m":38};   // gen_zhtw.cjs 가 간체→번체(대만) 사전으로 채움. 손으로 고치지 말 것
+const ZHTW = {"c":"简簡体體尔爾罗羅庆慶济濟里裡横橫岩巖晋晉余餘礼禮宝寶咸鹹独獨议議养養泽澤东東阳陽杨楊乌烏兴興军軍义義龙龍华華骊驪宁寧论論鸡雞丽麗顺順灵靈岛島项項龟龜荣榮闻聞统統营營陕陝归歸机機张張达達涟漣铁鐵报報镇鎮阴陰锦錦长長实實务務郁鬱旧舊农農历歷结結岳嶽会會寿壽国國壮壯粤粵区區学學弥彌内內台臺灯燈参參楼樓广廣场場圣聖宫宮战戰时時岭嶺债債偿償还還运運动動纪紀园園装裝专專卖賣树樹传傳览覽桥橋萝蘿声聲儿兒验驗馆館题題汉漢队隊锅鍋远遠遗遺剧劇产產业業积積游遊骧驤凤鳳态態苏蘇莱萊芦蘆苇葦湿溼镜鏡墙牆韩韓从從发發迹跡层層弹彈观觀车車线線缆纜鳗鰻条條乡鄉画畫笼籠咨諮询詢书書炖燉烧燒驾駕鱼魚双雙说說门門来來轩軒离離纸紙酱醬艺藝术術仓倉库庫绿綠寝寢镐鎬隐隱无無与與两兩鲜鮮号號个個后後设設计計钟鍾争爭轻輕为為厅廳购購妆妝闪閃图圖着著边邊庙廟云雲蓝藍约約际際头頭浅淺滩灘温溫货貨乐樂暂暫脚腳刚剛虚虛团團带帶点點没沒较較状狀节節渊淵挟挾饭飯显顯银銀触觸万萬占佔乱亂禄祿担擔峯峰叙敘恋戀残殘将將欧歐称稱写寫尽盡黄黃当當祷禱湾灣干幹废廢奥奧献獻随隨属屬临臨于於众眾贵貴阶階筑築宽寬阔闊拥擁总總优優质質处處连連现現选選经經过過脉脈围圍环環绕繞缓緩构構开開该該权權渐漸屿嶼陆陸间間热熱采採组組亚亞创創综綜别別继繼闭閉认認叶葉适適这這鹤鶴风風绝絕鲸鯨渔漁邻鄰顷頃铺鋪顾顧织織种種汤湯单單词詞础礎维維护護关關资資访訪阅閱矿礦进進举舉划劃顶頂赐賜习習娱娛趋趨势勢闲閒征徵启啟领領们們对對梦夢赏賞爱愛级級规規险險满滿悦悅欢歡胜勝衔銜丰豐尝嘗亲親费費尸屍并並蚕蠶销銷输輸获獲类類试試钓釣复復终終样樣谈談郦酈晓曉师師确確证證据據钢鋼贞貞峡峽伟偉极極誉譽侧側滨濱烛燭耸聳异異汇匯亿億葱蔥陈陳觉覺愿願坟墳联聯庄莊弃棄厂廠气氣么麼挤擠员員电電阁閣备備圆圓导導绍紹雾霧灿燦烂爛马馬贤賢测測鸟鳥鲤鯉够夠污汙净淨捞撈忆憶盗盜扩擴厢廂驶駛讲講许許驰馳则則喷噴却卻飞飛数數轰轟鸣鳴穑穡卫衛彦彥党黨朴樸薮藪禅禪镛鏞乔喬栋棟盖蓋静靜鳖鱉兰蘭垒壘轨軌劳勞赛賽潇瀟洒灑笔筆药藥鹏鵬预預订訂续續辆輛潜潛涂塗轮輪户戶冲衝骑騎伞傘严嚴啓啟惊驚蛰蟄虫蟲昼晝麦麥红紅腌醃纷紛摄攝见見岁歲猪豬颈頸麺麵肠腸枪槍荞蕎凉涼饺餃调調鳀鯷缨纓冻凍鳐鰩浓濃脏髒鳅鰍铜銅鱿魷盘盤鲅鮁饼餅块塊鸭鴨虾蝦诺諾盐鹽缩縮蚬蜆枣棗鲍鮑贝貝壳殼丝絲鳕鱈鲶鯰蛎蠣鲽鰈坛壇鳟鱒蓟薊茎莖鲫鯽烟煙熏燻贻貽烫燙萨薩届屆评評价價钱錢话話几幾准準审審删刪吗嗎载載换換筛篩谁誰录錄账賬奖獎励勵况況骂罵袭襲诉訴请請邮郵语語译譯给給标標择擇减減额額饮飲买買贴貼签籤页頁败敗谢謝脸臉让讓码碼册冊错錯滞滯携攜税稅币幣问問帮幫摊攤办辦击擊轿轎托託驱驅应應细細栈棧舱艙网網链鏈佣傭仅僅变變馈饋键鍵钮鈕荐薦读讀赶趕详詳软軟龄齡编編夸誇绘繪检檢拨撥紧緊坚堅医醫厨廚识識断斷转轉须須难難听聽宠寵记記碍礙婴嬰辅輔讯訊误誤柜櫃储儲钥鑰纹紋齐齊档檔补補诞誕宪憲","p":{"九里":"九里","咸阳":"咸陽","农历":"農曆","薪智鳴沙十里":"薪智鳴沙十里","大田博览会桥梁":"大田博覽會橋樑","炸菠萝包和宝文山回声油酥面包":"炸菠蘿包和寶文山回聲油酥麵包","中央塔史迹公园":"中央塔史蹟公園","观光出租车":"觀光計程車","金堤阿里郎文学村路路线":"金堤阿里郎文學村路路線","高敞支石墓遗迹":"高敞支石墓遺蹟","崔济愚遗迹地区":"崔濟愚遺蹟地區","官北里遗址":"官北里遺址","大邱近代衚衕":"大邱近代巷弄","分钟到通仁市场":"分鐘到通仁市場","小时汗蒸幕放松":"小時汗蒸幕放鬆","陪父母轻松游":"陪父母輕鬆遊","远距离坐出租车":"遠距離坐計程車","打车去海东龙宫寺":"搭計程車去海東龍宮寺","分钟":"分鐘","再坐公交或打车上甘川":"再坐公車或搭計程車上甘川","打车或坐公交到松岛海水浴场":"搭計程車或坐公車到松島海水浴場","再打车":"再搭計程車","路公交或打车到佛国寺":"路公車或搭計程車到佛國寺","打车或步行到国立庆州博物馆":"搭計程車或步行到國立慶州博物館","打车":"搭計程車","分钟到韩屋村":"分鐘到韓屋村","石灰岩洞窟":"石灰岩洞窟","仙岩村":"仙岩村","設置":"設定","粗面安山岩":"粗面安山岩","溶岩":"溶岩","公里":"公里","金光石街是在已故的音乐才子金光石先生曾经居住过的大凤洞防川市场附近的胡同中以":"金光石街是在已故的音樂才子金光石先生曾經居住過的大鳳洞防川市場附近的巷弄中以","大邱近代街是漫步在大邱胡同的各个角落":"大邱近代街是漫步在大邱巷弄的各個角落","公里左右的岛屿":"公里左右的島嶼","为向国民提供一个了解和认知尖端科学技术的窗口所建立的国内唯一一处科技主题公园":"為向國民提供一個瞭解和認知尖端科學技術的窗口所建立的國內唯一一處科技主題公園","太和江国家园林十里竹林":"太和江國家園林十里竹林","米长的小胡同里":"米長的小巷弄裡","富川漫画信息中心保存和展放漫画相关资料的场所":"富川漫畫資訊中心保存和展放漫畫相關資料的場所","一山湖水公园是配合一山新都市住宅开发计划所打造的邻里公园":"一山湖水公園是配合一山新都市住宅開發計劃所打造的鄰里公園","岭线筑造的包谷式土筑山城":"嶺線築造的包穀式土築山城","首尔大公园在天赐的大自然中设置了家庭学习":"首爾大公園在天賜的大自然中設定了家庭學習","可以了解近现代美术趋势的":"可以瞭解近現代美術趨勢的","而且是人们了解隐藏在日常生中的科学原理的科学文化殿堂":"而且是人們瞭解隱藏在日常生中的科學原理的科學文化殿堂","制作人":"製作人","广泛尝到农业与畜牧业重要性的学习设施":"廣泛嚐到農業與畜牧業重要性的學習設施","美里川圣地":"美里川聖地","在美里川圣地":"在美里川聖地","运输海里捕获的鱼类而搭建的所有建筑设施":"運輸海里捕獲的魚類而搭建的所有建築設施","分钟车程":"分鐘車程","公里处":"公里處","南韩江上游山脚下的神勒寺是一座历史悠久的传统寺院":"南韓江上游山腳下的神勒寺是一座歷史悠久的傳統寺院","在陀头山与青玉山之间形成的武陵溪谷是指从虎岩沼至上游":"在陀頭山與青玉山之間形成的武陵溪谷是指從虎巖沼至上游","湫岩烛台岩石":"湫巖燭臺岩石","湫岩烛台岩石作为江原道东海市的名胜之一":"湫巖燭臺岩石作為江原道東海市的名勝之一","高高地耸立着仿佛要刺破天空":"高高地聳立著彷彿要刺破天空","宽阔的大型岩石汇集的地方被称为灵琴亭":"寬闊的大型岩石彙集的地方被稱為靈琴亭","千万年前形成的石灰岩洞窟":"千萬年前形成的石灰岩洞窟","时期的代表性遗迹":"時期的代表性遺蹟","多年历史":"多年曆史","这是韩国历史最悠久的温泉":"這是韓國曆史最悠久的溫泉","汇集了洋溢着异国风情的欧式建筑物":"彙集了洋溢著異國風情的歐式建築物","是可以进行各种体验及观览活动的复合型文化空间":"是可以進行各種體驗及觀覽活動的複合型文化空間","公里长的河流沿岸分布着泥滩和芦苇田":"公里長的河流沿岸分佈著泥灘和蘆葦田","大陵苑是庆州代表性文化遗迹之一":"大陵苑是慶州代表性文化遺蹟之一","座大大小小的古坟的史迹公园":"座大大小小的古墳的史蹟公園","宁越的仙岩村和清冷浦一样都是三面环水的村庄":"寧越的仙岩村和清冷浦一樣都是三面環水的村莊","敬天岛位于洛东江上游":"敬天島位於洛東江上游","由文信艺术胡同":"由文信藝術巷弄","马山艺术痕迹胡同与":"馬山藝術痕跡巷弄與","仓洞胡同等三大主题构成":"倉洞巷弄等三大主題構成","为了抵御海盗的入侵":"為了抵禦海盜的入侵","了解伽倻文化的好去处":"瞭解伽倻文化的好去處","是一座汇集了古代伽倻文化遗产的博物馆":"是一座彙集了古代伽倻文化遺產的博物館","万前年熔岩喷发后冷却而形成的岩石":"萬前年熔岩噴發後冷卻而形成的岩石","由火山爆发后冷却的岩石组成":"由火山爆發後冷卻的岩石組成","国立长城治愈林":"國立長城治癒林","岳阳生态公园":"岳陽生態公園","咸阳知安岭":"咸陽知安嶺","每公里":"每公里","万物复苏":"萬物復甦","谷雨":"穀雨","雨生百谷":"雨生百穀","大山面东部村的朴树":"大山面東部村的朴樹","注文津":"註文津","注文津领津海边防波堤":"註文津領津海邊防波堤","周一闭馆":"週一閉館","肉末炸酱面":"肉末炸醬麵","拉面":"拉麵","方便面":"方便麵","乌冬面":"烏冬麵","冷面":"冷麵","干白菜醒酒汤":"乾白菜醒酒湯","荞麦凉面":"蕎麥涼麵","鳀鱼汤面":"鯷魚湯麵","面条":"麵條","拌面":"拌麵","油豆腐乌冬面":"油豆腐烏冬麵","炸酱面":"炸醬麵","萝卜缨辛奇冷面":"蘿蔔纓辛奇冷麵","拌冷面":"拌冷麵","韩式海鲜辣汤面":"韓式海鮮辣湯麵","拉面辣炒年糕":"拉麵辣炒年糕","辣拌斑鳐冷面":"辣拌斑鰩冷麵","辛奇汤面":"辛奇湯麵","萝卜缨辛奇拌饭":"蘿蔔纓辛奇拌飯","内脏汤":"內臟湯","猪肉汤面":"豬肉湯麵","土豆面片汤":"土豆麵片湯","大盘荞麦凉面":"大盤蕎麥涼麵","半干":"半乾","炖半干明太鱼":"燉半乾明太魚","干炸酱面":"幹炸醬麵","红豆面包":"紅豆麵包","盐面包":"鹽麵包","萝卜缨辛奇面":"蘿蔔纓辛奇面","年糕方便面":"年糕方便麵","生姜茶":"生薑茶","姜茶":"薑茶","饭团":"飯糰","咸兴冷面":"咸興冷麵","鱼汤面":"魚湯麵","平壤冷面":"平壤冷麵","烤干明太鱼":"烤乾明太魚","金枪鱼饭团":"金槍魚飯糰","坛子面片汤":"罈子面片湯","萝卜缨辛奇":"蘿蔔纓辛奇","葛粉冷面":"葛粉冷麵","牛肉萝卜汤":"牛肉蘿蔔湯","烤半干明太鱼":"烤半乾明太魚","松糕":"鬆糕","大盘荞麦面":"大盤蕎麥麵","牛肉面条火锅":"牛肉麵條火鍋","半干明太鱼冷面":"半乾明太魚冷麵","干白菜排骨汤":"乾白菜排骨湯","登录的会员":"登入的會員","直到作者删除评价或注销账号":"直到作者刪除評價或刪除帳號","个人信息":"個人資訊","评价上会标注":"評價上會標註","我们会把你的登录邮箱提供给":"我們會把你的登入郵箱提供給","评价公开时最上方会标注":"評價公開時最上方會標註","登录后会立即发布":"登入後會立即發布","登录失败":"登入失敗","账号":"帳號","注销后账号和评价一起删除":"註銷後帳號和評價一起刪除","第一次使用会注册":"第一次使用會註冊","已注册则直接登录":"已註冊則直接登入","我的账号":"我的帳號","已登录":"已登入","退出登录":"登出","注销账号":"刪除帳號","再点一次即注销":"再點一次即註銷","注销失败":"註銷失敗","已注销":"已註銷","账号和评价已删除":"帳號和評價已刪除","注册成功":"註冊成功","注册":"註冊","旅行信息已填好":"旅行資訊已填好","账号登录":"帳號登入","注文":"註文","换算成人民币":"換算成新台幣","大字体轻松计算":"大字體輕鬆計算","自动算周末房价并提示节庆":"自動算週末房價並提示節慶","周五晚":"週五晚","周六晚":"週六晚","按周末价计算":"按週末價計算","前后一周":"前後一週","点击直接查看":"點選直接查看","点击查看照片":"點選查看照片","公里内快充站":"公里內快充站","周五晚上":"週五晚上","周六晚上":"週六晚上","周五和周六":"週五和週六","周五房价":"週五房價","周六房价":"週六房價","周日至周四":"週日至週四","周五晚约":"週五晚約","周六晚约":"週六晚約","月第一周比较预订应用价格":"月第一週比較預訂應用價格","这里周六和工作日价格几乎一样":"這裡週六和工作日價格幾乎一樣","月第一周":"月第一週","公里计算":"公里計算","公交":"公車","出租车":"計程車","人份加冷面":"人份加冷麵","航空公司公布的平日折扣票价":"航空公司公佈的平日折扣票價","周末和旺季更贵":"週末和旺季更貴","不从这些链接收取佣金":"不從這些連結收取佣金","郁陵客船信息":"鬱陵客船資訊","韩国观光公社的咖啡馆信息":"韓國觀光公社的咖啡館資訊","更多设置":"更多設定","实用信息":"實用資訊","收获期可能相差一两周":"收穫期可能相差一兩週","韩文信息":"韓文資訊","未注明":"未註明","面包":"麵包","点击查看":"點選查看","计算依据与链接说明":"計算依據與連結說明","出租车约":"計程車約","公里内没有平价住宿":"公里內沒有平價住宿","此处部分链接为联盟链接":"此處部分連結為聯盟連結","我们可能获得佣金":"我們可能獲得佣金","链接打开":"連結打開","请搜索显示的商品名":"請搜尋顯示的商品名","地图和打车用":"地圖和搭計程車用","公交地铁用":"公車地鐵用","巴士为主偶尔打车":"巴士為主偶爾搭計程車","打车出行更轻松":"搭計程車出行更輕鬆","周五和周六晚":"週五和週六晚","无广告无佣金":"無廣告無佣金","复制":"複製","已复制":"已複製","复制给家人的消息":"複製給家人的消息","短信":"簡訊","请粘贴到聊天软件":"請粘貼到聊天軟體","请打开短信应用粘贴":"請打開簡訊應用粘貼","请长按下面的文字复制":"請長按下面的文字複製","只根据此页面的信息回答":"只根據此頁面的資訊回答","预订前请确认官方信息":"預訂前請確認官方資訊","中的信息回答":"中的資訊回答","信息中没有的":"資訊中沒有的","我没有这方面的信息":"我沒有這方面的資訊","金额照抄信息中的数字":"金額照抄資訊中的數字","更需要实用信息":"更需要實用資訊","获得奖励的内容会加上标注":"獲得獎勵的內容會加上標註","目前预订链接都是直接通往官方网站的普通链接":"目前預訂連結都是直接通往官方網站的普通連結","若加入收取佣金的联盟链接":"若加入收取佣金的聯盟連結","会逐一标注":"會逐一標註","巴士信息":"巴士資訊","根据主要海岸线点绘制的简略地图":"根據主要海岸線點繪製的簡略地圖","付款和找信息上":"付款和找資訊上","坐出租车时":"坐計程車時","或点击播放":"或點選播放","韩国很多应用用短信验证":"韓國很多應用用簡訊驗證","有当地号码能避免大部分注册问题":"有當地號碼能避免大部分註冊問題","谷歌地图的步行和公交导航功能有限":"谷歌地圖的步行和公車導航功能有限","安装打车软件":"安裝搭計程車軟體","标志":"標誌","给出租车司机看":"給計程車司機看","点击打开":"點選打開","刀削面":"刀削麵","中的餐厅和面包店":"中的餐廳和麵包店","景点顺序已按韩国观光公社的位置信息把相近的地方排在一起":"景點順序已按韓國觀光公社的位置資訊把相近的地方排在一起","点击圆点可放大":"點選圓點可放大","点击主题":"點選主題","点击在地图上查看":"點選在地圖上查看","登录已失效":"登入已失效","请重新登录后再问":"請重新登入後再問","周五":"週五","周六晚高于平均":"週六晚高於平均","周日到周四一般更低":"週日到週四一般更低","地图搜索结果不是按价格排序":"地圖搜尋結果不是按價格排序","地图的店铺信息里":"地圖的店鋪資訊裡","的地图和公交":"的地圖和公車","公交和出租车不用预约":"公車和計程車不用預約","就能坐公交和地铁":"就能坐公車和地鐵","出租车也可以用":"計程車也可以用","目的地信息":"目的地資訊","公里内":"公里內","周末和节庆期间请提前预订":"週末和節慶期間請提前預訂","无障碍信息":"無障礙資訊","无障碍信息来自韩国观光公社数据":"無障礙資訊來自韓國觀光公社數據","周末人流是平日":"週末人流是平日","周一至周四":"週一至週四","公里内没有观测站":"公里內沒有觀測站","干净舒适":"乾淨舒適","打车和预订应用都需要流量":"搭計程車和預訂應用都需要流量","市外巴士运行信息":"市外巴士運行資訊","先冲洗再下池":"先沖洗再下池","周一":"週一","周二":"週二","周三":"週三","周四":"週四","周六":"週六","周日":"週日","分摊车费和出租车费":"分攤車費和計程車費","不收姓名和联系方式":"不收姓名和聯繫方式","上传前会删除位置信息":"上傳前會刪除位置資訊","上传前会删除照片里的位置信息":"上傳前會刪除照片裡的位置資訊","无需注册":"無需註冊","新罗遗迹":"新羅遺蹟","在便利店买":"在便利商店買","交通卡坐地铁和公交":"交通卡坐地鐵和公車","这些是普通链接":"這些是普通連結","不收佣金":"不收佣金","在机场或便利店准备现金和":"在機場或便利商店準備現金和","地铁和公交":"地鐵和公車","出租车费":"計程車費","已复制链接":"已複製連結","或打车进釜山市区":"或搭計程車進釜山市區","分钟到济州市区":"分鐘到濟州市區","靠打车":"靠搭計程車","周末早点订":"週末早點訂","坐轻轨或打车去金海机场":"坐輕軌或搭計程車去金海機場","打车去济州机场":"搭計程車去濟州機場","复制文字":"複製文字","已复制行程":"已複製行程","备注":"備註"},"m":38};   // gen_zhtw.cjs 가 간체→번체(대만) 사전으로 채움. 손으로 고치지 말 것
 const T_FXW = v => "$" + Math.round(v / FX.usd).toLocaleString("en-US");
   /* v131 후기·가입 화면 4개 언어. 일본어·중국어 화면의 개인정보 처리방침은 영어 요약(/privacy/en/)으로 연결 */
   const RW_TX = {
@@ -4961,9 +4972,9 @@ ko:{
   srStep:n=>`${n} / 9`, srDone:"계산 끝", srSpeak:"소리로 듣기", srBack:"이전으로", srReset:"처음부터 다시", srPickTag:"요원 추천", srAbout:v=>`약 ${v}`,
   srPriceNote:n=>`금액은 ${n}, 보통 씀씀이로 미리 계산한 한 분 값이에요. 고르면 바로 계산하고, 날짜·인원은 결과에서 바꿀 수 있어요.`, srSameFrom:"출발하는 곳과 같은 지역이에요. 다른 곳을 적어 주세요.", srOther:"여기에 없으면 지역 이름을 적어 주세요", srOtherPh:"예: 통영",
   srNight:n=>n===0?"하루 만에 다녀오기":`${n}밤 자고 오기`,
-  srMode:{transit:["버스·기차","가장 싼 고속·시외버스 요금으로 계산해요"], car:["내 차","기름값과 통행료를 같이 타는 분들이 나눠 내는 것으로 계산해요"], flight:["비행기","공항까지 버스비와 가장 싼 평일 요금을 더해요"], ferry:["배","항구까지 가는 버스비와 뱃삯을 더해요"]},
+  srMode:{transit:["버스","가장 싼 고속·시외버스 요금으로 계산해요"], car:["내 차","기름값과 통행료를 같이 타는 분들이 나눠 내는 것으로 계산해요"], flight:["비행기","공항까지 버스비와 가장 싼 평일 요금을 더해요"], ferry:["배","항구까지 가는 버스비와 뱃삯을 더해요"]},
   srStyle:{budget:["아껴서","점심 칼국수, 저녁 백반. 이동은 버스로"], standard:["보통으로","점심 비빔밥, 저녁 삼겹살. 버스에 택시 가끔"], comfort:["넉넉하게","점심 삼계탕, 저녁 삼겹살과 냉면. 택시로 편하게"]},
-  srSumLabel:"한 분 예상 경비", srAllLabel:p=>p>1?`${["","한","두","세","네"][p]||p} 분 모두`:"혼자 가실 때", srPerLabel:v=>`한 분에 약 ${v}`,
+  srSumLabel:"한 분 예상 경비", srAllLabel:p=>p>1?`${["","한","두","세","네"][p]||p} 분 예상 경비`:"혼자 가실 때 예상 경비", srPerLabel:v=>`한 분에 약 ${v}`, srInc:t=>`${t} 포함`, srWkUp:(n,v)=>`${n > 1 ? "금·토요일 밤" : "토요일 밤"}에 묵으면 한 분 약 ${v} 더`, srTrust:(d,na)=>`${d} 공개 요금으로 계산${na ? " · 광고·수수료 없음" : ""}`, srTrustGo:"계산 보기", srBookTop:(k,n)=>{ const t = {bus:"버스표", ktx:"기차표", flight:"비행기표", ferry:"배표"}[k]; return "한 분 기준 금액이에요. " + (k === "car" ? (n ? "미리 예약할 건 숙소예요." : "당일 자가용이라 미리 예약할 건 없어요.") : `미리 예약할 건 ${t}${n ? "와 숙소" : ""}예요.`); }, srNoFee:"명소 입장료·주차비는 곳마다 달라 합계에 넣지 않았어요.", srRoomSub:(r,p)=>p > 1 ? `방 1개 1박 약 ${r}, 두 분이 나눈 한 분 몫` : `방 1개 1박 약 ${r}`, bkReady:"예약할 때 넣을 조건", bkCopy:"복사", bkCopied:"복사했어요", bkNoDate:"날짜 미정", bkP:p=>`${p}명`, bkRoom:r=>`방 ${r}개`, bkTrip:"왕복", srModeKtx:["KTX","일반실 요금(국토교통부 열차 정보)으로 계산해요"], calcKtx:f=>`KTX 일반실 편도 ${f} (국토교통부 TAGO 열차 정보, 평일 기준)`, ktxSub:(n,a,b)=>`하루 ${n}편 · 첫차 ${a} · 막차 ${b}`, ktxSeg:["버스","KTX"],
   srMonth:(i,m)=>[["이번 달","다음 달"][i] || `${m}월`, `${m}월`], srFestShort:w=>`축제 ${w}`, srFestNote:(n,w)=>`대표 축제: ${n} (${w}). 축제에 맞춰 가시려면 그달을 고르세요.`, srMonthSub:(s,f)=>[f?`축제 ${f}`:"", s?`제철 ${s}`:""].filter(Boolean).join(", ") || "숙박비는 그 달 평균으로 계산해요",
   srPeople:[["혼자","숙박비를 나눌 사람이 없어 한 분 비용이 커져요"],["둘이서","부부·친구. 방 하나를 둘이 나눠요"],["셋이서","방은 둘이 한 칸 기준으로 계산해요"],["넷 이상","넷 기준으로 계산해요"]],
   srRoomNote:"숙박은 둘이 방 하나를 쓰는 기준이에요. 혼자면 방값을 혼자 내는 것으로 계산했어요.", srWhenSeason:m=>`${m}월 제철`,
@@ -4971,7 +4982,7 @@ ko:{
   srShareText:(o,d,m,n,p,all,per,links)=>`[훌쩍 여행 계획]\n${o} → ${d}\n${m}월, ${n}, ${p}명\n예상 경비: 모두 약 ${all} (한 분 약 ${per})\n예매: ${links}`,
   srMic:"말로 하기", srMicStop:"그만 듣기", srMicNo:"이 화면에서는 말로 하기를 쓸 수 없어요. 휴대폰 자판의 마이크를 눌러 주세요.",
   srToJr:"직접 다 보면서 고를래요", srToJrS:"교통·숙소·일정을 하나씩 직접 바꿔 봐요", heroEasy:"큰 글씨로 쉽게 계산하기", heroEasySub:"요원이 아홉 가지만 묻고 다 계산해 드려요", srHalf:v=>`이곳은 반값여행 지역이에요. 미리 신청해서 승인받으면 <b>최대 ${v}</b>을 지역 상품권으로 돌려받을 수 있어요.`,
-  srCalcT:"자세한 계산 보기", srCalcPer:"금액은 모두 한 분 기준이에요. 숙소는 두 분이 방 하나를 나눠 쓰는 값이에요.", srRow:{trans:"오가는 교통비", lodge:"잠자리", food:"식사", local:"현지에서 이동", act:"체험·입장료", souv:"기념품"}, srPlace:d=>`${d} 소개`, srDetail:"자세한 계산 내역 보기",
+  srCalcT:"자세한 계산 보기", srCalcPer:"금액은 모두 한 분 기준이에요. 숙소는 두 분이 방 하나를 나눠 쓰는 값이에요.", srRow:{trans:"오가는 교통비", lodge:"숙소", food:"식사", local:"현지에서 이동", act:"체험·입장료", souv:"기념품"}, srPlace:d=>`${d} 소개`, srDetail:"자세한 계산 내역 보기",
   srAskTitle:"훌쩍요원에게 물어보기", srAskPh:"궁금한 것을 적어 주세요", srSend:"보내기", srThinking:"생각하고 있어요…", srAskErr:"지금은 답을 드리지 못했어요. 잠시 뒤에 다시 물어봐 주세요.", srAskBusy:"질문이 몰려 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.",
   srAiNote:"AI가 화면의 자료만 보고 답해요. 틀릴 수 있으니 예매 전에는 공식 안내를 확인해 주세요.", srQs:["여기서 뭘 먹으면 좋아요?","더 싸게 가는 방법이 있나요?","두 사람이면 모두 얼마예요?"],
   srTwo:"두 사람 합계", srByMode:"이동 수단별 한 사람 합계", srByStyle:"씀씀이별 한 사람 합계",
@@ -5065,9 +5076,9 @@ en:{
   srStep:n=>`${n} / 9`, srDone:"Done", srSpeak:"Read aloud", srBack:"Back", srReset:"Start over", srPickTag:"popular with visitors", srAbout:v=>`about ${v}`,
   srPriceNote:n=>`Prices are per person for ${n} at standard spending. Tap one to see the full cost now; change dates and people on the result.`, srSameFrom:"That is where you are leaving from. Try another place.", srOther:"Not listed? Type the place name", srOtherPh:"e.g. Tongyeong",
   srNight:n=>n===0?"There and back in a day":`Stay ${n} night${n>1?"s":""}`,
-  srMode:{transit:["Bus or train","Uses the cheapest express or intercity bus fare"], car:["My car","Fuel and tolls, split among everyone in the car"], flight:["Flight","Bus to the airport plus the cheapest weekday fare"], ferry:["Ferry","Bus to the port plus the ferry fare"]},
+  srMode:{transit:["Bus","Uses the cheapest express or intercity bus fare"], car:["My car","Fuel and tolls, split among everyone in the car"], flight:["Flight","Bus to the airport plus the cheapest weekday fare"], ferry:["Ferry","Bus to the port plus the ferry fare"]},
   srStyle:{budget:["Save money","Simple meals, buses to get around"], standard:["Standard","Ordinary restaurants, buses and the odd taxi"], comfort:["Comfortable","Nicer restaurants, taxis to get around"]},
-  srSumLabel:"Estimated cost per person", srAllLabel:p=>p>1?`Total for ${p}`:"Traveling alone", srPerLabel:v=>`about ${v} each`,
+  srSumLabel:"Estimated cost per person", srAllLabel:p=>p>1?`Estimated total for ${p}`:"Estimated total for one", srPerLabel:v=>`about ${v} each`, srInc:t=>`Includes ${t}`, srWkUp:(n,v)=>`About ${v} more each if you stay ${n > 1 ? "Friday and Saturday nights" : "a Saturday night"}`, srTrust:(d,na)=>`Worked out from public prices as of ${d}${na ? " · No ads or commissions" : ""}`, srTrustGo:"See how", srBookTop:(k,n)=>{ const t = {bus:"bus tickets", ktx:"KTX tickets", flight:"flights", ferry:"ferry tickets"}[k]; return "Amounts are per person. " + (k === "car" ? (n ? "Book ahead: your stay." : "Nothing to book ahead for a day trip by car.") : `Book ahead: ${t}${n ? " and your stay" : ""}.`); }, srNoFee:"Entry fees and parking vary by place and aren't in the total.", srRoomSub:(r,p)=>p > 1 ? `Room about ${r} a night, split two ways` : `Room about ${r} a night`, bkReady:"Your details for booking", bkCopy:"Copy", bkCopied:"Copied", bkNoDate:"Dates not set", bkP:p=>`${p} adult${p > 1 ? "s" : ""}`, bkRoom:r=>`${r} room${r > 1 ? "s" : ""}`, bkTrip:"round trip", srModeKtx:["KTX train","Standard-class KTX fare (MOLIT rail data)"], calcKtx:f=>`KTX standard class, ${f} one way (MOLIT TAGO rail data, weekday)`, ktxSub:(n,a,b)=>`${n} trains a day · first ${a} · last ${b}`, ktxSeg:["Bus","KTX"],
   srMonth:(i,m)=>[["This month","Next month"][i] || ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1], ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1]], srFestShort:w=>`festival ${w}`, srFestNote:(n,w)=>`Main festival: ${n} (${w}). Pick that month to catch it.`, srMonthSub:(s,f)=>[f?`Festival: ${f}`:"", s?`In season: ${s}`:""].filter(Boolean).join(", ") || "Lodging uses that month's average",
   srPeople:[["Alone","No one to share the room with, so it costs more per person"],["Two of us","Couple or friends sharing one room"],["Three","Counted as two per room"],["Four or more","Counted for four"]],
   srRoomNote:"Lodging assumes two people per room. Alone, you pay the whole room.", srWhenSeason:m=>`In season in month ${m}`,
@@ -5075,7 +5086,7 @@ en:{
   srShareText:(o,d,m,n,p,all,per,links)=>`[Hoolzzeok trip plan]\n${o} → ${d}\nMonth ${m}, ${n}, ${p} people\nEstimated: about ${all} in total (${per} each)\nBook: ${links}`,
   srMic:"Speak", srMicStop:"Stop", srMicNo:"Voice input is not available here. Use the microphone on your phone keyboard.",
   srToJr:"I'd rather see everything and choose myself", srToJrS:"Change transport, stays and plans yourself", heroEasy:"Easy mode with bigger text", heroEasySub:"Our agent asks nine questions and does the math", srHalf:v=>`This is a half-price travel region. If you apply and are approved in advance, you can get <b>up to ${v}</b> back as local vouchers.`,
-  srCalcT:"How each amount was worked out", srCalcPer:"All amounts are per person. Lodging assumes two people share a room.", srRow:{trans:"Getting there and back", lodge:"Lodging", food:"Meals", local:"Getting around", act:"Activities", souv:"Souvenirs"}, srPlace:d=>`About ${d}`, srDetail:"See the full breakdown",
+  srCalcT:"How each amount was worked out", srCalcPer:"All amounts are per person. Lodging assumes two people share a room.", srRow:{trans:"Getting there and back", lodge:"Stay", food:"Meals", local:"Getting around", act:"Activities", souv:"Souvenirs"}, srPlace:d=>`About ${d}`, srDetail:"See the full breakdown",
   srAskTitle:"Ask Agent Hoolzzeok", srAskPh:"Type your question", srSend:"Send", srThinking:"Thinking…", srAskErr:"I couldn't answer just now. Please ask again in a moment.", srAskBusy:"Too many questions at once. Please ask again in a moment.",
   srAiNote:"An AI answers using only the facts on this screen. It can be wrong, so check official sources before booking.", srQs:["What should I eat there?","Is there a cheaper way to go?","How much for two people?"],
   srTwo:"Total for two people", srByMode:"Per-person total by transport", srByStyle:"Per-person total by spending level",
@@ -5224,9 +5235,9 @@ T.ja = Object.setPrototypeOf({
   srDone:"計算完了", srSpeak:"読み上げ", srBack:"戻る", srReset:"最初から", srPickTag:"外国人に人気", srAbout:v=>v,
   srPriceNote:n=>`金額は${n}・標準スタイルでの1人あたりの目安です。選ぶとすぐ計算し、日程・人数は結果で変えられます。`, srSameFrom:"出発地と同じ地域です。別の場所を入力してください。", srOther:"ここにない場合は地名を入力してください", srOtherPh:"例：統営 / Tongyeong",
   srNight:n=>n===0?"日帰りで行ってくる":`${n}泊する`,
-  srMode:{transit:["バス・鉄道","いちばん安い高速・市外バス料金で計算"], car:["自分の車","燃料費と高速料金を同乗者で割り勘"], flight:["飛行機","空港までのバス代＋いちばん安い平日運賃"], ferry:["船","港までのバス代＋船代"]},
+  srMode:{transit:["バス","いちばん安い高速・市外バス料金で計算"], car:["自分の車","燃料費と高速料金を同乗者で割り勘"], flight:["飛行機","空港までのバス代＋いちばん安い平日運賃"], ferry:["船","港までのバス代＋船代"]},
   srStyle:{budget:["節約して","食事は手軽に、移動はバスで"], standard:["ふつうに","一般の食堂で食べ、バスと時々タクシー"], comfort:["ゆったりと","良い店で食べ、移動はタクシーで楽に"]},
-  srSumLabel:"1人あたりの目安", srAllLabel:p=>p>1?`${p}人の合計`:"お1人の場合", srPerLabel:v=>`1人あたり${v}`,
+  srSumLabel:"1人あたりの目安", srAllLabel:p=>p>1?`${p}人の費用の目安`:"お1人の費用の目安", srPerLabel:v=>`1人あたり${v}`, srInc:t=>`${t}込み`, srWkUp:(n,v)=>`${n > 1 ? "金・土の夜" : "土曜の夜"}に泊まると1人約${v}高くなります`, srTrust:(d,na)=>`${d}時点の公開料金で計算${na ? "・広告や手数料なし" : ""}`, srTrustGo:"計算を見る", srBookTop:(k,n)=>{ const t = {bus:"バスの切符", ktx:"KTXの切符", flight:"航空券", ferry:"船の切符"}[k]; return "金額は1人分です。" + (k === "car" ? (n ? "事前に予約するもの：宿。" : "日帰りの車なら事前予約は不要です。") : `事前に予約するもの：${t}${n ? "と宿" : ""}。`); }, srNoFee:"入場料・駐車料金は場所ごとに違うため合計に入れていません。", srRoomSub:(r,p)=>p > 1 ? `1室1泊 約${r}、2人1室の1人分` : `1室1泊 約${r}`, bkReady:"予約で入れる条件", bkCopy:"コピー", bkCopied:"コピーしました", bkNoDate:"日付未定", bkP:p=>`${p}人`, bkRoom:r=>`${r}室`, bkTrip:"往復", srModeKtx:["KTX","KTX一般室の運賃で計算"], calcKtx:f=>`KTX一般室 片道${f}（国土交通部TAGO・平日）`, ktxSub:(n,a,b)=>`1日${n}本・始発${a}・最終${b}`, ktxSeg:["バス","KTX"],
   srMonth:(i,m)=>[["今月","来月"][i] || MJ[m-1], MJ[m-1]], srFestShort:w=>`お祭り ${w}`, srFestNote:(n,w)=>`代表的なお祭り：${n}（${w}）。合わせて行くならその月を選んでください。`, srMonthSub:(s,f)=>[f?`お祭り：${f}`:"", s?`旬：${s}`:""].filter(Boolean).join("・") || "宿泊費はその月の平均で計算",
   srPeople:[["1人","部屋代を分ける人がいないので1人分が高くなります"],["2人","夫婦・友人。1部屋を2人で使います"],["3人","2人で1室として計算"],["4人以上","4人で計算"]],
   srRoomNote:"宿泊は2人で1室の前提です。お1人の場合は部屋代を全額負担として計算しています。", srWhenSeason:m=>`${MJ[m-1]}の旬`,
@@ -5312,9 +5323,9 @@ T.zh = Object.setPrototypeOf({
   srDone:"计算完成", srSpeak:"朗读", srBack:"上一步", srReset:"重新开始", srPickTag:"外国游客热门", srAbout:v=>v,
   srPriceNote:n=>`金额为${n}、标准风格下的每人估算，选好就马上计算，日程和人数可在结果里修改。`, srSameFrom:"这是您的出发地，请输入其他地方。", srOther:"没有的话请输入地名", srOtherPh:"例如：统营 / Tongyeong",
   srNight:n=>n===0?"当天往返":`住${n}晚`,
-  srMode:{transit:["巴士·火车","按最便宜的高速·市外巴士票价计算"], car:["自驾","油费和高速费由同车的人分摊"], flight:["飞机","到机场的巴士费＋最便宜的平日票价"], ferry:["轮船","到港口的巴士费＋船费"]},
+  srMode:{transit:["巴士","按最便宜的高速·市外巴士票价计算"], car:["自驾","油费和高速费由同车的人分摊"], flight:["飞机","到机场的巴士费＋最便宜的平日票价"], ferry:["轮船","到港口的巴士费＋船费"]},
   srStyle:{budget:["省着花","吃得简单，坐巴士出行"], standard:["普通","在普通餐厅吃，巴士为主偶尔打车"], comfort:["宽裕","吃好一点，打车出行更轻松"]},
-  srSumLabel:"每人估算", srAllLabel:p=>p>1?`${p}人合计`:"一个人", srPerLabel:v=>`每人${v}`,
+  srSumLabel:"每人估算", srAllLabel:p=>p>1?`${p}人估算合计`:"一个人估算", srPerLabel:v=>`每人${v}`, srInc:t=>`含${t}`, srWkUp:(n,v)=>`${n > 1 ? "周五和周六晚" : "周六晚"}入住每人约多${v}`, srTrust:(d,na)=>`按${d}公开价格计算${na ? "·无广告无佣金" : ""}`, srTrustGo:"查看计算", srBookTop:(k,n)=>{ const t = {bus:"巴士票", ktx:"KTX车票", flight:"机票", ferry:"船票"}[k]; return "金额按每人计算。" + (k === "car" ? (n ? "需提前预订：住宿。" : "自驾一日游不需要提前预订。") : `需提前预订：${t}${n ? "和住宿" : ""}。`); }, srNoFee:"门票和停车费因地而异，未计入合计。", srRoomSub:(r,p)=>p > 1 ? `每间每晚约${r}，两人合住每人一半` : `每间每晚约${r}`, bkReady:"预订时填写的条件", bkCopy:"复制", bkCopied:"已复制", bkNoDate:"日期未定", bkP:p=>`${p}人`, bkRoom:r=>`${r}间`, bkTrip:"往返", srModeKtx:["KTX高铁","按KTX普通座票价计算"], calcKtx:f=>`KTX普通座单程${f}（国土交通部TAGO，平日）`, ktxSub:(n,a,b)=>`每天${n}班·首班${a}·末班${b}`, ktxSeg:["巴士","KTX"],
   srMonth:(i,m)=>[["本月","下个月"][i] || `${m}月`, `${m}月`], srFestShort:w=>`节庆 ${w}`, srFestNote:(n,w)=>`代表节庆：${n}（${w}）。想赶上就选那个月。`, srMonthSub:(s,f)=>[f?`节庆：${f}`:"", s?`当季：${s}`:""].filter(Boolean).join("·") || "住宿费按当月平均计算",
   srPeople:[["一个人","没人分摊房费，每人花费更高"],["两个人","夫妻或朋友，两人一间"],["三个人","按两人一间计算"],["四人以上","按四人计算"]],
   srRoomNote:"住宿按两人一间计算。一个人则按独自付整间房费计算。", srWhenSeason:m=>`${m}月当季`,
@@ -5409,25 +5420,25 @@ Object.assign(T.ja, {kitBigTip:"文をタップすると、大きな韓国語で
 Object.assign(T.zh, {kitBigTip:"点一下句子，就会用大号韩文全屏显示。", bsRot:"旋转", bsClose:"关闭", trTitle:"用中文输入，翻成韩语", trPh:"例：请带我去海云台海水浴场", trBtn:"用韩语显示", trWait:"正在翻译…", trErr:"暂时无法翻译。", trNoAi:"即时翻译可在 Claude 应用中使用。也可以用谷歌翻译后，把韩文粘贴到这里放大显示。", trGoogle:"打开谷歌翻译"});
 Object.assign(T.ko, {kitBigTip:"", bsRot:"돌리기", bsClose:"닫기", trTitle:"", trPh:"", trBtn:"한국어로", trWait:"", trErr:"", trNoAi:"", trGoogle:""});
 Object.assign(T.en, {recData:"Data:"}); Object.assign(T.ja, {recData:"データ出典："}); Object.assign(T.zh, {recData:"数据来源："}); Object.assign(T.ko, {recData:""});
-Object.assign(T.ko, {calcTip:"항목을 누르면 계산 방법이 보여요. 오른쪽 버튼은 예약·확인 바로가기예요", la:{book:"예매",reserve:"예약",route:"길찾기",eat:"밥집",find:"찾기",check:"확인",choose:"고르기",buy:"구매",
+Object.assign(T.ko, {calcTip:"항목을 누르면 계산 방법이 보여요. 오른쪽 버튼은 예약·확인 바로가기예요", la:{book:"예약",reserve:"예약",route:"길찾기",eat:"밥집",find:"찾기",check:"지도",choose:"고르기",buy:"구매",
   stayAll:n=>`착한가격 숙소 ${n}곳 보기`, stayAllNear:n=>`가까운 지역 착한가격 숙소 ${n}곳 보기`, lodgeNoteK:(k,r,m)=>`위 금액은 ${r} ${({motel:"모텔",hotel:"호텔",pension:"펜션",dorm:"게스트하우스 침대"})[k]} 1실 ${m}월 평균값이에요. 리조트·인기 숙소는 이보다 훨씬 비싸요. 금·토요일 밤은 평균보다 비싸고 일~목요일은 싼 편이라, 날짜를 넣고 다시 확인하세요. 지도 검색 결과는 가격순이 아니라서 비싼 곳이 먼저 나올 수 있어요. 착한가격 숙소 값은 업소가 신고한 방값이에요.`, lodgeNote:"위 금액은 이 지역 숙소의 평균값이에요. 실제 값은 날짜·숙소마다 다르고, 착한가격 숙소 값은 업소가 신고한 방값이에요.", goodAll:n=>`착한가격 밥집 ${n.toLocaleString("ko-KR")}곳 모두 보기`, callMap:"전화·위치", foodNote:"착한가격 밥집은 대부분 예약 없이 가요. 전화번호는 카카오맵 가게 정보에 있어요.",
   foodMap:n=>`카카오맵에서 ${n} 맛집 찾기`, townMap:n=>`카카오맵에서 ${n} 지도·버스 보기`, park:"근처 공영주차장 찾기",
   localNote:"버스·택시는 예약 없이 타요. 교통카드 한 장이면 버스·지하철이 돼요. 택시는 카카오 T 앱으로도 불러요.", carNote:"주차비는 계산에 넣지 않았어요. 공영주차장이 보통 더 싸요.",
   actN:n=>`${n}개 고름`, actAdd:"＋ 넣기", actNote:"체험은 날짜·시간이 정해진 곳이 많아요. 예약 페이지에서 남은 자리를 먼저 확인하세요.", chooseActs:"위에서 체험 고르기", souvSee:n=>`${n} 파는 곳`,
   bookNote:"예약 버튼은 공식 사이트로 연결돼요. 결제는 그 사이트에서, 훌쩍은 수수료를 받지 않아요."}});
-Object.assign(T.en, {calcTip:"Tap a line to see how it was worked out. The button on the right takes you to booking or details", la:{book:"Book",reserve:"Book",route:"Route",eat:"Eateries",find:"Find",check:"Check",choose:"Choose",buy:"Buy",
+Object.assign(T.en, {calcTip:"Tap a line to see how it was worked out. The button on the right takes you to booking or details", la:{book:"Book",reserve:"Book",route:"Route",eat:"Eateries",find:"Find",check:"Map",choose:"Choose",buy:"Buy",
   stayAll:n=>`See ${n} good-price stays`, stayAllNear:n=>`See ${n} good-price stays nearby`, lodgeNoteK:(k,r,m)=>`The amount above is the regional average for a ${({motel:"motel",hotel:"hotel",pension:"pension",dorm:"guesthouse bed"})[k]} room in month ${m}. Resorts and popular places cost much more. Friday and Saturday nights are above the average, Sunday to Thursday usually below, so check with your dates. Map results are not sorted by price, so expensive places may come first. Good-price stays show the rate the owner reported.`, lodgeNote:"The amount above is a regional average. Real prices vary by date and place, and good-price stays show the room rate the owner reported.", goodAll:n=>`See all ${n.toLocaleString("en-US")} good-price eateries`, callMap:"Phone & map", foodNote:"Most good-price eateries take walk-ins. Phone numbers are on each shop's Kakao Map page.",
   foodMap:n=>`Find places to eat in ${n} on Kakao Map`, townMap:n=>`See ${n} map and buses on Kakao Map`, park:"Find public parking nearby",
   localNote:"No booking needed for buses or taxis. One transit card (T-money) works on buses and the subway. You can also call a taxi with the Kakao T app.", carNote:"Parking is not included. Public car parks are usually cheaper.",
   actN:n=>`${n} picked`, actAdd:"＋ Add", actNote:"Many activities run at set times. Check open spots on the booking page first.", chooseActs:"Choose activities above", souvSee:n=>`Where to buy: ${n}`,
   bookNote:"Each button opens the official site in a new tab. You book and pay there; Hoolzzeok earns no commission from these links."}});
-Object.assign(T.ja, {calcTip:"項目をタップすると計算方法が見られます。右のボタンは予約・確認へのリンクです", la:{book:"予約",reserve:"予約",route:"道案内",eat:"食堂",find:"探す",check:"確認",choose:"選ぶ",buy:"購入",
+Object.assign(T.ja, {calcTip:"項目をタップすると計算方法が見られます。右のボタンは予約・確認へのリンクです", la:{book:"予約",reserve:"予約",route:"道案内",eat:"食堂",find:"探す",check:"地図",choose:"選ぶ",buy:"購入",
   stayAll:n=>`お手頃価格の宿 ${n}軒を見る`, stayAllNear:n=>`近くのお手頃価格の宿 ${n}軒を見る`, lodgeNoteK:(k,r,m)=>`上の金額は地域の${({motel:"モーテル",hotel:"ホテル",pension:"ペンション",dorm:"ゲストハウスのベッド"})[k]}1室・${m}月の平均です。リゾートや人気の宿はずっと高くなります。金・土の夜は平均より高く、日〜木は安めなので、日付を入れて確認してください。地図の検索結果は価格順ではないので、高い宿が先に出ることがあります。お手頃価格の宿は宿が届け出た料金です。`, lodgeNote:"上の金額は地域の平均です。実際の料金は日付・宿により異なり、お手頃価格の宿は宿が届け出た部屋料金です。", goodAll:n=>`お手頃価格の食堂 ${n.toLocaleString("ja-JP")}軒をすべて見る`, callMap:"電話・地図", foodNote:"お手頃価格の食堂はほとんど予約なしで入れます。電話番号はカカオマップの店舗情報にあります。",
   foodMap:n=>`カカオマップで${n}の食事処を探す`, townMap:n=>`カカオマップで${n}の地図・バスを見る`, park:"近くの公営駐車場を探す",
   localNote:"バス・タクシーは予約なしで乗れます。交通カード（T-money）1枚でバスも地下鉄も乗れます。タクシーはカカオTアプリでも呼べます。", carNote:"駐車料金は計算に入れていません。公営駐車場のほうが安いことが多いです。",
   actN:n=>`${n}件選択`, actAdd:"＋ 入れる", actNote:"体験は日時が決まっているものが多いです。まず予約ページで空きを確認してください。", chooseActs:"上で体験を選ぶ", souvSee:n=>`${n}の購入先`,
   bookNote:"ボタンを押すと各公式サイトが新しいタブで開きます。予約・支払いはそのサイトで行い、Hoolzzeokはこのリンクで手数料を受け取りません。"}});
-Object.assign(T.zh, {calcTip:"点开项目可查看计算方法，右边的按钮可直接去预订或查看", la:{book:"预订",reserve:"预订",route:"导航",eat:"餐厅",find:"查找",check:"查看",choose:"选择",buy:"购买",
+Object.assign(T.zh, {calcTip:"点开项目可查看计算方法，右边的按钮可直接去预订或查看", la:{book:"预订",reserve:"预订",route:"导航",eat:"餐厅",find:"查找",check:"地图",choose:"选择",buy:"购买",
   stayAll:n=>`查看${n}家平价住宿`, stayAllNear:n=>`查看附近${n}家平价住宿`, lodgeNoteK:(k,r,m)=>`上面的金额是当地${({motel:"汽车旅馆",hotel:"酒店",pension:"民宿",dorm:"青旅床位"})[k]}${m}月的平均房价。度假村和热门住宿会贵很多。周五、周六晚高于平均，周日到周四一般更低，请填上日期再确认。地图搜索结果不是按价格排序，贵的地方可能排在前面。平价住宿显示的是店家申报的房价。`, lodgeNote:"上面的金额是该地区住宿的平均价。实际价格因日期和住宿而异，平价住宿显示的是店家申报的房价。", goodAll:n=>`查看全部${n.toLocaleString("zh-CN")}家平价餐厅`, callMap:"电话·地图", foodNote:"平价餐厅大多不用预约。电话号码在Kakao地图的店铺信息里。",
   foodMap:n=>`在Kakao地图查找${n}的餐厅`, townMap:n=>`在Kakao地图查看${n}的地图和公交`, park:"查找附近的公共停车场",
   localNote:"公交和出租车不用预约。一张交通卡（T-money）就能坐公交和地铁。出租车也可以用Kakao T应用叫车。", carNote:"未计入停车费。公共停车场通常更便宜。",
@@ -5449,7 +5460,7 @@ Object.assign(T.ko, {wxWord:{wxCold:"추워요",wxCool:"쌀쌀해요",wxMild:"�
   srWx:(m,t,p,n)=>`${m}월 날씨(평년), 평균 <b>${t}°C</b>, 강수 ${p}mm (${n} 관측소)`});
 Object.assign(T.en, {wxWord:{wxCold:"Cold",wxCool:"Chilly",wxMild:"Mild",wxWarm:"Warm",wxHot:"Hot",wxRain:"Often rainy"}, wxRainLbl:"Rain", wxSub:m=>`Warmest first, normals for month ${m}, 9 weather stations, tap to see on the map`,
   wxSeason:{spring:"spring",summer:"summer",autumn:"autumn",winter:"winter"}, wxSeasonLine:(m,s,now)=>now?`It's ${s} now`:`${["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]} is ${s}`, wxPrev:(n,d)=>`${n} (${d}) has passed`, wxNext:(n,d,mean)=>`next: ${n} (${d}), ${mean.toLowerCase()}`,
-  dtabLabel:"About this place", dtab:{play:"Things to do",eat:"Food",stay:"Stay",know:"Good to know"}, saveMore:n=>`${n} more ways to save`, tilesMore:n=>`Show ${n} more`, tilesLess:"Show less", xH:"Camping, walks & audio guides", xCamp:"Campsites nearby (within 20 km)", xWalk:"Walking routes (Korea Dulle-gil)", xAudio:"Audio guides (Odii)", xLvl:["","Easy","Moderate","Hard"], xPlay:"Listen", xStart:"Start", xSrc:"Source: Korea Tourism Organization (GoCamping, Durunubi, Odii). Check bookings and opening with each place.", xMin:m=>m>=60?`${Math.floor(m/60)} h${m%60?` ${m%60} min`:""}`:`${m} min`, xSec:t=>`${Math.max(1,Math.round(t/60))} min`, hHub:"Popular right now", hubCat:{c:"Culture",n:"Nature",h:"History",l:"Leisure",x:"Hands-on",s:"Market",o:"Other"}, hubStays:"Popular stays", hubNote:"Ranking from the Korea Tourism Organization's local hub-attraction data (Oct 2026), by visits and searches. Tap a name to open the map.",
+  dtabLabel:"About this place", dtab:{play:"Things to do",eat:"Food",stay:"Stay",know:"Good to know"}, saveMore:n=>`${n} more way${n === 1 ? "" : "s"} to save`, tilesMore:n=>`Show ${n} more`, tilesLess:"Show less", xH:"Camping, walks & audio guides", xCamp:"Campsites nearby (within 20 km)", xWalk:"Walking routes (Korea Dulle-gil)", xAudio:"Audio guides (Odii)", xLvl:["","Easy","Moderate","Hard"], xPlay:"Listen", xStart:"Start", xSrc:"Source: Korea Tourism Organization (GoCamping, Durunubi, Odii). Check bookings and opening with each place.", xMin:m=>m>=60?`${Math.floor(m/60)} h${m%60?` ${m%60} min`:""}`:`${m} min`, xSec:t=>`${Math.max(1,Math.round(t/60))} min`, hHub:"Popular right now", hubCat:{c:"Culture",n:"Nature",h:"History",l:"Leisure",x:"Hands-on",s:"Market",o:"Other"}, hubStays:"Popular stays", hubNote:"Ranking from the Korea Tourism Organization's local hub-attraction data (Oct 2026), by visits and searches. Tap a name to open the map.",
   hPet:"With your dog", petSub:n=>`${n} pet-friendly places`, petSights:"Sights", petStays:"Stays", petEats:"Food & cafés", petShop:n=>`${n} pet-friendly shops`, petNote:"Korea Tourism Organization pet travel data (Nov 2026). Size limits and indoor rules differ by place, so call ahead.",
   hTrest:"Tourist restaurants", trestSub:n=>`${n} government-designated`, trestMore:n=>`+${n} more`, trestNote:"Restaurants designated by the Ministry of Culture, Sports and Tourism for international visitors (licensing data, Nov 2026). Foreign-language menus vary by restaurant.",
   stSupply:v=>`Licensed lodging in the area: ${v[0]} hotels, ${v[1]} motels/inns${v[2] ? `, ${v[2]} yeoinsuk` : ""}${v[3] ? `, ${v[3]} serviced residences` : ""}${v[4] ? `, ${v[4]} condos` : ""}`, stFew:"Few places to stay. Book ahead for weekends and festivals.", stSupplyNote:"Pensions, minbak and guesthouses are registered separately and not counted (Ministry of the Interior licensing data, 2026-11-16).", accT:"Accessibility", acc:{w:"Wheelchair rental", s:"Step-free entrance", e:"Elevator", r:"Accessible restroom", p:"Accessible parking", b:"Stroller rental", n:"Nursing room", a:"Audio guide", d:"Guide dogs welcome"}, accMore:"Details", rlteT:"Often visited together", rlteF:"Restaurants visitors go to",
@@ -7024,6 +7035,8 @@ if (typeof document !== "undefined") {
       w.innerHTML = `<input id="car-my" type="number" inputmode="decimal" min="3" max="40" step="0.1" placeholder="${esc(L.carMyP)}" aria-label="${esc(L.carMyA)}"><span>km/L</span><small>${esc(L.carMyH)}</small>`;
       $("ev-seg").after(w); const i = w.querySelector("input"); if (CAR_MY) i.value = String(CAR_MY);
       i.addEventListener("input", () => { const v = +i.value; if (v >= 3 && v <= 40) { carSet("my", v); render(); } }); }
+    $("ktx-seg").innerHTML = ""; $("ktx-seg").setAttribute("aria-label", L.lMode);
+    [false, true].forEach(k => { const b = document.createElement("button"); b.type = "button"; b.dataset.ktx = k ? "1" : "0"; b.textContent = L.ktxSeg[k ? 1 : 0]; b.addEventListener("click", () => { TRANSIT_KTX = k; render(); renderSenior(); }); $("ktx-seg").appendChild(b); });
     $("style").innerHTML = "";
     STYLES.forEach(s => { const b = document.createElement("button"); b.type="button"; b.id="style-"+s; b.textContent = L.style[s]; b.addEventListener("click", () => { state.style = s; render(); }); $("style").appendChild(b); });
     /* v77: 외국인 화면에만 숙소 종류(게하·호스텔 포함). 한국어로 바꾸면 게하 선택은 풀림 */
@@ -7139,7 +7152,7 @@ if (typeof document !== "undefined") {
   function lineHows(o, d, c, pickSum){
     const L = T[lang], w = L.won;
     return {
-      trans: (state.mode === "ferry" ? L.calcFerry(L.port[nearestPort(o.island ? d : o, o.island || d.island).id], c.km) : state.mode === "flight" ? (c.via ? L.calcFlightVia(L.airport[c.via], c.km) + ", " : "") + (c.est ? L.calcFlightEst : L.calcFlight) : state.mode === "car" ? L.calcCar(c.km) : c.busIsReal ? L.calcBusReal(c.km) : L.calcBus(c.km)),
+      trans: (state.mode === "ferry" ? L.calcFerry(L.port[nearestPort(o.island ? d : o, o.island || d.island).id], c.km) : state.mode === "flight" ? (c.via ? L.calcFlightVia(L.airport[c.via], c.km) + ", " : "") + (c.est ? L.calcFlightEst : L.calcFlight) : state.mode === "car" ? L.calcCar(c.km) : c.ktx ? L.calcKtx(w(c.ktx.fare)) : c.busIsReal ? L.calcBusReal(c.km) : L.calcBus(c.km)),
       lodge: state.nights === 0 ? L.calcLodge0 : L.calcLodgeK(c.lodge.kind, w(c.lodge.room), state.nights) + (c.week ? ". " + L.satHow(w(c.week.wdRoom), w(c.week.frRoom), w(c.week.saRoom), c.week.fri, c.week.sat) : ""),
       food: L.calcFood(c.foodInfo, c.days, c.dinners, w),
       local: c.localInfo.routed ? (c.localInfo.kind === "car" ? L.calcLocalRouteCar(c.localInfo.km, w(c.local)) : L.calcLocalRoute(c.localInfo.km, c.localInfo.bus, c.localInfo.taxi, c.localInfo.walk, w(c.local))) : c.localInfo.kind === "car" ? L.calcLocalCar(w(c.perDay.local), c.days) : L.calcLocalTransit(c.localInfo.bus, c.localInfo.taxi, w(c.perDay.local), c.days),
@@ -7302,6 +7315,7 @@ if (typeof document !== "undefined") {
     $("half-box").hidden = lang !== "ko";
     renderActsPick(d);
     if (lastDest !== d.id || lastLang !== lang) { lastDest = d.id; lastLang = lang; renderDestInfo(); if (calcId(byId(state.picked)) !== d.id) { state.picked = d.id; $("find").value = d.id; renderInfo(); zoomTo(zoomForPlace(d)); } }
+    { const kr = state.mode === "transit" && ktxRoute(byId(state.origin), d); $("ktx-seg").hidden = !kr; document.querySelectorAll("#ktx-seg button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.ktx === "1") === !!(TRANSIT_KTX && kr)))); }
     $("ev-seg").hidden = state.mode !== "car"; document.querySelectorAll("#ev-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ev === CAR_KIND)));
     { const mb = $("car-my-box"); if (mb) mb.hidden = state.mode !== "car" || CAR_KIND !== "my"; }
     document.querySelectorAll("#mode button").forEach(b => { const m = b.id.slice(5); b.disabled = !avail[m]; b.setAttribute("aria-pressed", String(m === state.mode && avail[m])); });
@@ -7460,7 +7474,7 @@ if (typeof document !== "undefined") {
     document.documentElement.dataset.ui = v;
     $("junior").hidden = v !== "junior"; $("senior").hidden = v !== "senior"; $("bar").hidden = v !== "junior";
     $("ui-junior").setAttribute("aria-pressed", String(v === "junior")); $("ui-senior").setAttribute("aria-pressed", String(v === "senior"));
-    if (v === "senior") { if (!keep) { sr.step = 0; sr.turns = []; $("sr-answer").hidden = true; } renderSenior(); } else { stopVoice(); try { satDeltas(); saveBoxSync(); } catch(e) {} }   /* v167: 금액 표기가 화면마다 달라서 직접 화면으로 오면 다시 그림 */
+    if (v === "senior") { if (!keep) { sr.step = 0; sr.turns = []; $("sr-answer").hidden = true; } renderSenior(); } else { stopVoice(); try { render(); } catch(e) {} try { satDeltas(); saveBoxSync(); } catch(e) {} }   /* v240: 쉽게에서 바꾼 조건(교통 등)이 직접 화면에도 바로 보이게 */   /* v167: 금액 표기가 화면마다 달라서 직접 화면으로 오면 다시 그림 */
   }
   /* v148: "언제 자요?" 버튼마다 1인 경비가 얼마나 달라지는지(아직 몰라요=월평균 기준) 바로 보여 줌 */
   const satDiffTxt = v => { const a = Math.abs(v), sg = v > 0 ? "+" : "−";
@@ -7491,19 +7505,19 @@ if (typeof document !== "undefined") {
      평일 밤 / 다른 이동 수단 / 한 단계 아래 스타일 / 근처 비슷한 곳(40km 안). 누르면 그 조건으로 바로 바뀜 */
   const SAVE = {
     ko:{t:"더 싸게 가는 법", s:"누르면 바로 바꿔서 다시 계산해요", go:"바꾸기", per:"1인", wk:"평일 밤에 자면", mode:{transit:"버스로 가면", car:n=>n > 1 ? `차 한 대로 ${n}명이 가면` : "내 차로 가면", flight:"비행기로 가면", ferry:"배로 가면"}, style:n=>{ const c = n.charCodeAt(n.length - 1) - 0xAC00, j = c >= 0 && c < 11172 ? c % 28 : 0; return `'${n}'${j && j !== 8 ? "으로" : "로"} 하면`; }, near:n=>`대신 근처 ${n} 가면`},
-    en:{t:"Ways to pay less", s:"Tap to switch and recalculate", go:"Switch", per:"pp", wk:"Stay on weeknights", mode:{transit:"Go by bus", car:n=>n > 1 ? `Drive, ${n} sharing one car` : "Drive", flight:"Fly", ferry:"Take the ferry"}, style:n=>`Choose “${n}”`, near:n=>`Go to nearby ${n} instead`},
+    en:{t:"Ways to pay less", s:"Tap to switch and recalculate", go:"Switch", per:"each", wk:"Stay on weeknights", mode:{transit:"Go by bus", car:n=>n > 1 ? `Drive, ${n} sharing one car` : "Drive", flight:"Fly", ferry:"Take the ferry"}, style:n=>`Choose “${n}”`, near:n=>`Go to nearby ${n} instead`},
     ja:{t:"もっと安くする方法", s:"押すと条件を変えて再計算します", go:"変える", per:"1人", wk:"平日の夜に泊まると", mode:{transit:"バスで行くと", car:n=>n > 1 ? `車1台に${n}人で行くと` : "車で行くと", flight:"飛行機で行くと", ferry:"船で行くと"}, style:n=>`「${n}」にすると`, near:n=>`近くの${n}にすると`},
     zh:{t:"更省钱的办法", s:"点一下就换条件重新计算", go:"换", per:"每人", wk:"改住工作日晚上", mode:{transit:"坐巴士去", car:n=>n > 1 ? `${n}人一辆车自驾` : "自驾", flight:"坐飞机去", ferry:"坐船去"}, style:n=>`改成“${n}”`, near:n=>`改去附近的${n}`}};
   function saveList(){
     const o = byId(state.origin), d = byId(state.dest), L = T[lang], X = SAVE[lang] || SAVE.en;
     const tot = c => c ? (halfEff() ? c.final : c.total) : null;
     const base = tot(srCalc()); if (base == null) return [];
-    const keep = {mode: state.mode, style: state.style, dest: state.dest, half: state.half, wk: WKND}, out = [];
+    const keep = {mode: state.mode, style: state.style, dest: state.dest, half: state.half, wk: WKND, ktx: TRANSIT_KTX}, out = [];
     const tryIt = (f, label, apply, k) => { try { f(); const v = tot(srCalc()); if (v != null && base - v >= 1000) out.push({k, label, save: base - v, apply}); }
-      finally { state.mode = keep.mode; state.style = keep.style; state.dest = keep.dest; state.half = keep.half; WKND = keep.wk; } };
+      finally { state.mode = keep.mode; state.style = keep.style; state.dest = keep.dest; state.half = keep.half; WKND = keep.wk; TRANSIT_KTX = keep.ktx; } };
     if (state.nights > 0 && WKND !== "none" && !TRIP_GO) tryIt(() => { WKND = "none"; }, X.wk, () => { WKND = "none"; }, "wk");
-    ["transit", "car", "flight", "ferry"].filter(m => m !== state.mode && modeAvailable(o, d, m)).forEach(m =>
-      tryIt(() => { state.mode = m; }, m === "car" ? X.mode.car(Math.min(state.people, 5)) : X.mode[m], () => { state.mode = m; }, "m-" + m));
+    ["transit", "car", "flight", "ferry"].filter(m => (m !== state.mode || (m === "transit" && TRANSIT_KTX && ktxRoute(o, d))) && modeAvailable(o, d, m)).forEach(m =>
+      tryIt(() => { state.mode = m; TRANSIT_KTX = false; }, m === "car" ? X.mode.car(Math.min(state.people, 5)) : X.mode[m], () => { state.mode = m; TRANSIT_KTX = false; }, "m-" + m));
     const si = STYLES.indexOf(state.style);
     if (si > 0) { const ns = STYLES[si - 1]; tryIt(() => { state.style = ns; }, X.style(L.style[ns]), () => { state.style = ns; }, "st"); }
     /* 근처 비슷한 곳: 40km 안, 같은 땅, 출발지가 아닌 곳 중 가장 많이 아끼는 1곳 */
@@ -7576,12 +7590,12 @@ if (typeof document !== "undefined") {
   let TE_OPEN = false;
   const TE = {
     ko: {h: n => `준비 끝! ${n} 잘 다녀오세요`, s: "여행 전에 보고, 다녀와서 남기는 곳", rv: "다녀온 사람 후기", rvN: (n, k) => k ? `${n} 후기 ${k}개 · 실제로 쓴 돈까지` : `아직 없어요 · 다녀와서 첫 후기 남기기`,
-      mate: "같이 갈 사람", mateS: (a, b) => `둘이 가면 1인 ${b} (혼자 ${a})`, mateS2: (n, v) => `혼자보다 1인 ${v} 아껴요 · 일행에게 보내기`, solo: "혼자", ppl: n => `${n}명`, now: "지금",
+      mate: "같이 갈 사람", mateS: (a, b) => `둘이 가면 1인 ${b} (혼자 ${a})`, mateS2: (n, v) => `둘이 가면 1인 약 ${v} 덜 들어요(방·차비 나눔) · 일행에게 보내기`, solo: "혼자", ppl: n => `${n}명`, now: "지금",
       why: "같이 가면 방을 나눠 쓰고(2인 1실) 차·택시비도 나눠서 1인 경비가 줄어요.", send: "같이 가자고 보내기", copied: "복사했어요. 같이 갈 사람에게 붙여 넣으세요",
       msg: (n, nt, v2, v1, u) => `${n} ${nt} 같이 갈래? 둘이 가면 1인 약 ${v2}이야 (혼자면 ${v1}).\n훌쩍에서 계산: ${u}`,
       cal: d => `다녀온 다음 날(${d}) 후기 알림 넣기`, calT: n => `[훌쩍] ${n} 여행 어땠어요? 후기·실제 경비 남기기`, calD: "다녀온 여행의 후기와 실제로 쓴 돈을 남기면 다음 사람 계산이 더 정확해져요."},
     en: {h: n => `All set! Enjoy ${n}`, s: "Read before you go, share after you're back", rv: "Reviews from travelers", rvN: (n, k) => k ? `${k} review${k === 1 ? "" : "s"} of ${n}, with real costs` : `None yet. Be the first after your trip`,
-      mate: "Who's coming?", mateS: (a, b) => `${b} each for two (${a} alone)`, mateS2: (n, v) => `${v} less each than going solo · send to your group`, solo: "Solo", ppl: n => `${n}`, now: "Now",
+      mate: "Who's coming?", mateS: (a, b) => `${b} each for two (${a} alone)`, mateS2: (n, v) => `About ${v} less each when you share a room and car · send to your group`, solo: "Solo", ppl: n => `${n}`, now: "Now",
       why: "Going together means sharing a room and the car or taxi, so the cost per person drops.", send: "Invite someone", copied: "Copied. Paste it to your travel buddy",
       msg: (n, nt, v2, v1, u) => `Want to go to ${n} (${nt}) with me? About ${v2} each for two (${v1} alone).\nCalculated on Hoolzzeok: ${u}`},
     ja: {h: n => `準備完了！${n}を楽しんで`, s: "出発前に読んで、帰ったら残す", rv: "行った人の口コミ", rvN: (n, k) => k ? `${n}の口コミ${k}件・実際の費用つき` : `まだありません・帰ったら最初の口コミを`,
@@ -7681,7 +7695,7 @@ if (typeof document !== "undefined") {
   }
   /* v151: '자세한 계산 보기'를 영수증처럼 — 항목 비율 막대 + 항목마다 금액·비율·계산식(숫자는 굵게) */
   const CALC_IC = {trans:"🚌", lodge:"🛏️", food:"🍚", local:"🚕", act:"🎟️", misc:"🛍️"};
-  const CALC_SUB = {ko:"항목마다 어떻게 계산했는지 보여 드려요", en:"How each amount was worked out", ja:"項目ごとの計算方法", zh:"每一项是怎么算的"};
+  const CALC_SUB = {ko:"항목마다 어떻게 계산했는지 보여 드려요", en:"Tap to see each step", ja:"項目ごとの計算方法", zh:"每一项是怎么算的"};
   function calcBox(rows, H){
     const L = T[lang], sum = rows.reduce((a, r) => a + r[1], 0) || 1;
     const pct = v => Math.max(1, Math.round(v / sum * 100));
@@ -7706,16 +7720,19 @@ if (typeof document !== "undefined") {
   function saveBind(root){ root.querySelectorAll("[data-save]").forEach(b => b.addEventListener("click", () => { const x = SAVE_CUR[+b.dataset.save]; if (!x) return; x.apply(); render(); renderSenior(); try { toast(({ko: "바꿔서 다시 계산했어요", en: "Switched and recalculated", ja: "変更して再計算しました", zh: "已更换并重新计算"})[lang]); } catch(e) {} })); }
   /* v216: 경비 계산에 쓸 동선 — 쉽게는 '뭐하지?' 일정, 직접은 '루트 짜기'(연 적 있을 때) */
   let PR_BUSY = false;
+  function srRouteOf(d){
+    const P = acPool(d.id), geo = k => { const o = P.find(x => x.ko === k); if (o && o.lat != null) return {lat: +o.lat, lon: +o.lon}; const r = tourRow(d.id, k); return r && r[6] != null ? {lat: +r[6], lon: +r[5]} : null; };
+    return {pid: d.id, days: srPlanDays().map(l => l.filter(x => x.key).map(x => geo(x.key)).filter(Boolean))};
+  }
   function planRouteSet(mode){
     if (PR_BUSY) return; PR_BUSY = true;
     try {
       const d = byId(state.dest); PLAN_ROUTE = null;
-      if (mode === "senior" && SR_PLAN) {
-        const P = acPool(d.id), geo = k => { const o = P.find(x => x.ko === k); if (o && o.lat != null) return {lat: +o.lat, lon: +o.lon}; const r = tourRow(d.id, k); return r && r[6] != null ? {lat: +r[6], lon: +r[5]} : null; };
-        PLAN_ROUTE = {pid: d.id, days: srPlanDays().map(l => l.filter(x => x.key).map(x => geo(x.key)).filter(Boolean))};
-      } else if (mode === "junior") {
+      if (mode === "senior" && SR_PLAN) PLAN_ROUTE = srRouteOf(d); else if (mode === "junior") {
         let R = null; try { R = RT; } catch(e) {}
         if (R && R.key === rtKey()) PLAN_ROUTE = {pid: d.id, days: R.days.map(l => l.filter(b => b.lat != null && b.lon != null && b.k !== "h").map(b => ({lat: +b.lat, lon: +b.lon})))};
+        /* v240: 직접에서 루트를 안 짰으면 쉽게 기본 일정의 동선 → 같은 조건이면 쉽게·직접 금액이 같음 */
+        else if (INFO[d.id] && INFO[d.id].spots.length) { const kp = SR_PLAN; SR_PLAN = true; try { PLAN_ROUTE = srRouteOf(d); } finally { SR_PLAN = kp; } }
       }
     } catch(e) { PLAN_ROUTE = null; }
     PR_BUSY = false;
@@ -7789,7 +7806,7 @@ if (typeof document !== "undefined") {
   /* v236 '누른 값 = 나온 값': 빠른(딸깍) 흐름에서 도착지 카드 금액을 결과와 같은 조건으로(기본 이동 수단 순서·'많이 찾는 곳' 일정 동선 현지 이동비·일행 나눔) */
   let srQEKey = "", srQEMap = {};
   function srQuickEst(p){
-    const key = [state.origin, state.nights, state.style, state.people, LODGE_PREF, TRAVEL_MONTH, CAR_EV].join("|");
+    const key = [state.origin, state.nights, state.style, state.people, LODGE_PREF, TRAVEL_MONTH, CAR_EV, TRANSIT_KTX].join("|");
     if (key !== srQEKey) { srQEKey = key; srQEMap = {}; }
     if (p.id in srQEMap) return srQEMap[p.id];
     const keep = {dest: state.dest, mode: state.mode, plan: SR_PLAN, theme: SR_THEME}; let v = null;
@@ -8042,7 +8059,7 @@ if (typeof document !== "undefined") {
     const mine = `${({ko: "나도 계산해 보기", en: "Work out your own trip", ja: "自分でも計算してみる", zh: "我也来算算"})[lang] || "Try it yourself"}: ${srShareUrl()}${lang !== "ko" ? "&lang=" + (lang === "zh" && zhT ? "zh-tw" : lang) : ""}`;   // v234: 받은 사람이 훌쩍으로 들어오게(GTM)
     return [head, body, links.join("\n"), mine].filter(Boolean).join("\n\n");
   }
-  function srShareUrl(){ return `https://www.hoolzzeok.com/?from=${encodeURIComponent(state.origin)}&to=${encodeURIComponent(state.dest)}&nights=${state.nights}&people=${state.people}&ez=1&m=${state.mode}&s=${state.style}&th=${SR_PLAN ? (SR_THEME || "p") : "0"}${TRAVEL_MONTH != null ? "&mo=" + TRAVEL_MONTH : ""}${LODGE_PREF ? "&lg=" + LODGE_PREF : ""}${state.mode === "car" && CAR_EV ? "&ev=1" : ""}`; }   // v237: 받은 사람도 보낸 사람과 같은 쉽게 결과·같은 금액
+  function srShareUrl(){ return `https://www.hoolzzeok.com/?from=${encodeURIComponent(state.origin)}&to=${encodeURIComponent(state.dest)}&nights=${state.nights}&people=${state.people}&ez=1&m=${state.mode}&s=${state.style}&th=${SR_PLAN ? (SR_THEME || "p") : "0"}${TRAVEL_MONTH != null ? "&mo=" + TRAVEL_MONTH : ""}${LODGE_PREF ? "&lg=" + LODGE_PREF : ""}${state.mode === "car" && CAR_EV ? "&ev=1" : ""}${state.mode === "transit" && TRANSIT_KTX ? "&k=1" : ""}`; }   // v237: 받은 사람도 보낸 사람과 같은 쉽게 결과·같은 금액
   function srPlanText(){ const L = T[lang]; return srPlanDays().map((it, i) => `${L.srPlanDay(i + 1)}: ` + it.map(x => `${L.srSlot[x.slot]} ${x.t}${x.sub && x.slot !== "go" ? " (" + x.sub + ")" : ""}`).join(" → ")).join("\n"); }
   function srIntro(){
     const box = $("sr-intro"), sec = $("senior"), on = !SR_INTRO_SEEN && sr.step === 0 && ui === "senior";
@@ -8186,7 +8203,8 @@ if (typeof document !== "undefined") {
     } else if (SR_KEYS[sr.step] === "lodge") {
       (lang === "ko" ? ["hotel","pension",null] : ["dorm","hotel","pension",null]).forEach(k => { const lb = k === "dorm" ? L.srLodgeDorm : L.srLodge[["hotel","pension",null].indexOf(k)]; grid.appendChild(btn(lb[0], lb[1], () => srPick(() => { LODGE_PREF = k; }), "wide")); });
     } else if (SR_KEYS[sr.step] === "mode") {
-      MODES.filter(m => modeAvailable(o, d, m)).forEach(m => { grid.appendChild(btn(L.srMode[m][0], L.srMode[m][1], () => srPick(() => { state.mode = m; if (m === "car" && CAR_EV) carSet("avg"); }), "wide"));
+      MODES.filter(m => modeAvailable(o, d, m)).forEach(m => { grid.appendChild(btn(L.srMode[m][0], L.srMode[m][1], () => srPick(() => { state.mode = m; TRANSIT_KTX = false; if (m === "car" && CAR_EV) carSet("avg"); }), "wide"));
+        if (m === "transit" && ktxRoute(o, d)) grid.appendChild(btn(L.srModeKtx[0], L.srModeKtx[1], () => srPick(() => { state.mode = "transit"; TRANSIT_KTX = true; }), "wide"));
         if (m === "car") grid.appendChild(btn(L.srModeEv[0], L.srModeEv[1], () => srPick(() => { state.mode = "car"; carSet("ev"); }), "wide")); });
     } else if (SR_KEYS[sr.step] === "style") {
       /* v114: 자차면 현지 이동도 내 차(기름값)라 버스·택시 문구를 빼고, 숙소 종류를 안 골랐으면 실제 계산에 쓰는 잠자리를 보여 줌 */
@@ -8203,7 +8221,7 @@ if (typeof document !== "undefined") {
         const has = a && (a.links.length || a.eats || a.note), one = has && a.links.length === 1 && !a.eats && !a.note;
         const b = !has ? "" : one ? `<a class="sr-act" href="${esc(a.links[0][1])}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.btn + ", " + a.links[0][0])}">${a.btn}</a>` : `<button type="button" class="sr-act" data-more aria-expanded="false">${a.btn}</button>`;
         const bP = k === "trans" ? ttPick(o, d) : null, btt = bP ? ttOf(bP.S, bP.a, bP.b) : null;   // v225·v228: 쉽게 모드도 버스·비행기·배 하루 몇 편·첫·마지막
-        const sub = k === "local" && c.localInfo.routed ? `<small class="sr-ln-sub">${esc(L.srRouteKm(c.localInfo.km))}</small>` : btt ? `<small class="sr-ln-sub">${esc(btx().easy(bP.k, btt.n - (bP.k === "f" ? btt.night : 0), btt.first, btt.last))}</small>` : "";
+        const sub = k === "trans" && c.ktx && L.ktxSub ? `<small class="sr-ln-sub">${esc(L.ktxSub(c.ktx.n, c.ktx.first, c.ktx.last))}</small>` : k === "lodge" && state.nights > 0 && c.lodge.kind !== "dorm" && L.srRoomSub ? `<small class="sr-ln-sub">${esc(L.srRoomSub(L.easy(round1000(c.lodging / state.nights * (state.people > 1 ? 2 : 1))), state.people))}</small>` : k === "local" && c.localInfo.routed ? `<small class="sr-ln-sub">${esc(L.srRouteKm(c.localInfo.km))}</small>` : btt ? `<small class="sr-ln-sub">${esc(btx().easy(bP.k, btt.n - (bP.k === "f" ? btt.night : 0), btt.first, btt.last))}</small>` : "";
         return `<li><div class="sr-ln"><span>${n}${sub}</span><span class="sr-ln-r">${b}<b class="num">${L.easy(v)}</b></span></div>${has && !one ? `<div class="sr-ln-more" hidden>${lineMore(a)}</div>` : ""}</li>`;
       };
       const info = INFO[d.id], fest = liveFests().find(f => f.place === d.id);
@@ -8211,7 +8229,7 @@ if (typeof document !== "undefined") {
       /* v209: 결과 맨 위 — 요원이 세 장을 정리. 줄을 누르면 그 장으로 돌아가 다시 고름 */
       /* v232: 딸깍으로 '많이 찾는 곳'이 기본이라 다른 테마가 있는지 모름 → 결과(한눈에·일정)에 테마를 바로 보여 주고 한 번 누르면 그 코스로 다시 계산 */
       const thAll = (INFO[d.id] && INFO[d.id].spots.length) ? (() => { try { return acThemes(d.id).filter(t => t !== "cafe"); } catch(e) { return []; } })() : [];
-      const THX = ({ko: ["다른 테마 코스도 있어요", "누르면 일정과 경비가 바로 바뀌어요", t => `${t} 코스로 바꿨어요.`, (a, b) => ` 한 분 경비 ${a} → ${b}`, " 경비는 비슷해요."], en: ["Other themed plans", "Tap one to redo the plan and cost", t => `Switched to ${t}.`, (a, b) => ` Per person: ${a} → ${b}`, " Cost stays about the same."], ja: ["ほかのテーマのコースもあります", "タップで日程と費用がすぐ変わります", t => `${t}のコースに変えました。`, (a, b) => `1人あたり ${a} → ${b}`, "費用はほぼ同じです。"], zh: ["还有其他主题路线", "点一下，行程和费用马上更新", t => `已换成「${t}」路线。`, (a, b) => `每人 ${a} → ${b}`, "费用差不多。"]})[lang] || ["Other themed plans", "Tap one to redo the plan and cost", t => `Switched to ${t}.`, (a, b) => ` Per person: ${a} → ${b}`, " Cost stays about the same."];
+      const THX = ({ko: ["다른 테마로 일정 바꾸기", "누르면 일정과 경비가 같이 바뀌어요", t => `${t} 코스로 바꿨어요.`, (a, b) => ` 한 분 경비 ${a} → ${b}`, " 경비는 비슷해요."], en: ["Change the plan's theme", "Tap one to redo the plan and cost", t => `Switched to ${t}.`, (a, b) => ` Per person: ${a} → ${b}`, " Cost stays about the same."], ja: ["ほかのテーマのコースもあります", "タップで日程と費用がすぐ変わります", t => `${t}のコースに変えました。`, (a, b) => `1人あたり ${a} → ${b}`, "費用はほぼ同じです。"], zh: ["还有其他主题路线", "点一下，行程和费用马上更新", t => `已换成「${t}」路线。`, (a, b) => `每人 ${a} → ${b}`, "费用差不多。"]})[lang] || ["Other themed plans", "Tap one to redo the plan and cost", t => `Switched to ${t}.`, (a, b) => ` Per person: ${a} → ${b}`, " Cost stays about the same."];
       const thx = () => thAll.length > 1 ? `<div class="sr-thx"><p class="sr-thx-h"><b>${esc(THX[0])}</b><small>${esc(THX[1])}</small></p><div class="sr-thx-row">${thAll.map(t => `<button type="button" class="sr-thx-b" data-srth="${t}" aria-pressed="${SR_PLAN && SR_THEME === t}">${iconSvg({best: "pick", nature: "nature", history: "trad", fun: "act", market: "food"}[t] || "pick", 26)}<span>${esc(L.acTh[t])}</span></button>`).join("")}</div><p class="sr-thx-n" aria-live="polite">${SR_TH_MSG && L.acTh[SR_TH_MSG.t] ? esc(THX[2](L.acTh[SR_TH_MSG.t]) + (SR_TH_MSG.per == null ? "" : L.easy(SR_TH_MSG.per) === L.easy(pt.per) ? THX[4] : THX[3](L.easy(SR_TH_MSG.per), L.easy(pt.per)))) : ""}</p></div>` : "";
       const C = srCh(), thN = SR_PLAN && SR_THEME ? L.acTh[SR_THEME] : "", sp3 = SR_PLAN ? (() => { try { return srPlanDays().flat().filter(x => x.slot === "am" || x.slot === "pm").slice(0, 3).map(x => String(x.t).replace(/\s*\([^)]*\)/g, "")).join(", "); } catch(e) { return ""; } })() : "";
       const rc = (i, v, sub, step) => `<li style="--d:${(i * .12).toFixed(2)}s"><span class="rc-n" aria-hidden="true">✓</span><span class="rc-t"><small>${esc(C.ch[i])}</small><b>${esc(v)}</b>${sub ? `<em>${esc(sub)}</em>` : ""}</span><button type="button" class="rc-ed" data-srgo="${step}">${esc(L.srEdit || ({ko: "바꾸기", en: "Change", ja: "変更", zh: "修改"})[lang] || "Change")}</button></li>`;
@@ -8220,14 +8238,22 @@ if (typeof document !== "undefined") {
       const PGS = [0, 1, 2, ...(SR_PLAN ? [3] : []), 4], pgOpen = k => `<section class="sr-pg" data-pg="${k}"${k === PGS[SR_PG] ? "" : " hidden"}>`;
       const pgNext = k => { const i = PGS.indexOf(k), n = PGS[i + 1]; return n == null ? "" : `<button type="button" class="sr-pg-next" data-pgto="${i + 1}"><span><small>${esc(({ko: "다음", en: "Next", ja: "次へ", zh: "下一步"})[lang] || "Next")} · ${i + 2}/${PGS.length}</small><b>${esc(PGT[n])}</b></span><span class="sr-pg-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>`; };
       const pgDots = `<ol class="sr-pg-dots" aria-label="${esc(PGT[PGS[SR_PG]])}">${PGS.map((k, i) => `<li><button type="button" data-pgto="${i}"${i === SR_PG ? ' aria-current="step"' : ""}>${esc(PGT[k])}</button></li>`).join("")}</ol>`;
-      let QB = `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num"${SR_POP && !reduce ? ` data-pop="${pt.all}"` : ""}>${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}</div>`;
+      /* v240: 금액 바로 밑에 무엇이 든 돈인지, 요일 모르면 주말에 얼마 더인지, 언제 무엇으로 계산했는지(광고·수수료 없음) */
+      const incT = (({ko: {trans: "교통", lodge: "숙소", food: "식사", local: "현지 이동", act: "체험", misc: "기념품"}, en: {trans: "travel", lodge: "stay", food: "meals", local: "local rides", act: "activities", misc: "souvenirs"}, ja: {trans: "交通", lodge: "宿", food: "食事", local: "現地の移動", act: "体験", misc: "おみやげ"}, zh: {trans: "交通", lodge: "住宿", food: "餐饮", local: "当地交通", act: "体验", misc: "纪念品"}})[lang]) || null;
+      const incL = incT ? L.srInc(rows.map(r => incT[r[2]]).filter(Boolean).join(lang === "en" ? ", " : "·")) : "";
+      let wkL = ""; if (state.nights > 0 && !TRIP_GO && !WKND && c.lodge.kind !== "dorm") { try { const dv = satOptDiffs()[state.nights > 1 ? "both" : "sat"]; if (dv >= 1000) wkL = L.srWkUp(state.nights, L.easy(dv)); } catch(e) {} }
+      const wxa = String((typeof WX !== "undefined" && WX.at) || ""), wm = +wxa.slice(4, 6), wdd = +wxa.slice(6, 8);
+      const asof = !wm ? "" : lang === "ko" ? `${wm}월 ${wdd}일` : lang === "en" ? new Date(2026, wm - 1, wdd).toLocaleDateString("en-US", {month: "short", day: "numeric"}) : `${wm}月${wdd}日`;
+      const noAd = !ADS.length && !Object.values(AFF).some(v => v && Object.keys(v).length);
+      let QB = `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num"${SR_POP && !reduce ? ` data-pop="${pt.all}"` : ""}>${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}${incL ? `<small class="sr-inc">${esc(incL)}</small>` : ""}${wkL ? `<small class="sr-wk">${esc(wkL)}</small>` : ""}</div>`
+        + (asof && L.srTrust ? `<p class="sr-trust"><span>${esc(L.srTrust(asof, noAd))}</span><button type="button" class="sr-trust-go" data-pgto="2" data-opencalc>${esc(L.srTrustGo)}</button></p>` : "");
       if (SR_QUICK) {   // v229: 기본값으로 계산한 것들 — 누르면 그것만 바꾸고 돌아옴
         const QT = ({ko: ["이 조건으로 계산했어요.", "눌러서 바꿔 보세요"], en: ["Based on these.", "Tap any to change"], ja: ["この条件で計算しました。", "タップで変えられます"], zh: ["按这些条件计算。", "点一下就能改"]})[lang] || ["Based on these.", "Tap any to change"];
         let nudge = false; if (SR_POP && !reduce) { try { const c = +(localStorage.getItem("hz-qcn") || 0) || 0; if (c < 3) { nudge = true; localStorage.setItem("hz-qcn", String(c + 1)); } } catch(e) { nudge = true; } }   // v231: 처음 3번만
         const ml = L.srMonth(((TRAVEL_MONTH ?? KST_MONTH) - KST_MONTH + 12) % 12, srMonthNum()), mlab = Array.isArray(ml) ? (ml[1] || ml[0]) : ml;
-        const lg = state.nights === 0 ? null : LODGE_PREF === "dorm" ? L.srLodgeDorm[0] : LODGE_PREF ? L.srLodge[["hotel", "pension"].indexOf(LODGE_PREF)][0] : (({ko: "숙소 아무 곳", en: "Any stay", ja: "宿はどこでも", zh: "住宿不限"})[lang] || "Any stay");
+        const lg = state.nights === 0 ? null : LODGE_PREF === "dorm" ? L.srLodgeDorm[0] : LODGE_PREF ? L.srLodge[["hotel", "pension"].indexOf(LODGE_PREF)][0] : (({ko: "숙소는 추천대로", en: "Stay: our pick", ja: "宿はおすすめ", zh: "住宿按推荐"})[lang] || "Any stay");
         const chips = [["from", `${L.name(o)} → ${L.name(d)}`], ["month", mlab], ["nights", L.nights(state.nights)], ["people", L.srPeople[Math.min(3, state.people - 1)][0]], ...(lg ? [["lodge", lg]] : []),
-          ["mode", state.mode === "car" && CAR_EV ? L.srModeEv[0] : L.srMode[state.mode][0]], ["style", L.srStyle[state.style][0]]];
+          ["mode", state.mode === "car" && CAR_EV ? L.srModeEv[0] : state.mode === "transit" && TRANSIT_KTX && ktxRoute(o, d) ? L.srModeKtx[0] : L.srMode[state.mode][0]], ["style", L.srStyle[state.style][0]]];
         QB += `<div class="sr-qc${nudge ? " nudge" : ""}"><p class="sr-qc-h"><span>${esc(QT[0])}</span><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>${esc(QT[1])}</b></p><div class="sr-qc-row">${chips.map(([k, v], i) => `<button type="button" class="sr-qc-b" style="--i:${i}" data-srgo="${Math.max(0, SR_KEYS.indexOf(k))}"${k === "from" ? ' data-route="1"' : ""}>${esc(v)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")}</div></div>`;
       }
       let h = pgDots + pgOpen(0) + QB + (SR_QUICK ? "" : `<ol class="sr-recap">${rc(0, `${L.name(o)} → ${L.name(d)}`, `${L.nights(state.nights)} · ${L.srPeople[Math.min(3, state.people - 1)][0]}`, SR_KEYS.indexOf("to"))}${rc(1, L.easy(pt.per), state.people > 1 ? `${C.costK} · ${C.costAll(state.people, L.easy(pt.all))}` : C.costK, SR_KEYS.indexOf("style"))}${rc(2, SR_PLAN ? (thN || L.srPlan[1][0]) : C.none[0], sp3, SR_KEYS.indexOf("plan"))}</ol>`) + thx();
@@ -8235,7 +8261,14 @@ if (typeof document !== "undefined") {
       if (isHalf(d.id) && !EMBED) h += halfCalHtml(d.id);
       h += pgNext(0) + `</section>` + pgOpen(1);
       { const ps = state.picks.length ? state.picks.reduce((s2, i) => s2 + (ACTS[i][9] || 0), 0) : null, H = lineHows(o, d, c, ps);
-        h += `<ul class="sr-rows">${rows.map(srRow).join("")}</ul>${EMBED ? "" : `<div class="sr-share-top" id="sr-share-top" role="group" aria-label="${esc(L.srShareTop)}"><b>${L.srShareTop}</b>${msgRowHtml(L.msgL, lang, zhT)}<p class="sr-note msg-note" aria-live="polite"></p></div>`}`;
+        const bkK = state.mode === "car" ? "car" : state.mode === "transit" ? (c.ktx ? "ktx" : "bus") : state.mode;
+        let bkLine = "";
+        if (L.bkReady && (state.nights > 0 || state.mode !== "car")) {
+          const dd = x => { const t = new Date(x + "T00:00:00"); return L.calD(t.getMonth() + 1, t.getDate(), (L.calWdS || L.calWd)[t.getDay()]); };
+          bkLine = [L.name(d) + (state.mode !== "car" && state.nights === 0 ? " " + L.bkTrip : ""), TRIP_GO ? dd(TRIP_GO) + (state.nights ? "~" + dd(addDays(TRIP_GO, state.nights)) : "") : L.bkNoDate, state.nights ? L.nights(state.nights) : "", L.bkP(state.people), state.nights && c.lodge.kind !== "dorm" ? L.bkRoom(Math.ceil(state.people / 2)) : ""].filter(Boolean).join(" · ");
+        }
+        h += L.srBookTop ? `<div class="sr-bk"><p class="sr-bk-top">${esc(L.srBookTop(bkK, state.nights))}</p>${bkLine ? `<div class="sr-bk-card"><span><small>${esc(L.bkReady)}</small><b>${esc(bkLine)}</b></span><button type="button" class="sr-bk-cp" data-bkcp="${esc(bkLine)}">${esc(L.bkCopy)}</button></div><p class="sr-note sr-bk-note" aria-live="polite"></p>` : ""}</div>` : "";
+        h += `<ul class="sr-rows">${rows.map(srRow).join("")}</ul>${SR_PLAN && L.srNoFee ? `<p class="sr-note sr-nofee">${esc(L.srNoFee)}</p>` : ""}${EMBED ? "" : `<div class="sr-share-top" id="sr-share-top" role="group" aria-label="${esc(L.srShareTop)}"><b>${L.srShareTop}</b>${msgRowHtml(L.msgL, lang, zhT)}<p class="sr-note msg-note" aria-live="polite"></p></div>`}`;
         SR_P3 = saveHtml() + calcBox(rows, H) + (EMBED ? "" : cmpHtml()); SR_FB = fbHtml(); }
       if (state.nights > 0 && TRIP_GO) h += `<p class="sr-note">${esc(md(TRIP_GO) + "~" + md(addDays(TRIP_GO, state.nights)) + ". " + L.dNote(tripNightsKind(state.nights)))}</p>`;
       if (state.nights > 0 && !TRIP_GO) { const sk = WKND || "avg", r = weekR(d), sd = satOptDiffs();
@@ -8259,7 +8292,7 @@ if (typeof document !== "undefined") {
         if (state.mode === "car") ck.push("숙소에 주차가 되는지, 주차비가 따로 있는지 물어보세요.");
         if (state.nights > 0) ck.push("숙소는 <b>무료 취소가 언제까지</b>인지 먼저 보세요.", "입실·퇴실 시간과 인원 추가 요금(아이·어른)을 확인하세요.");
         ck.push("예매 문자·화면은 사진으로 찍어 가족에게도 보내 두세요.");
-        srFold("t-note", "예매 전 확인할 것", ck.length + "가지 · " + (state.mode === "transit" ? "기차표는 2개월 전 오전 7시부터" : "무료 취소 기한부터"), `<ul class="sr-ck">${ck.map((x, i) => `<li><label><input type="checkbox"><span>${x}</span></label></li>`).join("")}</ul>${state.mode === "transit" ? `<p class="sr-note">기차 예매 기준: 국토교통부 2026-10-01 시행(2개월 전 예매), 코레일+ 통합(2026-09-01). 명절은 따로 예매 일정이 있어요. 바뀔 수 있으니 예매 화면에서 한 번 더 보세요.</p>` : ""}`, "sr-ckf"); }
+        srFold("t-note", "예약 전 확인할 것", ck.length + "가지 · " + (state.mode === "transit" ? "기차표는 2개월 전 오전 7시부터" : "무료 취소 기한부터"), `<ul class="sr-ck">${ck.map((x, i) => `<li><label><input type="checkbox"><span>${x}</span></label></li>`).join("")}</ul>${state.mode === "transit" ? `<p class="sr-note">기차 예매 기준: 국토교통부 2026-10-01 시행(2개월 전 예매), 코레일+ 통합(2026-09-01). 명절은 따로 예매 일정이 있어요. 바뀔 수 있으니 예매 화면에서 한 번 더 보세요.</p>` : ""}`, "sr-ckf"); }
       if (!EMBED) h += `<button type="button" class="went sr-went" data-went hidden><b>${RWT().wentT}</b><small>${RWT().wentS}</small></button>`;
       { const pal = !!(info && info.spots.some(sp => /(궁|릉)(\s|\(|$)/.test(sp[0]))), ln = [];
         if (lang === "ko") { if (state.mode === "transit") ln.push(L.sr65Train, L.sr65Bus); if (pal) ln.push(L.sr65Palace);
@@ -8302,6 +8335,9 @@ if (typeof document !== "undefined") {
       h += `</section>`;
       body.innerHTML = h; bindPromo(body); srSwapBind(body);
       body.querySelectorAll("[data-pgto]").forEach(b => b.addEventListener("click", () => srPage(+b.dataset.pgto)));
+      body.querySelectorAll("[data-opencalc]").forEach(b => b.addEventListener("click", () => { const sc = body.querySelector(".sr-pg:not([hidden]) details.sc"); if (sc) { sc.open = true; requestAnimationFrame(() => sc.scrollIntoView({block: "start", behavior: "auto"})); } }));
+      body.querySelectorAll("[data-bkcp]").forEach(b => b.addEventListener("click", () => { const t = b.dataset.bkcp, nt = body.querySelector(".sr-bk-note"), ok = () => { if (nt) nt.textContent = L.bkCopied; }, no = () => { if (nt) nt.textContent = t; };
+        try { navigator.clipboard.writeText(t).then(ok, no); } catch(e) { no(); } }));
       { const mt = $("sr-dest-mount"), di = $("dest-info"); if (mt && di) { diHome(); mt.appendChild(di); } }
       { const nb = body.querySelector(".sr-big [data-pop]"); if (nb) { const to = +nb.dataset.pop, t0 = performance.now(), dur = 850; const st = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); nb.textContent = L.easy(Math.round(to * e / 1000) * 1000); if (k < 1) requestAnimationFrame(st); else nb.textContent = L.easy(to); }; requestAnimationFrame(st); } SR_POP = false; }
       body.querySelectorAll("[data-srgo]").forEach(b => b.addEventListener("click", () => { SR_RET = SR_QUICK && +b.dataset.srgo > 0; srGo(+b.dataset.srgo); }));
@@ -8650,6 +8686,7 @@ if (typeof document !== "undefined") {
       if (mo != null && /^\d{1,2}$/.test(mo) && +mo >= 0 && +mo <= 11) TRAVEL_MONTH = +mo;
       if (["dorm", "hotel", "pension"].includes(lg)) LODGE_PREF = lg;
       if (q.get("ev") === "1" && state.mode === "car") CAR_EV = true;
+      if (q.get("k") === "1" && state.mode === "transit") TRANSIT_KTX = true;
       SR_INTRO_SEEN = true; EZ_GO = true;
     } } catch(e) {}
   setUi(ui);
@@ -9758,7 +9795,7 @@ if (typeof document !== "undefined") {
   const QT_TX = {
     en: {
       cta: "Plan my Korea trip: 3 quick questions", ctaSub: "No sign-up · No Korean phone number · Costs in your currency",
-      h1: "Plan Korea in 3 questions", lede: "Tell us how many days and what you love. We plan Seoul plus one more city, with costs in your currency. No sign-up, no Korean phone number.",
+      h1: "Plan Korea in 3 questions", lede: "Tell us how many days and what you love. We plan Seoul plus one more city, with costs in your currency.",
       close: "Close", back: "Back", step: (i) => `${i} of 3`,
       q1: "How many days in Korea?", q1s: "Counting your arrival and departure days", days: n => `${n} days`,
       q2: "What do you love?", styles: {culture: ["K-culture & history", "Palaces, hanok, Silla relics"], food: ["Food & markets", "Street food and local markets"], sea: ["Sea & city views", "Busan beaches and lookouts"], easy: ["Easy pace", "Fewer stops, more rest"]},
@@ -9777,7 +9814,7 @@ if (typeof document !== "undefined") {
     },
     ja: {
       cta: "3つの質問で韓国旅行プラン", ctaSub: "会員登録なし・韓国の電話番号なし・費用はあなたの通貨で",
-      h1: "3つの質問で韓国旅行", lede: "日数と好きなことを選ぶだけ。ソウル＋もう1都市の旅程と費用を、あなたの通貨で。登録も韓国の電話番号もいりません。",
+      h1: "3つの質問で韓国旅行", lede: "日数と好きなことを選ぶだけ。ソウル＋もう1都市の旅程と費用を、あなたの通貨で。",
       close: "閉じる", back: "戻る", step: (i) => `${i} / 3`,
       q1: "韓国に何日いますか？", q1s: "到着日と出発日を含めて", days: n => `${n}日`,
       q2: "好きなことは？", styles: {culture: ["Kカルチャーと歴史", "古宮・韓屋・新羅の遺跡"], food: ["グルメと市場", "屋台と地元の市場"], sea: ["海と街の景色", "釜山の海と展望"], easy: ["のんびり", "少なめの移動でゆっくり"]},
@@ -9796,7 +9833,7 @@ if (typeof document !== "undefined") {
     },
     zh: {
       cta: "回答3个问题，排好韩国行程", ctaSub: "无需注册·无需韩国手机号·费用按你的货币",
-      h1: "3个问题，韩国行程搞定", lede: "选天数和喜好，就给你首尔＋另一个城市的行程和费用，按你的货币显示。不用注册，也不用韩国手机号。",
+      h1: "3个问题，韩国行程搞定", lede: "选天数和喜好，就给你首尔＋另一个城市的行程和费用，按你的货币显示。",
       close: "关闭", back: "返回", step: (i) => `${i} / 3`,
       q1: "在韩国待几天？", q1s: "包括到达和离开的那天", days: n => `${n}天`,
       q2: "你喜欢什么？", styles: {culture: ["韩流与历史", "古宫、韩屋、新罗遗迹"], food: ["美食与市场", "小吃和本地市场"], sea: ["海景与城市景观", "釜山海滩和观景点"], easy: ["慢节奏", "少走动，多休息"]},
