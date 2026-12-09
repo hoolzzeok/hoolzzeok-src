@@ -130,7 +130,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
   const shell = (L, title, desc, u, slug, body, ld) => `<!doctype html>
 <html lang="${L.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${u}">${alts(slug)}
-<meta property="og:type" content="article"><meta property="og:site_name" content="${L.brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${u}"><meta property="og:locale" content="${L.og}">
+<meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=1"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="${L.brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${u}"><meta property="og:locale" content="${L.og}">
 <meta name="theme-color" content="#0B7A75"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
 <body><header><a href="/?lang=${L.q}">${L.brand}</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
 

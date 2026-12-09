@@ -24,6 +24,13 @@ head = f'''<!doctype html>
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{SITE}/">
 <meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="{SITE}/img/og-ko.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="훌쩍 — 여행 경비, 딸깍. 출발·도착만 고르면 교통·숙박·식비가 바로 나와요">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/img/og-ko.png?v=1">
+<link rel="apple-touch-icon" href="/img/icon-512.png">
 <meta name="theme-color" content="#0B7A75">
 <meta name="naver-site-verification" content="d8f46a25f8edebbe20448fe0b5b4d7b45c6ebd60" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -47,13 +54,17 @@ def _kjs():
     except Exception:
         return ''
 head = head.replace('<body>', '<body>\n<script>window.HZ_SUPA=' + _j.dumps({'on': bool(_sc.get('on')), 'url': _sc.get('url', ''), 'key': _sc.get('key', ''), 'providers': _sc.get('providers', ['google']), 'fb': bool(_sc.get('feedback')), 'hp': bool(_sc.get('helpful')), 'ph': bool(_sc.get('photos')), 'ct': bool(_sc.get('count')), 'wr': bool(_sc.get('wrong')), 'kjs': _kjs()}) + ';</script>', 1)
-open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><a class="sfoot-main" href="/gyeongbi/"><i class="ico ico-receipt" aria-hidden="true"></i>구간별 1박 2일 경비 모아보기<i class="ico" style="--i:var(--chev)" aria-hidden="true"></i></a><div class="sfoot-row"><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/ja/korea-itinerary/" lang="ja">韓国モデルコース</a><a href="/zh-tw/korea-itinerary/" lang="zh-Hant">韓國行程</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail">문의 <a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
+open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><a class="sfoot-main" href="/gyeongbi/"><i class="ico ico-receipt" aria-hidden="true"></i>구간별 1박 2일 경비 모아보기<i class="ico" style="--i:var(--chev)" aria-hidden="true"></i></a><div class="sfoot-row"><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/ja/korea-itinerary/" lang="ja">韓国モデルコース</a><a href="/zh-tw/korea-itinerary/" lang="zh-Hant">韓國行程</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
 # v113: 지자체 누리집 끼워 넣기 화면 (검색 노출 안 함, 로그인·후기 끔)
 os.makedirs(f'{OUT}/embed', exist_ok=True)
 eh = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/">\n<meta name="robots" content="noindex">')
 eh = re.sub(r'<script>window.HZ_SUPA=.*?</script>', '<script>window.HZ_SUPA={"on":false};window.HZ_EMBED=1;</script>', eh, flags=re.S)
 eh = eh.replace('<title>훌쩍 | 국내여행 경비 계산기</title>', '<title>여행 경비 계산기 | 훌쩍</title>')
 open(f'{OUT}/embed/index.html', 'w', encoding='utf-8').write(eh + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
+# v242: 보낸 링크(/s/)로 연 횟수를 방문 통계(경로별)로 볼 수 있게 같은 화면을 /s/에도 둠(검색 노출 안 함)
+os.makedirs(f'{OUT}/s', exist_ok=True)
+sh = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/">\n<meta name="robots" content="noindex">')
+open(f'{OUT}/s/index.html', 'w', encoding='utf-8').write(sh + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
 open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
 
 > 국내여행 1인 예상 경비 계산기. 출발지·도착지·박수·인원·이동 수단으로 교통·숙박·식비·현지 교통·체험·기념품을 계산한다. 버스 요금은 국토교통부 TAGO 실제 요금, 식비는 한국소비자원 참가격, 날씨는 기상청 평년값, 반값여행은 한국관광공사 공식 안내 기준. 금액은 예상치다.
