@@ -214,6 +214,48 @@ if V3:
 <div lang="en"><p>From {P3EFF}: we add optional review photos (one per review, location data removed) and records of "Helpful" taps (public pages show only the count). Both are kept until you delete them, the review, or your account. Nothing changes to your disadvantage.</p></div>
 """
     page(f'notice/privacy-{P3EFF}', '개인정보 처리방침 변경 안내', NOTICE3)
+    # v241: 4판 — 방문 통계(Cloudflare Web Analytics, 쿠키 없음), 사용 횟수 합계, 경비 의견 '틀린 곳'. 안내일부터 새 판을 보여 주고 시행일 표시
+    NX2 = cfg.get('privacy_next2') or {}
+    if NX2.get('effective') and TODAY >= (NX2.get('notice') or '9999'):
+        P4EFF, P4NOTE = E(NX2['effective']), E(NX2['notice'])
+        def v4(t):
+            om = f'시행일 {P3EFF} · <a href="/privacy/{P2}/">이전 처리방침({P2} 시행)</a> · <a href="/notice/privacy-{P3EFF}/">변경 안내</a>'
+            assert om in t
+            t = t.replace(om, f'시행일 {P4EFF} · <a href="/privacy/{P3EFF}/">이전 처리방침({P3EFF} 시행)</a> · <a href="/notice/privacy-{P4EFF}/">변경 안내</a>')
+            a = '실제와 비교(더 들었음·비슷함·덜 들었음), 실제 쓴 1인 금액(적은 경우)'
+            assert a in t; t = t.replace(a, '실제와 비교(더 들었음·비슷함·덜 들었음) 또는 틀린 곳(교통비·숙소·식사·현지 이동·기타 중 하나), 실제 쓴 1인 금액(적은 경우)', 1)
+            b = '<tr><td>서비스 이용 중 자동 생성</td>'
+            assert b in t; t = t.replace(b, '<tr><td>사용 횟수 (자동, 가입 없이)</td><td>날짜별로 결과 보기·보내기·조건 복사·예약 사이트 이동이 몇 번 있었는지의 합계 숫자만. 누가 눌렀는지, IP·기기 정보·쿠키는 저장하지 않음</td><td>서비스가 실제로 도움이 되는지 확인</td><td>받은 날부터 2년</td></tr>' + b, 1)
+            c = '<td>사이트 전송, 보안</td>'
+            assert c in t; t = t.replace(c, '<td>사이트 전송, 보안, 방문 통계(Web Analytics)</td>', 1)
+            e = '<li>방문 통계·광고 추적 도구는 쓰지 않습니다.</li>'
+            assert e in t; t = t.replace(e, '<li>방문 통계는 Cloudflare Web Analytics로 봅니다. 방문 수·페이지 조회 수·접속 국가·브라우저 종류 같은 합계만 보고, 쿠키나 이용자 브라우저 저장소를 쓰지 않으며 개인을 알아보는 데 쓰지 않습니다.</li><li>광고 추적 도구는 쓰지 않습니다.</li>', 1)
+            t = t.replace(f'<a href="/notice/privacy-{P3EFF}/">자세히</a></li>', f'<a href="/notice/privacy-{P3EFF}/">자세히</a> · <a href="/privacy/{P3EFF}/">보기</a></li>', 1)
+            t = t.replace('<h2>11. 변경 이력</h2>\n<ul>', f'<h2>11. 변경 이력</h2>\n<ul><li>{P4EFF} 시행 ({P4NOTE} 안내): 방문 통계(Cloudflare Web Analytics, 쿠키 없음)를 적고, 사용 횟수 합계와 경비 의견의 "틀린 곳" 항목 추가. <a href="/notice/privacy-{P4EFF}/">자세히</a></li>', 1)
+            return t
+        page('privacy', '개인정보 처리방침', v4(PRIVACY3))
+        page(f'privacy/{P3EFF}', '개인정보 처리방침', PRIVACY3)
+        _f = os.path.join(OUT, 'privacy', P3EFF, 'index.html'); _h = open(_f, encoding='utf-8').read()
+        _h = _h.replace(f'<link rel="canonical" href="https://www.hoolzzeok.com/privacy/{P3EFF}/">', '<meta name="robots" content="noindex"><link rel="canonical" href="https://www.hoolzzeok.com/privacy/">', 1)
+        _h = _h.replace('<main>', f'<main><p class="draft">이전 처리방침입니다({P3EFF} 시행, {P4EFF} 전날까지 적용). 지금 처리방침은 <a href="/privacy/">여기</a>.</p>', 1)
+        open(_f, 'w', encoding='utf-8').write(_h)
+        NOTICE4 = f"""
+<h1>개인정보 처리방침 변경 안내</h1>
+<p class="meta">안내일 {P4NOTE} · 시행일 {P4EFF}</p>
+<p>훌쩍 개인정보 처리방침이 {P4EFF}부터 아래와 같이 바뀝니다. 개인을 알아볼 수 있는 정보를 새로 받지 않습니다.</p>
+<div class="wrap"><table><thead><tr><th>바뀌는 곳</th><th>전 ({P3EFF} 시행)</th><th>후 ({P4EFF} 시행)</th></tr></thead><tbody>
+<tr><td>6. 자동 수집 (방문 통계)</td><td>방문 통계·광고 추적 도구는 쓰지 않음</td><td>Cloudflare Web Analytics로 방문 수·페이지 조회 수 같은 합계만 봄. 쿠키·브라우저 저장소 안 씀. 광고 추적 도구는 그대로 안 씀</td></tr>
+<tr><td>1. 처리 항목: 사용 횟수 (새로)</td><td>없음</td><td>날짜별 결과 보기·보내기·조건 복사·예약 사이트 이동 횟수의 합계 숫자만. 누가 눌렀는지·IP·기기 정보·쿠키는 저장 안 함. 보유: 2년</td></tr>
+<tr><td>1. 처리 항목: 경비 의견</td><td>실제와 비교(더·비슷·덜)</td><td>+ 틀린 곳(교통비·숙소·식사·현지 이동·기타 중 하나), 누르기만, 이름·연락처 없음</td></tr>
+<tr><td>3. 처리 위탁 (Cloudflare가 맡는 일)</td><td>사이트 전송, 보안</td><td>+ 방문 통계(같은 업체)</td></tr>
+</tbody></table></div>
+<p>바로잡음: 방문 통계(Cloudflare Web Analytics)는 2026-12-07부터 켜져 있었는데 이전 처리방침에 적혀 있지 않았습니다. 쿠키 없이 합계만 보는 도구라 개인을 알아보는 정보는 모으지 않았습니다. 이번 변경으로 바로잡습니다.</p>
+<p><a href="/privacy/">바뀐 처리방침 전문</a> · <a href="/privacy/{P3EFF}/">이전 처리방침</a></p>
+<p>문의: {MAIL}</p>
+<h2 lang="en">Privacy policy update (English)</h2>
+<div lang="en"><p>From {P4EFF}: we list Cloudflare Web Analytics (cookie-free, totals only), add daily totals of how often results, sharing, copying and booking links are used (no names, IP, device data or cookies), and let cost feedback say which part was wrong. Correction: Cloudflare Web Analytics has been on since 2026-12-07 but was not listed before. It collects no information that identifies you.</p></div>
+"""
+        page(f'notice/privacy-{P4EFF}', '개인정보 처리방침 변경 안내', NOTICE4)
 else:
     page('privacy', '개인정보 처리방침', PRIVACY)
 page(f'notice/privacy-{PEFF}', '개인정보 처리방침 변경 안내', NOTICE)
@@ -225,5 +267,13 @@ if PPREV and os.path.exists(_arch):
     os.makedirs(os.path.join(OUT, 'privacy', PPREV), exist_ok=True)
     open(os.path.join(OUT, 'privacy', PPREV, 'index.html'), 'w', encoding='utf-8').write(old)
 page('terms', '이용약관', TERMS)
-page('privacy/en', 'Privacy policy', v3en(PRIVACY_EN) if V3 else PRIVACY_EN, 'en')
+def v4en(t):
+    NX2 = cfg.get('privacy_next2') or {}
+    if not (V3 and NX2.get('effective') and TODAY >= (NX2.get('notice') or '9999')): return t
+    t = t.replace(f'Effective {E(NX["effective"])}.', f'Effective {E(NX2["effective"])}.', 1)
+    t = t.replace("<li>We don't use analytics or ad-tracking tools.</li>", "<li>We use Cloudflare Web Analytics for totals such as visits and page views. It uses no cookies or browser storage and is not used to identify you. We don't use ad-tracking tools.</li><li>We count, per day, how often results, sharing, copying and booking links are used. Only the totals are stored, with no names, IP addresses, device data or cookies.</li>", 1)
+    t = t.replace('<td>Delivering the site, security</td>', '<td>Delivering the site, security, visit statistics (Web Analytics)</td>', 1)
+    t = t.replace('how it compared (more, about the same, less)', 'how it compared (more, about the same, less) or which part was wrong', 1)
+    return t
+page('privacy/en', 'Privacy policy', v4en(v3en(PRIVACY_EN)) if V3 else PRIVACY_EN, 'en')
 print('legal', 'ready' if ready else 'draft')

@@ -5093,7 +5093,7 @@ ko:{
   ftSrcT:"데이터 출처", ftSrc:"교통: 국토교통부 열차·버스 정보(TAGO), 한국공항공사 운항 스케줄, 한국해양교통안전공단 여객선 운항 스케줄 · 기름값: 한국석유공사 오피넷(시도별 평균) · 통행료: 한국도로공사 · 날씨: 기상청 · 관광지·축제: 한국관광공사 TourAPI · 식비: 한국소비자원 참가격 · 환율: 서울외국환중개",
   ftMapT:"지도", ftMap:"주요 해안선 좌표로 그린 단순화 지도예요. 시·군 위치는 시청·군청 부근 대략 좌표이고, 가까운 여행지 거리는 직선거리예요. 섬 지역인 옹진군은 아직 넣지 않았어요.",
   ftCostT:"경비 정보", ftCost:"교통·숙박·식비·현지 교통·기념품은 조사한 가격으로 계산한 예상 값이에요. 실제 가격은 날짜와 예약처에 따라 달라요.",
-  ftProto:"시제품", ftPP:"개인정보 처리방침 (12/8 바뀜)", won:v=>v.toLocaleString("ko-KR")+"원", name:p=>p.ko, prov:p=>(p.prov === "광주" || p.prov === "전남") ? PROV_MERGE.ko : p.prov
+  ftProto:"시제품", ftPP:"개인정보 처리방침", won:v=>v.toLocaleString("ko-KR")+"원", name:p=>p.ko, prov:p=>(p.prov === "광주" || p.prov === "전남") ? PROV_MERGE.ko : p.prov
 },
 en:{
   brand:"Hoolzzeok", navMap:"Map", navPlan:"Budget", navHalf:"Half-price travel", navShare:"Share a route",
@@ -5194,7 +5194,7 @@ en:{
   ftSrcT:"Data sources", ftSrc:"Transport: MOLIT train & bus data (TAGO), Korea Airports Corporation flight schedules, KOMSA ferry schedules · Fuel: Korea National Oil Corporation Opinet (regional averages) · Tolls: Korea Expressway Corporation · Weather: Korea Meteorological Administration · Sights & festivals: Korea Tourism Organization TourAPI · Meals: Korea Consumer Agency Price Portal · Exchange rates: Seoul Money Brokerage",
   ftMapT:"Map", ftMap:"A simplified map drawn from key coastline points. City and county positions are approximate, and nearby distances are straight-line. The island county of Ongjin is not included yet.",
   ftCostT:"About costs", ftCost:"Transport, lodging, food, local transport and souvenirs are estimates from surveyed prices. Real prices change with dates and where you book.",
-  ftProto:"Prototype", ftPP:"Privacy policy (updated Dec 8)", won:v=>{ const u = v/ENR(); return ENS() + (u > 0 && u < 10 ? u.toFixed(1).replace(/\.0$/, "") : Math.round(u).toLocaleString("en-US")); }, name:p=>p.en, prov:p=>(p.prov === "광주" || p.prov === "전남") ? PROV_MERGE.en : PROV_EN[p.prov]
+  ftProto:"Prototype", ftPP:"Privacy policy", won:v=>{ const u = v/ENR(); return ENS() + (u > 0 && u < 10 ? u.toFixed(1).replace(/\.0$/, "") : Math.round(u).toLocaleString("en-US")); }, name:p=>p.en, prov:p=>(p.prov === "광주" || p.prov === "전남") ? PROV_MERGE.en : PROV_EN[p.prov]
 }};
 /* 일본어·중국어(간체) 화면: 화면 글자만 번역. 지역 소개·축제 같은 긴 내용과 지명은 영어로 표시
    번역이 없는 항목은 영어(T.en)로 자동 대체. 금액은 엔(¥, 10엔 단위)·위안(元)으로 표시 */
@@ -5280,7 +5280,7 @@ T.ja = Object.setPrototypeOf({
   shareTitle:"旅のルートを共有", shareP:"実際に行ったルート・写真・食堂・宿・使った金額を共有すると、ほかの旅行者がそのまま参考にできます。", critTitle:"ルートの選び方", cr1:"具体的な場所と金額がある実際の旅", cr2:"ほめ言葉より役立つ情報（よくなかった点も）", cr3:"自分で撮った写真だけ", critNote:"謝礼を受けた投稿には表示を付けます。", soonShare:"ルート共有は準備中",
   ftAdT:"広告", ftAd:"予約リンクは現在すべて公式サイトへの通常リンクです。手数料を受け取る提携リンクには表示を付けます。",
   ftSrcT:"データの出典", ftSrc:"交通：国土交通部 列車・バス情報（TAGO）、韓国空港公社 運航スケジュール、韓国海洋交通安全公団 旅客船スケジュール・ガソリン代：韓国石油公社 Opinet（地域平均）・高速料金：韓国道路公社・天気：気象庁・観光地・祭り：韓国観光公社 TourAPI・食費：韓国消費者院・為替：ソウル外国為替仲介",
-  ftMapT:"地図", ftMap:"主な海岸線の点から描いた簡略地図です。市・郡の位置はおおよそで、近くの距離は直線距離です。", ftCostT:"費用について", ftCost:"交通・宿泊・食費・現地交通・おみやげは調査した価格による目安です。実際の料金は日程や予約先で変わります。", ftProto:"試作版", ftPP:"プライバシーポリシー（12/8更新）",
+  ftMapT:"地図", ftMap:"主な海岸線の点から描いた簡略地図です。市・郡の位置はおおよそで、近くの距離は直線距離です。", ftCostT:"費用について", ftCost:"交通・宿泊・食費・現地交通・おみやげは調査した価格による目安です。実際の料金は日程や予約先で変わります。", ftProto:"試作版", ftPP:"プライバシーポリシー",
   kitTitle:"韓国旅行準備キット", kitLede:"外国人旅行者の不満は、アプリ・電話番号認証・支払い・情報探しに集中しています。出発前に準備しましょう。", kitBefore:"出発前のチェック", kitSaved:"チェックはこの端末にだけ保存されます。",
   kitTaxi:"相手に見せる韓国語", kitTaxiLab:"タクシーで", kitTake:d=>`「${d}までお願いします」この画面を見せるか、再生を押してください。`, kitPlay:"再生", kitFind:"Klookで探す", kitNotice:"案内を見る",
   kitHelpT:"困ったら1330へ", kitHelpP:"韓国観光公社の観光通訳案内電話。日本語・英語・中国語は24時間対応。海外からは", kitEmerg:"緊急：112 警察、119 消防・救急。", kitSrc:"出典：", kitRule:"規則は変わることがあるので、出発前に公式サイトで確認してください。",
@@ -5368,7 +5368,7 @@ T.zh = Object.setPrototypeOf({
   shareTitle:"分享您的旅行路线", shareP:"分享实际走过的路线、照片、餐厅、住宿和花费，其他游客就能照着走。", critTitle:"路线评选标准", cr1:"有具体地点和金额的真实旅行", cr2:"比起夸奖，更需要实用信息（包括不好的地方）", cr3:"只用自己拍的照片", critNote:"获得奖励的内容会加上标注。", soonShare:"路线分享即将开放",
   ftAdT:"广告", ftAd:"目前预订链接都是直接通往官方网站的普通链接。若加入收取佣金的联盟链接，会逐一标注。",
   ftSrcT:"数据来源", ftSrc:"交通：国土交通部列车、巴士信息（TAGO）、韩国机场公社航班时刻、韩国海洋交通安全公团客船时刻 · 油价：韩国石油公社 Opinet（地区平均）· 高速费：韩国道路公社 · 天气：韩国气象厅 · 景点与节庆：韩国观光公社 TourAPI · 餐费：韩国消费者院 · 汇率：首尔外汇经纪",
-  ftMapT:"地图", ftMap:"根据主要海岸线点绘制的简略地图。市郡位置为大致位置，附近距离为直线距离。", ftCostT:"关于费用", ftCost:"交通、住宿、餐饮、当地交通和纪念品都是按调查价格得出的估算，实际价格随日期和预订渠道而变。", ftProto:"试用版", ftPP:"隐私政策（12/8更新）",
+  ftMapT:"地图", ftMap:"根据主要海岸线点绘制的简略地图。市郡位置为大致位置，附近距离为直线距离。", ftCostT:"关于费用", ftCost:"交通、住宿、餐饮、当地交通和纪念品都是按调查价格得出的估算，实际价格随日期和预订渠道而变。", ftProto:"试用版", ftPP:"隐私政策",
   kitTitle:"韩国旅行准备清单", kitLede:"外国游客对韩国的不满主要集中在应用、手机号验证、付款和找信息上。出发前先准备好。", kitBefore:"出发前检查", kitSaved:"勾选状态只保存在这台设备上。",
   kitTaxi:"出示给对方的韩语", kitTaxiLab:"坐出租车时", kitTake:d=>`“请带我去${d}。”请出示此页面，或点击播放。`, kitPlay:"播放", kitFind:"在Klook查找", kitNotice:"查看公告",
   kitHelpT:"需要帮助请拨1330", kitHelpP:"韩国观光公社旅游咨询热线。中文、英文、日文24小时服务。从海外拨打", kitEmerg:"紧急：112 报警，119 消防·急救。", kitSrc:"来源：", kitRule:"规定可能变化，出发前请在官方网站确认。",
@@ -7022,8 +7022,8 @@ if (typeof document !== "undefined") {
 
   /* v134 개인정보 처리방침 변경 안내: 안내일부터 시행 7일 뒤까지 맨 위 한 줄. 닫으면 이 브라우저에선 안 보임 */
   /* v163: 12/1부터는 12/8 변경(후기 사진·도움 됐어요) 안내로 바뀜 */
-  const NOTICE2 = {from: "2026-12-01", to: "2026-12-09",   /* v241: 처리방침 약속(시행 7일 전 안내)은 지켰고, 시행 뒤 안내는 바닥글 링크로 */ key: "hz-notice-pp1208", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-08/",
-    t: {ko: "12월 8일 개인정보 처리방침이 바뀌었어요: 후기 사진·'도움 됐어요' 추가", en: "Privacy policy updated Dec 8, 2026: optional review photos and a \"Helpful\" button", ja: "12月8日からプライバシーポリシーが変わります（レビュー写真と「参考になった」の追加）", zh: "隐私政策将于2026年12月8日更新（新增评价照片和“有帮助”）"},
+  const NOTICE2 = {from: "2026-12-10", to: "2026-12-17",   /* v241: 4판 안내(시행 7일 전). 방문 통계 표기·사용 횟수 합계·틀린 곳 */ key: "hz-notice-pp1217", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-17/",
+    t: {ko: "12월 17일 개인정보 처리방침이 바뀌어요: 방문 통계(쿠키 없음)·사용 횟수 합계 표기", en: "Privacy policy update on Dec 17, 2026: visit statistics (no cookies) and usage totals", ja: "12月17日からプライバシーポリシーが変わります（アクセス統計〔Cookieなし〕と利用回数の合計）", zh: "隐私政策将于2026年12月17日更新（访问统计〔不使用Cookie〕和使用次数合计）"},
     more: {ko: "자세히", en: "Details", ja: "詳しく", zh: "详情"}, x: {ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭"}};
   const NOTICE1 = {from: "2026-11-24", to: "2026-11-30", key: "hz-notice-pp1201", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-01/",
     t: {ko: "개인정보 처리방침이 12월 1일부터 바뀌어요 (외국인 후기 보상 추가)", en: "Our privacy policy changes on Dec 1, 2026 (optional review gift cards)", ja: "12月1日からプライバシーポリシーが変わります（レビュー謝礼の追加）", zh: "隐私政策将于2026年12月1日更新（新增评价奖励）"},
