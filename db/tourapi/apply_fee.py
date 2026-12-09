@@ -9,9 +9,9 @@ def fee_of(v):
     sp = v['spot']
     if sp in SKIP: return None
     if sp in ZERO: return 0
-    cut = lambda t: re.sub(r'\[[^\]]*(샤워|모노레일|짚|야영|숙박)[^\]]*\][^\[]*', ' ', t)   # 샤워장·모노레일 같은 부대시설 요금 칸은 뺌
+    cut = lambda t: re.sub(r'\[[^\]]*(샤워|모노레일|짚|야영|숙박|캠핑)[^\]]*\][^\[]*', ' ', t)   # 샤워장·모노레일 같은 부대시설 요금 칸은 뺌
     info = [[x[0], cut(x[1])] for x in v['info'] if not re.search(r'주차', x[0])]
-    info = [x for x in info if x[1].strip() and not (re.search(r'샤워|모노레일|짚|야영|숙박', x[1]) and not re.search(r'입장|대인|어른|성인|일반', x[1]))]
+    info = [x for x in info if x[1].strip() and not (re.search(r'샤워|모노레일|짚|야영|숙박|캠핑', x[1]) and not re.search(r'입장|대인|어른|성인|일반', x[1]))]
     pri = [x for x in info if re.search(r'입장', re.sub(r'\s', '', x[0]))]
     rows = [x[1] for x in (pri or info)] or ([v['fee']] if v['fee'] else [])
     t = re.sub(r'<[^>]+>', ' ', ' / '.join(rows)); t = re.sub(r'\s+', ' ', t).strip()
@@ -26,6 +26,17 @@ def fee_of(v):
     if m: return int(m.group(1).replace(',', ''))
     return None
 d = json.load(open(os.path.join(HERE, 'out', 'spot_fee.json'), encoding='utf-8'))
+# v242: 일정 후보 명소(fetch_fee_more.py, 240곳씩) 합침. 검색 결과 이름이 명소 이름과 맞을 때만 씀(다른 곳을 잘못 잡지 않게)
+core = lambda t: re.sub(r'[\s·()\[\]/,.-]', '', re.sub(r'\([^)]*\)|\[[^\]]*\]', '', t or ''))
+mp = os.path.join(HERE, 'out', 'fee_more.json'); nm = 0
+if os.path.exists(mp):
+    have = {(v['place'], v['spot']) for v in d.values()}
+    for k, v in json.load(open(mp, encoding='utf-8')).items():
+        if not v.get('cid') or (v['place'], v['spot']) in have: continue
+        a, b = core(v['spot']), core(v['title'])
+        if not a or not b or not (a in b or b in a): continue
+        d['m:' + k] = v; nm += 1
+print('더 받은 곳 합침', nm)
 out, n0, n1 = {}, 0, 0
 for v in d.values():
     f = fee_of(v)
@@ -33,7 +44,7 @@ for v in d.values():
     out.setdefault(v['place'], {})[v['spot']] = f
     n0 += f == 0; n1 += f > 0
 s = open(SITE, encoding='utf-8').read()
-line = '/* v241: 명소 입장료(어른 1명, 개인). 한국관광공사 TourAPI detailInfo2·usefee, 2026-12-09 받음. 0 = 무료 */\nconst SPOT_FEE = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
+line = '/* v241: 명소 입장료(어른 1명, 개인). 한국관광공사 TourAPI detailInfo2·usefee, 2026-12-09~10 받음. 0 = 무료 */\nconst SPOT_FEE = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
 if 'const SPOT_FEE = ' in s: s = re.sub(r'/\* v241: 명소 입장료[^\n]*\*/\nconst SPOT_FEE = .*?;\n', lambda m: line, s, count=1, flags=re.S)
 else: s = s.replace('const CAFE = ', line + 'const CAFE = ', 1)
 open(SITE, 'w', encoding='utf-8').write(s)
