@@ -12,9 +12,9 @@ def fee_of(v):
     if sp in FIX: return FIX[sp]
     if sp in SKIP: return None
     if sp in ZERO: return 0
-    cut = lambda t: re.sub(r'\[[^\]]*(샤워|모노레일|짚|야영|숙박|캠핑)[^\]]*\][^\[]*', ' ', t)   # 샤워장·모노레일 같은 부대시설 요금 칸은 뺌
+    cut = lambda t: re.sub(r'\[[^\]]*(샤워|모노레일|짚|야영|숙박|캠핑|템플스테이|숲속의집|휴양관|수련장|회의시설|객실)[^\]]*\][^\[]*', ' ', t)   # 샤워장·모노레일 같은 부대시설 요금 칸은 뺌
     info = [[x[0], cut(x[1])] for x in v['info'] if not re.search(r'주차', x[0])]
-    info = [x for x in info if x[1].strip() and not (re.search(r'샤워|모노레일|짚|야영|숙박|캠핑', x[1]) and not re.search(r'입장|대인|어른|성인|일반', x[1]))]
+    info = [x for x in info if x[1].strip() and not (re.search(r'샤워|모노레일|짚|야영|숙박|캠핑|템플스테이|숲속의집|휴양관|수련장|회의시설|객실', x[1]) and not re.search(r'입장|대인|어른|성인|일반', x[1]))]
     pri = [x for x in info if re.search(r'입장', re.sub(r'\s', '', x[0]))]
     rows = [x[1] for x in (pri or info)] or ([v['fee']] if v['fee'] else [])
     t = re.sub(r'<[^>]+>', ' ', ' / '.join(rows)); t = re.sub(r'\s+', ' ', t).strip()
