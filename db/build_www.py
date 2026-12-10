@@ -65,6 +65,14 @@ open(f'{OUT}/embed/index.html', 'w', encoding='utf-8').write(eh + body.replace('
 os.makedirs(f'{OUT}/s', exist_ok=True)
 sh = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/">\n<meta name="robots" content="noindex">')
 open(f'{OUT}/s/index.html', 'w', encoding='utf-8').write(sh + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
+# v244: 외국어로 보낸 링크는 /s/en/ — 미리보기 카드가 영어로 뜨게(화면 언어는 주소의 lang으로)
+import re as _re
+se = _re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="Hoolzzeok | What will your Korea trip cost?">', sh)
+se = _re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="Pick where you start and where you go. Transport, stays and meals are added up for you. Free, no sign-up.">', se)
+se = _re.sub(r'<meta property="og:image:alt" content="[^"]*">', '<meta property="og:image:alt" content="Hoolzzeok: Korea trip costs at a glance">', se)
+se = se.replace('og-ko.png?v=1', 'og-en.png?v=2').replace('og-ko.png', 'og-en.png').replace('<meta property="og:locale" content="ko_KR">', '<meta property="og:locale" content="en_US">')
+os.makedirs(f'{OUT}/s/en', exist_ok=True)
+open(f'{OUT}/s/en/index.html', 'w', encoding='utf-8').write(se + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
 open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
 
 > 국내여행 1인 예상 경비 계산기. 출발지·도착지·박수·인원·이동 수단으로 교통·숙박·식비·현지 교통·체험·기념품을 계산한다. 버스 요금은 국토교통부 TAGO 실제 요금, 식비는 한국소비자원 참가격, 날씨는 기상청 평년값, 반값여행은 한국관광공사 공식 안내 기준. 금액은 예상치다.
