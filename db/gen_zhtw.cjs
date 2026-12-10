@@ -12,7 +12,9 @@ const chars = new Set(body.match(/[㐀-鿿]/g)); const runs = new Set(body.match
 const cm = {}; for (const c of chars) { const t = conv(c); if (t !== c && t.length === 1) cm[c] = t; }
 const cw = r => [...r].map(c => cm[c] || c).join('');
 const p = {}; for (const r of runs) { if (r.length < 2) continue; const t = tw(r); if (t !== cw(r)) p[r] = t; }
-p['出租车'] = '計程車';   // 문장 조각이 이어 붙을 때도 바뀌게
+p['出租车'] = '計程車';
+// v243: 잘못 바뀌던 것(카피 12/10): 咸德→鹹德, 联系方式→聯繫方式, 刀切面·喜面 덜 바뀜
+for (const [a, b] of [['联系方式', '聯絡方式'], ['咸德', '咸德'], ['刀切面', '刀切麵'], ['喜面', '喜麵']]) if (body.includes(a)) p[a] = b;   // 문장 조각이 이어 붙을 때도 바뀌게
 const m = Math.max(2, ...Object.keys(p).map(k => k.length));
 const json = JSON.stringify({c: Object.entries(cm).map(([a, b]) => a + b).join(''), p, m});
 s = s.replace(LINE, () => `const ZHTW = ${json};   // gen_zhtw.cjs 가 간체→번체(대만) 사전으로 채움. 손으로 고치지 말 것`);
