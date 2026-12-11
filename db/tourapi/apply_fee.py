@@ -48,7 +48,8 @@ for v in d.values():
     out.setdefault(v['place'], {})[v['spot']] = f
     n0 += f == 0; n1 += f > 0
 # 일정에 나오는데 검색 이름이 달라 못 받은 곳: 관광공사 원문을 손으로 이음(딥 리서치 12/10)
-for pl, sp, fee in [('yeosu', '여수해상케이블카', 17000)]:   # contentid 1997202 이용요금 '왕복 대인 17,000원'
+# 4대 궁·종묘(국가유산청 현행 성인 요금, 2005년부터 그대로 — 연합뉴스·코리아헤럴드·코리아타임스 2026-08~10. 2027년 인상안은 미정)
+for pl, sp, fee in [('yeosu', '여수해상케이블카', 17000), ('seoul', '경복궁', 3000), ('seoul', '창덕궁', 3000), ('seoul', '덕수궁', 1000), ('seoul', '창경궁', 1000), ('seoul', '종묘', 1000)]:   # contentid 1997202 이용요금 '왕복 대인 17,000원'
     out.setdefault(pl, {}).setdefault(sp, fee)
 s = open(SITE, encoding='utf-8').read()
 line = '/* v241: 명소 입장료(어른 1명, 개인). 한국관광공사 TourAPI detailInfo2·usefee, 2026-12-09~10 받음. 0 = 무료 */\nconst SPOT_FEE = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
