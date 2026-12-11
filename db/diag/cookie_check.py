@@ -23,7 +23,8 @@ for u in ['https://www.hoolzzeok.com/', 'https://hoolzzeok.com/', 'https://www.h
         res['page_scripts'] = sorted(set(re.findall(r'<script[^>]+src="([^"]+)"', t)))[:30]
         res['page_beacon_mentions'] = [t[max(0, m.start() - 80):m.end() + 120] for m in re.finditer(r'cloudflareinsights|cf-beacon|cdn-cgi/rum', t)][:3]
         res['page_document_cookie_mentions'] = len(re.findall(r'document\.cookie', t))
-bj = hit('https://static.cloudflareinsights.com/beacon.min.js'); body = bj.pop('_body', b''); res['beacon_js'] = bj
+bu = next((x for x in res.get('page_scripts', []) if 'cloudflareinsights' in x), 'https://static.cloudflareinsights.com/beacon.min.js'); res['beacon_url'] = bu
+bj = hit(bu); body = bj.pop('_body', b''); res['beacon_js'] = bj
 t = body.decode('utf-8', 'ignore')
 res['beacon_js_cookie_mentions'] = [t[max(0, m.start() - 60):m.end() + 60] for m in re.finditer(r'cookie', t, re.I)][:10]
 res['beacon_js_storage_mentions'] = len(re.findall(r'localStorage|sessionStorage', t))
