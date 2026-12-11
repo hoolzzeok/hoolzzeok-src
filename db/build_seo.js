@@ -6,9 +6,10 @@ const fs = require('fs'), path = require('path');
 const OUT = process.argv[2] || '/home/claude/www.hoolzzeok.com';
 const SRC = '/home/claude/hoolzzeok_site/index.html';
 const SITE = 'https://www.hoolzzeok.com';
-const ORIGINS = ['seoul', 'busan', 'daegu', 'gwangju', 'daejeon'];
-const DESTS = ['jeju', 'busan', 'gangneung', 'gyeongju', 'yeosu', 'sokcho', 'jeonju', 'seoul', 'chuncheon', 'andong', 'mokpo', 'pohang'];
-const PER_ORIGIN = 10;
+// v249: Cloudflare 경로 통계(12/11)에서 방문 7회 중 4회가 이 페이지로 바로 들어와서 늘림 — 출발 5 → 10곳, 도착 12 → 27곳(인기순), 출발마다 최대 20곳
+const ORIGINS = ['seoul', 'busan', 'daegu', 'gwangju', 'daejeon', 'incheon', 'ulsan', 'suwon', 'cheongju', 'changwon'];
+const DESTS = ['jeju', 'busan', 'gangneung', 'gyeongju', 'yeosu', 'sokcho', 'jeonju', 'seoul', 'tongyeong', 'chuncheon', 'andong', 'pohang', 'mokpo', 'geoje', 'suncheon', 'danyang', 'namhae', 'damyang', 'seogwipo', 'yangyang', 'pyeongchang', 'samcheok', 'gunsan', 'boryeong', 'taean', 'gapyeong', 'buyeo'];
+const PER_ORIGIN = 20;
 const MODES = ['transit', 'car', 'flight', 'ferry'];
 const MODE_KO = {transit: '버스·기차', car: '내 차', flight: '비행기', ferry: '배'};
 const MODE_NOTE = {transit: '가장 싼 고속·시외버스 요금 기준', car: '기름값과 통행료를 두 명이 나눠 낸다고 본 값(혼자 타면 더 듭니다)', flight: '공항까지 버스비와 가장 싼 평일 요금', ferry: '항구까지 버스비와 뱃삯'};
@@ -36,12 +37,13 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
       for (const did of DESTS) {
         if (n >= PER_ORIGIN) break;
         const o = by(oid), d = by(did); if (!o || !d || oid === did) continue;
+        if (typeof roadKm === 'function' && roadKm(o, d) < 60) continue;   // 너무 가까운 곳(예: 수원→서울)은 1박 여행 페이지로 안 만듦
         const modes = MODES.filter(m => modeAvailable(o, d, m));
         if (!modes.length) continue;
         const rows = {};
         for (const m of modes) {
           rows[m] = {};
-          for (const s of STYLES) { const r = calcBudget(o, d, 1, m, s, false, null); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, total: r.total, est: r.est, via: r.via, busIsReal: r.busIsReal, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
+          for (const s of STYLES) { const r = calcBudget(o, d, 1, m, s, false, null); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, total: r.total, est: r.est, via: r.via, busIsReal: r.busIsReal, busUp: r.busUp || 0, ktx: !!r.ktx, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
         }
         out.push({o: oid, oko: o.ko, d: did, dko: d.ko, prov: d.prov, modes, rows, half: HALF.has(did), month, train: (typeof TRAIN !== 'undefined' && TRAIN.r && TRAIN.r[oid + '-' + did]) || null, trainDate: (typeof TRAIN !== 'undefined' && TRAIN.date) || ''});
         n++;
@@ -78,6 +80,8 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
   for (const x of data) {
     const prim = x.modes.includes('transit') ? 'transit' : x.modes.includes('flight') ? 'flight' : x.modes.slice().sort((a, b) => x.rows[a].standard.total - x.rows[b].standard.total)[0];
     const std = x.rows[prim].standard;
+    const mNote = m => { const r = x.rows[m].standard; if (m !== 'transit') return MODE_NOTE[m]; if (r.ktx) return 'KTX 기본 운임 기준';
+      if (r.busUp > 0) return `대부분 다니는 우등 버스 요금 기준(가장 싼 일반은 하루 ${r.busUp}편뿐, 2026-12-11 시간표로 확인)`; if (r.busUp < 0) return `우등 버스 어림값 기준(가장 싼 일반은 하루 ${-r.busUp}편뿐이라 일반 요금 × 약 1.49)`; return MODE_NOTE[m]; };
     /* 2026-12-07: 실제 검색어가 "부산에서 여수(까지) 거리", "대구에서 부산"처럼 '거리·가는 법' 위주(서치콘솔 28일, 클릭 0) → 제목·설명·첫 칸을 거리·가는 법 먼저 */
     const km = std.km, carH = km / 80, hm = h => { const t = Math.round(h * 60 / 10) * 10, H = Math.floor(t / 60), M = t % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); };
     const road = x.modes.includes('car'), tr = x.train, trBody = tr ? `하루 ${tr.n}편(첫차 ${tr.first}, 막차 ${tr.last}), 보통 ${hm(tr.min / 60)}, 어른 편도 ${won(tr.fare)}` : '', trTxt = tr ? 'KTX ' + trBody : '';
@@ -88,7 +92,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
     const desc = `${road ? `${x.oko}에서 ${x.dko}까지 거리 약 ${km}km(추정), 차로 약 ${hm(carH)}(예상).` : `${x.oko}에서 ${x.dko} 가는 법.`}${tr ? ` ${trTxt}.` : ''} ${howShort}. 1박 2일 보통 여행 1인 합계 약 ${man(std.total)}.`;
     const howRows = [...(road ? [`<li><b>거리</b>: 약 ${km}km (지도상 직선 거리에 1.2를 곱한 추정. 실제 길은 경로에 따라 다름)</li>`] : []),
       ...(tr ? [`<li><b>KTX</b>: ${trBody} (${trDay} 운행표 기준, 국토교통부 열차정보)</li>`] : []),
-      ...x.modes.map(m => { const r = x.rows[m].standard; return `<li><b>${MODE_KO[m]}</b>: 왕복 1인 ${won(r.transport)}${m === 'car' ? `, 막히지 않으면 편도 약 ${hm(carH)}` : ''}. ${MODE_NOTE[m]}</li>`; })];
+      ...x.modes.map(m => { const r = x.rows[m].standard; return `<li><b>${MODE_KO[m]}</b>: 왕복 1인 ${won(r.transport)}${m === 'car' ? `, 막히지 않으면 편도 약 ${hm(carH)}` : ''}. ${mNote(m)}</li>`; })];
 
     const modeRows = x.modes.map(m => { const r = x.rows[m].standard; return `<tr><td>${MODE_KO[m]}</td><td>${won(r.transport)}</td><td>${won(r.lodging)}</td><td>${won(r.food)}</td><td>${won(r.local)}</td><td><b>${won(r.total)}</b></td></tr>`; }).join('');
     const styleRows = ['budget', 'standard', 'comfort'].map(s => { const r = x.rows[prim][s]; return `<tr><td>${STYLE_KO[s]}</td><td>${esc(STYLE_NOTE[s])}</td><td><b>${won(r.total)}</b></td></tr>`; }).join('');
@@ -122,7 +126,7 @@ ${road ? '<p class="note">차 시간은 위 거리를 평균 시속 80km로 나�
 <p>${x.oko}에서 ${x.dko}까지 1박 2일 여행을 혼자 쓸 돈으로 계산했습니다. 교통, 숙박, 식비, 현지 교통을 더한 보통 여행 기준이고, ${cheapestTxt} 거리는 약 ${std.km}km(추정)입니다.</p>
 <h2>교통 방법별 합계 (보통 여행)</h2>
 <div class="wrap"><table><thead><tr><th>방법</th><th>왕복 교통</th><th>숙박 1박</th><th>식비</th><th>현지 교통</th><th>합계</th></tr></thead><tbody>${modeRows}</tbody></table></div>
-<ul>${x.modes.map(m => `<li>${MODE_KO[m]}: ${MODE_NOTE[m]}</li>`).join('')}</ul>
+<ul>${x.modes.map(m => `<li>${MODE_KO[m]}: ${mNote(m)}</li>`).join('')}</ul>
 <h2>쓰는 정도에 따라 얼마나 달라지나</h2>
 <p>${MODE_KO[prim]}로 갈 때 기준입니다. 교통비는 같고 숙소와 식사만 달라집니다.</p>
 <div class="wrap"><table><thead><tr><th>선택</th><th>숙소와 식사</th><th>합계</th></tr></thead><tbody>${styleRows}</tbody></table></div>
