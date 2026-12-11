@@ -16,6 +16,7 @@ NODE_PATH=$(npm root -g) node gen_zhtw.cjs /home/claude/hoolzzeok_site/index.htm
 python3 build_www.py "$OUT"
 NODE_PATH=$(npm root -g) node build_seo.js "$OUT"
 NODE_PATH=$(npm root -g) node build_trip.js "$OUT"   # v135 외국인 일정·경비 페이지(영·일·번체), 사이트맵에 덧붙임
+NODE_PATH=$(npm root -g) node build_guide.js "$OUT"   # v249 외국인 교통(A to B)·하루 경비 페이지(영·일·번체), 사이트맵에 덧붙임
 NODE_PATH=$(npm root -g) node monthly/build_month.js "$OUT"   # v233 이달의 한국 월간 페이지(영·일·간체·번체), 사이트맵에 덧붙임
 python3 build_legal.py "$OUT"
 python3 build_headers.py "$OUT"   # v142 보안 헤더(CSP 해시)·라이브러리 사본. 반드시 마지막
