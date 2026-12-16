@@ -127,7 +127,7 @@ ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.wra
 .cta{display:inline-block;background:var(--teal);color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:10px 0}.links a,main a{color:var(--teal)}.note{font-size:14px;color:#5b6b6e}
 footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5b6b6e}`;
   const url = (lg, rest) => `${SITE}/${lg}/${rest}`;
-  const alts = rest => Object.keys(L).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l, rest)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en', rest)}">`;
+  const alts = rest => Object.keys(L).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l, rest)}">`).join('') + (rest === '' ? `<link rel="alternate" hreflang="ko" href="${SITE}/">` : '') + `<link rel="alternate" hreflang="x-default" href="${url('en', rest)}">`;
   const shell = (lg, title, desc, rest, body, ld) => `<!doctype html>
 <html lang="${HREFL[lg]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url(lg, rest)}">${alts(rest)}
