@@ -3,7 +3,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/vendor/pretendard/pretendard.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%ED%9B%8C%EC%A9%8DHoolzzeok&display=swap">
 <style>/* v175: 글씨 크기 단계 통일 12·13·14·15·16·17·18·20·22·24·28 (+큰 합계) */
 /* Layout: 위에 검색 카드(출발·도착·일정·스타일) → 가격이 뜨는 점 지도 + 고른 곳·추천 → 탑승권 모양 경비 내역 → 도착지 소개. 아래 고정 바에 합계.
    참고한 방식: 검색창 먼저(항공권·숙박 앱), 지도 위 가격(항공권 탐색 지도), 예산 슬라이더, 아래 고정 가격 바, 가로로 넘기는 칩과 추천 카드 */
@@ -2757,6 +2756,83 @@ b.c-at{color:var(--muted)!important}
 #senior .sr-bk ~ .sr-rows .sr-ln-r>.sr-act{margin-top:12px!important}
 /* 9) 카드 안 작은 실행 버튼도 같은 모양(청록 테두리 알약 없앰) */
 .cmp-go,.save-go{background:var(--surface)!important;color:var(--ink)!important;box-shadow:var(--hair)!important;border:0!important;font-weight:700!important}
+/* ===== v258 고급화: 선 대신 그림자로 띄우기 · 글자 다듬기 · 누를 때 반응 ===== */
+:root{--bg:#F2F4F6;--surface:#fff;--surface-2:#F3F5F7;--ink:#191F28;--muted:#5D6672;--line:#E3E7EB;--accent:#0B7A75;--accent-soft:#E6F3F1;--pass:#161B22;
+ --rad-card:20px;--rad-ctl:14px;--rad-sm:10px;
+ --e1:0 1px 2px rgba(17,24,39,.04),0 2px 10px rgba(17,24,39,.045);
+ --e2:0 1px 2px rgba(17,24,39,.05),0 12px 32px -12px rgba(17,24,39,.18);
+ --e-acc:0 10px 24px -12px rgba(11,122,117,.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pass:#1A2029;--e1:inset 0 0 0 1px rgba(255,255,255,.07);--e2:inset 0 0 0 1px rgba(255,255,255,.09),0 14px 32px -14px rgba(0,0,0,.7);--e-acc:none}}
+:root[data-theme="dark"]{--pass:#1A2029;--e1:inset 0 0 0 1px rgba(255,255,255,.07);--e2:inset 0 0 0 1px rgba(255,255,255,.09),0 14px 32px -14px rgba(0,0,0,.7);--e-acc:none}
+/* 글자: 촘촘하고 또렷하게, 숫자는 자리 맞춤 */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;letter-spacing:-.011em}
+.num,b.num,.sr-big b,.sr-bar-l b,.pass b{font-variant-numeric:tabular-nums}
+h1,h2,h3{letter-spacing:-.028em}
+/* 로고 글자: 포스터 글꼴 → 본문 글꼴 굵게 */
+.logo b{font-family:var(--font-body)!important;font-weight:800!important;letter-spacing:-.05em!important;font-size:22px!important}
+/* 머리글: 유리처럼 비치게 */
+header.top{background:color-mix(in srgb,var(--bg) 74%,transparent)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+#lang-sel{background-color:transparent!important;font-weight:600}
+.hz-notice{background:transparent!important;box-shadow:inset 0 -1px 0 var(--line)!important;font-size:13px!important;color:var(--muted)!important}
+/* 카드: 테두리 없이 살짝 떠 있게 */
+.sr-bubble,#sr-q,.sr-card,ul.sr-rows,#sr-share-top.sr-share-top,.sr-thx,section.save,details.sc,section.fb,section.te,.info.dest-card,.sr-half,.sr-bk-card,li.sp-card,.sr-souv,.search,form#form.form,.trip-strip,article#pass.pass,details#pass-more,.qk-b,.rec,.te-b,
+.sr-btn:not(.dark):not(.sr-go-next):not(.sr-th-none){box-shadow:var(--e1)!important;border:0!important}
+.sr-bubble{border-radius:6px var(--rad-card) var(--rad-card) var(--rad-card)!important;font-weight:700!important}
+.sr-btn:not(.dark):not(.sr-go-next).is-now{box-shadow:inset 0 0 0 2px var(--accent),var(--e1)!important}
+.sr-souv[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent),var(--e1)!important}
+@media (hover:hover){.sr-btn:not(.dark):not(.sr-go-next):hover,.rec:hover,.qk-b:hover{box-shadow:var(--e2)!important}}
+.sr-btn b{font-weight:800}
+/* 카드 안 작은 버튼: 테두리 대신 옅은 회색 면 */
+.sr-act,#senior .sr-bk ~ .sr-rows>li.bk-on .sr-act,.cmp-go,.save-go{background:var(--surface-2)!important;box-shadow:none!important;color:var(--ink)!important}
+.sr-qc-b{background:var(--surface)!important;box-shadow:var(--e1)!important;color:var(--ink)!important}
+section.save li .save-go,section.save li .cmp-go{background:var(--surface)!important;box-shadow:var(--e1)!important}
+#cm-route-edit,.trip-strip button{background:var(--surface-2)!important;box-shadow:none!important;border:0!important}
+.sr-act:hover,.save-go:hover,.cmp-go:hover{background:color-mix(in srgb,var(--ink) 8%,var(--surface))!important}
+/* 진행 표시(어디·얼마·뭐): 가는 막대 세 개 */
+.sr-chap{gap:8px!important}
+.sr-chap li,.sr-chap li.on,.sr-chap li.done{position:relative;justify-content:flex-start!important;min-height:0!important;padding:2px 0 12px!important;box-shadow:none!important;background:none!important}
+.sr-chap li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.sr-chap li.on::after{background:var(--accent)}
+.sr-chap li.done::after{background:color-mix(in srgb,var(--accent) 38%,var(--line))}
+.sr-chap li .n,.sr-chap li.on .n,.sr-chap li.done .n{background:none!important;color:inherit!important;width:auto!important;height:auto!important;font-size:13px!important;font-weight:800}
+.sr-chap li b{font-size:14px!important;font-weight:700!important}
+.sr-chap li.on{color:var(--ink)!important}
+.sr-chap li.done{color:var(--muted)!important}
+/* 결과 탭 */
+.sr-pg-dots{background:color-mix(in srgb,var(--ink) 5%,var(--bg))!important;border-radius:16px!important}
+.sr-pg-dots button{border-radius:12px!important;font-weight:700!important}
+.sr-pg-dots button[aria-current]{box-shadow:var(--e1),0 1px 2px rgba(17,24,39,.06)!important;font-weight:800!important}
+/* 결과 금액 카드: 깊은 남색 한 장, 큰 숫자 */
+.sr-big{border-radius:22px!important;padding:22px 22px 20px!important;box-shadow:var(--e2)!important}
+.sr-big>span{font-size:15px!important;opacity:.7!important;font-weight:600}
+.sr-big>b.num{font-size:clamp(38px,11.5vw,50px)!important;font-weight:800!important;letter-spacing:-.04em!important;line-height:1.15!important;margin:2px 0}
+.sr-big em{font-size:17px!important;opacity:.82!important}
+.sr-bar{height:10px!important;gap:3px!important;border-radius:5px!important;margin-top:14px!important}
+.sr-bar i{border-radius:2px}
+.sr-bar-l i{width:8px!important;height:8px!important;border-radius:50%!important}
+.sr-big .sr-bar-l li{font-size:15px;opacity:.92}
+/* 다음 칸(한눈에·예약): 흰 카드 + 청록 화살표 */
+.sr-pg[data-pg="0"] .sr-pg-next,.sr-pg[data-pg="1"] .sr-pg-next{background:var(--surface)!important;color:var(--ink)!important;box-shadow:var(--e1)!important}
+.sr-pg[data-pg="0"] .sr-pg-next small,.sr-pg[data-pg="1"] .sr-pg-next small{color:var(--muted)!important}
+.sr-pg-next b{font-weight:800!important;letter-spacing:-.03em!important}
+/* 큰 주 버튼 */
+.calc-go,.qt-go,#rt-open.rt-hero,.sr-nav #sr-tx,.sr-btn.sr-go-next{background:var(--accent)!important;color:var(--on-accent,#fff)!important;box-shadow:var(--e-acc)!important;border-radius:var(--rad-card)!important}
+#pass section.save{box-shadow:none!important;background:transparent!important}
+.sr-pg:not([data-pg="0"]):not([data-pg="1"]) .sr-pg-next{box-shadow:var(--e-acc)!important}
+/* 아래 고정 바: 유리 바탕, 선 없이 */
+.sr-nav{background:color-mix(in srgb,var(--bg) 78%,transparent)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px)!important;box-shadow:0 -1px 0 color-mix(in srgb,var(--line) 60%,transparent)!important}
+.sr-nav .sr-mini{border-radius:var(--rad-ctl)!important;font-weight:700!important}
+.sr-nav #sr-back{background:var(--surface)!important;box-shadow:var(--e1)!important}
+/* 누를 때 살짝 눌리는 느낌 */
+@media (prefers-reduced-motion:no-preference){
+ .sr-btn,.sr-act,.sr-mini,.sr-pg-next,.calc-go,.qt-go,.rt-open,.rec,.qk-b,.msg-i,.save-go,.cmp-go,.sr-souv,.sr-pg-dots button,.go-plan{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s}
+ :is(.sr-btn,.sr-act,.sr-mini,.sr-pg-next,.calc-go,.qt-go,.rt-open,.rec,.qk-b,.msg-i,.save-go,.cmp-go,.sr-souv,.go-plan):active{transform:scale(.97)}
+}
+button{-webkit-tap-highlight-color:transparent}
+.qt-opt{border:0!important;background:var(--surface-2)!important;border-radius:var(--rad-ctl)!important;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.qt-opt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)!important;background:var(--accent-soft)!important}
+@media (hover:hover){.qt-opt:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 18%,transparent)!important}}
+html:not([lang="ko"]) :is(h1,h2,h3){letter-spacing:-.018em}
 </style>
 
 <header class="top">
@@ -8578,7 +8654,7 @@ if (typeof document !== "undefined") {
       const wxa = String((typeof FUEL !== "undefined" && FUEL.date) || "").replace(/-/g, ""), wm = +wxa.slice(4, 6), wdd = +wxa.slice(6, 8);   // 요금 자료(기름값·통행료·버스)를 매일 아침 받은 날
       const asof = !wm ? "" : lang === "ko" ? `${wm}월 ${wdd}일` : lang === "en" ? new Date(2026, wm - 1, wdd).toLocaleDateString("en-US", {month: "short", day: "numeric"}) : `${wm}月${wdd}日`;
       const noAd = !ADS.length && !Object.values(AFF).some(v => v && Object.keys(v).length);
-      let QB = `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num"${SR_POP && !reduce ? ` data-pop="${pt.all}"` : ""}>${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}${incL ? `<small class="sr-inc">${esc(incL)}</small>` : ""}${wkL ? `<small class="sr-wk">${esc(wkL)}</small>` : ""}${airL ? `<small class="sr-wk">${esc(airL)}</small>` : ""}${(() => { const BC = {trans: "#2f7fd8", lodge: "#8b5cf6", food: "#e8833a", local: "#1f9d8b", act: "#d6457a", misc: "#9a8a3a"}, tot = rows.reduce((a, r) => a + r[1], 0); if (!tot || rows.length < 2) return "";
+      let QB = `<div class="sr-big"><span>${L.srAllLabel(state.people)}</span><b class="num"${SR_POP && !reduce ? ` data-pop="${pt.all}"` : ""}>${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}${incL ? `<small class="sr-inc">${esc(incL)}</small>` : ""}${wkL ? `<small class="sr-wk">${esc(wkL)}</small>` : ""}${airL ? `<small class="sr-wk">${esc(airL)}</small>` : ""}${(() => { const BC = {trans: "#7FB2FF", lodge: "#B9A6FF", food: "#FFBE7A", local: "#5DD3C6", act: "#F5A3C7", misc: "#DCCB95"}, tot = rows.reduce((a, r) => a + r[1], 0); if (!tot || rows.length < 2) return "";
         const rs = rows.slice().sort((a, b) => b[1] - a[1]);
         return `<div class="sr-bar" role="img" aria-label="${esc(rs.map(r => r[0] + " " + L.easy(r[1])).join(", "))}">${rs.map(r => `<i style="flex:${Math.max(2, Math.round(r[1] / tot * 100))};background:${BC[r[2]] || "#ccc"}"></i>`).join("")}</div>${L.srBarPer ? `<small class="sr-bar-h">${esc(L.srBarPer)}</small>` : ""}<ul class="sr-bar-l">${rs.slice(0, 6).map(r => `<li><i style="background:${BC[r[2]] || "#ccc"}"></i>${esc(r[0])} <b class="num">${L.easy(r[1])}</b></li>`).join("")}</ul>`; })()}${lang === "en" ? `<div class="qt-swap sr-cur"><span>Currency</span>${curSw()}</div>` : ""}</div>`
         + (asof && L.srTrust ? `<p class="sr-trust"><span>${esc(L.srTrust(asof, noAd))}</span><button type="button" class="sr-trust-go" data-pgto="2" data-opencalc>${esc(L.srTrustGo)}</button></p>` : "");
