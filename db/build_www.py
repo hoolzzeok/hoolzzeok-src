@@ -54,7 +54,7 @@ def _kjs():
     except Exception:
         return ''
 head = head.replace('<body>', '<body>\n<script>window.HZ_SUPA=' + _j.dumps({'on': bool(_sc.get('on')), 'url': _sc.get('url', ''), 'key': _sc.get('key', ''), 'providers': _sc.get('providers', ['google']), 'fb': bool(_sc.get('feedback')), 'hp': bool(_sc.get('helpful')), 'ph': bool(_sc.get('photos')), 'ct': bool(_sc.get('count')), 'wr': bool(_sc.get('wrong')), 'kjs': _kjs()}) + ';</script>', 1)
-open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><div class="sfoot-row sfoot-gb"><a href="/gyeongbi/">구간별 경비 보기 (서울→부산 등)</a></div><div class="sfoot-row"><a href="/en/" lang="en">English</a><a href="/ja/" lang="ja">日本語</a><a href="/zh-tw/" lang="zh-Hant">繁體中文</a><a href="/zh-cn/" lang="zh-Hans">简体中文</a></div><div class="sfoot-row"><a href="/en/korea-travel-essentials/" lang="en">First trip to Korea</a><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/en/korea-transport/" lang="en">Train &amp; bus fares</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
+open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><div class="sfoot-row sfoot-gb"><a href="/gyeongbi/">구간별 경비 보기 (서울→부산 등)</a></div><div class="sfoot-row"><a href="/en/" lang="en">English</a><a href="/ja/" lang="ja">日本語</a><a href="/zh-tw/" lang="zh-Hant">繁體中文</a><a href="/zh-cn/" lang="zh-Hans">简体中文</a><a href="/es/" lang="es">Español</a><a href="/fr/" lang="fr">Français</a><a href="/de/" lang="de">Deutsch</a></div><div class="sfoot-row"><a href="/en/korea-travel-essentials/" lang="en">First trip to Korea</a><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/en/korea-transport/" lang="en">Train &amp; bus fares</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
 # v113: 지자체 누리집 끼워 넣기 화면 (검색 노출 안 함, 로그인·후기 끔)
 os.makedirs(f'{OUT}/embed', exist_ok=True)
 eh = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/">\n<meta name="robots" content="noindex">')
@@ -83,14 +83,14 @@ open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
 ## 계산기
 - [훌쩍 계산기]({SITE}/): 주소 형식 {SITE}/?from=seoul&to=gangneung&nights=1&people=2
 
-## For international visitors (English, 日本語, 繁體中文, 简体中文)
+## For international visitors (English, 日本語, 繁體中文, 简体中文, Español, Français, Deutsch)
 Free Korea trip cost planner. No sign-up, no Korean phone number. Costs shown in USD/EUR, JPY, TWD or CNY, from Korea's public transport (TAGO, Korail) and tourism data. Prices are estimates.
 - [Korea trip planner (English)]({SITE}/en/): itineraries, transport fares, daily costs
 - [Korea itineraries with day-by-day cost]({SITE}/en/korea-itinerary/): 3 to 7 days, Seoul, Busan, Gyeongju, Jeonju, Gangneung, Jeju
 - [Train and bus fares between Korean cities]({SITE}/en/korea-transport/): KTX and express bus fares, times, trains per day
 - [How much a day in Korea costs, by city]({SITE}/en/korea-travel-cost/): Seoul, Busan, Jeju, Gyeongju, Jeonju, Gangneung, Sokcho, Yeosu
 - [First trip to Korea: entry, transport cards, maps, SIM, money]({SITE}/en/korea-travel-essentials/): checked against official sources, with dates
-- [日本語]({SITE}/ja/) · [繁體中文]({SITE}/zh-tw/) · [简体中文]({SITE}/zh-cn/)
+- [日本語]({SITE}/ja/) · [繁體中文]({SITE}/zh-tw/) · [简体中文]({SITE}/zh-cn/) · [Español]({SITE}/es/) · [Français]({SITE}/fr/) · [Deutsch]({SITE}/de/)
 - In-app: {SITE}/?lang=en (also ja, zh, zh-tw)
 ''')
 if os.path.isdir(f'{OUT}/img'): shutil.rmtree(f'{OUT}/img')
@@ -99,7 +99,7 @@ m = re.search(r'<svg class="logo-mark"[^>]*>(.*?)</svg>', body, re.S)
 fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' + (m.group(1).replace('var(--accent)', '#0B7A75') if m else '<circle cx="100" cy="100" r="98" fill="#0B7A75"/>') + '</svg>'
 open(f'{OUT}/favicon.svg', 'w', encoding='utf-8').write(fav)
 open(f'{OUT}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
-open(f'{OUT}/sitemap.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>{SITE}/</loc><lastmod>{__import__('datetime').datetime.utcnow().date().isoformat()}</lastmod></url>\n</urlset>\n')
+open(f'{OUT}/sitemap.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>{SITE}/</loc><lastmod>{__import__('datetime').datetime.now(__import__('datetime').timezone.utc).date().isoformat()}</lastmod></url>\n</urlset>\n')
 open(f'{OUT}/_headers', 'w').write('/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/embed/*\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n/embed/\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n')
 open(f'{OUT}/README.md', 'w', encoding='utf-8').write('# 훌쩍 (hoolzzeok.com)\n\n국내여행 1인 경비 계산 사이트. 정적 파일만 있으며 Cloudflare Pages가 이 저장소를 그대로 배포합니다.\n\n- index.html: 사이트 전체 (데이터 포함)\n- img/: 관광공사 사진 (공공누리 1유형, 출처 표시)\n- 빌드 명령 없음, 출력 폴더는 저장소 최상위(/)\n')
 print('built', OUT, os.path.getsize(f'{OUT}/index.html'), len(os.listdir(f'{OUT}/img')), 'imgs')

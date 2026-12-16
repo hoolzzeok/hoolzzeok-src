@@ -10,8 +10,9 @@ const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'essentials_f
 const ASOF = F.asof;
 const SRC = Object.fromEntries(F.items.map(it => [it.key, it.sources]));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW', 'zh-cn': 'zh-Hans'};
-const LQ = lg => lg === 'zh-cn' ? 'zh' : lg;
+const HREFL = {en: 'en', ja: 'ja', es: 'es', fr: 'fr', de: 'de', 'zh-tw': 'zh-Hant-TW', 'zh-cn': 'zh-Hans'};
+const LQ = lg => lg === 'zh-cn' ? 'zh' : /^(es|fr|de)$/.test(lg) ? 'en' : lg;
+const IL = lg => /^(es|fr|de)$/.test(lg) ? 'en' : lg;   // 일정 페이지는 영어로
 // 섹션마다 쓰는 출처(공식 먼저)
 const USE = {entry: ['keta', 'e_arrival'], move: ['transport_card', 'climate_card', 'rail_pass', 'money'], maps: ['maps'], sim: ['sim'], money: ['tax_refund', 'money'], help: ['emergency']};
 const link = (h, t) => `<a href="${esc(h)}" rel="noopener" target="_blank">${esc(t)}</a>`;
@@ -76,6 +77,96 @@ const T = {
     src: '出典', chk: d => `${d}確認。制度は変わることがあるので、最終的には公式サイトで確認してください。`, cta: '旅行の計画と費用を見る（3タップ）',
     rel: '旅行に役立つページ', itin: '韓国旅行モデルコースと費用', tr: '都市間の列車・バス料金', cost: '都市別の1日費用',
     foot: 'Hoolzzeok：韓国旅行の費用計算。このページに広告や手数料リンクはありません。'},
+  es: {title: 'Primer viaje a Corea: entrada, tarjeta de transporte, mapas, SIM y dinero (revisado ' + ASOF + ') | Hoolzzeok',
+    h1: 'Primer viaje a Corea: lo que conviene tener listo antes de salir',
+    lede: `Lo práctico que más preguntan quienes viajan a Corea por primera vez, comprobado con fuentes oficiales el ${ASOF}. Las normas cambian: revisa los enlaces oficiales antes de reservar.`,
+    s: {
+      entry: ['Entrada: K-ETA y tarjeta de llegada', [
+        'Los ciudadanos de 22 países y regiones no necesitan K-ETA para viajes hasta el 31 de diciembre de 2027 (prórroga anunciada por el Ministerio de Justicia el 23 de noviembre de 2026). Entre ellos están España, Estados Unidos, Canadá, el Reino Unido, Francia, Alemania, Italia, los Países Bajos, Australia, Nueva Zelanda y Japón.',
+        'El resto de viajeros que pueden entrar sin visado solicitan la K-ETA solo en la web oficial, k-eta.go.kr (10.000 wones, válida 3 años). Hay webs parecidas que cobran más.',
+        'Si no tienes K-ETA, rellena gratis la tarjeta de llegada electrónica (e-Arrival Card) en e-arrivalcard.go.kr hasta 3 días antes de aterrizar. Con K-ETA no hace falta tarjeta de llegada.',
+        'Si necesitas visado, consulta con la embajada de Corea en tu país.']],
+      move: ['Moverse: T-money y pases de Seúl', [
+        'Compra una tarjeta T-money (unos 3.000–5.000 wones) en tiendas de conveniencia o estaciones del metro de Seúl y recárgala en las máquinas de la estación. Sirve para metro, autobús y taxi.',
+        'Muchos autobuses urbanos de Seúl ya no aceptan efectivo: ten la tarjeta antes de tu primer autobús.',
+        '¿Te quedas en Seúl? El pase corto Climate Card da viajes ilimitados en metro y autobús de Seúl: 1 día 5.000 wones, 2 días 8.000, 3 días 10.000, 5 días 15.000, 7 días 20.000 (más la tarjeta). Las máquinas nuevas de las estaciones aceptan Visa y Mastercard extranjeras.',
+        'Los billetes de KTX van aparte: cómpralos en KORAIL. Los visitantes extranjeros también pueden comprar el KORAIL PASS para viajar en tren sin límite; consulta los precios actuales en KORAIL.']],
+      maps: ['Mapas y cómo llegar', [
+        'Para rutas a pie, en autobús y en metro, usa Naver Map (inglés, japonés y chino) o KakaoMap (inglés).',
+        'Google Maps: Corea aprobó con condiciones el uso de sus datos cartográficos por Google en febrero de 2026, pero en noviembre de 2026 las rutas a pie y en coche aún no estaban disponibles. Compruébalo antes de depender de él.',
+        'Buscar en coreano funciona mejor. Nuestras páginas muestran el nombre coreano de cada lugar para que puedas copiarlo.']],
+      sim: ['Teléfono y datos', [
+        'Las tarjetas SIM prepago se venden en el aeropuerto de Incheon y en tiendas de conveniencia de la ciudad. Para una SIM física lleva tu pasaporte.',
+        'Las eSIM solo de datos se pueden comprar por internet antes de viajar. Casi todas las apps de viaje coreanas necesitan datos.']],
+      money: ['Dinero y devolución de impuestos', [
+        'Se paga con tarjeta en casi todas las tiendas y restaurantes, pero lleva algo de efectivo para mercados y puestos pequeños. Las tarjetas extranjeras a veces fallan en tiendas pequeñas y en apps coreanas.',
+        'Devolución del IVA (tax refund): gasta 15.000 wones o más en un mismo tique en una tienda Tax Free. Muchas tiendas lo devuelven al momento en compras de menos de 1.000.000 de wones (hasta 5.000.000 por viaje). Saca los productos de Corea en un plazo de 3 meses.']],
+      help: ['Si necesitas ayuda', [
+        'Policía 112. Bomberos y ambulancia 119.',
+        'Línea de ayuda al viajero 1330 (Organización de Turismo de Corea): ayuda gratuita en inglés, japonés, chino y otros idiomas. Desde un teléfono extranjero: +82-2-1330.']]},
+    src: 'Fuentes', chk: d => `Revisado el ${d}. Las normas pueden cambiar: lo que dicen las webs oficiales es lo que vale.`, cta: 'Planifica el viaje y mira el coste (en inglés, 3 toques)',
+    rel: 'Más para tu viaje', itin: 'Itinerarios por Corea (en inglés)', tr: 'Precios de tren y autobús entre ciudades', cost: 'Coste diario por ciudad',
+    foot: 'Hoolzzeok: calculadora del coste de un viaje a Corea. Esta página no tiene anuncios ni enlaces con comisión.'},
+  fr: {title: 'Premier voyage en Corée : entrée, carte de transport, cartes, SIM et argent (vérifié le ' + ASOF + ') | Hoolzzeok',
+    h1: 'Premier voyage en Corée : ce qu’il faut régler avant de partir',
+    lede: `Les questions pratiques des voyageurs qui découvrent la Corée, vérifiées auprès de sources officielles le ${ASOF}. Les règles changent : consultez les liens officiels avant de réserver.`,
+    s: {
+      entry: ['Entrée : K-ETA et carte d’arrivée', [
+        'Les ressortissants de 22 pays et territoires n’ont pas besoin de K-ETA pour les voyages jusqu’au 31 décembre 2027 (prolongation annoncée par le ministère de la Justice le 23 novembre 2026). Parmi eux : la France, la Belgique, l’Allemagne, l’Italie, l’Espagne, les Pays-Bas, le Royaume-Uni, le Canada, les États-Unis, l’Australie et le Japon.',
+        'Les autres voyageurs exemptés de visa demandent la K-ETA uniquement sur le site officiel, k-eta.go.kr (10 000 wons, valable 3 ans). Des sites qui lui ressemblent facturent plus cher.',
+        'Sans K-ETA, remplissez gratuitement la carte d’arrivée électronique (e-Arrival Card) sur e-arrivalcard.go.kr, jusqu’à 3 jours avant l’atterrissage. Avec une K-ETA, pas de carte d’arrivée.',
+        'Si vous avez besoin d’un visa, renseignez-vous auprès de l’ambassade de Corée de votre pays.']],
+      move: ['Se déplacer : T-money et pass de Séoul', [
+        'Achetez une carte T-money (environ 3 000 à 5 000 wons) dans une supérette ou une station du métro de Séoul, et rechargez-la aux bornes des stations. Elle marche dans le métro, les bus et les taxis.',
+        'Beaucoup de bus urbains de Séoul n’acceptent plus les espèces : ayez votre carte avant le premier bus.',
+        'Vous restez à Séoul ? Le pass court Climate Card donne des trajets illimités en métro et en bus à Séoul : 1 jour 5 000 wons, 2 jours 8 000, 3 jours 10 000, 5 jours 15 000, 7 jours 20 000 (plus la carte). Les nouvelles bornes des stations acceptent les cartes Visa et Mastercard étrangères.',
+        'Les billets de KTX s’achètent à part, auprès de KORAIL. Les visiteurs étrangers peuvent aussi acheter le KORAIL PASS pour voyager en train sans limite ; vérifiez les prix actuels sur KORAIL.']],
+      maps: ['Cartes et itinéraires', [
+        'Pour les trajets à pied, en bus et en métro, utilisez Naver Map (anglais, japonais, chinois) ou KakaoMap (anglais).',
+        'Google Maps : la Corée a autorisé sous conditions l’utilisation de ses données cartographiques par Google en février 2026, mais en novembre 2026 les itinéraires à pied et en voiture n’étaient pas encore disponibles. Vérifiez avant de compter dessus.',
+        'Chercher en coréen marche le mieux. Nos pages indiquent le nom coréen de chaque lieu pour que vous puissiez le copier.']],
+      sim: ['Téléphone et données', [
+        'Des cartes SIM prépayées sont vendues à l’aéroport d’Incheon et dans les supérettes en ville. Pour une SIM physique, prenez votre passeport.',
+        'Les eSIM « données seules » s’achètent en ligne avant le départ. La plupart des applis de voyage coréennes ont besoin de données.']],
+      money: ['Argent et détaxe', [
+        'La carte bancaire passe dans la plupart des magasins et restaurants, mais gardez un peu d’espèces pour les marchés et les petits stands. Les cartes étrangères sont parfois refusées dans les petites boutiques et les applis coréennes.',
+        'Détaxe (tax refund) : dépensez au moins 15 000 wons sur un même ticket dans un magasin Tax Free. Beaucoup de magasins remboursent sur place pour les achats de moins de 1 000 000 de wons (jusqu’à 5 000 000 par voyage). Sortez les articles de Corée dans les 3 mois.']],
+      help: ['En cas de besoin', [
+        'Police 112. Pompiers et ambulance 119.',
+        'Ligne d’aide aux voyageurs 1330 (Office national du tourisme coréen) : aide gratuite en anglais, japonais, chinois et d’autres langues. Depuis un téléphone étranger : +82-2-1330.']]},
+    src: 'Sources', chk: d => `Vérifié le ${d}. Les règles peuvent changer : les sites officiels font foi.`, cta: 'Préparer le voyage et voir le coût (en anglais, 3 clics)',
+    rel: 'Pour aller plus loin', itin: 'Itinéraires en Corée (en anglais)', tr: 'Prix du train et du bus entre les villes', cost: 'Coût par jour selon la ville',
+    foot: 'Hoolzzeok : calculateur du coût d’un voyage en Corée. Cette page ne contient ni publicité ni lien commissionné.'},
+  de: {title: 'Erste Koreareise: Einreise, Verkehrskarte, Karten-Apps, SIM und Geld (geprüft ' + ASOF + ') | Hoolzzeok',
+    h1: 'Erste Koreareise: was du vor der Abreise erledigen solltest',
+    lede: `Die praktischen Fragen von Erstbesuchern, am ${ASOF} anhand offizieller Quellen geprüft. Regeln ändern sich – sieh vor der Buchung in die offiziellen Links.`,
+    s: {
+      entry: ['Einreise: K-ETA und Einreisekarte', [
+        'Staatsangehörige von 22 Ländern und Regionen brauchen für Reisen bis 31. Dezember 2027 keine K-ETA (Verlängerung vom Justizministerium am 23. November 2026 bekanntgegeben). Dazu gehören Deutschland, Österreich, die Niederlande, Belgien, Frankreich, Italien, Spanien, das Vereinigte Königreich, die USA, Kanada, Australien und Japan.',
+        'Alle anderen, die visumfrei einreisen dürfen, beantragen die K-ETA nur auf der offiziellen Seite k-eta.go.kr (10.000 Won, 3 Jahre gültig). Ähnlich aussehende Seiten verlangen mehr.',
+        'Ohne K-ETA füllst du die kostenlose elektronische Einreisekarte (e-Arrival Card) auf e-arrivalcard.go.kr aus, bis zu 3 Tage vor der Landung. Mit K-ETA brauchst du keine Einreisekarte.',
+        'Wenn du ein Visum brauchst, frag bei der koreanischen Botschaft in deinem Land nach.']],
+      move: ['Unterwegs: T-money und Seoul-Pässe', [
+        'Kauf eine T-money-Karte (ca. 3.000–5.000 Won) im Convenience Store oder an einer Seouler U-Bahn-Station und lade sie an den Automaten der Station auf. Sie gilt in U-Bahn, Bus und Taxi.',
+        'Viele Stadtbusse in Seoul nehmen kein Bargeld mehr – besorg dir die Karte vor der ersten Busfahrt.',
+        'Du bleibst in Seoul? Der Kurzzeitpass Climate Card bietet unbegrenzte Fahrten mit U-Bahn und Bus in Seoul: 1 Tag 5.000 Won, 2 Tage 8.000, 3 Tage 10.000, 5 Tage 15.000, 7 Tage 20.000 (plus Karte). Die neuen Automaten in den Stationen nehmen ausländische Visa- und Mastercard-Karten.',
+        'KTX-Tickets kaufst du separat bei KORAIL. Ausländische Besucher können außerdem den KORAIL PASS für unbegrenzte Zugfahrten kaufen; aktuelle Preise bei KORAIL prüfen.']],
+      maps: ['Karten und Wege', [
+        'Für Fußwege, Bus und U-Bahn nimm Naver Map (Englisch, Japanisch, Chinesisch) oder KakaoMap (Englisch).',
+        'Google Maps: Korea hat im Februar 2026 die Nutzung seiner Kartendaten durch Google unter Auflagen erlaubt, aber im November 2026 gab es noch keine Fußgänger- und Autonavigation. Vorher prüfen.',
+        'Suchen auf Koreanisch funktioniert am besten. Unsere Seiten zeigen den koreanischen Namen jedes Orts zum Kopieren.']],
+      sim: ['Handy und Daten', [
+        'Prepaid-SIM-Karten gibt es am Flughafen Incheon und in Convenience Stores in der Stadt. Für eine physische SIM brauchst du deinen Reisepass.',
+        'Reine Daten-eSIMs kannst du vor der Reise online kaufen. Die meisten koreanischen Reise-Apps brauchen mobile Daten.']],
+      money: ['Geld und Steuererstattung', [
+        'Karten gehen in den meisten Geschäften und Restaurants, aber nimm etwas Bargeld für Märkte und kleine Stände mit. Ausländische Karten scheitern manchmal in kleinen Läden und in koreanischen Apps.',
+        'Steuererstattung (Tax Refund): Gib in einem Tax-Free-Geschäft mindestens 15.000 Won auf einem Beleg aus. Viele Geschäfte erstatten bei Einkäufen unter 1.000.000 Won sofort (bis 5.000.000 Won pro Reise). Die Waren innerhalb von 3 Monaten ausführen.']],
+      help: ['Wenn du Hilfe brauchst', [
+        'Polizei 112. Feuerwehr und Rettungsdienst 119.',
+        'Reise-Hotline 1330 (Korea Tourism Organization): kostenlose Hilfe auf Englisch, Japanisch, Chinesisch und weiteren Sprachen. Von einem ausländischen Telefon: +82-2-1330.']]},
+    src: 'Quellen', chk: d => `Geprüft am ${d}. Regeln können sich ändern – maßgeblich sind die offiziellen Seiten.`, cta: 'Reise planen und Kosten sehen (auf Englisch, 3 Klicks)',
+    rel: 'Mehr für deine Reise', itin: 'Reiserouten für Korea (auf Englisch)', tr: 'Zug- und Buspreise zwischen Städten', cost: 'Tageskosten nach Stadt',
+    foot: 'Hoolzzeok: Reisekostenrechner für Korea. Diese Seite enthält keine Werbung und keine Provisionslinks.'},
   'zh-tw': {title: '第一次去韓國：入境、交通卡、地圖、SIM卡、錢（' + ASOF + '查證）| Hoolzzeok',
     h1: '第一次去韓國：出發前要準備的事',
     lede: `第一次去韓國最常問的實用資訊，${ASOF}用官方資料查證。規定會變，訂之前請再看官方連結。`,
@@ -132,7 +223,7 @@ for (const [lg, L] of Object.entries(T)) {
 <p class="src">${link('https://www.k-eta.go.kr', 'k-eta.go.kr')} · ${link('https://www.e-arrivalcard.go.kr', 'e-arrivalcard.go.kr')} · ${link('https://www.korail.com', 'KORAIL')} · ${link('https://english.visitkorea.or.kr', 'VISITKOREA')}</p>
 ${secs}
 <p><a class="cta" href="/?lang=${LQ(lg)}">${esc(L.cta)}</a></p>
-<h2>${esc(L.rel)}</h2><p><a href="/${lg}/korea-itinerary/">${esc(L.itin)}</a> · <a href="/${lg}/korea-transport/">${esc(L.tr)}</a> · <a href="/${lg}/korea-travel-cost/">${esc(L.cost)}</a></p>
+<h2>${esc(L.rel)}</h2><p><a href="/${IL(lg)}/korea-itinerary/">${esc(L.itin)}</a> · <a href="/${lg}/korea-transport/">${esc(L.tr)}</a> · <a href="/${lg}/korea-travel-cost/">${esc(L.cost)}</a></p>
 <p class="note">${esc(L.chk(ASOF))}</p>`;
   const alts = Object.keys(T).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en')}">`;
   const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: L.h1, url: url(lg), dateModified: ASOF, inLanguage: HREFL[lg]};
