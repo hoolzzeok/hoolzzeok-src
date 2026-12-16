@@ -1,0 +1,158 @@
+{"asof":"2026-12-16","items":[
+{"key":"keta",
+ "summary_en":"Citizens of 22 countries/regions can visit Korea without a K-ETA until 31 Dec 2027 (extended).",
+ "facts_en":[
+  "Korea's Ministry of Justice extended the temporary K-ETA exemption by one year: 1 Jan 2027 to 31 Dec 2027 (KST). Announced 23 Nov 2026.",
+  "Exempt (22): Australia, Austria, Belgium, Canada, Denmark, Finland, France, Germany, Hong Kong, Italy, Japan, Macau, Netherlands, New Zealand, Norway, Poland, Singapore, Spain, Sweden, Taiwan, United Kingdom, United States (incl. Guam).",
+  "Official site: www.k-eta.go.kr (plus official K-ETA app). Fee: KRW 10,000 (one airline page notes an extra card processing charge). Valid 3 years.",
+  "Exempt travelers may still apply (fee applies, non-refundable); a K-ETA holder does not need to submit an arrival card."
+ ],
+ "sources":[
+  {"name":"Embassy of Korea in Canada (MOFA) notice, 24 Nov 2026","url":"https://www.mofa.go.kr/ca-en/brd/m_5231/view.do?seq=761822"},
+  {"name":"Korea.net (KOCIS), 25 Nov 2026","url":"https://www.korea.net/NewsFocus/policies/view?articleId=303446"},
+  {"name":"Embassy of Korea in the Netherlands (MOFA) - fraud alert, official fee","url":"https://overseas.mofa.go.kr/nl-en/brd/m_6971/view.do?seq=761638"},
+  {"name":"The Nation Thailand, 29 Nov 2026 (22-country list)","url":"https://www.nationthailand.com/news/tourism/40074064"},
+  {"name":"KPMG GMS Flash Alert 2026-320","url":"https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-320.html"},
+  {"name":"ANA K-ETA guide (fee, validity)","url":"https://www.ana.co.jp/en/jp/guide/prepare/information/kr-k-eta/"}
+ ],
+ "checked":"2026-12-16","status":"ok"},
+{"key":"e_arrival",
+ "summary_en":"Without a K-ETA, submit the free e-Arrival Card online within 3 days before arrival.",
+ "facts_en":[
+  "Official site: www.e-arrivalcard.go.kr (PC and mobile). Submit up to 3 days (72 hours) before entry, KST.",
+  "Mandatory for foreign nationals from 1 Jan 2026 per EY; but VisasNews (13 Mar 2026) reports paper cards were still accepted in parallel. Paper card status: conflicting.",
+  "K-ETA holders do not need any arrival card.",
+  "UNVERIFIED: a headline saying the e-Arrival Card is suspended until 6 Jan 2027 appeared on one news site (Dec 2026); no official notice found."
+ ],
+ "sources":[
+  {"name":"VISITKOREA (Korea Tourism Organization), 20 Feb 2025","url":"https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=221425"},
+  {"name":"EY Tax News, 11 Dec 2025","url":"https://globaltaxnews.ey.com/news/2025-2474-republic-of-korea-mandates-e-arrival-card-for-all-foreign-nationals-effective-1-january-2026"},
+  {"name":"VisasNews, 13 Mar 2026","url":"https://visasnews.com/en/south-korea-paper-arrival-card-still-accepted-despite-rollout-of-the-e-arrival-card/"},
+  {"name":"Embassy of Korea in Canada (MOFA), 24 Nov 2026","url":"https://www.mofa.go.kr/ca-en/brd/m_5231/view.do?seq=761822"}
+ ],
+ "checked":"2026-12-16","status":"partial"},
+{"key":"transport_card",
+ "summary_en":"Buy a T-money card at convenience stores or subway stations; it works on subway, buses and taxis.",
+ "facts_en":[
+  "T-money card costs about KRW 3,000-5,000 at convenience stores (GS25, CU, 7-Eleven) and Seoul subway Lines 1-8 information centers.",
+  "Top up at subway ticket machines (max KRW 500,000 balance).",
+  "Works on subway, buses and taxis.",
+  "KTX: tickets are bought separately from KORAIL (website, app or station). Paying KTX by tapping T-money: UNVERIFIED."
+ ],
+ "sources":[
+  {"name":"VISITKOREA (Korea Tourism Organization) - transportation cards","url":"https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663"},
+  {"name":"Trip.com T-money guide, 4 Sep 2026","url":"https://sg.trip.com/guide/payments/t-money-card.html"},
+  {"name":"Korea.net, 31 Dec 2025 (KORAIL website/station)","url":"https://www.korea.net/NewsFocus/FoodTravel/view?articleId=284961"}
+ ],
+ "checked":"2026-12-16","status":"partial"},
+{"key":"climate_card",
+ "summary_en":"Seoul's Climate Card short-term passes (1-7 days) give unlimited Seoul subway and bus rides from KRW 5,000.",
+ "facts_en":[
+  "Prices: 1 day KRW 5,000; 2 days 8,000; 3 days 10,000; 5 days 15,000; 7 days 20,000. Card itself: KRW 3,000 (VISITKOREA; Seoul's new Climate Pass card is listed at KRW 4,000 - check).",
+  "Covers Seoul subway (not Sinbundang Line or GTX) and Seoul buses; extra fare if you get off outside the area. Starts right after loading.",
+  "Sold at Seoul Tourist Plaza, Myeong-dong tourist info centers, Lines 1-8 station service centers, new card vending machines and some convenience stores.",
+  "Since 17 Mar 2026, 440 new card machines at 273 stations (Lines 1-8) accept overseas Visa/Mastercard (3.7% fee). The 30-day Climate Card ended 1 Oct 2026; short-term passes continue."
+ ],
+ "sources":[
+  {"name":"VISITKOREA, updated Aug 2026","url":"https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140663"},
+  {"name":"Seoul Metropolitan Government Mediahub, 12 Aug 2026 (rev. 17 Sep 2026)","url":"https://mediahub.seoul.go.kr/archives/2019060"},
+  {"name":"Korea.net (overseas cards at kiosks)","url":"https://www.korea.net/NewsFocus/Society/view?articleId=289001"},
+  {"name":"The Star / Asia News Network, 16 Mar 2026","url":"https://www.thestar.com.my/aseanplus/aseanplus-news/2026/03/16/seouls-subway-ticket-kiosks-to-accept-overseas-cards-from-march-17"}
+ ],
+ "checked":"2026-12-16","status":"ok"},
+{"key":"maps",
+ "summary_en":"Google Maps got conditional approval to use Korean map data, but full walking/driving directions were not yet live as of mid-Nov 2026; Naver Map and KakaoMap support English.",
+ "facts_en":[
+  "On 27 Feb 2026 the Korean government conditionally approved exporting 1:5,000 map data to Google (security blurring, no coordinates, processing on Korean servers).",
+  "Google submitted its compliance report on 4 Nov 2026; the government checked it on 13 Nov 2026. As of 16 Nov 2026, Google Maps walking/driving directions in Korea had not launched; earliest expected early 2027. Status on 16 Dec 2026: UNVERIFIED.",
+  "Naver Map supports English, Japanese and Chinese (Dec 2024). KakaoMap lists English and Korean.",
+  "English search on local map apps can be inconsistent; searching in Korean often works better."
+ ],
+ "sources":[
+  {"name":"Korea.kr (government policy portal), 27 Feb 2026","url":"https://www.korea.kr/news/policyNewsView.do?newsId=148960112"},
+  {"name":"The Korea Times, 27 Feb 2026","url":"https://www.koreatimes.co.kr/business/companies/20260227/korea-conditionally-approves-google-request-to-export-map-data"},
+  {"name":"Byline Network, 13 Nov 2026","url":"https://byline.network/2026/11/13_21828374/"},
+  {"name":"Financial News (Newsis), 16 Nov 2026","url":"https://www.fnnews.com/news/202611160602439668"},
+  {"name":"NAVER Corp press release, 30 Dec 2024","url":"https://www.navercorp.com/en/media/pressReleasesDetail?seq=32216"},
+  {"name":"KakaoMap App Store listing","url":"https://apps.apple.com/us/app/kakaomap-map-navigation/id304608425"},
+  {"name":"The Korea Times, 18 Apr 2025","url":"https://www.koreatimes.co.kr/business/tech-science/20250418/local-maps-gain-popularity-but-leave-foreigners-unsatisfied"}
+ ],
+ "checked":"2026-12-16","status":"partial"},
+{"key":"sim",
+ "summary_en":"Prepaid SIMs are sold at the airport; bring your passport for a physical SIM.",
+ "facts_en":[
+  "Prepaid SIMs can be bought at Incheon Airport (convenience stores, data-SIM counter on B1) or ordered online for airport pickup; also at Gimpo and city convenience stores.",
+  "A valid passport is needed for a local SIM. Data-and-voice plans may need extra identity checks.",
+  "Foreigners can open at most 2 mobile lines within 180 days (prepaid and postpaid combined; rule in effect since 1 Jul 2024, per one source).",
+  "Data-only eSIMs bought online may not need a passport (not officially confirmed)."
+ ],
+ "sources":[
+  {"name":"Seoul Tourism Organization (Seoul Danurim)","url":"https://www.seouldanurim.net/en/phone-internet"},
+  {"name":"Lonely Planet, 7 Apr 2025","url":"https://www.lonelyplanet.com/articles/get-connected-south-korea"},
+  {"name":"Alchera blog, checked 29 Oct 2026","url":"https://www.alchera.ai/resource/blog/ekyc-incheon-airport-foreigner-sim-restrictions"}
+ ],
+ "checked":"2026-12-16","status":"partial"},
+{"key":"tax_refund",
+ "summary_en":"Spend KRW 15,000+ in one receipt at a Tax Free shop to get VAT back; instant refund up to under KRW 1 million per purchase.",
+ "facts_en":[
+  "Minimum: KRW 15,000 per receipt (tax included).",
+  "Instant refund at the store: each purchase at least KRW 15,000 and under KRW 1,000,000; total under the instant scheme KRW 5,000,000 or less per trip.",
+  "Downtown refund booths: up to KRW 6,000,000 per receipt; airport/port: no purchase limit.",
+  "Take goods out of Korea within 3 months of purchase, unused; stay must be under 6 months."
+ ],
+ "sources":[
+  {"name":"VISITKOREA (Korea Tourism Organization), updated 19 Oct 2026","url":"https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140736"},
+  {"name":"Kuki News, 3 Apr 2026 (instant refund under KRW 1M)","url":"https://www.kukinews.com/article/view/kuk202604030107"},
+  {"name":"SeoulStart guide, updated 1 Dec 2026 (cites law.go.kr, Korea Customs)","url":"https://seoulstart.com/guides/korea-tourist-tax-refund-guide"}
+ ],
+ "checked":"2026-12-16","status":"ok"},
+{"key":"rail_pass",
+ "summary_en":"KORAIL PASS gives foreign visitors unlimited KORAIL train rides (incl. KTX) for 2-5 days; KORAIL PASS+ adds a transit card for KRW 8,000.",
+ "facts_en":[
+  "Name: KORAIL PASS (also called KR PASS). Foreign tourists only.",
+  "Types: 2 or 4 days (flexible, within 10 days) and 3 or 5 consecutive days; Saver for 2-5 people travelling together.",
+  "Adult prices (non-official sources, not confirmed on KORAIL site): 2 days KRW 131,000; 3 days 165,000; 4 days 234,000; 5 days 244,000.",
+  "Buy on the KORAIL website (korail.com) or at major stations. Since Dec 2025, KORAIL PASS+ adds a prepaid transit card for KRW 8,000 (korailpassplus.korailnetworks.com)."
+ ],
+ "sources":[
+  {"name":"VISITKOREA, 22 Jan 2026 (KORAIL PASS+)","url":"https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=1563646"},
+  {"name":"Korea.net, 31 Dec 2025","url":"https://www.korea.net/NewsFocus/FoodTravel/view?articleId=284961"},
+  {"name":"Pelago guide, updated 19 Mar 2026","url":"https://www.pelago.com/en/articles/korea-rail-pass-guide/"},
+  {"name":"korearailway.com (KRW price table, undated)","url":"https://korearailway.com/en/?p=7783"},
+  {"name":"Klook guide, updated 29 Oct 2024 (USD prices match KRW table)","url":"https://www.klook.com/blog/korea-rail-pass-guide"}
+ ],
+ "checked":"2026-12-16","status":"partial"},
+{"key":"money",
+ "summary_en":"Cards work in most places, but carry some cash; many city buses no longer take cash.",
+ "facts_en":[
+  "Seoul runs 183 cashless bus routes (as of Jan 2026). Gyeonggi expanded cashless buses to 80 routes from 1 Apr 2026; Busan began a pilot in Oct 2026.",
+  "Overseas cards sometimes fail at small shops' card readers, and many Korean apps/websites reject foreign cards.",
+  "Some market stalls push customers to pay cash or bank transfer (Gwangjang Market, Mar 2026).",
+  "Mobile T-money can be topped up with a foreign Mastercard on iPhone (from Apr 2026). Tapping foreign cards directly on Seoul buses is planned for 2027."
+ ],
+ "sources":[
+  {"name":"Seoul Metropolitan Government - cashless bus routes (Jan 2026)","url":"https://news.seoul.go.kr/traffic/archives/508898?tr_code=sweb"},
+  {"name":"Kuki News, 5 Mar 2026 (Gyeonggi)","url":"https://www.kukinews.com/article/view/kuk202603050107"},
+  {"name":"The Korea Times, 23 Apr 2025","url":"https://www.koreatimes.co.kr/economy/others/20250423/why-koreas-payment-systems-leave-tourists-frustrated"},
+  {"name":"Financial News, 8 Mar 2026","url":"https://en.fnnews.com/news/202603081850498747"},
+  {"name":"Mastercard press release, 14 Apr 2026","url":"https://www.mastercard.com/news/ap/en-hk/newsroom/press-releases/en-hk/2026/mastercard-makes-getting-around-korea-easier-for-international-travelers-with-iphone/"},
+  {"name":"The Korea Herald, 18 Sep 2026","url":"https://koreaherald.com/article/10878189"}
+ ],
+ "checked":"2026-12-16","status":"partial"},
+{"key":"emergency",
+ "summary_en":"Police 112, fire and ambulance 119, travel help 1330.",
+ "facts_en":[
+  "112: police. 119: fire and ambulance.",
+  "1330 Korea Travel Helpline (Korea Tourism Organization): free, English, Japanese, Chinese and more; can do three-way calls with emergency services.",
+  "From abroad or a foreign phone: +82-2-1330.",
+  "Hours: conflicting - older official pages say 24 hours; UK FCDO (9 Dec 2026) and Korea Times (Mar 2026) say 7am to midnight."
+ ],
+ "sources":[
+  {"name":"UK FCDO travel advice, updated 9 Dec 2026","url":"https://www.gov.uk/foreign-travel-advice/south-korea/getting-help"},
+  {"name":"Dongducheon City (Korean local government) - 1330","url":"https://www.ddc.go.kr/english/sub.do?key=1021"},
+  {"name":"Gyeongsangbuk-do Province - useful numbers","url":"https://www.gb.go.kr/Main/design/eng/usefulphone.html"},
+  {"name":"The Korea Times, 14 Mar 2026","url":"https://www.koreatimes.co.kr/amp/lifestyle/travel-food/20260314/sick-in-korea-after-hours-heres-what-visitors-need-to-know"}
+ ],
+ "checked":"2026-12-16","status":"partial"}
+],
+"recheck_monthly":["e_arrival","maps","climate_card","rail_pass","money","sim","emergency","keta","tax_refund"]}

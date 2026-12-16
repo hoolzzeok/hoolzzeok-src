@@ -84,6 +84,12 @@ const LANGS = {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const url = (lg, slug) => `${SITE}/${lg}/korea-itinerary/${slug ? slug + '/' : ''}`;
 const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant'};
+// v253: 간체 중국어(zh-cn) — 번체 문구를 OpenCC(tw→cn)로 바꿔 씀. 일정·금액은 사이트 zh(간체·위안화) 화면에서 읽음
+{ let CN = null; try { CN = require('opencc-js').Converter({from: 'twp', to: 'cn'}); } catch (e) {}
+  if (CN) { const src = LANGS['zh-tw'], conv = (v, k) => k === 'path' ? v : typeof v === 'string' ? CN(v) : typeof v === 'function' ? (...a) => CN(String(v(...a))) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, conv(x)])) : v;
+    const d = {}; for (const [k, v] of Object.entries(src)) d[k] = conv(v, k);
+    Object.assign(d, {q: 'zh', html: 'zh-Hans', loc: 'zh-CN', og: 'zh_CN', upd: x => `${x}更新。汇率：首尔外汇经纪公司基准汇率。`});
+    LANGS['zh-cn'] = d; HREFL['zh-cn'] = 'zh-Hans'; } }
 
 (async () => {
   const b = await chromium.launch();

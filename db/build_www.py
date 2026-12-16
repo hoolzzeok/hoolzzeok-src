@@ -54,7 +54,7 @@ def _kjs():
     except Exception:
         return ''
 head = head.replace('<body>', '<body>\n<script>window.HZ_SUPA=' + _j.dumps({'on': bool(_sc.get('on')), 'url': _sc.get('url', ''), 'key': _sc.get('key', ''), 'providers': _sc.get('providers', ['google']), 'fb': bool(_sc.get('feedback')), 'hp': bool(_sc.get('helpful')), 'ph': bool(_sc.get('photos')), 'ct': bool(_sc.get('count')), 'wr': bool(_sc.get('wrong')), 'kjs': _kjs()}) + ';</script>', 1)
-open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><div class="sfoot-row sfoot-gb"><a href="/gyeongbi/">구간별 경비 보기 (서울→부산 등)</a></div><div class="sfoot-row"><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/ja/korea-itinerary/" lang="ja">韓国モデルコース</a><a href="/zh-tw/korea-itinerary/" lang="zh-Hant">韓國行程</a></div><div class="sfoot-row"><a href="/en/korea-transport/" lang="en">Train &amp; bus fares</a><a href="/en/korea-travel-cost/" lang="en">Daily cost in Korea</a><a href="/ja/korea-transport/" lang="ja">韓国の列車・バス料金</a><a href="/zh-tw/korea-transport/" lang="zh-Hant">韓國火車・巴士票價</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
+open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><div class="sfoot-row sfoot-gb"><a href="/gyeongbi/">구간별 경비 보기 (서울→부산 등)</a></div><div class="sfoot-row"><a href="/en/" lang="en">English</a><a href="/ja/" lang="ja">日本語</a><a href="/zh-tw/" lang="zh-Hant">繁體中文</a><a href="/zh-cn/" lang="zh-Hans">简体中文</a></div><div class="sfoot-row"><a href="/en/korea-travel-essentials/" lang="en">First trip to Korea</a><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/en/korea-transport/" lang="en">Train &amp; bus fares</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
 # v113: 지자체 누리집 끼워 넣기 화면 (검색 노출 안 함, 로그인·후기 끔)
 os.makedirs(f'{OUT}/embed', exist_ok=True)
 eh = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/">\n<meta name="robots" content="noindex">')
@@ -83,13 +83,14 @@ open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
 ## 계산기
 - [훌쩍 계산기]({SITE}/): 주소 형식 {SITE}/?from=seoul&to=gangneung&nights=1&people=2
 
-## For international visitors (English, 日本語, 繁體中文)
-Free Korea trip cost planner. No sign-up, no Korean phone number. Costs shown in USD/EUR, JPY or TWD, from Korea's public transport (TAGO, Korail) and tourism data. Prices are estimates.
+## For international visitors (English, 日本語, 繁體中文, 简体中文)
+Free Korea trip cost planner. No sign-up, no Korean phone number. Costs shown in USD/EUR, JPY, TWD or CNY, from Korea's public transport (TAGO, Korail) and tourism data. Prices are estimates.
 - [Korea trip planner (English)]({SITE}/en/): itineraries, transport fares, daily costs
 - [Korea itineraries with day-by-day cost]({SITE}/en/korea-itinerary/): 3 to 7 days, Seoul, Busan, Gyeongju, Jeonju, Gangneung, Jeju
 - [Train and bus fares between Korean cities]({SITE}/en/korea-transport/): KTX and express bus fares, times, trains per day
 - [How much a day in Korea costs, by city]({SITE}/en/korea-travel-cost/): Seoul, Busan, Jeju, Gyeongju, Jeonju, Gangneung, Sokcho, Yeosu
-- [日本語]({SITE}/ja/) · [繁體中文]({SITE}/zh-tw/)
+- [First trip to Korea: entry, transport cards, maps, SIM, money]({SITE}/en/korea-travel-essentials/): checked against official sources, with dates
+- [日本語]({SITE}/ja/) · [繁體中文]({SITE}/zh-tw/) · [简体中文]({SITE}/zh-cn/)
 - In-app: {SITE}/?lang=en (also ja, zh, zh-tw)
 ''')
 if os.path.isdir(f'{OUT}/img'): shutil.rmtree(f'{OUT}/img')

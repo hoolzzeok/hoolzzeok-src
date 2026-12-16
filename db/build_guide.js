@@ -38,7 +38,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       const inf = (typeof INFO !== 'undefined' && INFO[id]) || null;
       const sp = inf ? inf.spots.slice(0, 6).map(x => ({en: x[1], ja: placeNm(id, x[0], 'ja'), zh: placeNm(id, x[0], 'zh')})) : [];
       return {id, en: d.en || d.ko, ko: d.ko, r, desc: inf ? inf.desc : null, spots: sp, musts: inf ? inf.musts.slice(0, 3).map(x => x[1]) : [], note: inf && inf.note ? inf.note.en : ''}; });
-    return {routes, cities, fx: {usd: FX.usd, jpy100: FX.jpy100, twd: typeof FX_TWD !== 'undefined' ? FX_TWD : null, date: FX.date}, trainDate: TRAIN.date, busDate: (typeof BUS_TT !== 'undefined' && BUS_TT.date) || ''};
+    return {routes, cities, fx: {usd: FX.usd, jpy100: FX.jpy100, cny: FX.cny, twd: typeof FX_TWD !== 'undefined' ? FX_TWD : null, date: FX.date}, trainDate: TRAIN.date, busDate: (typeof BUS_TT !== 'undefined' && BUS_TT.date) || ''};
   }, {ROUTES, CITIES});
   await b.close();
 
@@ -119,6 +119,14 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       hT: '韓國旅行規劃：費用、交通與行程 | Hoolzzeok', hH: '規劃韓國旅行：要花多少、怎麼移動、去哪裡',
       hP: '免費、不用註冊、不需要韓國手機號碼。依韓國公共交通與觀光資料，用新台幣顯示費用。',
       hApp: '打開旅行規劃（點3下）', hMonth: '本月韓國'}};
+  // v253: 간체 중국어 — 번체 문구를 OpenCC(tw→cn)로, 돈은 위안화
+  { let CN = null; try { CN = require('opencc-js').Converter({from: 'twp', to: 'cn'}); } catch (e) {}
+    if (CN) { const conv = v => typeof v === 'string' ? CN(v) : typeof v === 'function' ? (...a) => CN(String(v(...a))) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, conv(x)])) : v;
+      const d = {}; for (const [k, v] of Object.entries(L['zh-tw'])) d[k] = conv(v);
+      Object.assign(d, {money: v => `${krw(v)}（约${Math.round(v / D.fx.cny).toLocaleString('en-US')}元人民币）`, fx: x => `汇率：首尔外汇经纪公司基准汇率（${x}）。`,
+        hP: '免费、不用注册、不需要韩国手机号码。依据韩国公共交通与旅游数据，用人民币显示费用。'});
+      L['zh-cn'] = d; HREFL['zh-cn'] = 'zh-Hans'; } }
+  const LQ = lg => lg === 'zh-cn' ? 'zh' : lg;
   const css = `:root{--ink:#12302E;--bg:#F8FAF9;--teal:#0B7A75;--line:#CFDCDA;--body:#46555A}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","Noto Sans",system-ui,sans-serif}
 header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
@@ -133,7 +141,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url(lg, rest)}">${alts(rest)}
 <meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=2"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta name="theme-color" content="#0B7A75"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
-<body><header><a href="/?lang=${lg}">Hoolzzeok</a></header><main>${body}</main><footer>${esc(L[lg].foot)}</footer></body></html>`;
+<body><header><a href="/?lang=${LQ(lg)}">Hoolzzeok</a></header><main>${body}</main><footer>${esc(L[lg].foot)}</footer></body></html>`;
   const urls = [];
   for (const [lg, T] of Object.entries(L)) {
     const base = path.join(OUT, lg, 'korea-transport'); fs.rmSync(base, {recursive: true, force: true}); fs.mkdirSync(base, {recursive: true});
@@ -147,7 +155,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       if (!lines.length) continue;
       const tot = T.money(r.trip.total);
       const title = T.title(an, zn, r), desc = T.desc(an, zn, short.join(', '));
-      const qt = `/?from=${x}&to=${y}&nights=1&people=2&ez=1&m=${r.island ? 'flight' : 'transit'}&s=standard&th=p&lang=${lg}`;
+      const qt = `/?from=${x}&to=${y}&nights=1&people=2&ez=1&m=${r.island ? 'flight' : 'transit'}&s=standard&th=p&lang=${LQ(lg)}`;
       const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: T.h1(an, zn), url: url(lg, rest), dateModified: today, inLanguage: HREFL[lg]};
       list.push({slug, an, zn, short: short.join(' · ')});
       const body = `<h1>${esc(T.h1(an, zn))}</h1>
@@ -175,7 +183,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
     const cbody = `<h1>${esc(T.costH)}</h1><p>${esc(T.costP)}</p>
 <div class="wrap"><table><thead><tr><th>${esc(T.city)}</th>${['budget', 'standard', 'comfort'].map(k => `<th class="n">${esc(T.lvl[k])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note">${esc(T.note)}</p>
-<p><a class="cta" href="/?lang=${lg}">${esc(T.cta)}</a></p>
+<p><a class="cta" href="/?lang=${LQ(lg)}">${esc(T.cta)}</a></p>
 <p class="links"><a href="/${lg}/korea-transport/">${esc(T.hub)}</a> · <a href="/${lg}/korea-itinerary/">${esc(T.itin)}</a></p>
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;
     fs.writeFileSync(path.join(cdir, 'index.html'), shell(lg, T.costT, T.costP, 'korea-travel-cost/', cbody, faq)); urls.push(url(lg, 'korea-travel-cost/'));
@@ -191,7 +199,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const desc = c.desc && (lg === 'en' ? c.desc.en : lg === 'ja' ? c.desc.ja : c.desc.zh);
       const spots = c.spots.map(x => lg === 'en' ? x.en : lg === 'ja' ? x.ja : twc(x.zh)).filter(Boolean);
       const its = ITIN.filter(x => x.split('-').slice(2).includes(c.id)).slice(0, 4);
-      const qt = `/?from=${c.id === 'seoul' ? 'busan' : 'seoul'}&to=${c.id}&nights=1&people=2&ez=1&s=standard&th=p&lang=${lg}`;
+      const qt = `/?from=${c.id === 'seoul' ? 'busan' : 'seoul'}&to=${c.id}&nights=1&people=2&ez=1&s=standard&th=p&lang=${LQ(lg)}`;
       const body = `<h1>${esc(T.cH(cn))}</h1>${desc ? `<p>${esc(twc(desc))}</p>` : ''}<p>${esc(T.cP(cn))}</p>${tbl}<p class="note">${esc(T.note)}</p>
 <p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
 ${rts.length ? `<h2>${esc(T.cGo)}</h2><p class="links">${rts.join(' · ')}</p>` : ''}
@@ -210,7 +218,7 @@ ${its.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${its.map(x => `<a href
     // v252: 언어 첫 화면 /en/ /ja/ /zh-tw/ (전에는 404)
     const hasMonth = fs.existsSync(path.join(OUT, lg, 'korea-this-month'));
     const top = D.routes.slice(0, 6).map(r => `<a href="/${lg}/korea-transport/${r.a}-to-${r.z}/">${esc(T.nm(r.a, r.aen))} → ${esc(T.nm(r.z, r.zen))}</a>`).join(' · ');
-    const hbody = `<h1>${esc(T.hH)}</h1><p>${esc(T.hP)}</p><p><a class="cta" href="/?lang=${lg}">${esc(T.hApp)}</a></p>
+    const hbody = `<h1>${esc(T.hH)}</h1><p>${esc(T.hP)}</p><p><a class="cta" href="/?lang=${LQ(lg)}">${esc(T.hApp)}</a></p>
 <h2><a href="/${lg}/korea-itinerary/">${esc(T.itin)}</a></h2><p class="links">${['3-days-seoul', '4-days-seoul-busan', '5-days-seoul-gyeongju', '5-days-jeju', '3-days-busan', '7-days-seoul-busan'].filter(x => ITIN.includes(x)).map(x => `<a href="/${lg}/korea-itinerary/${x}/">${esc(itT(x))}</a>`).join(' · ')}</p>
 <h2><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a></h2><p class="links">${D.cities.map(o => `<a href="/${lg}/korea-travel-cost/${o.id}/">${esc(T.nm(o.id, o.en))}</a>`).join(' · ')}</p>
 <h2><a href="/${lg}/korea-transport/">${esc(T.hub)}</a></h2><p class="links">${top}</p>
