@@ -23,14 +23,11 @@ const PLANS = [
   {slug: '7-days-seoul-jeju', days: 7, style: 'nature', city: 'jeju'},
   {slug: '5-days-busan-jeju', days: 5, style: 'nature', city: 'jeju', air: 'pus'},
   // v249: 경비 페이지가 검색으로 들어오기 시작해 외국어도 늘림(12 → 22) — 서울만 4·5일, 서울+전주·강릉, 부산 도착(부산만·부산+경주)
-  {slug: '4-days-seoul', days: 4, style: 'food', city: ''},
-  {slug: '5-days-seoul', days: 5, style: 'culture', city: ''},
   {slug: '4-days-seoul-jeonju', days: 4, style: 'culture', city: 'jeonju'},
   {slug: '5-days-seoul-jeonju', days: 5, style: 'culture', city: 'jeonju'},
   {slug: '4-days-seoul-gangneung', days: 4, style: 'sea', city: 'gangneung'},
   {slug: '5-days-seoul-gangneung', days: 5, style: 'sea', city: 'gangneung'},
   {slug: '3-days-busan', days: 3, style: 'sea', city: '', air: 'pus'},
-  {slug: '4-days-busan', days: 4, style: 'food', city: '', air: 'pus'},
   {slug: '4-days-busan-gyeongju', days: 4, style: 'culture', city: 'gyeongju', air: 'pus'},
   {slug: '5-days-busan-gyeongju', days: 5, style: 'culture', city: 'gyeongju', air: 'pus'},
 ];
@@ -178,6 +175,11 @@ ${book}
       fs.mkdirSync(path.join(dir0, x.slug), {recursive: true});
       fs.writeFileSync(path.join(dir0, x.slug, 'index.html'), shell(L, title, desc, u, x.slug, body, ld));
       urls.push(u);
+    }
+    // v252: 같은 내용이던 주소는 옮긴 곳으로 보냄(검색엔진 색인 정리, 사이트맵에는 안 넣음)
+    for (const [from, to] of Object.entries({'4-days-busan': '4-days-busan-gyeongju', '4-days-seoul': '4-days-seoul-busan', '5-days-seoul': '5-days-seoul-gyeongju'})) {
+      fs.mkdirSync(path.join(dir0, from), {recursive: true});
+      fs.writeFileSync(path.join(dir0, from, 'index.html'), `<!doctype html><html lang="${L.html}"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="${url(lg, to)}"><meta http-equiv="refresh" content="0;url=/${lg}/korea-itinerary/${to}/"><title>${esc(L.brand)}</title></head><body><a href="/${lg}/korea-itinerary/${to}/">${esc(L.brand)}</a></body></html>`);
     }
     const hub = `<h1>${esc(L.hubH)}</h1><p>${esc(L.hubP)}</p><ul class="links">${data[lg].map(y => `<li><a href="/${lg}/korea-itinerary/${y.slug}/">${esc(y.title)}</a>: ${esc(y.totals.standard)}</li>`).join('')}</ul><p class="links"><a href="/${lg}/korea-transport/">${esc(({en: 'Train & bus fares between cities', ja: '都市間の列車・バス料金', 'zh-tw': '城市間火車・巴士票價'})[lg])}</a> · <a href="/${lg}/korea-travel-cost/">${esc(({en: 'How much a day in Korea costs', ja: '韓国旅行は1日いくら？', 'zh-tw': '韓國旅行一天要花多少？'})[lg])}</a></p><p><a class="cta" href="/?lang=${L.q}">${esc(L.cta)}</a></p>`;
     fs.writeFileSync(path.join(dir0, 'index.html'), shell(L, L.hubT, L.hubP, url(lg, ''), '', hub, null));

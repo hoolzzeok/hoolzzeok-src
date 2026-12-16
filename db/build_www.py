@@ -78,10 +78,19 @@ open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
 > 국내여행 1인 예상 경비 계산기. 출발지·도착지·박수·인원·이동 수단으로 교통·숙박·식비·현지 교통·체험·기념품을 계산한다. 버스 요금은 국토교통부 TAGO 실제 요금, 식비는 한국소비자원 참가격, 날씨는 기상청 평년값, 반값여행은 한국관광공사 공식 안내 기준. 금액은 예상치다.
 
 ## 구간별 1박 2일 경비
-- [전체 목록]({SITE}/gyeongbi/): 서울·부산·대구·광주·대전 출발 50개 구간, 교통 방법별·여행 스타일별 1인 경비
+- [전체 목록]({SITE}/gyeongbi/): 서울·부산·대구 등 10개 도시 출발 구간별, 교통 방법별·여행 스타일별 1인 경비
 
 ## 계산기
 - [훌쩍 계산기]({SITE}/): 주소 형식 {SITE}/?from=seoul&to=gangneung&nights=1&people=2
+
+## For international visitors (English, 日本語, 繁體中文)
+Free Korea trip cost planner. No sign-up, no Korean phone number. Costs shown in USD/EUR, JPY or TWD, from Korea's public transport (TAGO, Korail) and tourism data. Prices are estimates.
+- [Korea trip planner (English)]({SITE}/en/): itineraries, transport fares, daily costs
+- [Korea itineraries with day-by-day cost]({SITE}/en/korea-itinerary/): 3 to 7 days, Seoul, Busan, Gyeongju, Jeonju, Gangneung, Jeju
+- [Train and bus fares between Korean cities]({SITE}/en/korea-transport/): KTX and express bus fares, times, trains per day
+- [How much a day in Korea costs, by city]({SITE}/en/korea-travel-cost/): Seoul, Busan, Jeju, Gyeongju, Jeonju, Gangneung, Sokcho, Yeosu
+- [日本語]({SITE}/ja/) · [繁體中文]({SITE}/zh-tw/)
+- In-app: {SITE}/?lang=en (also ja, zh, zh-tw)
 ''')
 if os.path.isdir(f'{OUT}/img'): shutil.rmtree(f'{OUT}/img')
 shutil.copytree(f'{SRC}/img', f'{OUT}/img')
