@@ -45,7 +45,8 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
           rows[m] = {};
           for (const s of STYLES) { const r = calcBudget(o, d, 1, m, s, false, null); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, total: r.total, est: r.est, via: r.via, busIsReal: r.busIsReal, busUp: r.busUp || 0, ktx: !!r.ktx, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
         }
-        out.push({o: oid, oko: o.ko, d: did, dko: d.ko, prov: d.prov, modes, rows, half: HALF.has(did), month, train: (typeof TRAIN !== 'undefined' && TRAIN.r && TRAIN.r[oid + '-' + did]) || null, trainDate: (typeof TRAIN !== 'undefined' && TRAIN.date) || ''});
+        const n2 = {}; for (const m of modes) { n2[m] = {}; for (const s of STYLES) { const r = calcBudget(o, d, 2, m, s, false, null); n2[m][s] = {total: r.total, lodging: r.lodging, food: r.food, local: r.local, transport: r.transport}; } }   // v254: 2박 3일
+        out.push({o: oid, oko: o.ko, d: did, dko: d.ko, prov: d.prov, modes, rows, n2, half: HALF.has(did), month, train: (typeof TRAIN !== 'undefined' && TRAIN.r && TRAIN.r[oid + '-' + did]) || null, trainDate: (typeof TRAIN !== 'undefined' && TRAIN.date) || ''});
         n++;
       }
     }
@@ -86,10 +87,10 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
     const km = std.km, carH = km / 80, hm = h => { const t = Math.round(h * 60 / 10) * 10, H = Math.floor(t / 60), M = t % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); };
     const road = x.modes.includes('car'), tr = x.train, trBody = tr ? `하루 ${tr.n}편(첫차 ${tr.first}, 막차 ${tr.last}), 보통 ${hm(tr.min / 60)}, 어른 편도 ${won(tr.fare)}` : '', trTxt = tr ? 'KTX ' + trBody : '';
     const trDay = x.trainDate ? `${+x.trainDate.slice(4, 6)}월 ${+x.trainDate.slice(6, 8)}일` : '';
-    const title = road ? `${x.oko}에서 ${x.dko} 거리 약 ${km}km·가는 법, 1박 2일 1인 약 ${man(std.total)} | 훌쩍` : `${x.oko}에서 ${x.dko} 가는 법(${x.modes.map(m => MODE_KO[m]).join('·')}), 1박 2일 1인 약 ${man(std.total)} | 훌쩍`;   // 섬(제주 등)은 도로 거리가 없어서 빼기
+    const title = road ? `${x.oko}에서 ${x.dko} 거리 약 ${km}km·가는 법, 1박 2일 1인 약 ${man(std.total)}·2박 3일 약 ${man(x.n2[prim].standard.total)} | 훌쩍` : `${x.oko}에서 ${x.dko} 가는 법(${x.modes.map(m => MODE_KO[m]).join('·')}), 1박 2일 1인 약 ${man(std.total)}·2박 3일 약 ${man(x.n2[prim].standard.total)} | 훌쩍`;   // 섬(제주 등)은 도로 거리가 없어서 빼기
     const cheapestTxt = x.modes.length > 1 ? `${MODE_KO[prim]} 기준 금액이고, 다른 이동 방법도 아래 표에 비교했습니다.` : `이동 방법은 ${MODE_KO[prim]} 하나입니다.`;
     const howShort = x.modes.map(m => `${MODE_KO[m]} 왕복 1인 ${won(x.rows[m].standard.transport)}`).join(', ');
-    const desc = `${road ? `${x.oko}에서 ${x.dko}까지 거리 약 ${km}km(추정), 차로 약 ${hm(carH)}(예상).` : `${x.oko}에서 ${x.dko} 가는 법.`}${tr ? ` ${trTxt}.` : ''} ${howShort}. 1박 2일 보통 여행 1인 합계 약 ${man(std.total)}.`;
+    const desc = `${road ? `${x.oko}에서 ${x.dko}까지 거리 약 ${km}km(추정), 차로 약 ${hm(carH)}(예상).` : `${x.oko}에서 ${x.dko} 가는 법.`}${tr ? ` ${trTxt}.` : ''} ${howShort}. 1박 2일 보통 여행 1인 합계 약 ${man(std.total)}, 2박 3일 약 ${man(x.n2[prim].standard.total)}.`;
     const howRows = [...(road ? [`<li><b>거리</b>: 약 ${km}km (지도상 직선 거리에 1.2를 곱한 추정. 실제 길은 경로에 따라 다름)</li>`] : []),
       ...(tr ? [`<li><b>KTX</b>: ${trBody} (${trDay} 운행표 기준, 국토교통부 열차정보)</li>`] : []),
       ...x.modes.map(m => { const r = x.rows[m].standard; return `<li><b>${MODE_KO[m]}</b>: 왕복 1인 ${won(r.transport)}${m === 'car' ? `, 막히지 않으면 편도 약 ${hm(carH)}` : ''}. ${mNote(m)}</li>`; })];
@@ -106,6 +107,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
     const cheap = x.modes.map(m => ({m, v: x.rows[m].budget.total})).sort((a, b) => a.v - b.v)[0];
     const faq = [
       [`${x.oko}에서 ${x.dko} 1박 2일 여행 경비는 1인 얼마인가요?`, `${MODE_KO[prim]}로 가는 보통 여행 기준 1인 약 ${man(std.total)}입니다(왕복 교통 ${won(std.transport)}, 숙박 ${won(std.lodging)}, 식비 ${won(std.food)}, 현지 교통 ${won(std.local)}). ${dateKo} 기준 훌쩍 계산값이며 입장료·체험·기념품은 빠져 있습니다.`],
+      [`${x.oko}에서 ${x.dko} 2박 3일 여행 경비는 1인 얼마인가요?`, `${MODE_KO[prim]}로 가는 보통 여행 기준 1인 약 ${man(x.n2[prim].standard.total)}입니다(왕복 교통 ${won(x.n2[prim].standard.transport)}, 숙박 2박 ${won(x.n2[prim].standard.lodging)}, 식비 ${won(x.n2[prim].standard.food)}, 현지 교통 ${won(x.n2[prim].standard.local)}). ${dateKo} 기준 훌쩍 계산값입니다.`],
       [`${x.oko}에서 ${x.dko}까지 가장 싸게 가면 얼마인가요?`, `${MODE_KO[cheap.m]}로 가고 게스트하우스 도미토리에 묵으며 아껴 쓰면 1인 약 ${man(cheap.v)}입니다(${dateKo} 기준 예상치).`],
       ...(road ? [[`${x.oko}에서 ${x.dko}까지 거리는 얼마인가요?`, `도로 거리는 약 ${km}km로 봅니다(지도상 직선 거리 × 1.2 추정). 차로 막히지 않으면 편도 약 ${hm(carH)} 걸립니다(평균 시속 80km로 잡은 예상).${tr ? ` KTX는 보통 ${hm(tr.min / 60)} 걸립니다(${trDay} 운행표 기준).` : ''}`]] : []),
       [`${x.oko}에서 ${x.dko} 가는 방법은 무엇이 있나요?`, `${x.modes.map(m => `${MODE_KO[m]}(왕복 1인 ${won(x.rows[m].standard.transport)})`).join(', ')}${x.modes.length > 1 ? '가 있습니다' : '로 갑니다'}.${tr ? ` KTX는 하루 ${tr.n}편 다닙니다.` : ''} ${dateKo} 기준 훌쩍 계산값입니다.`],
@@ -114,11 +116,11 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
     const faqHtml = `<h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<h3 style="font-size:17px;margin:18px 0 6px">${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`;
     const ld = {"@context": "https://schema.org", "@graph": [
       {"@type": "FAQPage", "mainEntity": faq.map(([q, a]) => ({"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}))},
-      {"@type": "WebPage", "name": `${x.oko}에서 ${x.dko} 1박 2일 경비`, "url": pageUrl(x), "dateModified": dateIso, "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "훌쩍", "url": SITE + "/"}}
+      {"@type": "WebPage", "name": `${x.oko}에서 ${x.dko} 1박 2일·2박 3일 경비`, "url": pageUrl(x), "dateModified": dateIso, "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "훌쩍", "url": SITE + "/"}}
     ]};
     const stdLodge = x.rows[prim].standard;
     const body = `
-<h1>${x.oko}에서 ${x.dko} 거리·가는 법과 1박 2일 경비</h1>
+<h1>${x.oko}에서 ${x.dko} 거리·가는 법과 1박 2일·2박 3일 경비</h1>
 <h2>거리와 가는 법</h2>
 <ul>${howRows.join('')}</ul>
 ${road ? '<p class="note">차 시간은 위 거리를 평균 시속 80km로 나눈 예상값이라 길이 막히면 더 걸립니다.</p>' : ''}
@@ -130,6 +132,10 @@ ${road ? '<p class="note">차 시간은 위 거리를 평균 시속 80km로 나�
 <h2>쓰는 정도에 따라 얼마나 달라지나</h2>
 <p>${MODE_KO[prim]}로 갈 때 기준입니다. 교통비는 같고 숙소와 식사만 달라집니다.</p>
 <div class="wrap"><table><thead><tr><th>선택</th><th>숙소와 식사</th><th>합계</th></tr></thead><tbody>${styleRows}</tbody></table></div>
+<h2>2박 3일이면: 1인 약 ${man(x.n2[prim].standard.total)}</h2>
+<p>${MODE_KO[prim]}로 가서 2박 하는 경우입니다. 교통비는 같고 숙박·식사·현지 교통이 하루씩 늘어납니다.</p>
+<div class="wrap"><table><thead><tr><th>선택</th><th>숙박 2박</th><th>식비</th><th>현지 교통</th><th>합계</th></tr></thead><tbody>${['budget', 'standard', 'comfort'].map(k => { const r = x.n2[prim][k]; return `<tr><td>${STYLE_KO[k]}</td><td>${won(r.lodging)}</td><td>${won(r.food)}</td><td>${won(r.local)}</td><td><b>${won(r.total)}</b></td></tr>`; }).join('')}</tbody></table></div>
+<p><a class="cta" href="/?from=${x.o}&amp;to=${x.d}&amp;nights=2">2박 3일로 계산기에서 열기</a></p>
 <h2>보통 여행의 계산 내역</h2>
 <ul>
 <li>숙박 1박 ${won(stdLodge.lodging)}: ${LODGE_KO[lk]}. ${x.month ? x.month + '월 요금 기준입니다.' : ''}</li>
