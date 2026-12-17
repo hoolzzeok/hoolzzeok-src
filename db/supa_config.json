@@ -1,1 +1,1 @@
-{"on": false, "url": "https://ppymgfvjtrtcatedhfxu.supabase.co", "key": "sb_publishable_SOuKJrwfRrmFdS9kNDHWVw_BiK1mRyh", "providers": ["kakao", "google"], "feedback": true, "helpful": true, "photos": true, "count": false, "wrong": false}
+{"on": false, "url": "https://ppymgfvjtrtcatedhfxu.supabase.co", "key": "sb_publishable_SOuKJrwfRrmFdS9kNDHWVw_BiK1mRyh", "providers": ["kakao", "google"], "feedback": true, "helpful": true, "photos": true, "count": true, "wrong": true}
