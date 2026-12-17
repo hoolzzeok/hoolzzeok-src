@@ -30,8 +30,14 @@ head = f'''<!doctype html>
 <meta property="og:image:alt" content="훌쩍 — 여행 경비, 딸깍. 출발·도착만 고르면 교통·숙박·식비가 바로 나와요">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/img/og-ko.png?v=1">
-<link rel="apple-touch-icon" href="/img/icon-512.png">
-<meta name="theme-color" content="#0B7A75">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="훌쩍">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1013" media="(prefers-color-scheme: dark)">
 <meta name="naver-site-verification" content="d8f46a25f8edebbe20448fe0b5b4d7b45c6ebd60" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"훌쩍","alternateName":"Hoolzzeok","url":"{SITE}/","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":["ko","en","ja","zh"],"description":"{desc}","offers":{{"@type":"Offer","price":"0","priceCurrency":"KRW"}}}}</script>
@@ -54,7 +60,7 @@ def _kjs():
     except Exception:
         return ''
 head = head.replace('<body>', '<body>\n<script>window.HZ_SUPA=' + _j.dumps({'on': bool(_sc.get('on')), 'url': _sc.get('url', ''), 'key': _sc.get('key', ''), 'providers': _sc.get('providers', ['google']), 'fb': bool(_sc.get('feedback')), 'hp': bool(_sc.get('helpful')), 'ph': bool(_sc.get('photos')), 'ct': bool(_sc.get('count')), 'wr': bool(_sc.get('wrong')), 'kjs': _kjs()}) + ';</script>', 1)
-open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><div class="sfoot-row sfoot-gb"><a href="/gyeongbi/">구간별 경비 보기 (서울→부산 등)</a></div><div class="sfoot-row"><a href="/en/" lang="en">English</a><a href="/ja/" lang="ja">日本語</a><a href="/zh-tw/" lang="zh-Hant">繁體中文</a><a href="/zh-cn/" lang="zh-Hans">简体中文</a><a href="/es/" lang="es">Español</a><a href="/fr/" lang="fr">Français</a><a href="/de/" lang="de">Deutsch</a></div><div class="sfoot-row"><a href="/en/korea-travel-essentials/" lang="en">First trip to Korea</a><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/en/korea-transport/" lang="en">Train &amp; bus fares</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
+open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><div class="sfoot-row sfoot-app" hidden><button type="button" id="pwa-add">홈 화면에 앱으로 추가</button></div><div class="sfoot-row sfoot-gb"><a href="/gyeongbi/">구간별 경비 보기 (서울→부산 등)</a></div><div class="sfoot-row"><a href="/en/" lang="en">English</a><a href="/ja/" lang="ja">日本語</a><a href="/zh-tw/" lang="zh-Hant">繁體中文</a><a href="/zh-cn/" lang="zh-Hans">简体中文</a><a href="/es/" lang="es">Español</a><a href="/fr/" lang="fr">Français</a><a href="/de/" lang="de">Deutsch</a></div><div class="sfoot-row"><a href="/en/korea-travel-essentials/" lang="en">First trip to Korea</a><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/en/korea-transport/" lang="en">Train &amp; bus fares</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
 # v113: 지자체 누리집 끼워 넣기 화면 (검색 노출 안 함, 로그인·후기 끔)
 os.makedirs(f'{OUT}/embed', exist_ok=True)
 eh = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/">\n<meta name="robots" content="noindex">')
@@ -98,6 +104,15 @@ shutil.copytree(f'{SRC}/img', f'{OUT}/img')
 m = re.search(r'<svg class="logo-mark"[^>]*>(.*?)</svg>', body, re.S)
 fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' + (m.group(1).replace('var(--accent)', '#0B7A75') if m else '<circle cx="100" cy="100" r="98" fill="#0B7A75"/>') + '</svg>'
 open(f'{OUT}/favicon.svg', 'w', encoding='utf-8').write(fav)
+# v261: 홈 화면 앱(PWA). 주소창 없이 전체 화면으로 열림
+_man = {"id": "/", "name": "훌쩍 · 국내여행 경비 계산", "short_name": "훌쩍", "description": "출발·도착만 고르면 교통·숙박·식비가 바로 나와요",
+        "lang": "ko", "dir": "ltr", "start_url": "/", "scope": "/", "display": "standalone", "orientation": "portrait",
+        "background_color": "#F2F4F6", "theme_color": "#F2F4F6", "categories": ["travel"],
+        "icons": [{"src": "/img/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": "/img/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                  {"src": "/img/app-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+                  {"src": "/img/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+open(f'{OUT}/manifest.webmanifest', 'w', encoding='utf-8').write(_j.dumps(_man, ensure_ascii=False, indent=1))
 open(f'{OUT}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
 open(f'{OUT}/sitemap.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>{SITE}/</loc><lastmod>{__import__('datetime').datetime.now(__import__('datetime').timezone.utc).date().isoformat()}</lastmod></url>\n</urlset>\n')
 open(f'{OUT}/_headers', 'w').write('/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/embed/*\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n/embed/\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n')
