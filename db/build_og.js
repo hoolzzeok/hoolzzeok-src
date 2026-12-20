@@ -7,7 +7,8 @@
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const OUT = process.argv[2] || "/home/claude/www.hoolzzeok.com";
 const SITE = "https://www.hoolzzeok.com";
-const DIR = path.join(OUT, "gyeongbi"), IMG = path.join(OUT, "img", "og", "r");
+// 그림은 img/ 밖(og/r/)에 둔다: build_www.py가 매번 img/를 지우고 다시 복사하므로, 그 안에 두면 매번 다시 그려져 저장소가 커짐
+const DIR = path.join(OUT, "gyeongbi"), IMG = path.join(OUT, "og", "r");
 const RE = /^(.+?)에서 (.+?) 거리 약 ([\d,]+)km·가는 법, 1박 2일 1인 약 (.+?)·2박 3일 약 (.+?) \| 훌쩍$/;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
 let FONT_CSS = "";
@@ -79,7 +80,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
   let set = 0;
   for (const j of jobs) {
     if (!fs.existsSync(path.join(IMG, j.name))) continue;
-    const url = `${SITE}/img/og/r/${j.name}`;
+    const url = `${SITE}/og/r/${j.name}`;
     const alt = `${j.r.from} → ${j.r.to} 1박 2일 1인 약 ${j.r.n1}, 2박 3일 약 ${j.r.n2}`;
     let out = j.html.replace(/\n?<meta property="og:image:(?:width|height|alt)" content="[^"]*">/g, "")
       .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${url}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${esc(alt)}">`)
