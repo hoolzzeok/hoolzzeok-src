@@ -66,7 +66,7 @@ const LANGS = {
     upd: d => `${d}更新。為替：ソウル外国為替仲介の基準レート。`},
   'zh-tw': {q: 'zh-tw', html: 'zh-Hant-TW', loc: 'zh-TW', og: 'zh_TW', brand: 'Hoolzzeok',
     h1: t => `${t}：每日行程與費用`,
-    title: (t, c) => `${t}行程與費用（每人約${c}）| Hoolzzeok`,
+    title: (t, c) => `${t}自由行行程與花費（每人約${c}）| Hoolzzeok`,
     desc: (t, c, p) => `第一次去韓國的${t}：${/直接|到釜山|抵達/.test(p) ? '' : '抵達仁川，'}${p}。兩人一間房每人約${c}。每天的景點、餐廳、火車和預訂順序。`,
     path: {busan: '再搭KTX到釜山', gyeongju: '再搭KTX到慶州', jeju: '再飛到濟州', cju: '直接飛到濟州', pus_jeju: '到釜山再飛濟州', pus_: '抵達金海機場，住在釜山', pus_gyeongju: '到釜山再去慶州', jeonju: '再搭KTX到全州', gangneung: '再搭KTX到江陵', '': '住在首爾'},
     intro: '給懶得排行程的人，直接照著走就好。不用註冊，也不需要韓國手機號碼。',

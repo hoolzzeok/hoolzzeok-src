@@ -30,7 +30,7 @@ const LANGS = {
   zh: {q: 'zh', src: 'zh', html: 'zh-Hans', og: 'zh_CN', hl: 'zh-Hans', brand: 'Hoolzzeok', loc: 'zh-CN',
     h1: m => `本月韩国：${m}`, hubH: '本月韩国', hubP: '每月整理节庆、当季美食、正在流行的事和穿着建议，每条都用两个以上来源核实，并连到旅费计算。',
     k: {fest: '节庆活动', food: '当季美食', trend: '正在流行', weather: '天气与穿着', data: '数据看点', tip: '实用提示'},
-    cost: (o, d, c) => `${o}→${d}，1晚2天：每人${c}`, plan: '规划这趟旅行', src: '来源', when: '时间',
+    cost: (o, d, c) => `${o}→${d}，2天1夜：每人${c}`, plan: '规划这趟旅行', src: '来源', when: '时间',
     note: '内容经两个以上来源核实。金额为从首尔坐巴士或火车、两人一间、中等预算的估算。本页链接不收取佣金。',
     foot: 'Hoolzzeok：韩国旅行费用计算。金额为估算，可能与实际不同。', cta: '回答3个问题，规划韩国旅行', all: '往期', upd: d => `${d}发布`,
     md: (y, m, d) => `${m}月${d}日`, rng: (a, b) => `${a}至${b}`},
