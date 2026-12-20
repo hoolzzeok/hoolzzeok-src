@@ -18,6 +18,15 @@ head = f'''<!doctype html>
 <title>훌쩍 | 국내여행 경비 계산기</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{SITE}/">
+<link rel="alternate" hreflang="en" href="{SITE}/en/">
+<link rel="alternate" hreflang="ja" href="{SITE}/ja/">
+<link rel="alternate" hreflang="es" href="{SITE}/es/">
+<link rel="alternate" hreflang="fr" href="{SITE}/fr/">
+<link rel="alternate" hreflang="de" href="{SITE}/de/">
+<link rel="alternate" hreflang="zh-Hant-TW" href="{SITE}/zh-tw/">
+<link rel="alternate" hreflang="zh-Hans" href="{SITE}/zh-cn/">
+<link rel="alternate" hreflang="ko" href="{SITE}/">
+<link rel="alternate" hreflang="x-default" href="{SITE}/en/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="훌쩍">
 <meta property="og:title" content="훌쩍 | 국내여행, 얼마 들까?">
