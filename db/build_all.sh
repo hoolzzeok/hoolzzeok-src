@@ -15,6 +15,7 @@ python3 tidy_data.py /home/claude/hoolzzeok_site/index.html   # v132 공공데�
 NODE_PATH=$(npm root -g) node gen_zhtw.cjs /home/claude/hoolzzeok_site/index.html   # v133 번체 사전(멱등)
 python3 build_www.py "$OUT"
 NODE_PATH=$(npm root -g) node build_seo.js "$OUT"
+NODE_PATH=$(npm root -g) node build_og.js "$OUT"   # v264 경비 페이지마다 공유 미리보기 그림(출발→도착·1인 경비). 실패해도 계속
 NODE_PATH=$(npm root -g) node build_trip.js "$OUT"   # v135 외국인 일정·경비 페이지(영·일·번체), 사이트맵에 덧붙임
 NODE_PATH=$(npm root -g) node build_guide.js "$OUT"   # v249 외국인 교통(A to B)·하루 경비 페이지(영·일·번체), 사이트맵에 덧붙임
 NODE_PATH=$(npm root -g) node build_essentials.js "$OUT"   # v253 외국인 첫 여행 필수 안내(영·일·번체·간체), 사실은 guide/essentials_facts.json
