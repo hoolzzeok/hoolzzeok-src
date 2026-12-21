@@ -58,14 +58,24 @@ def one(j):
     a, b, kind, dep, arr, day = j
     try: return j, trips(call(kind, dep, arr, day)), None
     except Exception as e: return j, None, str(e)
+ejobs = []
+def add(j, t, e):
+    a, b, kind, dep, arr, day = j
+    if e: ejobs.append((j, e)); return
+    if not t: return
+    k = f'{a}>{b}'
+    if k in res: return   # 같은 방향이 두 번이면(큰 도시끼리) 먼저 받은 것
+    res[k] = {'k': kind, 'dep': dep, 'arr': arr, 'trips': t, 'day': '1' if day == sat else '2'}
 with ThreadPoolExecutor(4) as ex:
-    for j, t, e in ex.map(one, jobs):
-        a, b, kind, dep, arr, day = j
-        if e: errs.append((a, b, e)); continue
-        if not t: continue
-        k = f'{a}>{b}'
-        if k in res: continue   # 같은 방향이 두 번이면(큰 도시끼리) 먼저 받은 것
-        res[k] = {'k': kind, 'dep': dep, 'arr': arr, 'trips': t, 'day': '1' if day == sat else '2'}
+    for j, t, e in ex.map(one, jobs): add(j, t, e)
+# v265: 아침엔 공공데이터 서버가 바빠 실패가 잦음(12/15~12/21 아침 9~33건 → 그 구간은 시간표가 빠짐, 낮 갱신은 0건)
+# → 잠깐 쉬었다가 실패한 것만 천천히(2개씩) 한 번 더. 하루 호출 한도(LIMITED)에 걸린 거면 다시 부르지 않음
+if ejobs and not any('LIMITED' in e for _, e in ejobs):
+    time.sleep(20)
+    again = [j for j, _ in ejobs]; ejobs = []
+    with ThreadPoolExecutor(2) as ex:
+        for j, t, e in ex.map(one, again): add(j, t, e)
+errs = [(j[0], j[1], e) for j, e in ejobs]
 # 터미널 이름: 응답에 있는 출발·도착지 이름을 쓰려고 한 번 더 부르지 않고, 받아 둔 터미널 목록에서 찾음
 names = {}
 for f in ('ExpBusInfo_terminals.json', 'SuburbsBusInfo_terminals.json'):

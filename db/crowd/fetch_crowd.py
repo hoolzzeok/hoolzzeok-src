@@ -47,7 +47,10 @@ for nm, addr in spots.items():
             p += 1
         lists[sc] = rows; print(sc, len(rows), flush=True)
     rows = lists[sc]; names = {r['tAtsNm'] for r in rows}
-    OVR = {'명동거리': '명동', '홍대 걷고싶은거리': '홍대', '별마당도서관': '한국종합무역센터(코엑스)', '부평깡통시장': '부평시장(깡통시장)', '수원화성': '수원 화성 [유네스코 세계유산]', '동문시장': '동문재래시장', '경포해변': '강릉 경포해수욕장'}   # 손으로 확인한 짝(별마당도서관은 코엑스 안)
+    OVR = {'명동거리': '명동', '홍대 걷고싶은거리': '홍대', '별마당도서관': '한국종합무역센터(코엑스)', '부평깡통시장': '부평시장(깡통시장)', '수원화성': '수원 화성 [유네스코 세계유산]', '동문시장': '동문재래시장', '경포해변': '강릉 경포해수욕장',
+           # v265: 이름이 조금 달라 짝을 못 찾던 것(같은 곳이거나 그곳을 품은 지구). 12/21 목록에서 확인
+           '센텀 스파랜드': '스파랜드 센텀시티', '동래온천 노천족욕탕': '동래온천 노천족탕', '외암마을': '외암민속마을', '유성온천 족욕체험장': '유성온천지구',
+           '행리단길': '수원화성 관광특구', '동대문디자인플라자': '동대문역사문화공원'}   # 손으로 확인한 짝(별마당도서관은 코엑스 안)
     pick = OVR[nm] if OVR.get(nm) in names else nm if nm in names else next((n for n in names if norm(n) == norm(nm)), None) or next((n for n in sorted(names, key=len) if norm(nm) in norm(n) or (len(norm(n)) >= 3 and norm(n) in norm(nm))), None)
     if not pick: out['unmatched'].append([nm, addr, sc]); continue
     rates = {r['baseYmd']: float(r['cnctrRate']) for r in rows if r['tAtsNm'] == pick}

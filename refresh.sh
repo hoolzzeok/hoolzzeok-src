@@ -19,6 +19,10 @@ for p in hoolzzeok_db:db hoolzzeok_site:site tests:tests; do
 done
 npm ls -g opencc-js >/dev/null 2>&1 || npm i -g opencc-js@1.0.5 >/dev/null 2>&1
 export SKIP_SYNC=1   # 방금 받은 데이터가 최신이므로 build_all의 가져오기 생략
+# v265: GitHub Actions에선 원본 저장소의 데이터가 오래됨(사람이 올릴 때만 바뀜). 지난 갱신이 사이트 저장소에 보관한 데이터를 먼저 깔고 시작
+#  → 주간에만 받는 혼잡·KTX·공휴일이 다음 날 매일 갱신에서 옛 값(12/07)으로 되돌아가던 것(12/14 주간 값이 같은 날 낮에 사라짐),
+#    이번에 못 받은 매일 데이터도 '두 주 전 값'이 아니라 '직전 값'을 씀
+if [ "${SKIP_SRC_PUSH:-}" = 1 ] && [ -d "$WWW/.github/srcdata" ]; then cp -r "$WWW/.github/srcdata/." "$SRC/db/"; fi
 cd "$SRC/db"
 log "날씨"; (cd weather && python3 fetch_weather.py | tail -1)
 log "환율"; (cd fx && python3 fetch_fx.py | tail -1) || echo "  환율 받기 실패 → 이전 값 유지"   # v170 서울외국환중개 매매기준율(실패해도 배포는 계속)
