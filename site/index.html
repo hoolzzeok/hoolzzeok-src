@@ -10624,7 +10624,7 @@ if (typeof document !== "undefined") {
     return `<div class="qt-res">
       <h2 class="qt-h" id="qt-title">${esc(X.titleX(qt.days, qtName(p.base), p.city ? qtName(p.city) : ""))}</h2>
       <div class="qt-sum"><small>${X.total} · ${X.perP}</small><b class="num">${L.won(c.total)}</b>
-        <ul class="qt-parts"><li><span>${X.parts.stay}</span><b class="num">${L.won(c.stay)}</b></li><li><span>${X.parts.food}</span><b class="num">${L.won(c.food)}</b></li><li><span>${X.parts.move}</span><b class="num">${L.won(c.move)}</b></li>${c.fee && X.parts.fee ? `<li><span>${X.parts.fee}</span><b class="num">${L.won(c.fee)}</b></li>` : ""}</ul>${c.unk && c.unk.length && X.feeUnk ? `<p class="qt-note">${esc(X.feeUnk(c.unk.slice(0, 4).join(", ") + (c.unk.length > 4 ? " …" : "")))}</p>` : ""}
+        <ul class="qt-parts"><li><span>${X.parts.stay}</span><b class="num">${L.won(c.stay)}</b></li><li><span>${X.parts.food}</span><b class="num">${L.won(c.food)}</b></li><li><span>${X.parts.move}</span><b class="num">${L.won(c.move)}</b></li>${c.fee && X.parts.fee ? `<li><span>${X.parts.fee}</span><b class="num">${L.won(c.fee)}</b></li>` : ""}</ul>${c.unk && c.unk.length && X.feeUnk ? `<p class="qt-note">${esc(X.feeUnk(c.unk.slice(0, 4).join(lang === "ja" || lang === "zh" ? "、" : ", ") + (c.unk.length > 4 ? " …" : "")))}</p>` : ""}
         <small class="qt-note">${X.notIncl}</small></div>
       ${lang === "en" ? `<div class="qt-swap"><span>Currency</span>${curSw()}</div>` : ""}
       <div class="qt-swap"><span>${X.air}</span>${airChips}</div>
