@@ -206,13 +206,13 @@ const T = {
   T['zh-cn'] = conv2(T['zh-tw']);
   T['zh-cn'].s.entry[1][3] = CN2('需要簽證的旅客，請向韓國駐華使館或簽證中心確認最新規定。');
 }
-const css = `:root{--ink:#12302E;--bg:#F8FAF9;--teal:#0B7A75;--line:#CFDCDA;--body:#46555A}
+const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","PingFang SC","Noto Sans",system-ui,sans-serif}
 header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance}h2{font-size:21px;margin:32px 0 10px}p{margin:0 0 12px;color:var(--body)}
-ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.src{font-size:14px;color:#5b6b6e}.src a,main a{color:var(--teal)}
-.cta{display:inline-block;background:var(--teal);color:#fff!important;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:10px 0}.note{font-size:14px;color:#5b6b6e}
-footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5b6b6e}`;
+ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.src{font-size:14px;color:#5D6672}.src a,main a{color:var(--teal)}
+.cta{display:inline-block;background:var(--teal);color:#fff!important;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:10px 0}.note{font-size:14px;color:#5D6672}
+footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
 const url = lg => `${SITE}/${lg}/korea-travel-essentials/`;
 const urls = [];
 for (const [lg, L] of Object.entries(T)) {
@@ -230,8 +230,8 @@ ${secs}
   const html = `<!doctype html>
 <html lang="${HREFL[lg]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(L.title)}</title><meta name="description" content="${esc(L.lede)}"><link rel="canonical" href="${url(lg)}">${alts}
-<meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=2"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(L.title)}"><meta property="og:description" content="${esc(L.lede)}">
-<meta name="theme-color" content="#0B7A75"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>${css}</style></head>
+<meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=3"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(L.title)}"><meta property="og:description" content="${esc(L.lede)}">
+<meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>${css}</style></head>
 <body><header><a href="/${lg}/">Hoolzzeok</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
   const dir = path.join(OUT, lg, 'korea-travel-essentials'); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'index.html'), html); urls.push(url(lg));
   // 언어 첫 화면에 연결(맨 위 CTA 바로 아래)

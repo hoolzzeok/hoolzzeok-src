@@ -25,7 +25,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
 .top{display:flex;align-items:center;gap:16px;font-size:30px;font-weight:800;letter-spacing:-.05em}
 .top img{width:56px;height:56px;border-radius:14px}
 .route{margin-top:44px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-.035em}
-.route i{font-style:normal;color:#5DD3C6;padding:0 14px}
+.route i{font-style:normal;color:#9BA8F5;padding:0 14px}
 .lbl{margin-top:30px;font-size:30px;font-weight:600;opacity:.72}
 .big{font-size:104px;font-weight:800;letter-spacing:-.045em;line-height:1.05;margin-top:4px}
 .sub{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:28px;font-weight:600}
@@ -56,7 +56,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
     const m = t && t.replace(/&amp;/g, "&").match(RE);
     if (!m) continue;
     const r = {from: m[1], to: m[2], n1: m[4], n2: m[5]};
-    const h = crypto.createHash("sha1").update(JSON.stringify(r) + ym + "v1").digest("hex").slice(0, 10);
+    const h = crypto.createHash("sha1").update(JSON.stringify(r) + ym + "v2").digest("hex").slice(0, 10);
     jobs.push({slug, f, html, r, name: `${slug}-${h}.png`});
   }
   const want = new Set(jobs.map(j => j.name));

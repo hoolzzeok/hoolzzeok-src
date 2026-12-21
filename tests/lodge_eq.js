@@ -12,7 +12,7 @@ const won = t => { let v = 0; const m = /(\d+)만/.exec(t), k = /(\d+)천/.exec(
         const r = await p.evaluate(() => { const li = document.querySelector('.sc-list li.k-lodge'); if (!li) return null; return {f: (li.querySelector('.sc-f') || {}).textContent || '', v: (li.querySelector('.sc-v') || {}).textContent || ''}; });
         if (!r) continue; n++;
         const f = r.f.split(' — ')[0], rv = /방 (\d+)개 ÷ (\d+)명/.exec(f), rooms = rv ? +rv[1] : 1, ppl2 = rv ? +rv[2] : 1;
-        const parts = [...f.matchAll(/((?:평일|금|토) )?약 ([\d만천백 ]+원)(?: × (\d+)박)?/g)];
+        const parts = [...f.matchAll(/((?:평일|금|토) )?약 ([\d만천백\s]+원)(?: × (\d+)박)?/g)];
         let sum = 0; parts.forEach(m => { sum += won(m[2]) * (m[3] ? +m[3] : 1); });
         { const tn = /÷ \d+명 × (\d+)박/.exec(f); if (tn && parts.length === 1) sum = won(parts[0][2]) * +tn[1]; }
         const exp = Math.round(sum * rooms / ppl2 / 1000) * 1000, got = won(r.v);

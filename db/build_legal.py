@@ -19,14 +19,14 @@ PNOTE = E((cfg.get('privacy_notice') or '').strip())
 PPREV = E((cfg.get('privacy_prev') or '').strip())
 GIFT_USD = 5
 
-CSS = """:root{--ink:#12302E;--bg:#F8FAF9;--teal:#0B7A75;--line:#CFDCDA;--body:#3d4b50;--soft:#eef3f2}
+CSS = """:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#3d4b50;--soft:#eef3f2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}
 h1{font-size:28px;line-height:1.35;margin:0 0 6px}h2{font-size:19px;margin:34px 0 8px}p,li{color:var(--body)}p{margin:0 0 10px}ul,ol{padding-left:22px;margin:0 0 10px}
 .wrap{overflow-x:auto;margin:8px 0 12px}table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}th{color:var(--teal)}
 .draft{background:#fff4e5;border-radius:12px;padding:12px 14px;font-weight:600;margin:0 0 18px}mark{background:#fff4e5;color:inherit;padding:0 3px}
-.meta{font-size:14px;color:#5b6b6e}a{color:var(--teal)}footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5b6b6e}"""
+.meta{font-size:14px;color:#5D6672}a{color:var(--teal)}footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}"""
 
 FOOT_KO = '<footer><a href="/privacy/">개인정보 처리방침</a> · <a href="/privacy/en/">Privacy (English)</a> · <a href="/terms/">이용약관</a> · <a href="/">훌쩍 홈</a></footer>'
 FOOT_EN = '<footer><a href="/privacy/en/">Privacy policy</a> · <a href="/privacy/">개인정보 처리방침 (Korean, prevails)</a> · <a href="/">Hoolzzeok home</a></footer>'
@@ -36,7 +36,7 @@ def page(path, title, body, lang='ko'):
     draft = '' if ready else '<p class="draft">작성 중인 문서입니다. 운영자 정보와 시행일을 채운 뒤 정식으로 시행합니다.</p>'
     doc = f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{E(title)} | {"Hoolzzeok" if lang == "en" else "훌쩍"}</title>{robots}<link rel="canonical" href="{url}"><meta name="theme-color" content="#0B7A75"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>{CSS}</style></head>
+<title>{E(title)} | {"Hoolzzeok" if lang == "en" else "훌쩍"}</title>{robots}<link rel="canonical" href="{url}"><meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>{CSS}</style></head>
 <body><header><a href="/">{"Hoolzzeok" if lang == "en" else "훌쩍"}</a></header><main>{draft}{body}</main>
 {FOOT_EN if lang == "en" else FOOT_KO}</body></html>"""
     os.makedirs(os.path.join(OUT, path), exist_ok=True)

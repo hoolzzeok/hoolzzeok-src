@@ -35,7 +35,7 @@ const LANGS = {
   en: {q: 'en', html: 'en', loc: 'en-US', og: 'en_US', brand: 'Hoolzzeok',
     h1: t => `${t}: day-by-day plan and cost`,
     title: (t, c) => `${t} itinerary and cost (about ${c} per person) | Hoolzzeok`,
-    desc: (t, c, p) => `${t} for first-time visitors: ${/^land/.test(p) ? '' : 'arrive at Incheon, '}${p}. About ${c} per person with two people sharing a room. Day-by-day stops, meals, train and booking order.`,
+    desc: (t, c, p) => `${t} for first-time visitors: ${/^land/.test(p) ? '' : 'arrive at Incheon, '}${p}. About ${c} per person, two sharing a room. Daily stops, meals and trains.`,
     path: {busan: 'then take the KTX to Busan', gyeongju: 'then take the KTX to Gyeongju', jeju: 'then fly to Jeju', cju: 'land at Jeju Airport', pus_jeju: 'land in Busan and fly to Jeju', pus_: 'land at Gimhae Airport and stay in Busan', pus_gyeongju: 'land in Busan, then go to Gyeongju', jeonju: 'then take the KTX to Jeonju', gangneung: 'then take the KTX to Gangneung', '': 'stay in Seoul'},
     intro: 'A ready-made plan for people who don\'t want to plan. No sign-up, no Korean phone number needed.',
     cost: 'Cost per person', costNote: 'Two people sharing a room. Entrance fees are included where the Korea Tourism Organization or the Korea Heritage Service lists them. Flights and shopping are not included. Prices are estimates.',
@@ -130,7 +130,7 @@ const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant'};
   await b.close();
 
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-  const css = `:root{--ink:#12302E;--bg:#F8FAF9;--teal:#0B7A75;--line:#CFDCDA;--body:#46555A;--soft:#E6F2F1}
+  const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260;--soft:#ECEEF8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","Noto Sans",system-ui,sans-serif}
 header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}
@@ -138,15 +138,15 @@ h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance}h2{font-siz
 .wrap{overflow-x:auto;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--teal)}
 .big{font-size:34px;font-weight:800;color:var(--ink);margin:4px 0}.cta{display:inline-block;background:var(--teal);color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:10px 0}
 .day{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:18px 0}.day ol{list-style:none;margin:6px 0 8px;padding:0}.day li{margin:3px 0}.day b.t{display:inline-block;min-width:52px;color:var(--teal)}.meal{color:var(--body)}.dn{display:inline-block;background:var(--soft);color:var(--teal);border-radius:6px;padding:0 8px;margin-right:4px;font-size:15px}
-ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.links a,main a{color:var(--teal)}small,.note{font-size:14px;color:#5b6b6e}
+ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.links a,main a{color:var(--teal)}small,.note{font-size:14px;color:#5D6672}
 .tips{list-style:none;padding:0;font-size:15px}.book li{margin-bottom:10px}
-footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5b6b6e}`;
+footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
   const alts = slug => Object.keys(LANGS).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l, slug)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en', slug)}">`;
   const shell = (L, title, desc, u, slug, body, ld) => `<!doctype html>
 <html lang="${L.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${u}">${alts(slug)}
-<meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=2"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="${L.brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${u}"><meta property="og:locale" content="${L.og}">
-<meta name="theme-color" content="#0B7A75"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
+<meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=3"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="${L.brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${u}"><meta property="og:locale" content="${L.og}">
+<meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
 <body><header><a href="/?lang=${L.q}">${L.brand}</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
 
   const urls = [];

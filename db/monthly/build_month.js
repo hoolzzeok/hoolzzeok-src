@@ -82,7 +82,7 @@ function whenTxt(w, L){
   await b.close();
   if (process.env.MONTH_CALC_OUT) fs.writeFileSync(process.env.MONTH_CALC_OUT, JSON.stringify(Object.fromEntries(Object.entries(calc).map(([l, c]) => [l, l === 'zh-tw' ? JSON.parse(TW(JSON.stringify(c))) : c]))));   // 인스타 카드(make_cards.py)가 같은 경비를 씀
 
-  const css = `:root{--ink:#12302E;--bg:#F8FAF9;--teal:#0B7A75;--line:#CFDCDA;--body:#46555A;--soft:#E6F2F1}
+  const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260;--soft:#ECEEF8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang SC","PingFang TC","Noto Sans",system-ui,sans-serif}
 header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}
@@ -91,16 +91,16 @@ h1{font-size:29px;line-height:1.3;margin:0 0 10px;text-wrap:balance}p{margin:0 0
 .it .k{display:inline-block;background:var(--soft);color:var(--teal);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin-bottom:6px}
 .it h2{font-size:21px;line-height:1.35;margin:2px 0 6px}.it .w{font-size:15px;color:var(--teal);font-weight:700;margin:0 0 8px}
 .cost{font-weight:700;color:var(--ink);margin:10px 0 4px}.go{display:inline-block;background:var(--teal);color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700;margin:4px 0 6px}
-.src{font-size:13.5px;color:#5b6b6e;margin:8px 0 0}.src a{color:#5b6b6e}
+.src{font-size:13.5px;color:#5D6672;margin:8px 0 0}.src a{color:#5D6672}
 .cta{display:inline-block;background:var(--teal);color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:14px 0}
-.note{font-size:14px;color:#5b6b6e}ul{padding-left:22px}li{margin-bottom:6px}main a{color:var(--teal)}
-footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5b6b6e}`;
+.note{font-size:14px;color:#5D6672}ul{padding-left:22px}li{margin-bottom:6px}main a{color:var(--teal)}
+footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
   const alts = ym => Object.entries(LANGS).map(([l, L]) => `<link rel="alternate" hreflang="${L.hl}" href="${url(l, ym)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en', ym)}">`;
   const shell = (L, title, desc, u, ym, body, ld) => `<!doctype html>
 <html lang="${L.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${u}">${alts(ym)}
 <meta property="og:type" content="article"><meta property="og:site_name" content="${L.brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${u}"><meta property="og:locale" content="${L.og}">
-<meta name="theme-color" content="#0B7A75"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
+<meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
 <body><header><a href="/?lang=${L.q}">${L.brand}</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
 
   const urls = [];

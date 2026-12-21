@@ -33,12 +33,12 @@ head = f'''<!doctype html>
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{SITE}/">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="{SITE}/img/og-ko.png?v=1">
+<meta property="og:image" content="{SITE}/img/og-ko.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="훌쩍 — 여행 경비, 딸깍. 출발·도착만 고르면 교통·숙박·식비가 바로 나와요">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{SITE}/img/og-ko.png?v=1">
+<meta name="twitter:image" content="{SITE}/img/og-ko.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/img/apple-touch-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -85,7 +85,7 @@ import re as _re
 se = _re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="Hoolzzeok | What will your Korea trip cost?">', sh)
 se = _re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="Pick where you start and where you go. Transport, stays and meals are added up for you. Free, no sign-up.">', se)
 se = _re.sub(r'<meta property="og:image:alt" content="[^"]*">', '<meta property="og:image:alt" content="Hoolzzeok: Korea trip costs at a glance">', se)
-se = se.replace('og-ko.png?v=1', 'og-en.png?v=2').replace('og-ko.png', 'og-en.png').replace('<meta property="og:locale" content="ko_KR">', '<meta property="og:locale" content="en_US">')
+se = se.replace('og-ko.png?v=3', 'og-en.png?v=3').replace('og-ko.png', 'og-en.png').replace('<meta property="og:locale" content="ko_KR">', '<meta property="og:locale" content="en_US">')
 os.makedirs(f'{OUT}/s/en', exist_ok=True)
 open(f'{OUT}/s/en/index.html', 'w', encoding='utf-8').write(se + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
 open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
@@ -111,7 +111,7 @@ Free Korea trip cost planner. No sign-up, no Korean phone number. Costs shown in
 if os.path.isdir(f'{OUT}/img'): shutil.rmtree(f'{OUT}/img')
 shutil.copytree(f'{SRC}/img', f'{OUT}/img')
 m = re.search(r'<svg class="logo-mark"[^>]*>(.*?)</svg>', body, re.S)
-fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' + (m.group(1).replace('var(--accent)', '#0B7A75') if m else '<circle cx="100" cy="100" r="98" fill="#0B7A75"/>') + '</svg>'
+fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' + (m.group(1).replace('var(--accent)', '#33409F') if m else '<circle cx="100" cy="100" r="98" fill="#33409F"/>') + '</svg>'
 open(f'{OUT}/favicon.svg', 'w', encoding='utf-8').write(fav)
 # v261: 홈 화면 앱(PWA). 주소창 없이 전체 화면으로 열림
 _man = {"id": "/", "name": "훌쩍 · 국내여행 경비 계산", "short_name": "훌쩍", "description": "출발·도착만 고르면 교통·숙박·식비가 바로 나와요",

@@ -8,7 +8,7 @@ import json, os, sys, textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1350
-TEAL, CREAM, INK, MINT, SOFT = "#0B7A75", "#F3EDDC", "#1B2230", "#45C4B8", "#E2F2F0"
+TEAL, CREAM, INK, MINT, SOFT = "#33409F", "#F3EDDC", "#1B2230", "#9BA8F5", "#ECEEF8"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def font(weight, lang, size):
