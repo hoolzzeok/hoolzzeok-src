@@ -177,7 +177,7 @@ ${book}
 <h2>${esc(L.days)}</h2>${days}
 <h2>${esc(faq[0][0])}</h2><p>${esc(faq[0][1])}</p>
 <p><a class="cta" href="${qt}">${esc(L.cta)}</a></p>
-<h2>${esc(L.more)}</h2><p class="links">${others}</p><p class="links"><a href="/${lg}/korea-itinerary/">${esc(L.all)}</a> · <a href="/${lg}/korea-transport/">${esc(({en: "Train & bus fares between cities", ja: "都市間の列車・バス料金", "zh-tw": "城市間火車・巴士票價"})[lg])}</a> · <a href="/${lg}/korea-travel-cost/">${esc(({en: "How much a day in Korea costs", ja: "韓国旅行は1日いくら？", "zh-tw": "韓國旅行一天要花多少？"})[lg])}</a></p>
+<h2>${esc(L.more)}</h2><p class="links">${others}</p><p class="links"><a href="/${lg}/korea-itinerary/">${esc(L.all)}</a> · <a href="/${lg}/korea-transport/">${esc(({en: "Train & bus fares between cities", ja: "都市間の列車・バス料金", "zh-tw": "城市間火車・巴士票價", "zh-cn": "城市间火车・巴士票价"})[lg])}</a> · <a href="/${lg}/korea-travel-cost/">${esc(({en: "How much a day in Korea costs", ja: "韓国旅行は1日いくら？", "zh-tw": "韓國旅行一天要花多少？", "zh-cn": "韩国旅行一天要花多少？"})[lg])}</a></p>
 <p class="note">${esc(L.upd(today))}</p>`;
       fs.mkdirSync(path.join(dir0, x.slug), {recursive: true});
       fs.writeFileSync(path.join(dir0, x.slug, 'index.html'), shell(L, title, desc, u, x.slug, body, ld));
@@ -188,7 +188,7 @@ ${book}
       fs.mkdirSync(path.join(dir0, from), {recursive: true});
       fs.writeFileSync(path.join(dir0, from, 'index.html'), `<!doctype html><html lang="${L.html}"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="${url(lg, to)}"><meta http-equiv="refresh" content="0;url=/${lg}/korea-itinerary/${to}/"><title>${esc(L.brand)}</title></head><body><a href="/${lg}/korea-itinerary/${to}/">${esc(L.brand)}</a></body></html>`);
     }
-    const hub = `<h1>${esc(L.hubH)}</h1><p>${esc(L.hubP)}</p><ul class="links">${data[lg].map(y => `<li><a href="/${lg}/korea-itinerary/${y.slug}/">${esc(y.title)}</a>: ${esc(y.totals.standard)}</li>`).join('')}</ul><p class="links"><a href="/${lg}/korea-transport/">${esc(({en: 'Train & bus fares between cities', ja: '都市間の列車・バス料金', 'zh-tw': '城市間火車・巴士票價'})[lg])}</a> · <a href="/${lg}/korea-travel-cost/">${esc(({en: 'How much a day in Korea costs', ja: '韓国旅行は1日いくら？', 'zh-tw': '韓國旅行一天要花多少？'})[lg])}</a></p><p><a class="cta" href="/?lang=${L.q}">${esc(L.cta)}</a></p>`;
+    const hub = `<h1>${esc(L.hubH)}</h1><p>${esc(L.hubP)}</p><ul class="links">${data[lg].map(y => `<li><a href="/${lg}/korea-itinerary/${y.slug}/">${esc(y.title)}</a>: ${esc(y.totals.standard)}</li>`).join('')}</ul><p class="links"><a href="/${lg}/korea-transport/">${esc(({en: 'Train & bus fares between cities', ja: '都市間の列車・バス料金', 'zh-tw': '城市間火車・巴士票價', 'zh-cn': '城市间火车・巴士票价'})[lg])}</a> · <a href="/${lg}/korea-travel-cost/">${esc(({en: 'How much a day in Korea costs', ja: '韓国旅行は1日いくら？', 'zh-tw': '韓國旅行一天要花多少？', 'zh-cn': '韩国旅行一天要花多少？'})[lg])}</a></p><p><a class="cta" href="/?lang=${L.q}">${esc(L.cta)}</a></p>`;
     fs.writeFileSync(path.join(dir0, 'index.html'), shell(L, L.hubT, L.hubP, url(lg, ''), '', hub, null));
     urls.push(url(lg, ''));
   }
