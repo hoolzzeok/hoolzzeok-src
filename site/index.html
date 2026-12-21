@@ -475,6 +475,7 @@ footer b{color:var(--ink)}
 .fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:10px 14px;cursor:pointer;border-radius:14px}
 .fold>summary::-webkit-details-marker{display:none}
 .fold>summary h4,.fold>summary h3{margin:0}
+.bus-tt>summary h3{font-size:1em;letter-spacing:-.03em} /* v265: 접기 제목을 h4→h3로(제목 단계 순서), 크기는 그대로 */
 .fold>summary small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
 .fold>summary .chev{flex:none;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
 .fold[open]>summary .chev{transform:rotate(225deg) translateY(-3px)}
@@ -1426,7 +1427,7 @@ html:lang(en) .c-leg,html:lang(en) .course .c-list li.c-leg{margin-left:calc(6em
 .tiles>details.fold{background:var(--surface);border:2px solid var(--tile-line);border-radius:18px;box-shadow:none}
 .tiles>details.fold>summary{display:flow-root;min-height:0;padding:12px 12px 12px 14px}
 .tiles .fold>summary>span:first-child{display:grid;gap:4px}
-.tiles .fold>summary h4{font-size:16px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.tiles .fold>summary h4,.tiles .fold>summary h3{font-size:16px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
 .tiles .fold>summary small{font-size:13px;color:var(--muted)}
 .tiles>details.fold>summary .chev{display:none}
 .tiles .t-ic{float:right;width:30px;height:30px;margin:0 0 2px 6px}
@@ -1464,12 +1465,12 @@ html:lang(en) .c-leg,html:lang(en) .course .c-list li.c-leg{margin-left:calc(6em
 .tiles-more{grid-column:1/-1;min-height:46px;border:2px solid var(--tile-line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .tiles-more:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tiles>details.fold>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:16px}
-@media (max-width:359px){.tiles>details.fold>summary{padding:50px 12px 12px 12px}.tiles .fold>summary h4{font-size:16px}}
+@media (max-width:359px){.tiles>details.fold>summary{padding:50px 12px 12px 12px}.tiles .fold>summary h4,.tiles .fold>summary h3{font-size:16px}}
 .tiles>details{margin:0;min-width:0}
 .tiles>details[open]{grid-column:1/-1}
 .tiles .fold>summary{min-height:0}
 .tiles .fold>summary>span:first-child{min-width:0}
-.tiles .fold>summary h4{font-size:15px;font-weight:700;letter-spacing:0;color:var(--ink)}
+.tiles .fold>summary h4,.tiles .fold>summary h3{font-size:15px;font-weight:700;letter-spacing:0;color:var(--ink)}
 .tiles .fold>summary small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.4}
 .tiles .fold>summary .chev{margin-top:6px}
 .tiles .fold[open]>summary small{-webkit-line-clamp:unset}
@@ -1514,7 +1515,7 @@ html:lang(en) .c-leg,html:lang(en) .course .c-list li.c-leg{margin-left:calc(6em
 @media (prefers-reduced-motion:reduce){.picks-fold .chev{transition:none}}
 
 /* v43 예매·준비물도 접기 */
-.book .fold>summary h4,.shop .fold>summary h4{font-size:15px;font-weight:700;letter-spacing:0;color:var(--ink)}
+.book .fold>summary h4,.shop .fold>summary h4,.book .fold>summary h3,.shop .fold>summary h3{font-size:15px;font-weight:700;letter-spacing:0;color:var(--ink)}
 .book .fold>summary small,.shop .fold>summary small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .book .fold>summary>span:first-child,.shop .fold>summary>span:first-child{min-width:0}
 .book .fold-body,.shop .fold-body{padding:2px 12px 12px}
@@ -3073,7 +3074,7 @@ html:not([lang="ko"]) :is(h1,h2,h3){letter-spacing:-.018em}
       <div class="trip-strip" id="trip-strip"><span id="ts-t"></span><button type="button" id="ts-edit" data-i="tsEdit"></button></div>
       <button type="button" class="dig-open" id="dig-open"><span class="dg-ph" id="dg-ph" aria-hidden="true"></span><span class="dg-t"><b id="dg-t"></b><small id="dg-s"></small></span><span class="dg-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <article class="pass" id="pass" aria-live="polite">
-        <div class="pass-head"><div class="meta" id="t-meta"></div><div class="route" id="t-route"></div></div>
+        <div class="pass-head"><div class="meta" id="t-meta"></div><h2 class="route" id="t-route"></h2></div>
         <div class="perf cut" aria-hidden="true"></div>
         <p class="calc-tip" data-i="calcTip"></p>
         <div class="lines" id="t-lines"></div>
@@ -5898,7 +5899,7 @@ if (typeof document !== "undefined") {
     const head = go || back, A = go ? P.a : P.b, B = go ? P.b : P.a;
     const hk = [P.a, P.b].sort().join(">"), h = k === "f" && SHIP_TT.hn >= 14 && SHIP_TT.h[hk] && SHIP_TT.h[hk][0] >= 10 ? SHIP_TT.h[hk] : null;
     const cheap = k === "b" && [go, back].some(t => t && t.trips.some(x => x.g === "일반" || x.g === "고속"));
-    return `<details class="fold bus-tt" id="bus-tt"${BUS_TT_OPEN ? " open" : ""}><summary><span><h4>${IE(({b: "🚌", a: "✈️", f: "⛴️"})[k])} ${esc(X.t[k])}</h4><small>${esc(X.sum(k, nm(head.from, A), nm(head.to, B), head.n, head.first, head.last, busDur(head.min), head.night))}</small></span><span class="chev" aria-hidden="true"></span></summary>
+    return `<details class="fold bus-tt" id="bus-tt"${BUS_TT_OPEN ? " open" : ""}><summary><span><h3>${IE(({b: "🚌", a: "✈️", f: "⛴️"})[k])} ${esc(X.t[k])}</h3><small>${esc(X.sum(k, nm(head.from, A), nm(head.to, B), head.n, head.first, head.last, busDur(head.min), head.night))}</small></span><span class="chev" aria-hidden="true"></span></summary>
       <div class="fold-body">${h ? `<p class="btt-hist">${esc(X.hist(SHIP_TT.hn, h[0], h[1]))}</p>` : ""}${dir(go, P.a, P.b, X.go[k])}${dir(back, P.b, P.a, X.back[k])}<p class="btt-src">${cheap ? esc(X.cheap) + ". " : ""}${esc(X.src[k](ttAsOf(P, lang)))}</p></div></details>`;
   }
   let BUS_TT_OPEN = false;
@@ -6928,7 +6929,7 @@ if (typeof document !== "undefined") {
     return `<small class="spot-hrs">${h[0] ? "운영 " + esc(h[0]) : ""}${h[0] && h[1] ? " · " : ""}${h[1] ? "휴무 " + esc(h[1]) : ""}</small>`; };
   /* 착한가격 밥집 목록 */
   const goodView = {id:null, cat:"all", n:6, open:false, stayOpen:false, src:"all", q:""};
-  const foldHead = (h, sub) => `<summary><span><h4>${h}</h4>${sub ? `<small>${sub}</small>` : ""}</span><span class="chev" aria-hidden="true"></span></summary>`;
+  const foldHead = (h, sub) => `<summary><span><h3>${h}</h3>${sub ? `<small>${sub}</small>` : ""}</span><span class="chev" aria-hidden="true"></span></summary>`;
   const GOOD_CAT = {all:null, k:["k"], c:["c"], jw:["j","w"], eb:["e","b"]};
   const gsg = s => s.split(" ")[0];
   function goodItem(g){
@@ -7753,7 +7754,7 @@ if (typeof document !== "undefined") {
     stageSync();
     /* 여행 준비물: 접어 두고 누르면 펼침 (다시 계산해도 열림 상태 유지) */
     const si = shopItems(d);
-    $("shop").innerHTML = `<details class="fold" id="shop-fold"${shopOpen ? " open" : ""}><summary><span><h4>${L.shopTitle}</h4><small>${esc(L.moreItems(si.slice(0, 2).map(x => x.name), si.length))}</small></span><span class="chev" aria-hidden="true"></span></summary><div class="fold-body">${shopHtml(d)}</div></details>`;
+    $("shop").innerHTML = `<details class="fold" id="shop-fold"${shopOpen ? " open" : ""}><summary><span><h3>${L.shopTitle}</h3><small>${esc(L.moreItems(si.slice(0, 2).map(x => x.name), si.length))}</small></span><span class="chev" aria-hidden="true"></span></summary><div class="fold-body">${shopHtml(d)}</div></details>`;
     $("shop-fold").addEventListener("toggle", e => { shopOpen = e.target.open; });
     if (typeof renderKit === "function") renderKit();
     $("fx-note").hidden = !L.fxNote; $("fx-note").innerHTML = esc(L.fxNote) + (lang === "en" ? `<span class="cur-row">${curSw()}</span>` : "");

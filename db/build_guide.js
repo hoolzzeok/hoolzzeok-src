@@ -200,7 +200,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
   { let CN = null; try { CN = require('opencc-js').Converter({from: 'twp', to: 'cn'}); } catch (e) {}
     if (CN) { const conv = v => typeof v === 'string' ? CN(v) : typeof v === 'function' ? (...a) => CN(String(v(...a))) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, conv(x)])) : v;
       const d = {}; for (const [k, v] of Object.entries(L['zh-tw'])) d[k] = conv(v);
-      Object.assign(d, {money: v => `${krw(v)}（约${Math.round(v / D.fx.cny).toLocaleString('en-US')}元人民币）`, fx: x => `汇率：首尔外汇经纪公司基准汇率（${x}）。`,
+      Object.assign(d, {money: v => `${krw(v)}（约${Math.round(v / D.fx.cny).toLocaleString('en-US')}元）`, fx: x => `汇率：首尔外汇经纪公司基准汇率（${x}）。`,
         hP: '免费、不用注册、不需要韩国手机号码。依据韩国公共交通与旅游数据，用人民币显示费用。'});
       L['zh-cn'] = d; HREFL['zh-cn'] = 'zh-Hans'; } }
   const LQ = lg => lg === 'zh-cn' ? 'zh' : /^(es|fr|de)$/.test(lg) ? 'en' : lg;
