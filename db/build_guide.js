@@ -10,7 +10,7 @@ const SITE = 'https://www.hoolzzeok.com';
 const ROUTES = [['seoul', 'busan'], ['seoul', 'gyeongju'], ['seoul', 'jeonju'], ['seoul', 'gangneung'], ['busan', 'gyeongju'], ['seoul', 'jeju'], ['busan', 'jeju'], ['seoul', 'sokcho'], ['seoul', 'yeosu'], ['seoul', 'andong']];
 const CITIES = ['seoul', 'busan', 'jeju', 'gyeongju', 'jeonju', 'gangneung', 'sokcho', 'yeosu'];
 // v265: 표 칸은 원화 한 줄 + 내 나라 돈 작은 글씨 한 줄(휴대폰에서 '（約' 'NT$613）'처럼 끊기던 것)
-const mcell = t => { const m = String(t).match(/^(.*?)\s*[（(](.*)[）)]$/); return m ? `<td class="n">${esc(m[1])}<small class="lc">${esc(m[2])}</small></td>` : `<td class="n">${esc(t)}</td>`; };
+const mcell = (t, tag = 'td') => { const m = String(t).match(/^(.*?)\s*[（(](.*)[）)]$/); return m ? `<${tag} class="n">${esc(m[1])}<small class="lc">${esc(m[2])}</small></${tag}>` : `<${tag} class="n">${esc(t)}</${tag}>`; };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const HREFL = {en: 'en', ja: 'ja', es: 'es', fr: 'fr', de: 'de', 'zh-tw': 'zh-Hant-TW'};
 let ZTW = null; try { ZTW = require('opencc-js').Converter({from: 'cn', to: 'tw'}); } catch (e) {}
@@ -209,7 +209,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","Noto Sans",system-ui,sans-serif}
 header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance}h2{font-size:21px;margin:32px 0 10px}p{margin:0 0 12px;color:var(--body)}
-ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.wrap{overflow-x:auto;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}td.n{white-space:nowrap}td.n small.lc{display:block;font-size:13px;color:var(--body);font-weight:400}th:first-child,td:first-child{padding-left:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--teal)}
+ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.wrap{overflow-x:auto;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}@media(max-width:420px){table{font-size:14.5px}th,td{padding:8px 5px}}td.n,th.n{white-space:nowrap}.n small.lc{display:block;font-size:13px;color:var(--body);font-weight:400}th:first-child,td:first-child{padding-left:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--teal)}
 .cta{display:inline-block;background:var(--teal);color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:10px 0}.links a,main a{color:var(--teal)}.note{font-size:14px;color:#5b6b6e}
 footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5b6b6e}`;
   const url = (lg, rest) => `${SITE}/${lg}/${rest}`;
@@ -272,7 +272,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
     for (const c of D.cities) {
       const cn = T.nm(c.id, c.en), rest = `korea-travel-cost/${c.id}/`;
       const row = (k, f) => `<tr><td>${esc(T.rows[k])}</td>${['budget', 'standard', 'comfort'].map(x => mcell(T.money(f(c.r[x])))).join('')}</tr>`;
-      const tbl = `<div class="wrap"><table><thead><tr><th></th>${['budget', 'standard', 'comfort'].map(k => `<th class="n">${esc(T.lvl[k])}</th>`).join('')}</tr></thead><tbody>${row('stay', x => r1k(x.lodging))}${row('food', x => r1k(x.food / 2))}${row('local', x => r1k(x.local / 2))}${c.r.standard.act ? row('act', x => r1k(x.act / 2)) : ''}<tr><th>${esc(T.rows.day)}</th>${['budget', 'standard', 'comfort'].map(x => `<th class="n">${esc(T.money(c.r[x].day))}</th>`).join('')}</tr></tbody></table></div>`;
+      const tbl = `<div class="wrap"><table><thead><tr><th></th>${['budget', 'standard', 'comfort'].map(k => `<th class="n">${esc(T.lvl[k])}</th>`).join('')}</tr></thead><tbody>${row('stay', x => r1k(x.lodging))}${row('food', x => r1k(x.food / 2))}${row('local', x => r1k(x.local / 2))}${c.r.standard.act ? row('act', x => r1k(x.act / 2)) : ''}<tr><th>${esc(T.rows.day)}</th>${['budget', 'standard', 'comfort'].map(x => mcell(T.money(c.r[x].day), 'th')).join('')}</tr></tbody></table></div>`;
       const rts = D.routes.filter(r => r.z === c.id || r.a === c.id).slice(0, 3).map(r => { const [x, y] = r.z === c.id ? [r.a, r.z] : [r.z, r.a]; return `<a href="/${lg}/korea-transport/${x}-to-${y}/">${esc(T.nm(x, x === r.a ? r.aen : r.zen))} → ${esc(cn)}</a>`; });
       const desc = T.desc8 ? T.desc8[c.id] : c.desc && (lg === 'en' ? c.desc.en : lg === 'ja' ? c.desc.ja : c.desc.zh);
       const spots = c.spots.map(x => (lg === 'en' || T.desc8) ? x.en : lg === 'ja' ? x.ja : twc(x.zh)).filter(Boolean);
