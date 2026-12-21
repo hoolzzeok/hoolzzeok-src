@@ -121,7 +121,8 @@ const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant'};
         });
         one[bud] = r;
       }
-      data[lg].push({...pl, ...one.standard, totals: {budget: one.budget.total, standard: one.standard.total, comfort: one.comfort.total}, partsB: one.budget.parts, partsC: one.comfort.parts});
+      // v265: one.standard.days(일정 배열)가 pl.days(날 수)를 덮어써서 '앱에서 열기' 링크가 [object Object]가 됐음 → 날 수는 nd로 따로 둠
+      data[lg].push({...pl, ...one.standard, nd: pl.days, totals: {budget: one.budget.total, standard: one.standard.total, comfort: one.comfort.total}, partsB: one.budget.parts, partsC: one.comfort.parts});
     }
     await ctx.close();
   }
@@ -159,7 +160,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const parts = x.parts.map(([a, v]) => `<li>${esc(a)}: ${esc(v)}</li>`).join('');
       const book = `<h2>${esc(x.bookH)}</h2><ol class="book">${x.book.map(k => `<li><b>${esc(k.b)}</b><br><small>${esc(k.s)}</small>${k.a ? ` <a href="${esc(k.a.h)}" rel="noopener" target="_blank">${esc(k.a.t)}</a>` : ''}</li>`).join('')}</ol><p class="note">${esc(x.bookNote)}</p>`;
       const days = x.days.map(d => `<section class="day"><h3>${d.dn ? `<span class="dn">${esc(d.dn)}</span> ` : ''}${esc(d.dn ? d.rest : d.h)}</h3>${d.brief.length ? `<ol>${d.brief.map(s => `<li${s.meal ? ' class="meal"' : ''}><b class="t">${esc(s.t)}</b> ${esc(s.x)}</li>`).join('')}</ol>` : ''}${d.ps.map(s => `<p>${s.b ? `<b>${esc(s.b)}</b><br>` : ''}${esc(s.r)}</p>`).join('')}${d.tips.length ? `<ul class="tips">${d.tips.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</section>`).join('');
-      const qt = `/?qt=${x.days}.${x.style}.standard.${x.city || ''}${x.air ? '.' + x.air : ''}&amp;lang=${L.q}`;
+      const qt = `/?qt=${x.nd}.${x.style}.standard.${x.city || ''}${x.air ? '.' + x.air : ''}&amp;lang=${L.q}`;
       const others = data[lg].filter(y => y.slug !== x.slug).map(y => `<a href="/${lg}/korea-itinerary/${y.slug}/">${esc(y.title)}</a>`).join(' · ');
       const faq = [[L.q1(t), L.a1(c, x.totals.budget, x.totals.comfort, fxDate)]];
       const ld = {'@context': 'https://schema.org', '@graph': [
