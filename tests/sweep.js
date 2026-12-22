@@ -8,7 +8,7 @@ const ZL=html.match(/^const ZHTW = (\{.*?\});/m);const SIMP=ZL?[...JSON.parse(ZL
 const BAD=/NaN|undefined|\[object|Infinity|\$\{|null원|null명|\bnull\b/;
 const scan=(BADS)=>{const BAD=new RegExp(BADS);const out=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while(n=w.nextNode()){const t=n.nodeValue;if(!BAD.test(t))continue;const el=n.parentElement;if(!el||el.closest('script,style,[hidden]'))continue;if(!el.checkVisibility())continue;const h=el.closest('[id]');out.push((h?'#'+h.id:'')+': '+t.trim().slice(0,90));}
- document.querySelectorAll('button,a').forEach(b=>{if(!b.checkVisibility()||b.closest('[hidden]'))return;if(!(b.innerText||'').trim()&&!b.getAttribute('aria-label')&&!b.querySelector('svg,img'))out.push('EMPTY BTN '+(b.id||b.className));});
+ document.querySelectorAll('button,a').forEach(b=>{if(!b.checkVisibility({visibilityProperty:true})||b.closest('[hidden]'))return;  /* v269: 아래 바가 visibility:hidden으로 숨은 때는 빈 버튼이 아님 */if(!(b.innerText||'').trim()&&!b.getAttribute('aria-label')&&!b.querySelector('svg,img'))out.push('EMPTY BTN '+(b.id||b.className));});
  if(document.documentElement.scrollWidth>innerWidth+1)out.push('OVERFLOW '+document.documentElement.scrollWidth);
  return out;};
 (async()=>{const b=await chromium.launch();const issues={};
