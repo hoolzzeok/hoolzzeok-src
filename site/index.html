@@ -2526,6 +2526,8 @@ html.cal-on{overflow:hidden}
 .sr-thx-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin-top:12px}
 .sr-thx-b{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:0;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer;transition:transform .12s ease}
 .sr-thx-b svg{width:26px;height:26px;flex:none}
+.sr-thx-b svg circle{fill:var(--accent-soft)}.sr-thx-b .ic path,.sr-thx-b .ic line{stroke:var(--accent)}.sr-thx-b .ic .fill{fill:var(--accent);stroke:none}  /* v269: 테마 아이콘 다섯 색 → 쪽빛 한 톤(옅은 쪽빛 동그라미 + 쪽빛 그림) */
+.sr-thx-b[aria-pressed="true"]{background:var(--accent-soft)}.sr-thx-b[aria-pressed="true"] svg circle{fill:var(--accent)}.sr-thx-b[aria-pressed="true"] .ic path,.sr-thx-b[aria-pressed="true"] .ic line{stroke:var(--on-accent)}.sr-thx-b[aria-pressed="true"] .ic .fill{fill:var(--on-accent)}
 .sr-thx-b span{min-width:0;word-break:keep-all}
 .sr-thx-b:active{transform:scale(.96)}
 .sr-thx-b[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--accent);cursor:default}
@@ -2877,6 +2879,11 @@ html.in-art .sr-nav.sr-res #sr-tx.sr-2nd,html.in-art .sr-nav.sr-res #sr-back{fon
 /* Claude 앱 안(아티팩트)에서는 오른쪽 아래에 앱의 소리 버튼이 떠서 바 오른쪽을 가림 → 그만큼 비움. 홈 화면 추가는 거기서 안 되니 숨김 */
 html.in-art .sr-nav,html.in-art .bar{padding-right:calc(76px + env(safe-area-inset-right,0px))!important}
 html.in-art .sfoot-app{display:none!important}
+
+/* v269: 직접 결과의 아래 바 — 경비 화면에선 [경로·1인 합계] [다음 · 뭐하지? ›], 뭐하지 화면에선 숨김 */
+html.stg-result:not(.sub-plan) .bar{display:block}
+.bar #bar-go.bar-nx{background:var(--accent);color:var(--on-accent);box-shadow:var(--e-acc);display:inline-flex;align-items:center;gap:6px}
+.bar #bar-go.bar-nx::after{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat}
 </style>
 
 <header class="top">
@@ -6330,7 +6337,7 @@ if (typeof document !== "undefined") {
   function stageSync(){
     try { if (!JSTAGE) return; } catch(e) { return; }
     const L = T[lang], o = byId(state.origin), d = byId(state.dest);
-    $("bar-go").textContent = JSTAGE === "form" ? L.barGoForm : L.barGo;
+    { const P = PLAN_T[lang] || PLAN_T.en; $("bar-go").textContent = JSTAGE === "form" ? L.barGoForm : `${P.k} · ${P.nb}`; $("bar-go").classList.toggle("bar-nx", JSTAGE !== "form"); } barOff();
     $("ts-t").textContent = $("bar-route").textContent;
     const h = heroOf(d); $("dg-ph").style.backgroundImage = h ? `url('${h.img}')` : "";
     $("dg-t").textContent = L.digQ(L.name(d)); $("dg-s").textContent = L.digSub;
@@ -6470,13 +6477,15 @@ if (typeof document !== "undefined") {
   function openTile(cls){ if (JSTAGE === "form") toResult(false); if (PSUB !== "plan") setSub("plan", true); const t = document.querySelector(`#dest-info details.${cls}`); if (t) { if (t.hidden) { const k = DTABS.find(x => x.cls.includes(cls))?.k || "know"; const b = document.querySelector(`#dest-info .dtab[data-dtab="${k}"]`); if (b) b.click(); } t.open = true; t.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); return true; } return false; }
   /* v145: 테마 코스가 없는 도착지(무주 등)는 도착지를 바꾸지 않고, 추천 일정 생성기로 '딸깍' 일정을 바로 짜서 루트 짜기 화면으로 엶 */
   let RT_NOTE = "";
+  var SUM_VIS = true, GP_VIS = false;
+  function barOff(){ const b = document.getElementById("bar"); if (!b) return; let res = false; try { res = JSTAGE === "result"; } catch(e) {} b.dataset.off = (res ? GP_VIS : SUM_VIS) ? "1" : "0"; }
   function qkCourseAuto(){ RT_NOTE = T[lang].qk.courseAuto(T[lang].name(byId(state.dest))); rtOpen(); }
   /* v148: 바로가기를 목적별 두 묶음으로 — "어디 갈까?"(여행지 찾기) / "○○ 여행 준비"(고른 곳 정보·내 기록). 축제·반값은 지금 개수를 같이 보여 줌 */
   /* v199: 결과를 두 화면으로 — '얼마 들지?'(경비) → '뭐하지?'(놀 곳·먹을 곳·잘 곳·루트) */
-  const PLAN_T = {ko:{k:"다음", t:n=>`${n}에서 뭐하지?`, s:"놀 곳·먹을 곳·잘 곳·루트 짜기", back:"얼마 들지?"},
-    en:{k:"Next", t:n=>`What to do in ${n}?`, s:"Sights, food, stays and your route", back:"Costs"},
-    ja:{k:"次へ", t:n=>`${n}で何する?`, s:"遊ぶ・食べる・泊まる・ルート作り", back:"費用"},
-    zh:{k:"下一步", t:n=>`在${n}做什么?`, s:"玩·吃·住·安排路线", back:"费用"}};
+  const PLAN_T = {ko:{k:"다음", t:n=>`${n}에서 뭐하지?`, s:"놀 곳·먹을 곳·잘 곳·루트 짜기", back:"얼마 들지?", nb:"뭐하지?"},
+    en:{k:"Next", t:n=>`What to do in ${n}?`, s:"Sights, food, stays and your route", back:"Costs", nb:"What to do"},
+    ja:{k:"次へ", t:n=>`${n}で何する?`, s:"遊ぶ・食べる・泊まる・ルート作り", back:"費用", nb:"何する?"},
+    zh:{k:"下一步", t:n=>`在${n}做什么?`, s:"玩·吃·住·安排路线", back:"费用", nb:"做什么?"}};
   function planSync(){
     const P = PLAN_T[lang] || PLAN_T.en, L = T[lang], d = byId(state.dest); if (!d || !$("go-plan")) return;
     $("gp-k").textContent = P.k; $("gp-t").textContent = $("pl-t").textContent = P.t(L.name(d)); $("gp-s").textContent = P.s; $("pl-back-t").textContent = P.back;
@@ -6484,7 +6493,7 @@ if (typeof document !== "undefined") {
   }
   function setSub(sub, push){
     if (EMBED) return;
-    const j = $("junior"), prev = PSUB; PSUB = sub; j.dataset.sub = sub; planSync();
+    const j = $("junior"), prev = PSUB; PSUB = sub; j.dataset.sub = sub; planSync(); document.documentElement.classList.toggle("sub-plan", sub === "plan"); barOff();
     if (push && sub === "plan") { try { history.pushState(Object.assign({}, history.state || {}, {stg: 1, plan: 1}), ""); } catch(e) {} }
     if (prev !== sub && !reduce) { j.classList.remove("sub-in", "sub-back"); void j.offsetWidth; j.classList.add(sub === "plan" ? "sub-in" : "sub-back"); setTimeout(() => j.classList.remove("sub-in", "sub-back"), 600); }
     if (prev !== sub) window.scrollTo(0, 0);
@@ -7461,8 +7470,10 @@ if (typeof document !== "undefined") {
     mzSync();
   })();
   $("bud-chips").addEventListener("click", e => { const b = e.target.closest("[data-bud]"); if (!b) return; const v = b.dataset.bud ? +b.dataset.bud : null; state.budget = v; $("budget").value = v == null ? $("budget").max : v; renderBudget(); drawMap(); });
-  $("bar-go").addEventListener("click", () => toResult());
-  try { new IntersectionObserver(es => { $("bar").dataset.off = es[0].isIntersecting ? "1" : "0"; }, {threshold: .6}).observe($("sum")); } catch(e) { $("bar").dataset.off = "0"; }
+  /* v269: 결과(얼마 들지?)에서도 아래 바에 '다음 · 뭐하지? ›'(대표 12/21: 다음은 한눈에·언제든). 화면 안의 다음 카드가 보이면 바는 숨고, 지나가면 나타남 */
+  $("bar-go").addEventListener("click", () => { if (JSTAGE === "result") setSub("plan", true); else toResult(); });
+  try { new IntersectionObserver(es => { SUM_VIS = es[0].isIntersecting; barOff(); }, {threshold: .6}).observe($("sum"));
+        new IntersectionObserver(es => { GP_VIS = es[0].isIntersecting; barOff(); }, {threshold: .6}).observe($("go-plan")); } catch(e) { $("bar").dataset.off = "0"; }
   $("map-open").addEventListener("click", openMap);
   $("map-close").addEventListener("click", () => closeMap());
   $("sheet-ok").addEventListener("click", () => closeMap(true));
