@@ -39,6 +39,9 @@ def wrap(d, text, f, maxw, cjk):
         for i in range(1, len(lines)):
             while lines[i] and lines[i][0] in "、。，．・：；！？」）":
                 lines[i - 1] += lines[i][0]; lines[i] = lines[i][1:]
+        # v269: 마지막 줄에 글자 하나만 남으면(예: '…韓國旅 / 行') 앞줄 끝 글자를 하나 내려 보냄
+        if len(lines) >= 2 and len(lines[-1]) == 1 and len(lines[-2]) > 2:
+            lines[-1] = lines[-2][-1] + lines[-1]; lines[-2] = lines[-2][:-1]
     return [l for l in lines if l]
 
 TX = {

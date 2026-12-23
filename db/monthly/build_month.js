@@ -112,7 +112,9 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const items = e.items.map(i => {
         const dd = i.dest && C[i.dest], cost = dd && dd.cost ? `<p class="cost">${esc((lg === 'zh-tw' ? TW : String)(L.cost(C._seoul, dd.name, dd.cost)))}</p>` : '';
         const plan = i.dest && dd ? (i.dest === 'seoul' ? `/?lang=${L.q}` : `/?lang=${L.q}&amp;from=seoul&amp;to=${encodeURIComponent(i.dest)}&amp;nights=1&amp;people=2`) : '';
-        const src = (i.src || []).filter(x => x && x[1]).map(([n, h]) => `<a href="${esc(h)}" rel="noopener nofollow" target="_blank">${esc(n)}</a>`).join(' · ');
+        // v269: 외국어 페이지에서 출처 이름이 한글이면(예: 'VisitKorea 축제 안내') 사이트 주소로 보여 줌
+        const srcName = (n, h) => /[\uac00-\ud7a3]/.test(n) ? (() => { try { return new URL(h).hostname.replace(/^www\./, ''); } catch (e) { return n; } })() : n;
+        const src = (i.src || []).filter(x => x && x[1]).map(([n, h]) => `<a href="${esc(h)}" rel="noopener nofollow" target="_blank">${esc(srcName(n, h))}</a>`).join(' · ');
         return `<section class="it"><span class="k">${esc(L.k[i.k] || L.k.trend)}</span><h2>${esc(txt(i.t, lg))}</h2>${i.when ? `<p class="w">${esc(L.when)}: ${esc(whenTxt(i.when, L))}</p>` : ''}<p>${esc(txt(i.d, lg))}</p>${cost}${plan ? `<a class="go" href="${plan}">${esc(L.plan)}</a>` : ''}${src ? `<p class="src">${esc(L.src)}: ${src}</p>` : ''}</section>`;
       }).join('\n');
       const others = EDS.filter(x => x.ym !== e.ym).map(x => `<a href="/${lg}/korea-this-month/${x.ym}/">${esc(txt(x.title, lg) || x.ym)}</a>`).join(' · ');
