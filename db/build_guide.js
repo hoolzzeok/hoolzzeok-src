@@ -292,7 +292,16 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const its = ITIN.filter(x => x.split('-').slice(2).includes(c.id)).slice(0, 4);
       const qt = `/?from=${c.id === 'seoul' ? 'busan' : 'seoul'}&to=${c.id}&nights=1&people=2&ez=1&s=standard&th=p&lang=${LQ(lg)}`;
       /* v272: 부산처럼 확인한 실용 정보(패스·공항 교통·지하철·현금)가 있는 도시는 표 아래에 한 묶음 — guide/city_facts.json(출처·기준일 포함) */
-      const CF = (CITY_FACTS[c.id] || {})[lg], cfH = CF ? `<h2>${esc(CF.h)}</h2><ul>${CF.li.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${esc(CF.src)}</p>` : '';
+      const CF = (CITY_FACTS[c.id] || {})[lg];
+      /* v273: 3박 4일 총액 = 방 3밤 + 식비·시내 교통(·입장료) 4일, 위 표에 보이는 값 그대로 더함. 번체는 참고 항공권(CF.air, 대만달러)까지 */
+      const gnd = x => r1k(c.r[x].lodging) * 3 + (r1k(c.r[x].food / 2) + r1k(c.r[x].local / 2) + (c.r.standard.act ? r1k(c.r[x].act / 2) : 0)) * 4;
+      const r100 = v => (Math.round(v / 100) * 100).toLocaleString('en-US'), lv3 = ['budget', 'standard', 'comfort'];
+      const TOT = {
+        'zh-tw': () => `4天3夜總共要多少？（每人，兩人一間房）${lv3.map(x => `${T.lvl[x]}約NT$${r100(gnd(x) / D.fx.twd + CF.air[0])}～${r100(gnd(x) / D.fx.twd + CF.air[1])}`).join('、')}。含台灣來回機票約NT$${CF.air[0].toLocaleString('en-US')}～${CF.air[1].toLocaleString('en-US')}（參考），不含購物、門票和機場交通。`,
+        'zh-cn': () => `4天3晚总共要多少？（每人，两人一间房，不含机票）${lv3.map(x => `${T.lvl[x]}${T.money(gnd(x))}`).join('、')}。不含购物、门票和机场交通。`,
+        en: () => `Total for 4 days, 3 nights (per person, two sharing a room, no flights): ${lv3.map(x => `${T.lvl[x].toLowerCase()} ${T.money(gnd(x))}`).join(', ')}. Shopping, admissions and the airport transfer are extra.`,
+        ja: () => `3泊4日の合計（1人分、2人1室、航空券は別）：${lv3.map(x => `${T.lvl[x]} ${T.money(gnd(x))}`).join('、')}。買い物・入場料・空港からの移動は別です。`};
+      const cfH = CF ? `<h2>${esc(CF.h)}</h2><ul>${[...(TOT[lg] ? [TOT[lg]()] : []), ...CF.li].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${esc(CF.src)}</p>` : '';
       const body = `<h1>${esc(T.cH(cn))}</h1>${desc ? `<p>${esc(twc(desc))}</p>` : ''}<p>${esc(T.cP(cn))}</p>${tbl}<p class="note">${esc(T.note)}</p>
 ${cfH}
 <p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>

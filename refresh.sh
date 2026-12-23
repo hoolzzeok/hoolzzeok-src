@@ -38,13 +38,15 @@ if [ "$MODE" = weekly ]; then
   log "KTX"; (cd train && cp train.json /tmp/train.bak 2>/dev/null; python3 fetch_train.py | tail -1) || { echo "  KTX 받기 실패 → 이전 값 유지"; cp /tmp/train.bak train/train.json 2>/dev/null || true; }   # 2026-12-07: 하나 실패로 주간 갱신 전체가 멈추지 않게
   Y=$(TZ=Asia/Seoul date +%Y); log "공휴일"; (cd holiday && python3 fetch_holiday.py "$Y" "$((Y+1))" | head -1) || echo "  공휴일 받기 실패 → 이전 값 유지"
 fi
+# v273: 쓰는 사람이 적으면 데이터베이스(Supabase 무료)가 잠들고, 7일쯤 안 쓰면 멈춤 → 갱신 때마다 한 번 깨움(저장되는 값 없음). 실패해도 배포는 계속
+DB=$(timeout 420 python3 supabase/wake.py 2>/dev/null | tail -1 || true)
 python3 crowd/build_qtdata.py
 log "사이트 만들기"; bash build_all.sh "$WWW" | tail -1
 log "점검"
 cd "$SRC/tests"
 R1=$(timeout 1500 node qt4.js 2>&1 | grep -v '^    at' | grep 'checked' | tail -1 || true)
 R2=$(timeout 400 node csp.js 2>&1 | grep 'VIOLATIONS' || true)
-echo "  $R1 / $R2"
+echo "  $R1 / $R2 / ${DB:-DB 깨우기 결과 없음}"
 echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' || { echo "실패: 점검 통과 못 함 → 배포 안 함"; exit 3; }
 safe(){ # 커밋 직전: 인증키 값 자체가 섞였으면 중단
   if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY" || { [ -n "${OPINET_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$OPINET_KEY"; } || { [ -n "${EX_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$EX_KEY"; }; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
