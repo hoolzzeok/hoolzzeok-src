@@ -260,8 +260,7 @@ if V3:
         NX3 = cfg.get('privacy_next3') or {}
         if NX3.get('effective') and TODAY >= (NX3.get('notice') or '9999'):
             P5EFF, P5NOTE = E(NX3['effective']), E(NX3['notice'])
-            # v274(CEO 승인 2026-12-24): 회원·후기 정보 국외 이전의 법적 근거 한 줄(시행령 제31조 제1항 제2호). 12/24에 더했으므로 시행일을 7일 뒤인 12/31로 하루 늦춤
-            P5ADD, P5WAS = E(NX3.get('added') or ''), E(NX3.get('was') or '')
+            # v274(CEO 승인 2026-12-24): 회원·후기 정보 국외 이전의 법적 근거 한 줄(시행령 제31조 제1항 제2호). 12/23 안내는 배포 실패로 실제로 나가지 않아, 안내일 12/24·시행일 12/31로 다시 잡음. 실제 올라간 날이 늦어지면 legal.json 날짜도 같이 늦출 것
             BASIS = '회원·후기 정보를 Supabase에 보관하는 국외 이전의 근거: 개인정보 보호법 제28조의8 제1항 제3호 가목. 회원과의 이용계약을 이행하는 데 필요한 처리위탁·보관이며, 이전하는 내용을 이 처리방침에 공개합니다.'
             P4 = v4(PRIVACY3)
             def v5(t):
@@ -275,7 +274,7 @@ if V3:
                 b = '날짜별로 결과 보기·보내기·조건 복사·예약 사이트 이동이 몇 번 있었는지의 합계 숫자만.'
                 assert b in t; t = t.replace(b, '날짜별·화면 언어별로 결과 보기·보내기·조건 복사·예약 사이트 이동·3문항 일정 열기가 몇 번 있었는지의 합계 숫자만.', 1)
                 t = t.replace(f'<a href="/notice/privacy-{P4EFF}/">자세히</a></li>', f'<a href="/notice/privacy-{P4EFF}/">자세히</a> · <a href="/privacy/{P4EFF}/">보기</a></li>', 1)
-                t = t.replace('<h2>11. 변경 이력</h2>\n<ul>', f'<h2>11. 변경 이력</h2>\n<ul><li>{P5EFF} 시행 ({P5NOTE} 안내, {P5ADD} 추가 안내): 사용 횟수 합계를 화면 언어별로도 나누어 세고 3문항 일정 열기 횟수를 추가. 회원·후기 정보 저장 위치를 바로잡음(대한민국 서울 → 일본 도쿄 리전). 회원·후기 정보 국외 이전의 법적 근거를 적음. <a href="/notice/privacy-{P5EFF}/">자세히</a></li>', 1)
+                t = t.replace('<h2>11. 변경 이력</h2>\n<ul>', f'<h2>11. 변경 이력</h2>\n<ul><li>{P5EFF} 시행 ({P5NOTE} 안내): 사용 횟수 합계를 화면 언어별로도 나누어 세고 3문항 일정 열기 횟수를 추가. 회원·후기 정보 저장 위치를 바로잡음(대한민국 서울 → 일본 도쿄 리전). 회원·후기 정보 국외 이전의 법적 근거를 적음. <a href="/notice/privacy-{P5EFF}/">자세히</a></li>', 1)
                 return t
             page('privacy', '개인정보 처리방침', v5(P4))
             page(f'privacy/{P4EFF}', '개인정보 처리방침', P4)
@@ -285,7 +284,7 @@ if V3:
             open(_f, 'w', encoding='utf-8').write(_h)
             NOTICE5 = f"""
 <h1>개인정보 처리방침 변경 안내</h1>
-<p class="meta">안내일 {P5NOTE} (추가 안내 {P5ADD}) · 시행일 {P5EFF}</p>
+<p class="meta">안내일 {P5NOTE} · 시행일 {P5EFF}</p>
 <p>훌쩍 개인정보 처리방침이 {P5EFF}부터 아래와 같이 바뀝니다. 개인을 알아볼 수 있는 정보를 새로 받지 않습니다.</p>
 <div class="wrap"><table><thead><tr><th>바뀌는 곳</th><th>전 ({P4EFF} 시행)</th><th>후 ({P5EFF} 시행)</th></tr></thead><tbody>
 <tr><td>1. 처리 항목: 사용 횟수</td><td>날짜별 결과 보기·보내기·조건 복사·예약 사이트 이동 횟수의 합계</td><td>날짜별·화면 언어별(한국어·영어·일본어·중국어 간체·번체) 합계 + 3문항 일정 열기 횟수. 누가 눌렀는지·IP·기기 정보·쿠키는 그대로 저장 안 함. 보유: 2년</td></tr>
@@ -293,18 +292,12 @@ if V3:
 <tr><td>3. 처리 위탁과 국외 이전 (회원·후기 정보 국외 이전의 법적 근거)</td><td>적지 않음</td><td>개인정보 보호법 제28조의8 제1항 제3호 가목(이용계약 이행에 필요한 처리위탁·보관, 처리방침에 공개)</td></tr>
 </tbody></table></div>
 <p>바로잡음: 회원·후기 정보를 맡긴 Supabase의 저장 위치는 처음(2026-11-18)부터 일본 도쿄 리전이었는데, 이전 처리방침에 대한민국 서울 리전으로 잘못 적혀 있었습니다. 맡기는 정보와 업체는 그대로이고, 이번 변경으로 저장 국가를 바로 적습니다.</p>
-<p>시행일: {P5ADD}에 법적 근거 한 줄을 더하면서, 7일 전 안내를 지키려고 시행일을 {P5WAS}에서 {P5EFF}로 하루 늦췄습니다.</p>
 <p><a href="/privacy/">바뀐 처리방침 전문</a> · <a href="/privacy/{P4EFF}/">이전 처리방침</a></p>
 <p>문의: {MAIL}</p>
 <h2 lang="en">Privacy policy update (English)</h2>
-<div lang="en"><p>From {P5EFF}: daily usage totals are also split by screen language (Korean, English, Japanese, Simplified and Traditional Chinese), and we add how often the 3-question planner is opened. We still store no names, IP addresses, device data or cookies. Correction: Supabase, which stores accounts and reviews, has been in its Tokyo, Japan region since 2026-11-18, not Seoul as the earlier policy said. The company and the data are unchanged. We also state the legal basis for storing account and review data outside Korea (Personal Information Protection Act, Article 28-8(1)3(a)). We added this on {P5ADD}, so the effective date moved from {P5WAS} to {P5EFF}.</p></div>
+<div lang="en"><p>From {P5EFF}: daily usage totals are also split by screen language (Korean, English, Japanese, Simplified and Traditional Chinese), and we add how often the 3-question planner is opened. We still store no names, IP addresses, device data or cookies. Correction: Supabase, which stores accounts and reviews, has been in its Tokyo, Japan region since 2026-11-18, not Seoul as the earlier policy said. The company and the data are unchanged. We also state the legal basis for storing account and review data outside Korea (Personal Information Protection Act, Article 28-8(1)3(a)).</p></div>
 """
             page(f'notice/privacy-{P5EFF}', '개인정보 처리방침 변경 안내', NOTICE5)
-            if P5WAS and P5WAS != P5EFF:   # 먼저 알린 주소(…-12-30)로 온 사람도 같은 안내를 봄(검색엔 새 주소만)
-                page(f'notice/privacy-{P5WAS}', '개인정보 처리방침 변경 안내', NOTICE5)
-                _f = os.path.join(OUT, 'notice', f'privacy-{P5WAS}', 'index.html'); _h = open(_f, encoding='utf-8').read()
-                _c = f'<link rel="canonical" href="https://www.hoolzzeok.com/notice/privacy-{P5WAS}/">'; assert _c in _h
-                open(_f, 'w', encoding='utf-8').write(_h.replace(_c, f'<meta name="robots" content="noindex"><link rel="canonical" href="https://www.hoolzzeok.com/notice/privacy-{P5EFF}/">', 1))
 else:
     page('privacy', '개인정보 처리방침', PRIVACY)
 page(f'notice/privacy-{PEFF}', '개인정보 처리방침 변경 안내', NOTICE)
@@ -335,7 +328,7 @@ def v5en(t):
     b = 'We count, per day, how often results, sharing, copying and booking links are used.'
     assert b in t; t = t.replace(b, 'We count, per day and by screen language, how often results, sharing, copying, booking links and the 3-question planner are used.', 1)
     _h2 = '<h2>10. Changes</h2>'; _i = t.index('<ul>', t.index(_h2)) + 4   # v274: 줄바꿈 때문에 조용히 안 들어가던 것 → 자리를 찾아 넣고, 없으면 멈춤
-    t = t[:_i] + f'<li>{E(NX3["effective"])} (announced {E(NX3["notice"])}, added to {E(NX3.get("added") or "")}): usage totals also split by screen language; storage location corrected (Supabase, Tokyo region, not Seoul); legal basis for the overseas transfer stated. <a href="/notice/privacy-{E(NX3["effective"])}/">Details</a></li><li>{E(NX2["effective"])} (announced {E(NX2["notice"])}): cookie-free visit statistics and daily usage totals. <a href="/notice/privacy-{E(NX2["effective"])}/">Details</a></li>' + t[_i:]
+    t = t[:_i] + f'<li>{E(NX3["effective"])} (announced {E(NX3["notice"])}): usage totals also split by screen language; storage location corrected (Supabase, Tokyo region, not Seoul); legal basis for the overseas transfer stated. <a href="/notice/privacy-{E(NX3["effective"])}/">Details</a></li><li>{E(NX2["effective"])} (announced {E(NX2["notice"])}): cookie-free visit statistics and daily usage totals. <a href="/notice/privacy-{E(NX2["effective"])}/">Details</a></li>' + t[_i:]
     return t
 page('privacy/en', 'Privacy policy', v5en(v4en(v3en(PRIVACY_EN))) if V3 else PRIVACY_EN, 'en')
 print('legal', 'ready' if ready else 'draft')
