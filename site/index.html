@@ -7365,8 +7365,8 @@ if (typeof document !== "undefined") {
   const NOTICE1 = {from: "2026-11-24", to: "2026-11-30", key: "hz-notice-pp1201", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-01/",
     t: {ko: "개인정보 처리방침이 12월 1일부터 바뀌어요 (외국인 후기 보상 추가)", en: "Our privacy policy changed on Dec 1, 2026 (optional review gift cards)", ja: "12月1日からプライバシーポリシーが変わります（レビュー謝礼の追加）", zh: "隐私政策将于2026年12月1日更新（新增评价奖励）"},
     more: {ko: "자세히", en: "Details", ja: "詳しく", zh: "详情"}, x: {ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭"}};
-  const NOTICE3 = {from: "2026-12-23", to: "2026-12-30",   /* v272: 5판 안내(시행 7일 전). 사용 횟수 언어별·3문항 열기, 저장 위치 바로잡음(서울→도쿄) */ key: "hz-notice-pp1230", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-30/",
-    t: {ko: "12월 30일부터 개인정보 처리방침이 바뀌어요: 사용 횟수를 화면 언어별로 세고, 저장 위치를 도쿄로 바로잡아요", en: "Privacy policy update from Dec 30, 2026: usage totals by screen language, and a corrected storage location (Tokyo)", ja: "12月30日からプライバシーポリシーが変わります（利用回数を画面の言語別に集計、保存場所を東京リージョンに訂正）", zh: "隐私政策将于2026年12月30日更新：按界面语言统计使用次数，并更正数据存放地点（东京）"},
+  const NOTICE3 = {from: "2026-12-23", to: "2026-12-31",   /* v272: 5판 안내(시행 7일 전). 사용 횟수 언어별·3문항 열기, 저장 위치 바로잡음(서울→도쿄). v274: 국외 이전 근거 한 줄을 더해 시행일 12/30→12/31 */ key: "hz-notice-pp1231", href: "https://www.hoolzzeok.com/notice/privacy-2026-12-31/",
+    t: {ko: "12월 31일부터 개인정보 처리방침이 바뀌어요: 사용 횟수를 화면 언어별로 세고, 저장 위치를 도쿄로 바로잡아요", en: "Privacy policy update from Dec 31, 2026: usage totals by screen language, and a corrected storage location (Tokyo)", ja: "12月31日からプライバシーポリシーが変わります（利用回数を画面の言語別に集計、保存場所を東京リージョンに訂正）", zh: "隐私政策将于2026年12月31日更新：按界面语言统计使用次数，并更正数据存放地点（东京）"},
     more: {ko: "자세히", en: "Details", ja: "詳しく", zh: "详情"}, x: {ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭"}};
   const NOTICE = TODAY >= NOTICE3.from ? NOTICE3 : TODAY >= NOTICE2.from ? NOTICE2 : NOTICE1;
   function noticeSync(){
@@ -8204,8 +8204,8 @@ if (typeof document !== "undefined") {
   addEventListener("appinstalled", () => { const r = document.querySelector(".sfoot-app"); if (r) r.hidden = true; });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pwaSetup); else setTimeout(pwaSetup, 0);
   const HZ_SEEN = new Set();
-  /* v272: 처리방침 5판(2026-12-30 시행)부터 화면 언어를 붙여 셈(result.en 등, 개인정보 없음). 3문항 일정 열기(qt)도 그때부터 */
-  const HZ_LANG_FROM = "2026-12-30";
+  /* v272: 처리방침 5판(2026-12-31 시행)부터 화면 언어를 붙여 셈(result.en 등, 개인정보 없음). 3문항 일정 열기(qt)도 그때부터 */
+  const HZ_LANG_FROM = "2026-12-31";
   function hzCount(ev){ const c = window.HZ_SUPA; if (!c || !c.ct || !c.url || !c.key || EMBED || HZ_SEEN.has(ev) || !["result", "share", "copy", "book", "qt"].includes(ev)) return;
     const byLang = TODAY >= HZ_LANG_FROM; if (ev === "qt" && !byLang) return; HZ_SEEN.add(ev);
     const e2 = byLang ? ev + "." + (lang === "zh" && zhT ? "zt" : ["ko", "en", "ja", "zh"].includes(lang) ? lang : "en") : ev;
@@ -10808,7 +10808,7 @@ if (typeof document !== "undefined") {
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-qtswap]"); if (!b || !qt || !qt.themes || qt.themes.length < 2) return; qt.themes.push(qt.themes.shift()); qtRender(); });   // v241
   function qtRender(){
     const X = QTX(), L = T[lang], box = $("qt-body");
-    hzCount("qt");   // v272: 3문항 일정이 열린 횟수(한 번만, 12/30부터)
+    hzCount("qt");   // v272: 3문항 일정이 열린 횟수(한 번만, 12/31부터)
     $("qt-back").hidden = qt.step === 1 || qt.step === 4;
     $("qt-prog").style.width = `${Math.min(100, (qt.step - 1) / 3 * 100)}%`;
     $("qt-step").textContent = qt.step <= 3 ? X.step(qt.step) : "";
