@@ -12,7 +12,7 @@
    "src":[["철원문화재단(주관)","https://www.gcwcf.or.kr/"],["VisitKorea 축제 안내","https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=1882134"]]},
   {"k":"food","dest":"pohang",
    "t":{"en":"Gwamegi in Pohang","ja":"浦項のクァメギ","zh":"浦项的半干秋刀鱼（Gwamegi）"},
-   "d":{"en":"Gwamegi is saury fish dried in the cold sea wind of Guryongpo, Pohang. It is chewy and nutty, and people wrap it in seaweed with greens. The season runs from about November to February.","ja":"クァメギは、浦項・九龍浦の冷たい海風で干したサンマです。もちっとして香ばしく、海苔や野菜で包んで食べます。旬はおよそ11月から2月まで。","zh":"Gwamegi是在浦项九龙浦寒冷海风中晾干的秋刀鱼，口感筋道、带有香味，常用海苔和蔬菜包着吃。季节大约是11月到2月。"},
+   "d":{"en":"Gwamegi is saury fish dried in the cold sea wind of Guryongpo, Pohang. It is chewy and nutty, and people wrap it in seaweed with greens. The season runs from about November to February.","ja":"クァメギは、浦項・九龍浦の冷たい海風で干したサンマです。もちっとして香ばしく、海苔や野菜で包んで食べます。旬はおよそ11月から2月まで。","zh":"Gwamegi是在浦项九龙浦寒冷海风中晾干的秋刀鱼，口感筋道、带有香味，常用海苔和蔬菜包着吃。当季大约在11月至次年2月。"},
    "src":[["한국문화원연합회 지역N문화","https://ncms.nculture.org/food/story/1846"],["브릿지경제 2026-11-04","https://www.viva100.com/article/20261104500998"]]},
   {"k":"trend","dest":"busan",
    "t":{"en":"Busan Museum of Art reopens, free entry","ja":"釜山市立美術館がリニューアル、入場無料","zh":"釜山市立美术馆重新开放，免费参观"},
@@ -32,6 +32,6 @@
    "src":[["외교부 재외공관 공지 2026-11-24","https://www.mofa.go.kr/ca-en/brd/m_5231/view.do?seq=761822"],["Korea.net 2026-11-25","https://www.korea.net/NewsFocus/policies/view?articleId=303446"],["VISITKOREA 2026-11-24","https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596082"]]},
   {"k":"weather",
    "t":{"en":"Cold and dry: dress in layers","ja":"寒くて乾燥、重ね着で","zh":"寒冷干燥，注意多层穿搭"},
-   "d":{"en":"By the Korea Meteorological Administration's 1991–2020 normals, January averages −1.9°C in Seoul, 3.6°C in Busan and 6.1°C in Jeju. Bring a padded coat, gloves and a hat, plus warm boots for ice festivals.","ja":"気象庁の平年値（1991〜2020年）では、1月の平均気温はソウル−1.9℃、釜山3.6℃、済州6.1℃。ダウンコート、手袋、帽子、氷祭りには暖かいブーツを。","zh":"根据韩国气象厅1991–2020年平年值，1月平均气温首尔−1.9°C、釜山3.6°C、济州6.1°C。请带羽绒服、手套和帽子，去冰雪节记得穿保暖靴。"},
+   "d":{"en":"By the Korea Meteorological Administration's 1991–2020 normals, January averages −1.9°C in Seoul, 3.6°C in Busan and 6.1°C in Jeju. Bring a padded coat, gloves and a hat, plus warm boots for ice festivals.","ja":"気象庁の平年値（1991〜2020年）では、1月の平均気温はソウル−1.9℃、釜山3.6℃、済州6.1℃。ダウンコート、手袋、帽子、氷祭りには暖かいブーツを。","zh":"根据韩国气象厅1991–2020年常年值，1月平均气温首尔−1.9°C、釜山3.6°C、济州6.1°C。请带羽绒服、手套和帽子，去冰雪节记得穿保暖靴。"},
    "src":[["기상청 신 기후평년값(1991~2020)","https://www.kma.go.kr/kma/flexer/html/press/2021/03/25/ATC202103250932093_863521e7-fd31-4f26-bfce-04a9e14ffb33.hwp.files/Sections1.html"],["기상자료개방포털","https://data.kma.go.kr/"]]}
  ]}

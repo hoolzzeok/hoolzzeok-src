@@ -34,7 +34,7 @@ const T = {
         'KTX tickets are separate: buy them from KORAIL. Foreign visitors can also buy the KORAIL PASS for unlimited train days; check current prices on KORAIL.']],
       maps: ['Maps and directions', [
         'Use Naver Map (English, Japanese, Chinese) or KakaoMap (English) for walking, bus and subway directions.',
-        'Google Maps: Korea conditionally approved map data use for Google in February 2026, but as of November 2026 walking and driving directions were not yet available. Check before relying on it.',
+        'Google Maps: in February 2026, Korea conditionally approved Google’s use of its map data, but as of November 2026 walking and driving directions were not yet available. Check before relying on it.',
         'Searching in Korean works best. Our pages show the Korean name of each place so you can paste it.']],
       sim: ['Phone and data', [
         'Prepaid SIM cards are sold at Incheon Airport and at city convenience stores. Bring your passport for a physical SIM.',
@@ -44,7 +44,7 @@ const T = {
         'Tax refund: spend KRW 15,000 or more on one receipt at a Tax Free shop. Many shops refund on the spot for purchases under KRW 1,000,000 (up to KRW 5,000,000 per trip). Take the goods out of Korea within 3 months.']],
       help: ['If you need help', [
         'Police 112. Fire and ambulance 119.',
-        'Korea Travel Helpline 1330 (Korea Tourism Organization): free help in English, Japanese, Chinese and more. From a foreign phone: +82-2-1330.']]},
+        'Korea Travel Hotline 1330 (Korea Tourism Organization): free help in English, Japanese, Chinese and more. From a foreign phone: +82-2-1330.']]},
     src: 'Sources', chk: d => `Checked ${d}. Rules can change: the official sites have the final word.`, cta: 'Now plan the trip and see the cost (3 taps)',
     rel: 'More for your trip', itin: 'Korea itineraries with costs', tr: 'Train and bus fares between cities', cost: 'Daily cost by city',
     foot: 'Hoolzzeok: Korea trip cost calculator. This page has no ads or commission links.'},

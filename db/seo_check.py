@@ -28,6 +28,8 @@ for u in locs:
     elif c.group(1)!=u: issues['canonical != sitemap URL'].append(f'{u} -> {c.group(1)}')
     if re.search(r'<meta name="robots" content="[^"]*noindex',s): issues['noindex page in sitemap'].append(u)
     if not re.search(r'<h1[\s>]',s) and u!=SITE+'/': issues['no h1'].append(u)
+    # v270: 기차가 없는 구간(제주·속초) 제목에 KTX가 붙으면 안 됨
+    if t and 'KTX' in t.group(1) and re.search(r'/korea-transport/[^/]*(jeju|sokcho)',u): issues['KTX in title of a route with no train'].append(u)
     # v265: 템플릿 값이 비어 링크·글자에 [object Object]·undefined·NaN이 찍힌 경우
     bad=re.findall(r'(?:href="[^"]*|>[^<]*)(?:\[object |undefined|NaN\b)',re.sub(r'<script.*?</script>','',s,flags=re.S))
     if bad: issues['broken template value ([object/undefined/NaN)'].append(f'{len(bad)} {u}')

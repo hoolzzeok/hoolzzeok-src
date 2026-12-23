@@ -55,13 +55,13 @@ const LANGS = {
     path: {busan: 'ソウルからKTXで釜山へ', gyeongju: 'ソウルからKTXで慶州へ', jeju: 'ソウルから飛行機で済州へ', cju: '済州空港に到着', pus_jeju: '釜山に着いて済州へ', pus_: '金海空港に着いて釜山に滞在', pus_gyeongju: '釜山に着いて慶州へ', jeonju: 'ソウルからKTXで全州へ', gangneung: 'ソウルからKTXで江陵へ', '': 'ソウルに滞在'},
     intro: '計画が面倒な人のための、そのまま使えるプランです。会員登録なし、韓国の電話番号も不要です。',
     cost: '1人あたりの費用', costNote: '2人1室の場合。入場料は韓国観光公社・国家遺産庁に情報がある所だけ含みます。航空券・買い物は含みません。金額は目安です。',
-    level: '予算', total: '合計', b: {budget: '節約', standard: 'ふつう', comfort: 'ゆったり'},
+    level: '予算', total: '合計', b: {budget: '節約', standard: '標準', comfort: 'ゆったり'},
     bNote: {budget: 'ゲストハウス・シンプルな食事', standard: '中級ホテル', comfort: '良いホテルと食事'},
-    days: '日ごとの予定（ふつう）', cta: '日数・好み・予算を変える（3タップ）',
+    days: '日ごとの予定（標準）', cta: '日数・好み・予算を変える（3タップ）',
     more: 'ほかのプラン', all: '韓国モデルコース一覧', hubT: '韓国旅行モデルコースと費用 | Hoolzzeok', hubH: '韓国旅行モデルコースと費用',
     hubP: 'ソウル・釜山・慶州・済州・全州・江陵のモデルコース。費用は2人1室の1人あたりです。',
     q1: t => `${t}の費用はいくら？`,
-    a1: (c, b, k, d) => `ふつうの予算で1人約${c}（2人1室）。節約なら${b}、ゆったりなら${k}。航空券は含みません（入場料は情報がある所のみ含む）。${d}時点の見積もりです。`,
+    a1: (c, b, k, d) => `標準の予算で1人約${c}（2人1室）。節約なら${b}、ゆったりなら${k}。航空券は含みません（入場料は情報がある所のみ含む）。${d}時点の見積もりです。`,
     foot: 'Hoolzzeok：韓国旅行の費用計算。金額は見積もりで、実際と異なる場合があります。このページのリンクから手数料は受け取っていません。',
     upd: d => `${d}更新。為替：ソウル外国為替仲介の基準レート。`},
   'zh-tw': {q: 'zh-tw', html: 'zh-Hant-TW', loc: 'zh-TW', og: 'zh_TW', brand: 'Hoolzzeok',
@@ -72,7 +72,7 @@ const LANGS = {
     intro: '給懶得排行程的人，直接照著走就好。不用註冊，也不需要韓國手機號碼。',
     cost: '每人費用', costNote: '兩人一間房。門票只計入韓國觀光公社、國家遺產廳有資訊的景點。不含機票和購物。金額為估算。',
     level: '預算', total: '合計', b: {budget: '經濟', standard: '標準', comfort: '舒適'},
-    bNote: {budget: '青旅、簡單餐食', standard: '中檔酒店', comfort: '更好的酒店和餐食'},
+    bNote: {budget: '青年旅館、簡單餐點', standard: '中價位飯店', comfort: '更好的飯店和餐點'},
     days: '每日行程（標準預算）', cta: '改天數、喜好或預算（點3下）',
     more: '其他行程', all: '全部韓國行程', hubT: '韓國自由行行程與費用 | Hoolzzeok', hubH: '韓國自由行行程與費用',
     hubP: '首爾、釜山、慶州、濟州、全州、江陵的現成行程。費用為兩人一間房的每人金額。',
@@ -83,7 +83,7 @@ const LANGS = {
 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const url = (lg, slug) => `${SITE}/${lg}/korea-itinerary/${slug ? slug + '/' : ''}`;
-const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant'};
+const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW'};
 // v253: 간체 중국어(zh-cn) — 번체 문구를 OpenCC(tw→cn)로 바꿔 씀. 일정·금액은 사이트 zh(간체·위안화) 화면에서 읽음
 { let CN = null; try { CN = require('opencc-js').Converter({from: 'twp', to: 'cn'}); } catch (e) {}
   if (CN) { const src = LANGS['zh-tw'], conv = (v, k) => k === 'path' ? v : typeof v === 'string' ? CN(v) : typeof v === 'function' ? (...a) => CN(String(v(...a))) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, conv(x)])) : v;
