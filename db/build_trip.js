@@ -1,6 +1,7 @@
 /* v135 외국인 검색용 "한국 N일 일정과 경비" 페이지 (영어·일본어·번체)
    사용: NODE_PATH=$(npm root -g) node build_trip.js [사이트 폴더]   (build_seo.js 뒤에 돌리기: 사이트맵에 덧붙임)
    내용은 사이트의 "3번 탭" 결과 화면(?qt=)을 그대로 읽어 옴. 손으로 쓴 일정·숫자 없음. */
+const OGI = k => `https://www.hoolzzeok.com/img/og-${({ja: 'ja', 'zh-tw': 'zt', 'zh-Hant-TW': 'zt', 'zh-cn': 'zh', 'zh-Hans': 'zh'})[k] || 'en'}.png?v=3`;   // v272: 언어별 공유 그림
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
 const OUT = process.argv[2] || '/home/claude/www.hoolzzeok.com';
@@ -145,7 +146,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
   const shell = (L, title, desc, u, slug, body, ld) => `<!doctype html>
 <html lang="${L.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${u}">${alts(slug)}
-<meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=3"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="${L.brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${u}"><meta property="og:locale" content="${L.og}">
+<meta property="og:type" content="article"><meta property="og:image" content="${OGI(L.html)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="${L.brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${u}"><meta property="og:locale" content="${L.og}">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
 <body><header><a href="/?lang=${L.q}">${L.brand}</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
 

@@ -88,6 +88,16 @@ se = _re.sub(r'<meta property="og:image:alt" content="[^"]*">', '<meta property=
 se = se.replace('og-ko.png?v=3', 'og-en.png?v=3').replace('og-ko.png', 'og-en.png').replace('<meta property="og:locale" content="ko_KR">', '<meta property="og:locale" content="en_US">')
 os.makedirs(f'{OUT}/s/en', exist_ok=True)
 open(f'{OUT}/s/en/index.html', 'w', encoding='utf-8').write(se + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
+# v272: 일본어·번체·간체로 보낸 링크도 그 말로 된 미리보기 카드(그림 og-ja/zt/zh)
+for _k, _loc, _t, _d, _a in [('ja', 'ja_JP', 'Hoolzzeok | 韓国旅行の費用、ひと目で', '出発地と行き先を選ぶだけで、交通・宿・食事をまとめて計算。無料・登録不要。', 'Hoolzzeok：韓国旅行の費用をひと目で'),
+                             ('zt', 'zh_TW', 'Hoolzzeok | 韓國旅行花費，一眼看懂', '選好出發地和目的地，交通、住宿、餐費一次算好。免費、免註冊。', 'Hoolzzeok：韓國旅行花費一眼看懂'),
+                             ('zh', 'zh_CN', 'Hoolzzeok | 韩国旅行花费，一目了然', '选好出发地和目的地，交通、住宿、餐费一次算好。免费、无需注册。', 'Hoolzzeok：韩国旅行花费一目了然')]:
+    sx = _re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{_t}">', se)
+    sx = _re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{_d}">', sx)
+    sx = _re.sub(r'<meta property="og:image:alt" content="[^"]*">', f'<meta property="og:image:alt" content="{_a}">', sx)
+    sx = sx.replace('og-en.png', f'og-{_k}.png').replace('<meta property="og:locale" content="en_US">', f'<meta property="og:locale" content="{_loc}">')
+    os.makedirs(f'{OUT}/s/{_k}', exist_ok=True)
+    open(f'{OUT}/s/{_k}/index.html', 'w', encoding='utf-8').write(sx + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
 open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
 
 > 국내여행 1인 예상 경비 계산기. 출발지·도착지·박수·인원·이동 수단으로 교통·숙박·식비·현지 교통·체험·기념품을 계산한다. 버스 요금은 국토교통부 TAGO 실제 요금, 식비는 한국소비자원 참가격, 날씨는 기상청 평년값, 반값여행은 한국관광공사 공식 안내 기준. 금액은 예상치다.

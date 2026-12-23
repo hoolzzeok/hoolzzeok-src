@@ -256,6 +256,43 @@ if V3:
 <div lang="en"><p>From {P4EFF}: we list Cloudflare Web Analytics (cookie-free, totals only), add daily totals of how often results, sharing, copying and booking links are used (no names, IP, device data or cookies), and let cost feedback say which part was wrong. Correction: Cloudflare Web Analytics has been on since 2026-12-07 but was not listed before. It collects no information that identifies you.</p></div>
 """
         page(f'notice/privacy-{P4EFF}', '개인정보 처리방침 변경 안내', NOTICE4)
+        # v272: 5판 — 사용 횟수를 화면 언어별로도 셈(+3문항 일정 열기), Supabase 저장 위치 바로잡음(서울 → 도쿄 리전)
+        NX3 = cfg.get('privacy_next3') or {}
+        if NX3.get('effective') and TODAY >= (NX3.get('notice') or '9999'):
+            P5EFF, P5NOTE = E(NX3['effective']), E(NX3['notice'])
+            P4 = v4(PRIVACY3)
+            def v5(t):
+                om = f'시행일 {P4EFF} · <a href="/privacy/{P3EFF}/">이전 처리방침({P3EFF} 시행)</a> · <a href="/notice/privacy-{P4EFF}/">변경 안내</a>'
+                assert om in t
+                t = t.replace(om, f'시행일 {P5EFF} · <a href="/privacy/{P4EFF}/">이전 처리방침({P4EFF} 시행)</a> · <a href="/notice/privacy-{P5EFF}/">변경 안내</a>')
+                a = '저장 위치 대한민국(서울 리전). 미국 회사가 운영.'
+                assert a in t; t = t.replace(a, '저장 위치 일본(도쿄 리전). 미국 회사가 운영.')
+                b = '날짜별로 결과 보기·보내기·조건 복사·예약 사이트 이동이 몇 번 있었는지의 합계 숫자만.'
+                assert b in t; t = t.replace(b, '날짜별·화면 언어별로 결과 보기·보내기·조건 복사·예약 사이트 이동·3문항 일정 열기가 몇 번 있었는지의 합계 숫자만.', 1)
+                t = t.replace(f'<a href="/notice/privacy-{P4EFF}/">자세히</a></li>', f'<a href="/notice/privacy-{P4EFF}/">자세히</a> · <a href="/privacy/{P4EFF}/">보기</a></li>', 1)
+                t = t.replace('<h2>11. 변경 이력</h2>\n<ul>', f'<h2>11. 변경 이력</h2>\n<ul><li>{P5EFF} 시행 ({P5NOTE} 안내): 사용 횟수 합계를 화면 언어별로도 나누어 세고 3문항 일정 열기 횟수를 추가. 회원·후기 정보 저장 위치를 바로잡음(대한민국 서울 → 일본 도쿄 리전). <a href="/notice/privacy-{P5EFF}/">자세히</a></li>', 1)
+                return t
+            page('privacy', '개인정보 처리방침', v5(P4))
+            page(f'privacy/{P4EFF}', '개인정보 처리방침', P4)
+            _f = os.path.join(OUT, 'privacy', P4EFF, 'index.html'); _h = open(_f, encoding='utf-8').read()
+            _h = _h.replace(f'<link rel="canonical" href="https://www.hoolzzeok.com/privacy/{P4EFF}/">', '<meta name="robots" content="noindex"><link rel="canonical" href="https://www.hoolzzeok.com/privacy/">', 1)
+            _h = _h.replace('<main>', f'<main><p class="draft">이전 처리방침입니다({P4EFF} 시행, {P5EFF} 전날까지 적용). 지금 처리방침은 <a href="/privacy/">여기</a>.</p>', 1)
+            open(_f, 'w', encoding='utf-8').write(_h)
+            NOTICE5 = f"""
+<h1>개인정보 처리방침 변경 안내</h1>
+<p class="meta">안내일 {P5NOTE} · 시행일 {P5EFF}</p>
+<p>훌쩍 개인정보 처리방침이 {P5EFF}부터 아래와 같이 바뀝니다. 개인을 알아볼 수 있는 정보를 새로 받지 않습니다.</p>
+<div class="wrap"><table><thead><tr><th>바뀌는 곳</th><th>전 ({P4EFF} 시행)</th><th>후 ({P5EFF} 시행)</th></tr></thead><tbody>
+<tr><td>1. 처리 항목: 사용 횟수</td><td>날짜별 결과 보기·보내기·조건 복사·예약 사이트 이동 횟수의 합계</td><td>날짜별·화면 언어별(한국어·영어·일본어·중국어 간체·번체) 합계 + 3문항 일정 열기 횟수. 누가 눌렀는지·IP·기기 정보·쿠키는 그대로 저장 안 함. 보유: 2년</td></tr>
+<tr><td>3. 처리 위탁과 국외 이전 (Supabase 저장 위치)</td><td>대한민국(서울 리전)</td><td>일본(도쿄 리전). 미국 회사(Supabase Inc.)가 운영하는 것은 같음</td></tr>
+</tbody></table></div>
+<p>바로잡음: 회원·후기 정보를 맡긴 Supabase의 저장 위치는 처음(2026-11-18)부터 일본 도쿄 리전이었는데, 이전 처리방침에 대한민국 서울 리전으로 잘못 적혀 있었습니다. 맡기는 정보와 업체는 그대로이고, 이번 변경으로 저장 국가를 바로 적습니다.</p>
+<p><a href="/privacy/">바뀐 처리방침 전문</a> · <a href="/privacy/{P4EFF}/">이전 처리방침</a></p>
+<p>문의: {MAIL}</p>
+<h2 lang="en">Privacy policy update (English)</h2>
+<div lang="en"><p>From {P5EFF}: daily usage totals are also split by screen language (Korean, English, Japanese, Simplified and Traditional Chinese), and we add how often the 3-question planner is opened. We still store no names, IP addresses, device data or cookies. Correction: Supabase, which stores accounts and reviews, has been in its Tokyo, Japan region since 2026-11-18, not Seoul as the earlier policy said. The company and the data are unchanged.</p></div>
+"""
+            page(f'notice/privacy-{P5EFF}', '개인정보 처리방침 변경 안내', NOTICE5)
 else:
     page('privacy', '개인정보 처리방침', PRIVACY)
 page(f'notice/privacy-{PEFF}', '개인정보 처리방침 변경 안내', NOTICE)
@@ -275,5 +312,15 @@ def v4en(t):
     t = t.replace('<td>Delivering the site, security</td>', '<td>Delivering the site, security, visit statistics (Web Analytics)</td>', 1)
     t = t.replace('how it compared (more, about the same, less)', 'how it compared (more, about the same, less) or which part was wrong', 1)
     return t
-page('privacy/en', 'Privacy policy', v4en(v3en(PRIVACY_EN)) if V3 else PRIVACY_EN, 'en')
+def v5en(t):
+    NX2 = cfg.get('privacy_next2') or {}; NX3 = cfg.get('privacy_next3') or {}
+    if not (V3 and NX3.get('effective') and TODAY >= (NX3.get('notice') or '9999')): return t
+    t = t.replace(f'Effective {E(NX2["effective"])}.', f'Effective {E(NX3["effective"])}.', 1)
+    a = 'Stored in Korea (Seoul region), run by a US company'
+    assert a in t; t = t.replace(a, 'Stored in Japan (Tokyo region), run by a US company', 1)
+    b = 'We count, per day, how often results, sharing, copying and booking links are used.'
+    assert b in t; t = t.replace(b, 'We count, per day and by screen language, how often results, sharing, copying, booking links and the 3-question planner are used.', 1)
+    t = t.replace('<h2>10. Changes</h2><p>We announce changes 7 days before they take effect, or 30 days before changes that affect you negatively.</p> <ul>', f'<h2>10. Changes</h2><p>We announce changes 7 days before they take effect, or 30 days before changes that affect you negatively.</p> <ul><li>{E(NX3["effective"])} (announced {E(NX3["notice"])}): usage totals also split by screen language; storage location corrected (Supabase, Tokyo region, not Seoul). <a href="/notice/privacy-{E(NX3["effective"])}/">Details</a></li><li>{E(NX2["effective"])} (announced {E(NX2["notice"])}): cookie-free visit statistics and daily usage totals. <a href="/notice/privacy-{E(NX2["effective"])}/">Details</a></li>', 1)
+    return t
+page('privacy/en', 'Privacy policy', v5en(v4en(v3en(PRIVACY_EN))) if V3 else PRIVACY_EN, 'en')
 print('legal', 'ready' if ready else 'draft')

@@ -17,5 +17,7 @@ line = f'const FX = {{usd: {fx["usd"]}, jpy100: {fx["jpy100"]}, cny: {fx["cny"]}
 s2 = s[:m.start()] + line + s[m.end():]
 s2, n = re.subn(r'^const FX_TWD = [0-9.]+;', f'const FX_TWD = {fx["twd"]};', s2, count=1, flags=re.M)
 if n != 1: print('실패: FX_TWD 줄을 못 찾음'); sys.exit(1)
+if fx.get('hkd'):   # v272 홍콩달러(있을 때만)
+    s2 = re.sub(r'^const FX_HKD = (?:[0-9.]+|null);', f'const FX_HKD = {fx["hkd"]};', s2, count=1, flags=re.M)
 if s2 != s: open(p, 'w', encoding='utf-8').write(s2)
-print('환율 반영', fx['date'], 'USD', fx['usd'], 'EUR', fx['eur'], '100JPY', fx['jpy100'], 'CNH', fx['cny'], 'TWD', fx['twd'])
+print('환율 반영', fx['date'], 'USD', fx['usd'], 'EUR', fx['eur'], '100JPY', fx['jpy100'], 'CNH', fx['cny'], 'TWD', fx['twd'], 'HKD', fx.get('hkd'))

@@ -1,0 +1,50 @@
+{
+ "asof": "2026-12-23",
+ "busan": {
+  "zh-tw": {
+   "h": "釜山自由行實用資訊",
+   "li": [
+    "VISIT BUSAN PASS（限外國旅客）：24小時約₩55,000、48小時約₩85,000、BIG3約₩45,000、BIG5約₩65,000（參考價，以官網為準）。",
+    "實體卡可儲值當交通卡搭地鐵與公車（需另外儲值）；手機版只能用於景點入場。",
+    "台灣直飛釜山金海：桃園、高雄、台中皆有航班；含廉航在內來回約NT$6,000～10,000（參考，依日期與行李條件變動）。",
+    "金海機場→西面：輕軌轉地鐵約₩1,600～2,000、約30～40分鐘；機場巴士海雲台線₩9,500、西面線₩6,000（2026-01-05起）。",
+    "釜山地鐵（交通卡、成人）1區₩1,600、2區₩1,800；市區公車₩1,550（現金₩1,700）；T-money、WOWPASS皆可使用。",
+    "現金參考：旅遊文章多建議每人約₩50,000～100,000，其餘刷卡即可（參考，非官方建議）。"
+   ],
+   "src": "資料：VISIT BUSAN PASS官網、釜山市、釜山金海輕軌運價表、KAYAK・Trip.com、旅遊文章。2026-12-23整理，價格可能變動。"
+  },
+  "zh-cn": {
+   "h": "釜山自由行实用信息",
+   "li": [
+    "VISIT BUSAN PASS（限外国旅客）：24小时约₩55,000、48小时约₩85,000、BIG3约₩45,000、BIG5约₩65,000（参考价，以官网为准）。",
+    "实体卡可充值当交通卡乘坐地铁和公交（需另外充值）；手机版只能用于景点入场。",
+    "金海机场→西面：轻轨转地铁约₩1,600～2,000、约30～40分钟；机场巴士海云台线₩9,500、西面线₩6,000（2026-01-05起）。",
+    "釜山地铁（交通卡、成人）1区₩1,600、2区₩1,800；市内公交₩1,550（现金₩1,700）；T-money、WOWPASS皆可使用。",
+    "现金参考：旅游文章多建议每人约₩50,000～100,000，其余刷卡即可（参考，非官方建议）。"
+   ],
+   "src": "数据：VISIT BUSAN PASS官网、釜山市、釜山金海轻轨运价表、旅游文章。2026-12-23整理，价格可能变动。"
+  },
+  "en": {
+   "h": "Busan on your own: good to know",
+   "li": [
+    "VISIT BUSAN PASS (foreign visitors only): 24 hours about ₩55,000, 48 hours about ₩85,000, BIG3 about ₩45,000, BIG5 about ₩65,000. Reference prices; check the official site.",
+    "The physical pass card also works as a transit card for the subway and buses (top it up separately). The mobile pass is for admissions only.",
+    "Gimhae Airport → Seomyeon: light rail plus subway, about ₩1,600–2,000 and 30–40 minutes. Airport limousine: Haeundae line ₩9,500, Seomyeon line ₩6,000 (since 5 Jan 2026).",
+    "Busan subway (transit card, adult): ₩1,600 for zone 1, ₩1,800 for zone 2. City bus ₩1,550 (₩1,700 in cash). T-money and WOWPASS both work.",
+    "Cash: travel guides usually suggest about ₩50,000–100,000 per person, paying by card for the rest (an opinion, not official advice)."
+   ],
+   "src": "Sources: VISIT BUSAN PASS official site, Busan city, Busan-Gimhae light rail fare table, travel guides. Checked 23 Dec 2026; prices can change."
+  },
+  "ja": {
+   "h": "釜山を自分で旅するときの目安",
+   "li": [
+    "VISIT BUSAN PASS（外国人専用）：24時間 約55,000ウォン、48時間 約85,000ウォン、BIG3 約45,000ウォン、BIG5 約65,000ウォン（参考価格。公式サイトで確認を）。",
+    "実物カードは交通カードとして地下鉄・バスでも使えます（チャージは別）。モバイル版は入場専用です。",
+    "金海空港→西面：軽電鉄＋地下鉄で約1,600〜2,000ウォン、約30〜40分。空港リムジンは海雲台線9,500ウォン、西面線6,000ウォン（2026年1月5日から）。",
+    "釜山の地下鉄（交通カード・大人）：1区間1,600ウォン、2区間1,800ウォン。市内バス1,550ウォン（現金1,700ウォン）。T-moneyもWOWPASSも使えます。",
+    "現金の目安：旅行記事では1人約5万〜10万ウォンを持ち、残りはカード払いという意見が多いです（公式の案内ではありません）。"
+   ],
+   "src": "出典：VISIT BUSAN PASS公式サイト、釜山市、釜山金海軽電鉄の運賃表、旅行記事。2026年12月23日確認。料金は変わることがあります。"
+  }
+ }
+}

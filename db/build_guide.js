@@ -1,6 +1,7 @@
 /* v249 외국인 검색용 "A to B 교통·요금" 페이지와 "하루 경비" 안내 (영어·일본어·번체)
    사용: NODE_PATH=$(npm root -g) node build_guide.js [사이트 폴더]   (build_trip.js 뒤에 돌리기: 사이트맵에 덧붙임)
    숫자는 모두 사이트 계산기·자료(TRAIN, BUS_REAL·BUS_TT, AIR_TT, calcBudget, FX)에서 그대로 읽음. 손으로 쓴 요금·시간 없음. */
+const OGI = k => `https://www.hoolzzeok.com/img/og-${({ja: 'ja', 'zh-tw': 'zt', 'zh-Hant-TW': 'zt', 'zh-cn': 'zh', 'zh-Hans': 'zh'})[k] || 'en'}.png?v=3`;   // v272: 언어별 공유 그림
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
 const OUT = process.argv[2] || '/home/claude/www.hoolzzeok.com';
@@ -8,6 +9,10 @@ const SRC = '/home/claude/hoolzzeok_site/index.html';
 const SITE = 'https://www.hoolzzeok.com';
 // 외국인이 많이 오가는 구간(여행지 상위: 서울·부산·제주·경주·전주·강릉·속초·여수·안동)
 /* v270: 제목엔 실제로 자료가 있는 교통만(제주·속초에 없는 KTX가 붙던 것 — GTM 12/23) */
+/* v272: 안동·여수처럼 서울 쪽 역이 여럿이면 역 이름을 덧붙임(열차 많은 순) */
+const STN = {en: {seoul: 'Seoul', cheongnyangni: 'Cheongnyangni', yongsan: 'Yongsan'}, ja: {seoul: 'ソウル駅', cheongnyangni: '清凉里駅', yongsan: '龍山駅'}, zt: {seoul: '首爾站', cheongnyangni: '清涼里站', yongsan: '龍山站'}};
+const stList = (t, lg) => { if (!t || !t.sts) return ''; const ks = Object.keys(t.sts).sort((a, b) => t.sts[b] - t.sts[a]); if (ks.length === 1 && ks[0] === 'seoul') return ''; const m = STN[lg] || STN.en; return ks.map(k => m[k] || k).join(lg === 'ja' ? '・' : lg === 'zt' ? '、' : ', '); };
+const CITY_FACTS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'city_facts.json'), 'utf8')); } catch (e) { return {}; } })();
 const RMODES = (x, w) => [x.go && x.go.train && w[0], x.go && x.go.bus && w[1], x.flight && w[2], x.ferry && w[3]].filter(Boolean);
 const ROUTES = [['seoul', 'busan'], ['seoul', 'gyeongju'], ['seoul', 'jeonju'], ['seoul', 'gangneung'], ['busan', 'gyeongju'], ['seoul', 'jeju'], ['busan', 'jeju'], ['seoul', 'sokcho'], ['seoul', 'yeosu'], ['seoul', 'andong']];
 const CITIES = ['seoul', 'busan', 'jeju', 'gyeongju', 'jeonju', 'gangneung', 'sokcho', 'yeosu'];
@@ -57,7 +62,8 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       title: (a, z, x) => `${a} to ${z}: ${RMODES(x, ['KTX', 'bus', 'flight', 'ferry']).join(', ')} prices and time | Hoolzzeok`,
       h1: (a, z) => `${a} to ${z}: how to get there and what it costs`,
       desc: (a, z, s) => `${a} to ${z} for travelers: ${s}. Fares from Korea's official transport data, plus a 1-night trip cost per person.`,
-      ktx: (t, d) => `KTX: ${t.n} trains a day (first ${t.first}, last ${t.last}), about ${hm(t.min)}, adult one way ${krw(t.fare)}. Timetable for ${d} (Korea's transport ministry TAGO).`,
+      ktx: (t, d) => `KTX: ${t.n} trains a day (first ${t.first}, last ${t.last}), about ${hm(t.min)}, adult one way ${krw(t.fare)}. Timetable for ${d} (Korea's transport ministry TAGO).${stList(t, 'en') ? ` Seoul-side stations: ${stList(t, 'en')}.` : ''}`,
+      ktxCut: 'KTX fares fell about 10% on 1 Sep 2026, when KTX and SRT merged (Seoul–Busan: ₩59,800 → ₩54,400). Older blog posts may still show the old price.',
       bus: (x) => `Express/intercity bus: ${x.up ? (x.ok ? `most buses are deluxe, ${krw(x.fare)} one way (the cheapest standard bus at ${krw(x.cheap)} runs only ${x.up} a day)` : `deluxe about ${krw(x.fare)} one way (estimate; the cheapest standard bus at ${krw(x.cheap)} runs only ${x.up} a day)`) : `from ${krw(x.cheap)} one way`}${x.info ? `, ${x.info.n} buses a day, about ${hm(x.info.min)}` : ''}.`,
       fl: v => `Flight: about ${krw(v)} round trip per person including airport transfers (cheapest weekday fare found).`,
       dist: km => `Road distance about ${km} km (estimate).`,
@@ -81,7 +87,8 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       title: (a, z, x) => `${a}から${z}への行き方：${RMODES(x, ['KTX', 'バス', '飛行機', 'フェリー']).join('・')}の料金と時間 | Hoolzzeok`,
       h1: (a, z) => `${a}から${z}への行き方と費用`,
       desc: (a, z, s) => `${a}から${z}へ：${s}。韓国の公式交通データの運賃と、1泊2日の1人あたり費用。`,
-      ktx: (t, d) => `KTX：1日${t.n}本（始発${t.first}、最終${t.last}）、所要${('約' + Math.floor(t.min / 60) + '時間' + t.min % 60 + '分')}、大人片道${krw(t.fare)}。${d}の時刻表（国土交通部TAGO）。`,
+      ktx: (t, d) => `KTX：1日${t.n}本（始発${t.first}、最終${t.last}）、所要${('約' + Math.floor(t.min / 60) + '時間' + t.min % 60 + '分')}、大人片道${krw(t.fare)}。${d}の時刻表（国土交通部TAGO）。${stList(t, 'ja') ? `ソウル側の駅：${stList(t, 'ja')}。` : ''}`,
+      ktxCut: '2026年9月1日のKTX・SRT統合で、KTXの運賃は平均約10%下がりました（ソウル〜釜山：59,800ウォン→54,400ウォン）。古いブログの料金は旧料金のことがあります。',
       bus: (x) => `高速・市外バス：${x.up ? (x.ok ? `大半が優等で片道${krw(x.fare)}（最安の一般${krw(x.cheap)}は1日${x.up}便のみ）` : `優等の目安 片道約${krw(x.fare)}（最安の一般${krw(x.cheap)}は1日${x.up}便のみ）`) : `片道${krw(x.cheap)}から`}${x.info ? `、1日${x.info.n}便、所要約${Math.floor(x.info.min / 60)}時間${x.info.min % 60}分` : ''}。`,
       fl: v => `飛行機：空港までの移動を含め往復1人約${krw(v)}（見つかった最安の平日運賃）。`,
       dist: km => `道路距離 約${km}km（推定）。`, island: '済州は島なので飛行機（または船）で行きます。',
@@ -104,7 +111,8 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       title: (a, z, x) => `De ${a} a ${z}: ${RMODES(x, ['KTX', 'autobús', 'avión', 'ferri']).join(', ')}, precios y tiempo | Hoolzzeok`,
       h1: (a, z) => `De ${a} a ${z}: cómo llegar y cuánto cuesta`,
       desc: (a, z, s) => `De ${a} a ${z}: ${s}. Tarifas oficiales de Corea y coste por persona de un viaje de 1 noche.`,
-      ktx: (t, d) => `KTX: ${t.n} trenes al día (primero ${t.first}, último ${t.last}), unas ${Math.floor(t.min / 60)} h ${String(t.min % 60).padStart(2, '0')} min, adulto solo ida ${krw(t.fare)}. Horario del ${d} (TAGO, Ministerio de Transporte de Corea).`,
+      ktx: (t, d) => `KTX: ${t.n} trenes al día (primero ${t.first}, último ${t.last}), unas ${Math.floor(t.min / 60)} h ${String(t.min % 60).padStart(2, '0')} min, adulto solo ida ${krw(t.fare)}. Horario del ${d} (TAGO, Ministerio de Transporte de Corea).${stList(t, 'en') ? ` Estaciones en Seúl: ${stList(t, 'en')}.` : ''}`,
+      ktxCut: 'Las tarifas del KTX bajaron en torno a un 10 % el 1 de septiembre de 2026, al unirse KTX y SRT (Seúl–Busan: 59.800 → 54.400 wones). Los blogs antiguos pueden mostrar el precio anterior.',
       bus: (x) => `Autobús exprés/interurbano: ${x.up ? (x.ok ? `la mayoría son de clase superior (deluxe), ${krw(x.fare)} solo ida (el normal más barato, ${krw(x.cheap)}, sale solo ${x.up} veces al día)` : `clase superior unos ${krw(x.fare)} solo ida (estimación; el normal más barato, ${krw(x.cheap)}, sale solo ${x.up} veces al día)`) : `desde ${krw(x.cheap)} solo ida`}${x.info ? `, ${x.info.n} autobuses al día, unas ${Math.floor(x.info.min / 60)} h ${String(x.info.min % 60).padStart(2, '0')} min` : ''}.`,
       fl: v => `Avión: unos ${krw(v)} ida y vuelta por persona, con el traslado al aeropuerto (la tarifa más barata encontrada entre semana).`,
       dist: km => `Distancia por carretera: unos ${km} km (estimación).`,
@@ -129,7 +137,8 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       title: (a, z, x) => `${a} – ${z} : ${RMODES(x, ['KTX', 'bus', 'avion', 'ferry']).join(', ')}, prix et durée | Hoolzzeok`,
       h1: (a, z) => `De ${a} à ${z} : comment y aller et combien ça coûte`,
       desc: (a, z, s) => `De ${a} à ${z} : ${s}. Tarifs officiels coréens et coût par personne d’un séjour d’une nuit.`,
-      ktx: (t, d) => `KTX : ${t.n} trains par jour (premier ${t.first}, dernier ${t.last}), environ ${Math.floor(t.min / 60)} h ${String(t.min % 60).padStart(2, '0')}, aller simple adulte ${krw(t.fare)}. Horaires du ${d} (TAGO, ministère coréen des Transports).`,
+      ktx: (t, d) => `KTX : ${t.n} trains par jour (premier ${t.first}, dernier ${t.last}), environ ${Math.floor(t.min / 60)} h ${String(t.min % 60).padStart(2, '0')}, aller simple adulte ${krw(t.fare)}. Horaires du ${d} (TAGO, ministère coréen des Transports).${stList(t, 'en') ? ` Gares à Séoul : ${stList(t, 'en')}.` : ''}`,
+      ktxCut: 'Les tarifs du KTX ont baissé d’environ 10 % le 1er septembre 2026, avec la fusion KTX‑SRT (Séoul–Busan : 59 800 → 54 400 wons). Les anciens blogs peuvent afficher l’ancien prix.',
       bus: (x) => `Bus express/interurbain : ${x.up ? (x.ok ? `la plupart sont de classe supérieure (deluxe), ${krw(x.fare)} l’aller simple (le bus normal le moins cher, ${krw(x.cheap)}, ne circule que ${x.up} fois par jour)` : `classe supérieure environ ${krw(x.fare)} l’aller simple (estimation ; le bus normal le moins cher, ${krw(x.cheap)}, ne circule que ${x.up} fois par jour)`) : `à partir de ${krw(x.cheap)} l’aller simple`}${x.info ? `, ${x.info.n} bus par jour, environ ${Math.floor(x.info.min / 60)} h ${String(x.info.min % 60).padStart(2, '0')}` : ''}.`,
       fl: v => `Avion : environ ${krw(v)} aller-retour par personne, transferts aéroport compris (tarif en semaine le moins cher trouvé).`,
       dist: km => `Distance par la route : environ ${km} km (estimation).`,
@@ -154,7 +163,8 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       title: (a, z, x) => `${a} nach ${z}: ${RMODES(x, ['KTX', 'Bus', 'Flug', 'Fähre']).join(', ')} – Preise und Fahrzeit | Hoolzzeok`,
       h1: (a, z) => `Von ${a} nach ${z}: Anreise und Kosten`,
       desc: (a, z, s) => `Von ${a} nach ${z}: ${s}. Offizielle koreanische Fahrpreise und Kosten pro Person für 1 Übernachtung.`,
-      ktx: (t, d) => `KTX: ${t.n} Züge pro Tag (erster ${t.first}, letzter ${t.last}), ca. ${Math.floor(t.min / 60)} Std. ${String(t.min % 60).padStart(2, '0')} Min., Erwachsene einfach ${krw(t.fare)}. Fahrplan vom ${d} (TAGO, koreanisches Verkehrsministerium).`,
+      ktx: (t, d) => `KTX: ${t.n} Züge pro Tag (erster ${t.first}, letzter ${t.last}), ca. ${Math.floor(t.min / 60)} Std. ${String(t.min % 60).padStart(2, '0')} Min., Erwachsene einfach ${krw(t.fare)}. Fahrplan vom ${d} (TAGO, koreanisches Verkehrsministerium).${stList(t, 'en') ? ` Bahnhöfe in Seoul: ${stList(t, 'en')}.` : ''}`,
+      ktxCut: 'Seit dem 1. September 2026 (Fusion von KTX und SRT) sind die KTX-Preise um rund 10 % gesunken (Seoul–Busan: 59.800 → 54.400 Won). Ältere Blogs zeigen oft noch den alten Preis.',
       bus: (x) => `Express-/Überlandbus: ${x.up ? (x.ok ? `die meisten Busse sind Komfortklasse (Deluxe), ${krw(x.fare)} einfach (der günstigste Normalbus für ${krw(x.cheap)} fährt nur ${x.up}-mal am Tag)` : `Komfortklasse ca. ${krw(x.fare)} einfach (Schätzung; der günstigste Normalbus für ${krw(x.cheap)} fährt nur ${x.up}-mal am Tag)`) : `ab ${krw(x.cheap)} einfach`}${x.info ? `, ${x.info.n} Busse pro Tag, ca. ${Math.floor(x.info.min / 60)} Std. ${String(x.info.min % 60).padStart(2, '0')} Min.` : ''}.`,
       fl: v => `Flug: ca. ${krw(v)} hin und zurück pro Person inklusive Flughafentransfer (günstigster gefundener Wochentagstarif).`,
       dist: km => `Straßenentfernung ca. ${km} km (Schätzung).`,
@@ -179,7 +189,8 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       title: (a, z, x) => `${a}到${z}怎麼去：${RMODES(x, ['KTX', '巴士', '飛機', '渡輪']).join('、')}票價與時間 | Hoolzzeok`,
       h1: (a, z) => `${a}到${z}怎麼去、要花多少`,
       desc: (a, z, s) => `${a}到${z}：${s}。票價來自韓國官方交通資料，另附兩天一夜每人費用。`,
-      ktx: (t, d) => `KTX：每天${t.n}班（首班${t.first}、末班${t.last}），約${Math.floor(t.min / 60)}小時${t.min % 60}分，成人單程${krw(t.fare)}。${d}時刻表（國土交通部TAGO）。`,
+      ktx: (t, d) => `KTX：每天${t.n}班（首班${t.first}、末班${t.last}），約${Math.floor(t.min / 60)}小時${t.min % 60}分，成人單程${krw(t.fare)}。${d}時刻表（國土交通部TAGO）。${stList(t, 'zt') ? `首爾端車站：${stList(t, 'zt')}。` : ''}`,
+      ktxCut: '2026年9月1日KTX與SRT合併後，KTX票價平均調降約10%（首爾～釜山：59,800韓元→54,400韓元）。舊文章的票價可能已過時。',
       bus: (x) => `高速／市外巴士：${x.up ? (x.ok ? `多數班次為優等，單程${krw(x.fare)}（最便宜的一般${krw(x.cheap)}每天只有${x.up}班）` : `優等估算單程約${krw(x.fare)}（最便宜的一般${krw(x.cheap)}每天只有${x.up}班）`) : `單程${krw(x.cheap)}起`}${x.info ? `，每天${x.info.n}班，約${Math.floor(x.info.min / 60)}小時${x.info.min % 60}分` : ''}。`,
       fl: v => `飛機：含往返機場交通，每人來回約${krw(v)}（查到的最便宜平日票價）。`,
       dist: km => `道路距離約${km}公里（估算）。`, island: '濟州是島嶼，要搭飛機（或船）。',
@@ -219,7 +230,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
   const shell = (lg, title, desc, rest, body, ld) => `<!doctype html>
 <html lang="${HREFL[lg]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url(lg, rest)}">${alts(rest)}
-<meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=3"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="article"><meta property="og:image" content="${OGI(lg)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
 <body><header><a href="/?lang=${LQ(lg)}">Hoolzzeok</a></header><main>${body}</main><footer>${esc(L[lg].foot)}</footer></body></html>`;
   const urls = [];
@@ -240,7 +251,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       list.push({slug, an, zn, short: short.join(' · ')});
       const body = `<h1>${esc(T.h1(an, zn))}</h1>
 <ul>${lines.map(t => `<li>${esc(t)}</li>`).join('')}${r.island ? `<li>${esc(T.island)}</li>` : `<li>${esc(T.dist(r.km))}</li>`}</ul>
-<p>${esc(r.island ? T.bookF : (r.go && r.go.train) || !T.bookB ? T.book : T.bookB)}</p>
+<p>${esc(r.island ? T.bookF : (r.go && r.go.train) || !T.bookB ? T.book : T.bookB)}</p>${g.train && T.ktxCut ? `<p class="note">${esc(T.ktxCut)}</p>` : ''}
 <h2>${esc(T.tripH)}</h2><p>${esc(T.tripP(tot, r.trip.by))}</p>
 <p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
 <h2>${esc(T.more)}</h2><p class="links">@@MORE@@</p>
@@ -280,7 +291,10 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const spots = c.spots.map(x => (lg === 'en' || T.desc8) ? x.en : lg === 'ja' ? x.ja : twc(x.zh)).filter(Boolean);
       const its = ITIN.filter(x => x.split('-').slice(2).includes(c.id)).slice(0, 4);
       const qt = `/?from=${c.id === 'seoul' ? 'busan' : 'seoul'}&to=${c.id}&nights=1&people=2&ez=1&s=standard&th=p&lang=${LQ(lg)}`;
+      /* v272: 부산처럼 확인한 실용 정보(패스·공항 교통·지하철·현금)가 있는 도시는 표 아래에 한 묶음 — guide/city_facts.json(출처·기준일 포함) */
+      const CF = (CITY_FACTS[c.id] || {})[lg], cfH = CF ? `<h2>${esc(CF.h)}</h2><ul>${CF.li.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${esc(CF.src)}</p>` : '';
       const body = `<h1>${esc(T.cH(cn))}</h1>${desc ? `<p>${esc(twc(desc))}</p>` : ''}<p>${esc(T.cP(cn))}</p>${tbl}<p class="note">${esc(T.note)}</p>
+${cfH}
 <p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
 ${rts.length ? `<h2>${esc(T.cGo)}</h2><p class="links">${rts.join(' · ')}</p>` : ''}
 ${spots.length ? `<h2>${esc(T.cSee)}</h2><ul>${spots.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}

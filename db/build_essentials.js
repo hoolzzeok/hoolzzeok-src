@@ -3,6 +3,7 @@
    사실은 db/guide/essentials_facts.json(딥 리서치, 항목마다 출처 2곳 이상)에서 확인된 것만 씀.
    확인 못 한 숫자(철도 패스 가격, 1330 운영시간, 전자입국신고 중단설)는 쓰지 않고 공식 링크만.
    매달 다시 확인: facts의 recheck_monthly. 문구를 고치면 asof(기준일)도 고칠 것. */
+const OGI = k => `https://www.hoolzzeok.com/img/og-${({ja: 'ja', 'zh-tw': 'zt', 'zh-Hant-TW': 'zt', 'zh-cn': 'zh', 'zh-Hans': 'zh'})[k] || 'en'}.png?v=3`;   // v272: 언어별 공유 그림
 const fs = require('fs'), path = require('path');
 const OUT = process.argv[2] || '/home/claude/www.hoolzzeok.com';
 const SITE = 'https://www.hoolzzeok.com';
@@ -230,7 +231,7 @@ ${secs}
   const html = `<!doctype html>
 <html lang="${HREFL[lg]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(L.title)}</title><meta name="description" content="${esc(L.lede)}"><link rel="canonical" href="${url(lg)}">${alts}
-<meta property="og:type" content="article"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-en.png?v=3"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(L.title)}"><meta property="og:description" content="${esc(L.lede)}">
+<meta property="og:type" content="article"><meta property="og:image" content="${OGI(lg)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(L.title)}"><meta property="og:description" content="${esc(L.lede)}">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>${css}</style></head>
 <body><header><a href="/${lg}/">Hoolzzeok</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
   const dir = path.join(OUT, lg, 'korea-travel-essentials'); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'index.html'), html); urls.push(url(lg));

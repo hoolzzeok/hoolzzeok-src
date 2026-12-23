@@ -5,6 +5,7 @@
 - 안전장치: 다섯 통화가 같은 고시일이어야 하고, 값이 정상 범위 안, 직전 값과 5% 넘게 다르면 그 통화는 이전 값 유지
 결과: fx.json (OUT_DIR 이 있으면 그곳에도). 인증키 필요 없음."""
 import os, re, json, time, urllib.request, datetime
+from datetime import date
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTF = os.path.join(HERE, 'fx.json')
 UA = {'User-Agent': 'Mozilla/5.0 (hoolzzeok fx; +https://www.hoolzzeok.com)', 'Referer': 'http://www.smbs.biz/ExRate/StdExRate.jsp'}
@@ -58,6 +59,15 @@ if got and same:
 elif got:
     # 고시일이 서로 다르면 가장 최근 날짜에 맞는 통화만 바꾸지 않고 전체 보류(섞이지 않게)
     notes.append('고시일이 통화마다 달라 이번엔 바꾸지 않음: ' + json.dumps(dates))
+# v272: 홍콩달러(재정된 매매기준율)는 따로 받음 — 없어도 다른 통화 갱신은 그대로. 같은 고시일 값만 쓰고, 범위 밖·5% 넘게 다르면 이전 값
+try:
+    hs = dict(series('HKD')); hd = date.fromisoformat(new['date']) if new.get('date') else None
+    hv = hs.get(hd) if hd else None
+    if hv is None: notes.append('hkd: 같은 고시일 값 없음, 이전 값 유지')
+    elif not (100 <= hv <= 300): notes.append(f'hkd: 범위 밖 {hv}')
+    elif old.get('hkd') and abs(hv - old['hkd']) / old['hkd'] > 0.05: notes.append(f'hkd: 직전 대비 5% 넘게 달라 보류({hv})')
+    else: new['hkd'] = round(hv, 2)
+except Exception as e: notes.append(f'hkd: 받기 실패({str(e)[:60]})')
 new['src'] = '서울외국환중개 매매기준율'
 new['checked'] = KST.strftime('%Y-%m-%d %H:%M')
 if notes: new['notes'] = notes
@@ -66,4 +76,4 @@ json.dump(new, open(OUTF, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 if os.environ.get('OUT_DIR'):
     os.makedirs(os.environ['OUT_DIR'], exist_ok=True)
     json.dump({'new': new, 'dates': dates, 'got': got, 'tail': tail}, open(os.path.join(os.environ['OUT_DIR'], 'fx_fetch.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-print('환율', new.get('date'), {k: new.get(k) for k in CODES}, '|', '; '.join(notes) or '이상 없음')
+print('환율', new.get('date'), {k: new.get(k) for k in list(CODES) + ['hkd']}, '|', '; '.join(notes) or '이상 없음')
