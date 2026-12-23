@@ -13,7 +13,7 @@ const CITIES = ['seoul', 'busan', 'jeju', 'gyeongju', 'jeonju', 'gangneung', 'so
 const mcell = (t, tag = 'td') => { const m = String(t).match(/^(.*?)\s*[（(](.*)[）)]$/); return m ? `<${tag} class="n">${esc(m[1])}<small class="lc">${esc(m[2])}</small></${tag}>` : `<${tag} class="n">${esc(t)}</${tag}>`; };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const HREFL = {en: 'en', ja: 'ja', es: 'es', fr: 'fr', de: 'de', 'zh-tw': 'zh-Hant-TW'};
-let ZTW = null; try { ZTW = require('opencc-js').Converter({from: 'cn', to: 'tw'}); } catch (e) {}
+let ZTW = null; try { const c = require('opencc-js').Converter({from: 'cn', to: 'tw'}); ZTW = t => c(t).replace(/裡(?=海|村|港|洞|市場)/g, '里'); } catch (e) {}   // v270: 지명 '里' 유지
 // v252: IndexNow(빙·네이버·얀덱스에 새 페이지 바로 알리기) 확인 파일. 공개용 값(비밀 아님): 사이트에 그대로 걸려야 함
 const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
 
