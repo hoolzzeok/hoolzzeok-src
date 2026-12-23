@@ -7,8 +7,13 @@ sys.path.insert(0, '..'); from keyfix import key
 K = key('DATA_KEY')
 ST = {'seoul': 'NAT010000', 'yongsan': 'NAT010032', 'busan': 'NAT014445', 'gyeongju': 'NATH13421', 'jeonju': 'NAT040257', 'gangneung': 'NAT601936'}
 ROUTES = [('seoul', 'busan'), ('seoul', 'gyeongju'), ('seoul', 'jeonju'), ('yongsan', 'jeonju'), ('seoul', 'gangneung'), ('busan', 'gyeongju')]
-def get(**q):
-    url = "https://apis.data.go.kr/1613000/TrainInfo/GetStrtpntAlocFndTrainInfo?serviceKey=" + K + "&" + urllib.parse.urlencode(dict(_type='json', numOfRows=300, pageNo=1, **q))
+# v272: 안동(중앙선 KTX-이음, 청량리·서울역)·여수(전라선 KTX, 용산·서울역). 역 번호는 TAGO 역 목록에서 이름으로 찾아 stations.json에 저장
+#   키는 사이트 장소 id(seoul-andong). 서울 쪽은 여러 역을 합쳐 셈. st = 서울 쪽에서 열차가 가장 많은 역
+EXTRA = [('seoul', 'andong', ['서울', '청량리'], '안동'), ('seoul', 'yeosu', ['서울', '용산'], '여수EXPO')]
+ST_EN = {'서울': 'seoul', '청량리': 'cheongnyangni', '용산': 'yongsan'}
+def get(**q): return api('GetStrtpntAlocFndTrainInfo', **q)
+def api(op, **q):
+    url = "https://apis.data.go.kr/1613000/TrainInfo/" + op + "?serviceKey=" + K + "&" + urllib.parse.urlencode(dict(_type='json', numOfRows=300, pageNo=1, **q))
     for a in range(6):
         try:
             with urllib.request.urlopen(url, timeout=60) as r: d = json.loads(r.read().decode())
@@ -20,6 +25,27 @@ def ts(v):   # 2026-12-07: 부산-경주 구간에 '…999999' 같은 이상한 
     d = ''.join(c for c in str(v) if c.isdigit())[:14]
     try: return datetime.datetime.strptime(d, '%Y%m%d%H%M%S') if len(d) == 14 else None
     except ValueError: return None
+def sttn(names):   # 역 이름 → TAGO 역 번호 (캐시 stations.json)
+    try: cache = json.load(open('stations.json', encoding='utf-8'))
+    except Exception: cache = {}
+    if all(x in cache for x in names): return cache
+    for c in api('GetCtyCodeList'):
+        try: rows = api('GetCtyAcctoTrainSttnList', cityCode=c['citycode'])
+        except Exception: continue
+        for r in rows:
+            nm = str(r.get('nodename', '')).strip().replace('엑스포', 'EXPO')
+            if nm in names and nm not in cache: cache[nm] = r['nodeid']
+        if all(x in cache for x in names): break
+    json.dump(cache, open('stations.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return cache
+def summ(it):
+    bad = [i for i in it if ts(i['depplandtime']) is None or ts(i['arrplandtime']) is None]
+    it = [i for i in it if i not in bad]
+    if not it: return None
+    mins = [(ts(i['arrplandtime']) - ts(i['depplandtime'])).seconds // 60 for i in it]
+    fare = Counter(int(i['adultcharge']) for i in it if int(i['adultcharge']) > 0).most_common(1)[0][0]
+    t = sorted(str(i['depplandtime'])[8:12] for i in it)
+    return {'n': len(it), 'first': t[0][:2] + ':' + t[0][2:], 'last': t[-1][:2] + ':' + t[-1][2:], 'min': int(statistics.median(mins)), 'fare': fare}
 today = datetime.date.today(); dt = today + datetime.timedelta(days=(2 - today.weekday()) % 7 + 7)   # 다음다음 수요일(평일 기준)
 out = {'date': dt.strftime('%Y%m%d'), 'r': {}}
 for a, b in ROUTES:
@@ -34,4 +60,22 @@ for a, b in ROUTES:
         t = sorted(str(i['depplandtime'])[8:12] for i in it)
         out['r'][f'{x}-{y}'] = {'n': len(it), 'first': t[0][:2] + ':' + t[0][2:], 'last': t[-1][:2] + ':' + t[-1][2:], 'min': int(statistics.median(mins)), 'fare': fare}
         print(x, y, out['r'][f'{x}-{y}'], Counter(int(i['adultcharge']) for i in it).most_common(3))
+try:
+    names = sorted({x for e in EXTRA for x in e[2]} | {e[3] for e in EXTRA}); sid = sttn(names)
+    for pa, pb, seoul_st, far in EXTRA:
+        if far not in sid: print(pa, pb, '역 번호 없음', far); continue
+        for go in (True, False):
+            per = {}
+            for st in seoul_st:
+                if st not in sid: continue
+                q = dict(depPlaceId=sid[st], arrPlaceId=sid[far]) if go else dict(depPlaceId=sid[far], arrPlaceId=sid[st])
+                try: per[st] = [i for i in get(depPlandTime=out['date'], **q) if str(i.get('traingradename', '')).startswith('KTX')]
+                except Exception as e: print(pa, pb, st, '받기 실패', type(e).__name__)
+            allit = [i for v in per.values() for i in v]
+            r = summ(allit)
+            k = f'{pa}-{pb}' if go else f'{pb}-{pa}'
+            if not r: print(k, 'none'); continue
+            top = max(per, key=lambda x: len(per[x])); r['st'] = ST_EN.get(top, top); r['sts'] = {ST_EN.get(x, x): len(v) for x, v in per.items() if v}
+            out['r'][k] = r; print(k, r)
+except Exception as e: print('추가 노선(안동·여수) 실패, 기존 노선만 저장:', type(e).__name__, str(e)[:200])
 json.dump(out, open('train.json', 'w'), ensure_ascii=False)
