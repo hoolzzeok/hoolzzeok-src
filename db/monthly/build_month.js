@@ -73,7 +73,7 @@ function whenTxt(w, L){
       for (const id of ds) { const d = by(id); if (!d) { out[id] = null; continue; }
         let c = null, mode = null;
         if (id !== 'seoul') { mode = ['transit', 'flight', 'ferry'].find(m => { try { return modeAvailable(o, d, m); } catch (e) { return false; } });
-          if (mode) { try { c = L.easy(calcBudget(o, d, 1, mode, 'standard', false, null).total); } catch (e) { c = null; } } }
+          if (mode) { try { c = L.easy(calcPlain(o, d, 1, mode, 'standard', false, null).total); } catch (e) { c = null; } } }
         out[id] = {name: L.name(d), cost: c, mode}; }
       return out;
     }, dests);

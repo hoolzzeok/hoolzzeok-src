@@ -85,13 +85,15 @@ for f in ('ExpBusInfo_terminals.json', 'SuburbsBusInfo_terminals.json'):
 grades = sorted({tr[3] for v in res.values() for tr in v['trips']})
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 def b2(n): n = max(0, min(1295, int(n))); return B36[n // 36] + B36[n % 36]
-r = {}; cheap = {}; changes = []
+r = {}; cheap = {}; up = {}; changes = []
 for k, v in sorted(res.items()):
     ts = v['trips']; durs = [t[1] for t in ts if t[1]]
     md = int(statistics.median(durs)) if durs else 0
     r[k] = [names.get(v['dep'], ''), names.get(v['arr'], ''), v['k'][0], ''.join(t[0] + B36[16 + grades.index(t[3])] + b2(t[1] or md) for t in ts), v['day']]   # 등급 글자는 g~z(16진수가 아닌 글자) → 비밀키 검사에 안 걸림
     day_fares = [t[2] for t in ts if t[2] > 0 and '심야' not in t[3]]
     if day_fares: cheap[k] = min(day_fares)
+    uf = [t[2] for t in ts if t[2] > 0 and t[3] == '우등']   # v277: 실제 우등 요금(어림 대신 씀)
+    if uf: up[k] = statistics.mode(uf)
 for key, v in fares.items():   # 요금 바뀐 것 견주기(가는 편 기준)
     if not v: continue
     hub, pid = key.split('-', 1); n = cheap.get(f'{hub}>{pid}')
@@ -103,7 +105,7 @@ if os.environ.get('OUT_DIR'):
     os.makedirs(os.environ['OUT_DIR'], exist_ok=True); json.dump(info, open(os.path.join(os.environ['OUT_DIR'], 'bus_tt_info.json'), 'w'), ensure_ascii=False, indent=1)
 if len(errs) > len(jobs) * 0.2 or len(res) < 300:
     print('실패: 버스 시간표가 모자람', {k: info[k] for k in ('jobs', 'got', 'nerr')}, errs[:2]); sys.exit(1)
-out = {'date': now.strftime('%Y-%m-%d'), 'd1': str(sat), 'd2': str(sun), 'g': grades, 'r': r, 'cheap': cheap}
+out = {'date': now.strftime('%Y-%m-%d'), 'd1': str(sat), 'd2': str(sun), 'g': grades, 'r': r, 'cheap': cheap, 'up': up}
 json.dump(out, open(os.path.join(HERE, 'bus_tt.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if os.environ.get('OUT_DIR'): json.dump(out, open(os.path.join(os.environ['OUT_DIR'], 'bus_tt.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('버스 시간표', out['date'], f'{sat}·{sun}', '구간', len(r), '/', len(jobs), '편', info['deps'], '요금 바뀜', len(changes), '오류', len(errs))

@@ -49,6 +49,28 @@ for k,v in titles.items():
     if len(v)>1: issues['duplicate title'].append(f'{len(v)}x "{k[:60]}" e.g. {v[0]}')
 for k,v in descs.items():
     if len(v)>1: issues['duplicate description'].append(f'{len(v)}x e.g. {v[0]} | {v[1]}')
+# v277: 숫자 맞는지 — 목록 금액 = 눌러 들어간 쪽 금액, 표 항목 합 = 합계, 사이트맵 수정일이 전부 같은 날이 아닌지
+def plain(h): return re.sub(r'(\|\s*)+','|',re.sub(r'<[^>]+>','|',re.sub(r'<(script|style)\b.*?</\1>','',h,flags=re.S))).replace('\u00a0',' ')
+def man(t):
+    m=re.search(r'(?:(\d+)만)?\s*(?:(\d+)천)?\s*원',t); return int(m.group(1) or 0)*10000+int(m.group(2) or 0)*1000 if m else None
+hub=pages.get(SITE+'/gyeongbi/','').replace('\u00a0',' ')
+for rid,txt in re.findall(r'<a href="/gyeongbi/([a-z-]+)/">[^<]*</a>, (.*?)</li>',hub):
+    pg=pages.get(f'{SITE}/gyeongbi/{rid}/'); 
+    if not pg: continue
+    h2=re.search(r'<h2>1박 2일 경비: 1인 약 ([^<]*)</h2>',pg.replace('\u00a0',' ')); v=man(re.sub(r'<[^>]+>','',txt).split('1인 약')[-1]); w=man(h2.group(1)) if h2 else None
+    if v is None or v!=w: issues['list price != page price'].append(f'{rid} {v} / {w}')
+for u,h in pages.items():
+    if '/gyeongbi/' in u:
+        for m in re.finditer(r'\|(버스·기차|내 차|비행기|배)\|([\d,]+)원\|([\d,]+)원\|([\d,]+)원\|([\d,]+)원\|([\d,]+)원',plain(h)):
+            n=[int(x.replace(',','')) for x in m.groups()[1:]]
+            if abs(sum(n[:4])-n[4])>1: issues['table rows do not add up'].append(f'{u} {m.group(1)} {sum(n[:4])} / {n[4]}')
+for lg in ('en','ja','zh-tw','zh-cn'):
+    h=pages.get(f'{SITE}/{lg}/korea-itinerary/','')
+    for href,price in re.findall(r'<a href="(/[a-z-]+/korea-itinerary/[^"]+/)">[^<]*</a>[^<\d]*([^<]*)<',h):
+        pg=pages.get(SITE+href)
+        if pg and price.strip() and re.sub(r'[^\d,]','',price) not in plain(pg): issues['list price != page price'].append(f'{href} {price}')
+lm=collections.Counter(re.findall(r'<lastmod>([^<]*)',sm))
+if len(locs)>50 and len(lm)<2: issues['every sitemap lastmod is the same day'].append(str(lm))
 print('sitemap URLs',len(locs),'pages read',len(pages))
 for k,v in sorted(issues.items(),key=lambda x:-len(x[1])):
     print(f'## {k}: {len(v)}')

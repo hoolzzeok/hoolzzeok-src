@@ -51,7 +51,7 @@ echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' || { echo "�
 safe(){ # 커밋 직전: 인증키 값 자체가 섞였으면 중단
   if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY" || { [ -n "${OPINET_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$OPINET_KEY"; } || { [ -n "${EX_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$EX_KEY"; }; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
 [ "$DRY" = --dry ] && { echo "점검 통과(--dry라 배포 안 함)"; exit 0; }
-DATA_FILES="weather/weather.json fx/fx.json fuel/fuel.json toll/toll.json tago/bus_tt.json air/air_tt.json ship/ship_tt.json ship/ship_hist.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json"
+DATA_FILES="weather/weather.json fx/fx.json fuel/fuel.json toll/toll.json tago/bus_tt.json tago/bus_days.json air/air_tt.json ship/ship_tt.json ship/ship_hist.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json"
 keep_data(){ [ "${SKIP_SRC_PUSH:-}" = 1 ] || return 0   # GitHub Actions: 원본 저장소엔 못 올리므로 받은 데이터를 사이트 저장소에 같이 보관(다음 수동 빌드가 이걸 씀)
   for f in $DATA_FILES; do if [ -f "$SRC/db/$f" ]; then mkdir -p "$WWW/.github/srcdata/$(dirname $f)"; cp "$SRC/db/$f" "$WWW/.github/srcdata/$f"; fi; done; }
 bot_commit(){ git -c user.name="hoolzzeok-bot" -c user.email="hoolzzeok-bot@users.noreply.github.com" commit -q -m "자동 갱신($MODE): 공공데이터 $(TZ=Asia/Seoul date +%F)"; }

@@ -43,9 +43,9 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
         const rows = {};
         for (const m of modes) {
           rows[m] = {};
-          for (const s of STYLES) { const r = calcBudget(o, d, 1, m, s, false, null); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, total: r.total, est: r.est, via: r.via, busIsReal: r.busIsReal, busUp: r.busUp || 0, ktx: !!r.ktx, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
+          for (const s of STYLES) { const r = calcPlain(o, d, 1, m, s, false, null); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, total: r.total, est: r.est, via: r.via, busIsReal: r.busIsReal, busUp: r.busUp || 0, ktx: !!r.ktx, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
         }
-        const n2 = {}; for (const m of modes) { n2[m] = {}; for (const s of STYLES) { const r = calcBudget(o, d, 2, m, s, false, null); n2[m][s] = {total: r.total, lodging: r.lodging, food: r.food, local: r.local, transport: r.transport}; } }   // v254: 2박 3일
+        const n2 = {}; for (const m of modes) { n2[m] = {}; for (const s of STYLES) { const r = calcPlain(o, d, 2, m, s, false, null); n2[m][s] = {total: r.total, lodging: r.lodging, food: r.food, local: r.local, transport: r.transport}; } }   // v254: 2박 3일
         out.push({o: oid, oko: o.ko, d: did, dko: d.ko, prov: d.prov, modes, rows, n2, half: HALF.has(did), month, train: (typeof TRAIN !== 'undefined' && TRAIN.r && TRAIN.r[oid + '-' + did]) || null, trainDate: (typeof TRAIN !== 'undefined' && TRAIN.date) || ''});
         n++;
       }
@@ -54,6 +54,8 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
   }, {ORIGINS, DESTS, PER_ORIGIN, MODES});
   await b.close();
 
+  /* v277: 표의 항목을 더한 값과 합계가 다르면 만들지 않고 멈춤(부산 7쪽에 입장료 1만 9천 원이 섞여 나갔던 것) */
+  for (const x of data) for (const [k, R] of [['1박', x.rows], ['2박', x.n2]]) for (const m of x.modes) for (const s of Object.keys(R[m])) { const r = R[m][s], sum = r.transport + r.lodging + r.food + r.local; if (Math.abs(sum - r.total) > 1) { console.error(`표 합계가 안 맞음: ${x.o}-${x.d} ${k} ${m} ${s} 항목 합 ${sum} / 합계 ${r.total}`); process.exit(1); } }
   const today = new Date(Date.now() + 9 * 3600 * 1000);
   const dateKo = `${today.getUTCFullYear()}년 ${today.getUTCMonth() + 1}월 ${today.getUTCDate()}일`;
   const dateIso = today.toISOString().slice(0, 10);
@@ -76,13 +78,14 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <body><header><a href="/">훌쩍</a></header><main>${body}</main><footer>훌쩍, 얼마 들까? 여행 경비 계산기. 이 페이지에는 광고와 제휴 링크가 없습니다. 금액은 예상치이고 실제와 다를 수 있습니다.</footer></body></html>`;
 
   const pageUrl = x => `${SITE}/gyeongbi/${x.o}-${x.d}/`;
+  const primOf = x => x.modes.includes('transit') ? 'transit' : x.modes.includes('flight') ? 'flight' : x.modes.slice().sort((a, b) => x.rows[a].standard.total - x.rows[b].standard.total)[0];   // 제목·목록이 같은 이동 방법을 쓰게 한 곳에서 정함
   fs.rmSync(path.join(OUT, 'gyeongbi'), {recursive: true, force: true});
 
   for (const x of data) {
-    const prim = x.modes.includes('transit') ? 'transit' : x.modes.includes('flight') ? 'flight' : x.modes.slice().sort((a, b) => x.rows[a].standard.total - x.rows[b].standard.total)[0];
+    const prim = primOf(x);
     const std = x.rows[prim].standard;
     const mNote = m => { const r = x.rows[m].standard; if (m !== 'transit') return MODE_NOTE[m]; if (r.ktx) return 'KTX 기본 운임 기준';
-      if (r.busUp > 0) return `대부분 다니는 우등 버스 요금 기준(가장 싼 일반은 하루 ${r.busUp}편뿐, 2026-12-11 시간표로 확인)`; if (r.busUp < 0) return `우등 버스 어림값 기준(가장 싼 일반은 하루 ${-r.busUp}편뿐이라 일반 요금 × 약 1.49)`; return MODE_NOTE[m]; };
+      if (r.busUp > 0) return `대부분 다니는 우등 버스 요금 기준(가장 싼 일반은 하루 ${r.busUp}편뿐, 최근 운행표로 확인)`; if (r.busUp < 0) return `우등 버스 어림값 기준(가장 싼 일반은 하루 ${-r.busUp}편뿐이라, 실제 8개 구간의 비율로 계산)`; return MODE_NOTE[m]; };
     /* 2026-12-07: 실제 검색어가 "부산에서 여수(까지) 거리", "대구에서 부산"처럼 '거리·가는 법' 위주(서치콘솔 28일, 클릭 0) → 제목·설명·첫 칸을 거리·가는 법 먼저 */
     const km = std.km, carH = km / 80, hm = h => { const t = Math.round(h * 60 / 10) * 10, H = Math.floor(t / 60), M = t % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); };
     const road = x.modes.includes('car'), tr = x.train, trBody = tr ? `하루 ${tr.n}편(첫차 ${tr.first}, 막차 ${tr.last}), 보통 ${hm(tr.min / 60)}, 어른 편도 ${won(tr.fare)}` : '', trTxt = tr ? 'KTX ' + trBody : '';
@@ -142,7 +145,7 @@ ${road ? '<p class="note">차 시간은 위 거리를 평균 시속 80km로 나�
 <li>숙박 1박 ${won(stdLodge.lodging)}: ${LODGE_KO[lk]}. ${x.month ? x.month + '월 요금 기준입니다.' : ''}</li>
 <li>식비 ${won(stdLodge.food)}: 점심 2번(${won(stdLodge.lunch)}씩), 저녁 1번(${won(stdLodge.dinner)}), 커피 2잔(${won(stdLodge.coffee)}씩). 아침은 뺐습니다.</li>
 <li>현지 교통 ${won(stdLodge.local)}: ${prim === 'car' ? '도착한 뒤 차로 돌아다니는 기름값' : `하루 버스 ${stdLodge.rides.bus}번, 택시 ${stdLodge.rides.taxi}번을 2일 치로 계산`}.</li>
-<li>입장료, 체험, 기념품은 넣지 않았습니다. 앱에서 고르면 더해집니다.</li>
+<li>입장료, 체험, 기념품은 넣지 않았습니다. 계산기로 열면 추천 일정의 입장료와 이동 거리까지 넣어 다시 계산해서 금액이 조금 달라집니다.</li>
 </ul>
 <p class="note">${[busNote, flightNote].filter(Boolean).join(' ')} 식비는 한국소비자원 참가격 시·도별 외식비 기준입니다. ${dateKo} 기준으로 계산했습니다.</p>
 ${x.half ? `<p>${x.dko}은 인구감소지역 반값여행(지역사랑 휴가지원) 대상일 수 있는 지역입니다. 신청 기간과 환급 조건이 있으니 앱에서 확인하세요.</p>` : ''}
@@ -157,11 +160,11 @@ ${sameDest ? `<p class="links">${sameDest}</p>` : ''}
     fs.writeFileSync(path.join(dir, 'index.html'), shell(title, desc, pageUrl(x), body, ld));
   }
 
-  /* 목록 페이지 */
+  /* 목록 페이지 — v277: 가장 싼 방법(대개 둘이 나눠 낸 차) 금액만 말없이 보여 줘서 200곳 중 197곳이 눌러 들어간 금액과 달랐음 → 상세 제목과 같은 방법·같은 금액 */
   const byO = {}; data.forEach(x => (byO[x.oko] = byO[x.oko] || []).push(x));
-  const hub = Object.entries(byO).map(([k, arr]) => `<h2>${k}에서 출발</h2><ul class="links">${arr.map(x => `<li><a href="/gyeongbi/${x.o}-${x.d}/">${x.oko}에서 ${x.dko} 1박 2일</a>, 1인 약 ${man(Math.min(...x.modes.map(m => x.rows[m].standard.total)))}</li>`).join('')}</ul>`).join('');
+  const hub = Object.entries(byO).map(([k, arr]) => `<h2>${k}에서 출발</h2><ul class="links">${arr.map(x => `<li><a href="/gyeongbi/${x.o}-${x.d}/">${x.oko}에서 ${x.dko} 1박 2일</a>, ${MODE_KO[primOf(x)]}로 <span style="white-space:nowrap">1인 약 ${man(x.rows[primOf(x)].standard.total)}</span></li>`).join('')}</ul>`).join('');
   fs.writeFileSync(path.join(OUT, 'gyeongbi', 'index.html'), shell('국내 여행 1박 2일 경비 모아보기 | 훌쩍', '출발지와 도착지별 1박 2일 1인 여행 경비. 교통, 숙박, 식비, 현지 교통을 더해 계산했습니다.', SITE + '/gyeongbi/',
-    `<h1>국내 여행 1박 2일 경비</h1><p>출발지와 도착지를 고르면 1인 기준 보통 여행 경비가 나옵니다. 아래는 많이 찾는 구간입니다. 다른 구간은 <a href="/" style="color:var(--teal)">계산기</a>에서 직접 넣어 보세요.</p>${hub}`));
+    `<h1>국내 여행 1박 2일 경비</h1><p>출발지와 도착지를 고르면 1인 기준 보통 여행 경비가 나옵니다. 아래는 많이 찾는 구간이고, 금액은 적어 둔 이동 방법으로 갈 때입니다. 차나 비행기로 가면 얼마인지는 각 페이지의 표에서 비교할 수 있습니다. 다른 구간은 <a href="/" style="color:var(--teal)">계산기</a>에서 직접 넣어 보세요.</p>${hub}`));
 
   /* 사이트맵 */
   const urls = [SITE + '/', SITE + '/gyeongbi/', ...data.map(pageUrl)];
