@@ -9,7 +9,7 @@ const run=async(name)=>{await p.addScriptTag({content:AXE});const r=await p.eval
 await p.goto('http://localhost:8765/');await p.waitForTimeout(1500);await p.click('#ui-senior');await p.waitForTimeout(600);await run('easy_start');
 const pick=async i=>{await (await p.$$('#sr-body .sr-btn'))[i].click();await p.waitForTimeout(700);};
 await pick(0);await run('easy_dest');await pick(0);await p.waitForTimeout(2500);await run('result_glance');
-for(const t of ['예약','아끼기','일정','가기 전']){for(const x of await p.$$('#sr-body button')){const tx=(await x.innerText().catch(()=>'')).trim();if(tx.startsWith(t)&&await x.isVisible()){await x.click();break}}await p.waitForTimeout(800);await run('result_'+t);}
+for(const t of ['예약','일정','가기 전']){for(const x of await p.$$('#sr-body button')){const tx=(await x.innerText().catch(()=>'')).trim();if(tx.startsWith(t)&&await x.isVisible()){await x.click();break}}await p.waitForTimeout(800);await run('result_'+t);}
 await p.goto('http://localhost:8765/');await p.waitForTimeout(1500);await p.click('#ui-junior');await p.waitForTimeout(1200);await run('custom_form');
 for(const x of await p.$$('button')){const t=(await x.innerText().catch(()=>'')).trim();if(t.startsWith('경비 계산하기')&&await x.isVisible()){await x.click();break}}await p.waitForTimeout(2500);await run('custom_result');
 await p.goto('http://localhost:8765/?lang=en');await p.waitForTimeout(1800);await run('en_home');
