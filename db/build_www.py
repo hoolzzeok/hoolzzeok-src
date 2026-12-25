@@ -9,6 +9,28 @@ body = open(f'{SRC}/index.html', encoding='utf-8').read()
 body = body.replace('<title>훌쩍</title>\n', '').replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 for key in [k for k in (os.environ.get('TOURAPI_KEY', '')[:16], os.environ.get('DATA_KEY', '')[:16]) if k] + ['serviceKey=']:   # 키는 파일에 적지 않고 환경변수에서만 비교
     assert key not in body, f'secret-like text found: {key}'
+POP = [('seoul', 'busan', '서울→부산'), ('seoul', 'jeju', '서울→제주'), ('seoul', 'gangneung', '서울→강릉'), ('seoul', 'gyeongju', '서울→경주'), ('seoul', 'yeosu', '서울→여수'), ('seoul', 'jeonju', '서울→전주'), ('daejeon', 'seoul', '대전→서울')]   # 첫 화면 바닥글 '많이 찾는 구간 경비'
+# v278: 구글은 파일마다 앞 2MB만 읽음 → 자료·코드를 app/*.js 로 나눔(split_app.js). Claude 안의 한 파일짜리 버전은 그대로
+import json as _js, subprocess as _sp, tempfile as _tf
+with _tf.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8') as _f: _f.write(body)
+_env = {**os.environ, 'NODE_PATH': os.environ.get('NODE_PATH') or _sp.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip()}
+_r = _sp.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'split_app.js'), _f.name, OUT], capture_output=True, text=True, env=_env); os.unlink(_f.name)
+if _r.returncode: print(_r.stderr); sys.exit(1)
+_o = _js.loads(_r.stdout); body = _o['html']; print('첫 화면 나눔:', _o['files'], _o['n'], 'HTML', len(body.encode()))
+# 파일을 못 받으면(배포되는 순간 등) 한 번만 새로 고침, 그래도 안 되면 안내
+GUARD = '''<script>(function(){var d=document.documentElement,q=null,v=null;
+addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="SCRIPT"||!t.defer||(t.getAttribute("src")||"").indexOf("app/")<0)return;var n=1;try{n=+sessionStorage.getItem("hz-reload")||0;sessionStorage.setItem("hz-reload",n+1)}catch(x){}if(!n){location.reload();return}if(document.getElementById("hz-fail"))return;d.classList.remove("hz-wait");var p=document.createElement("p");p.id="hz-fail";p.setAttribute("role","alert");p.textContent="화면을 다 받지 못했어요. 새로 고쳐 주세요. / Could not load. Please refresh.";document.body.prepend(p)},true);
+var bot=/bot|crawl|spider|slurp|yeti|google-inspectiontool|facebookexternalhit|scrap/i.test(navigator.userAgent||""),l="ko",w=location.search.replace(/[?&](utm_[a-z]+|fbclid|gclid|igsh|igshid|ref|k_from)=[^&]*/g,"").length>1||!d.hasAttribute("data-ui");
+try{l=localStorage.getItem("hz-lang")||(bot?"ko":(navigator.language||"ko").slice(0,2));if(l!=="ko"||localStorage.getItem("hz-ui")==="junior"||localStorage.getItem("hz-last")||sessionStorage.getItem("hz-sr-intro")==="1")w=true}catch(x){}
+var m=/[?&]lang=([a-z]+)/.exec(location.search);if(m)l=m[1];
+if(w){d.classList.add("hz-wait");d.setAttribute("data-boot",({ko:"불러오는 중이에요",ja:"読み込んでいます",zh:"正在加载"})[l]||"Loading")}
+addEventListener("click",function(e){if(window.HZ_ON)return;var b=e.target.closest&&e.target.closest("button");if(!b||!b.id)return;q=b.id;b.classList.add("hz-busy");b.setAttribute("aria-busy","true")},true);
+addEventListener("change",function(e){if(!window.HZ_ON&&e.target.id==="lang-sel")v=e.target.value},true);
+window.HZ_GO=function(){window.HZ_ON=1;d.classList.remove("hz-wait");try{sessionStorage.removeItem("hz-reload")}catch(x){}var s=document.getElementById("lang-sel");if(v&&s){s.value=v;s.dispatchEvent(new Event("change",{bubbles:true}))}var b=q&&document.getElementById(q);if(b){b.classList.remove("hz-busy");b.removeAttribute("aria-busy");b.click()}}})()</script>
+<style>.hz-wait #senior,.hz-wait #junior,.hz-wait .top-right,.hz-wait #bar{visibility:hidden}.hz-wait::after{content:attr(data-boot);position:fixed;inset:42% 0 auto;text-align:center;font:600 17px system-ui,sans-serif;color:#6B7684;opacity:0;animation:hzboot .2s .6s forwards}@keyframes hzboot{to{opacity:1}}#hz-fail{margin:24px;font-size:17px;line-height:1.6}</style>'''
+_food = next(f for f in _o['files'] if f.startswith('food-')); _seq = {n: next(f for f in _o['files'] if f.startswith(n + '-')) for n in ('place', 'day', 'main')}
+# 본문 맨 끝에 둠: 글과 꾸밈이 먼저 도착하게. 첫 화면은 밥집 자료를 나중에(data-food), /s/(받은 링크)도 같음. /embed/ 는 함께
+APPJS = lambda pre, late=False: '\n' + ''.join(f'<script defer src="{pre}app/{f}"></script>\n' for f in ([] if late else [_food]) + [_seq['place'], _seq['day'], _seq['main']])
 desc = '출발지와 도착지만 넣으면 교통·숙박·식비까지 국내여행 1인 경비가 바로 나와요. 쉽게 모드·외국어 지원.'   # 2026-12-07: 네이버 권장 80자 이내
 head = f'''<!doctype html>
 <html lang="ko">
@@ -69,17 +91,19 @@ def _kjs():
     except Exception:
         return ''
 head = head.replace('<body>', '<body>\n<script>window.HZ_SUPA=' + _j.dumps({'on': bool(_sc.get('on')), 'url': _sc.get('url', ''), 'key': _sc.get('key', ''), 'providers': _sc.get('providers', ['google']), 'fb': bool(_sc.get('feedback')), 'hp': bool(_sc.get('helpful')), 'ph': bool(_sc.get('photos')), 'ct': bool(_sc.get('count')), 'wr': bool(_sc.get('wrong')), 'kjs': _kjs()}) + ';</script>', 1)
-open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head + body + '\n<nav class="sfoot" aria-label="더 보기"><div class="sfoot-row sfoot-app" hidden><button type="button" id="pwa-add">홈 화면에 앱으로 추가</button></div><div class="sfoot-row sfoot-gb"><a href="/gyeongbi/">구간별 경비 보기 (서울→부산 등)</a></div><div class="sfoot-row"><a href="/en/" lang="en">English</a><a href="/ja/" lang="ja">日本語</a><a href="/zh-tw/" lang="zh-Hant">繁體中文</a><a href="/zh-cn/" lang="zh-Hans">简体中文</a><a href="/es/" lang="es">Español</a><a href="/fr/" lang="fr">Français</a><a href="/de/" lang="de">Deutsch</a></div><div class="sfoot-row"><a href="/en/korea-travel-essentials/" lang="en">First trip to Korea</a><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/en/korea-transport/" lang="en">Train &amp; bus fares</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>\n</body>\n</html>\n')
+head = head.replace('</head>', GUARD + '</head>', 1)   # 첫 화면은 상대 주소, 아래 /embed/, /s/ 화면은 절대 주소
+open(f'{OUT}/index.html', 'w', encoding='utf-8').write(head.replace('<html lang="ko">', f'<html lang="ko" data-food="app/{_food}">', 1) + body + '\n<nav class="sfoot" aria-label="더 보기"><div class="sfoot-row sfoot-app" hidden><button type="button" id="pwa-add">홈 화면에 앱으로 추가</button></div><p class="sfoot-about sfoot-ko">출발지와 도착지만 고르면 교통비·숙박비·식비를 더해 한 사람 여행 경비를 보여 주는 무료 계산기예요. 가입 없이 써요.</p><div class="sfoot-row sfoot-gb sfoot-pop">' + ''.join(f'<a href="/gyeongbi/{a}-{b}/">{t}</a>' for a, b, t in POP) + '<a href="/gyeongbi/">전체 구간</a></div><div class="sfoot-row"><a href="/en/" lang="en">English</a><a href="/ja/" lang="ja">日本語</a><a href="/zh-tw/" lang="zh-Hant">繁體中文</a><a href="/zh-cn/" lang="zh-Hans">简体中文</a><a href="/es/" lang="es">Español</a><a href="/fr/" lang="fr">Français</a><a href="/de/" lang="de">Deutsch</a></div><div class="sfoot-row"><a href="/en/korea-travel-essentials/" lang="en">First trip to Korea</a><a href="/en/korea-itinerary/" lang="en">Korea itineraries</a><a href="/en/korea-transport/" lang="en">Train &amp; bus fares</a></div><div class="sfoot-row sfoot-legal"><a href="/privacy/">개인정보 처리방침</a><a href="/terms/">이용약관</a><a href="/privacy/en/">Privacy</a></div><p class="sfoot-mail"><span class="sfoot-ko">문의 </span><a href="mailto:help@hoolzzeok.com">help@hoolzzeok.com</a></p></nav>' + APPJS('', True) + '</body>\n</html>\n')
 # v113: 지자체 누리집 끼워 넣기 화면 (검색 노출 안 함, 로그인·후기 끔)
 os.makedirs(f'{OUT}/embed', exist_ok=True)
 eh = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/">\n<meta name="robots" content="noindex">')
 eh = re.sub(r'<script>window.HZ_SUPA=.*?</script>', '<script>window.HZ_SUPA={"on":false};window.HZ_EMBED=1;</script>', eh, flags=re.S)
 eh = eh.replace('<title>훌쩍 | 국내여행 경비 계산기</title>', '<title>여행 경비 계산기 | 훌쩍</title>')
-open(f'{OUT}/embed/index.html', 'w', encoding='utf-8').write(eh + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
+open(f'{OUT}/embed/index.html', 'w', encoding='utf-8').write(eh + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + APPJS('/') + '</body>\n</html>\n')
 # v242: 보낸 링크(/s/)로 연 횟수를 방문 통계(경로별)로 볼 수 있게 같은 화면을 /s/에도 둠(검색 노출 안 함)
 os.makedirs(f'{OUT}/s', exist_ok=True)
 sh = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/">\n<meta name="robots" content="noindex">')
-open(f'{OUT}/s/index.html', 'w', encoding='utf-8').write(sh + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
+sh = sh.replace('<html lang="ko">', f'<html lang="ko" data-food="/app/{_food}">', 1)   # v278: 받은 링크도 밥집 자료는 나중에
+open(f'{OUT}/s/index.html', 'w', encoding='utf-8').write(sh + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + APPJS('/', True) + '</body>\n</html>\n')
 # v244: 외국어로 보낸 링크는 /s/en/ — 미리보기 카드가 영어로 뜨게(화면 언어는 주소의 lang으로)
 import re as _re
 se = _re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="Hoolzzeok | What will your Korea trip cost?">', sh)
@@ -87,7 +111,7 @@ se = _re.sub(r'<meta property="og:description" content="[^"]*">', '<meta propert
 se = _re.sub(r'<meta property="og:image:alt" content="[^"]*">', '<meta property="og:image:alt" content="Hoolzzeok: Korea trip costs at a glance">', se)
 se = se.replace('og-ko.png?v=3', 'og-en.png?v=3').replace('og-ko.png', 'og-en.png').replace('<meta property="og:locale" content="ko_KR">', '<meta property="og:locale" content="en_US">')
 os.makedirs(f'{OUT}/s/en', exist_ok=True)
-open(f'{OUT}/s/en/index.html', 'w', encoding='utf-8').write(se + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
+open(f'{OUT}/s/en/index.html', 'w', encoding='utf-8').write(se + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + APPJS('/', True) + '</body>\n</html>\n')
 # v272: 일본어·번체·간체로 보낸 링크도 그 말로 된 미리보기 카드(그림 og-ja/zt/zh)
 for _k, _loc, _t, _d, _a in [('ja', 'ja_JP', 'Hoolzzeok | 韓国旅行の費用、ひと目で', '出発地と行き先を選ぶだけで、交通・宿・食事をまとめて計算。無料・登録不要。', 'Hoolzzeok：韓国旅行の費用をひと目で'),
                              ('zt', 'zh_TW', 'Hoolzzeok | 韓國旅行花費，一眼看懂', '選好出發地和目的地，交通、住宿、餐費一次算好。免費、免註冊。', 'Hoolzzeok：韓國旅行花費一眼看懂'),
@@ -97,7 +121,7 @@ for _k, _loc, _t, _d, _a in [('ja', 'ja_JP', 'Hoolzzeok | 韓国旅行の費用�
     sx = _re.sub(r'<meta property="og:image:alt" content="[^"]*">', f'<meta property="og:image:alt" content="{_a}">', sx)
     sx = sx.replace('og-en.png', f'og-{_k}.png').replace('<meta property="og:locale" content="en_US">', f'<meta property="og:locale" content="{_loc}">')
     os.makedirs(f'{OUT}/s/{_k}', exist_ok=True)
-    open(f'{OUT}/s/{_k}/index.html', 'w', encoding='utf-8').write(sx + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + '\n</body>\n</html>\n')
+    open(f'{OUT}/s/{_k}/index.html', 'w', encoding='utf-8').write(sx + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + APPJS('/', True) + '</body>\n</html>\n')
 open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
 
 > 국내여행 1인 예상 경비 계산기. 출발지·도착지·박수·인원·이동 수단으로 교통·숙박·식비·현지 교통·체험·기념품을 계산한다. 버스 요금은 국토교통부 TAGO 실제 요금, 식비는 한국소비자원 참가격, 날씨는 기상청 평년값, 반값여행은 한국관광공사 공식 안내 기준. 금액은 예상치다.
@@ -137,3 +161,6 @@ open(f'{OUT}/sitemap.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n
 open(f'{OUT}/_headers', 'w').write('/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/embed/*\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n/embed/\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n')
 open(f'{OUT}/README.md', 'w', encoding='utf-8').write('# 훌쩍 (hoolzzeok.com)\n\n국내여행 1인 경비 계산 사이트. 정적 파일만 있으며 Cloudflare Pages가 이 저장소를 그대로 배포합니다.\n\n- index.html: 사이트 전체 (데이터 포함)\n- img/: 관광공사 사진 (공공누리 1유형, 출처 표시)\n- 빌드 명령 없음, 출력 폴더는 저장소 최상위(/)\n')
 print('built', OUT, os.path.getsize(f'{OUT}/index.html'), len(os.listdir(f'{OUT}/img')), 'imgs')
+# v278: 첫 방문 화면(쉽게 인사 화면)을 미리 그려 HTML에 넣음 → 프로그램을 다 받기 전에 바로 보이고, 자바스크립트를 안 돌리는 검색·AI 로봇도 읽음
+_r = _sp.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prerender.js'), OUT], capture_output=True, text=True, env=_env)
+print(_r.stdout.strip() or '미리 그리기 건너뜀', _r.stderr.strip()[:300])

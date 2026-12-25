@@ -59,11 +59,16 @@ for rid,txt in re.findall(r'<a href="/gyeongbi/([a-z-]+)/">[^<]*</a>, (.*?)</li>
     if not pg: continue
     h2=re.search(r'<h2>1박 2일 경비: 1인 약 ([^<]*)</h2>',pg.replace('\u00a0',' ')); v=man(re.sub(r'<[^>]+>','',txt).split('1인 약')[-1]); w=man(h2.group(1)) if h2 else None
     if v is None or v!=w: issues['list price != page price'].append(f'{rid} {v} / {w}')
-for u,h in pages.items():
-    if '/gyeongbi/' in u:
-        for m in re.finditer(r'\|(버스·기차|내 차|비행기|배)\|([\d,]+)원\|([\d,]+)원\|([\d,]+)원\|([\d,]+)원\|([\d,]+)원',plain(h)):
-            n=[int(x.replace(',','')) for x in m.groups()[1:]]
-            if abs(sum(n[:4])-n[4])>1: issues['table rows do not add up'].append(f'{u} {m.group(1)} {sum(n[:4])} / {n[4]}')
+for u,h in pages.items():   # v278: 표가 세로형(위 = 방법, 줄 = 항목). 교통·숙박·식비·현지 교통을 더한 값 = 합계
+    if '/gyeongbi/' not in u or u.endswith('/gyeongbi/'): continue
+    nt=0
+    for t in re.findall(r'<table>.*?</table>',h,re.S):
+        rows={re.sub(r'<[^>]+>','',a).strip():[int(re.sub(r'\D','',x) or 0) for x in re.findall(r'<td>(.*?)</td>',b,re.S)] for a,b in re.findall(r'<tr[^>]*><th scope="row">(.*?)</th>(.*?)</tr>',t,re.S)}
+        if '합계' in rows and '식비' in rows:
+            nt+=1; parts=[v for k,v in rows.items() if k!='합계']
+            for c,tot in enumerate(rows['합계']):
+                if abs(sum(p[c] for p in parts)-tot)>1: issues['table rows do not add up'].append(f'{u} 칸{c+1} {sum(p[c] for p in parts)} / {tot}')
+    if nt!=2: issues['cost tables missing'].append(f'{u} {nt}')
 for lg in ('en','ja','zh-tw','zh-cn'):
     h=pages.get(f'{SITE}/{lg}/korea-itinerary/','')
     for href,price in re.findall(r'<a href="(/[a-z-]+/korea-itinerary/[^"]+/)">[^<]*</a>[^<\d]*([^<]*)<',h):

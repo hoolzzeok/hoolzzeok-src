@@ -9,8 +9,11 @@ ST = {'seoul': 'NAT010000', 'yongsan': 'NAT010032', 'busan': 'NAT014445', 'gyeon
 ROUTES = [('seoul', 'busan'), ('seoul', 'gyeongju'), ('seoul', 'jeonju'), ('yongsan', 'jeonju'), ('seoul', 'gangneung'), ('busan', 'gyeongju')]
 # v272: 안동(중앙선 KTX-이음, 청량리·서울역)·여수(전라선 KTX, 용산·서울역). 역 번호는 TAGO 역 목록에서 이름으로 찾아 stations.json에 저장
 #   키는 사이트 장소 id(seoul-andong). 서울 쪽은 여러 역을 합쳐 셈. st = 서울 쪽에서 열차가 가장 많은 역
-EXTRA = [('seoul', 'andong', ['서울', '청량리'], '안동'), ('seoul', 'yeosu', ['서울', '용산'], '여수EXPO')]
-ST_EN = {'서울': 'seoul', '청량리': 'cheongnyangni', '용산': 'yongsan'}
+EXTRA = [('seoul', 'andong', ['서울', '청량리'], '안동'), ('seoul', 'yeosu', ['서울', '용산'], '여수EXPO'),
+         # v278: "대전에서 서울" 같은 검색으로 들어온 손님이 있어 KTX가 다니는 큰 도시를 더함(역 이름을 못 찾으면 그 구간만 건너뜀)
+         ('seoul', 'daejeon', ['서울', '용산'], '대전'), ('seoul', 'daegu', ['서울'], '동대구'), ('seoul', 'gwangju', ['용산', '서울'], '광주송정'), ('seoul', 'ulsan', ['서울'], '울산'),
+         ('seoul', 'pohang', ['서울'], '포항'), ('seoul', 'mokpo', ['용산', '서울'], '목포'), ('seoul', 'suncheon', ['용산', '서울'], '순천'), ('busan', 'daejeon', ['부산'], '대전'), ('busan', 'daegu', ['부산'], '동대구')]
+ST_EN = {'부산': 'busan', '서울': 'seoul', '청량리': 'cheongnyangni', '용산': 'yongsan'}
 def get(**q): return api('GetStrtpntAlocFndTrainInfo', **q)
 def api(op, **q):
     url = "https://apis.data.go.kr/1613000/TrainInfo/" + op + "?serviceKey=" + K + "&" + urllib.parse.urlencode(dict(_type='json', numOfRows=300, pageNo=1, **q))
@@ -33,7 +36,7 @@ def sttn(names):   # 역 이름 → TAGO 역 번호 (캐시 stations.json)
         try: rows = api('GetCtyAcctoTrainSttnList', cityCode=c['citycode'])
         except Exception: continue
         for r in rows:
-            nm = str(r.get('nodename', '')).strip().replace('엑스포', 'EXPO')
+            nm = str(r.get('nodename', '')).strip().replace('엑스포', 'EXPO').split('(')[0]   # '울산(통도사)' → '울산'
             if nm in names and nm not in cache: cache[nm] = r['nodeid']
         if all(x in cache for x in names): break
     json.dump(cache, open('stations.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -61,7 +64,7 @@ for a, b in ROUTES:
         out['r'][f'{x}-{y}'] = {'n': len(it), 'first': t[0][:2] + ':' + t[0][2:], 'last': t[-1][:2] + ':' + t[-1][2:], 'min': int(statistics.median(mins)), 'fare': fare}
         print(x, y, out['r'][f'{x}-{y}'], Counter(int(i['adultcharge']) for i in it).most_common(3))
 try:
-    names = sorted({x for e in EXTRA for x in e[2]} | {e[3] for e in EXTRA}); sid = sttn(names)
+    names = sorted({x for e in EXTRA for x in e[2]} | {e[3] for e in EXTRA}); sid = sttn(names); print('못 찾은 역', [x for x in names if x not in sid])
     for pa, pb, seoul_st, far in EXTRA:
         if far not in sid: print(pa, pb, '역 번호 없음', far); continue
         for go in (True, False):

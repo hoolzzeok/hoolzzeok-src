@@ -18,6 +18,7 @@ for p in hoolzzeok_db:db hoolzzeok_site:site tests:tests; do
   if [ -L "$t" ] || [ ! -e "$t" ]; then ln -sfn "$s" "$t"; elif [ "$(readlink -f "$t")" != "$s" ]; then echo "실패: $t 가 이미 있음(다른 폴더)"; exit 2; fi
 done
 npm ls -g opencc-js >/dev/null 2>&1 || npm i -g opencc-js@1.0.5 >/dev/null 2>&1
+npm ls -g esbuild >/dev/null 2>&1 || npm i -g esbuild@0.28.2 >/dev/null 2>&1 || true   # v278 첫 화면 파일 줄이기(없어도 만들어짐)
 export SKIP_SYNC=1   # 방금 받은 데이터가 최신이므로 build_all의 가져오기 생략
 # v265: GitHub Actions에선 원본 저장소의 데이터가 오래됨(사람이 올릴 때만 바뀜). 지난 갱신이 사이트 저장소에 보관한 데이터를 먼저 깔고 시작
 #  → 주간에만 받는 혼잡·KTX·공휴일이 다음 날 매일 갱신에서 옛 값(12/07)으로 되돌아가던 것(12/14 주간 값이 같은 날 낮에 사라짐),
@@ -46,8 +47,10 @@ log "점검"
 cd "$SRC/tests"
 R1=$(timeout 1500 node qt4.js 2>&1 | grep -v '^    at' | grep 'checked' | tail -1 || true)
 R2=$(timeout 400 node csp.js 2>&1 | grep 'VIOLATIONS' || true)
-echo "  $R1 / $R2 / ${DB:-DB 깨우기 결과 없음}"
-echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' || { echo "실패: 점검 통과 못 함 → 배포 안 함"; exit 3; }
+R3=$(timeout 400 node prerender.js 2>&1 | tail -4 | cut -c1-300 || true)   # v278: 구글 2MB 한도, 미리 그린 첫 화면
+R4=$(python3 "$SRC/db/seo_check.py" "$WWW" 2>&1 | grep -A2 -E '## (list price|table rows|cost tables|sitemap URL has no file)' || true)   # v277·v278: 숫자가 맞는지
+echo "  $R1 / $R2 / $R3 / ${DB:-DB 깨우기 결과 없음}"; [ -z "$R4" ] || echo "  $R4"
+echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' && echo "$R3" | grep -q '틀림 0' && [ -z "$R4" ] || { echo "실패: 점검 통과 못 함 → 배포 안 함"; exit 3; }
 safe(){ # 커밋 직전: 인증키 값 자체가 섞였으면 중단
   if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY" || { [ -n "${OPINET_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$OPINET_KEY"; } || { [ -n "${EX_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$EX_KEY"; }; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
 [ "$DRY" = --dry ] && { echo "점검 통과(--dry라 배포 안 함)"; exit 0; }

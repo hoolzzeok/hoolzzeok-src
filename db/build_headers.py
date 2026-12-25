@@ -30,6 +30,7 @@ common = ('  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-w
           '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n')
 H = ('/img/*\n  Cache-Control: public, max-age=31536000, immutable\n'
      '/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+     '/app/*\n  Cache-Control: public, max-age=31536000, immutable\n'
      '/*\n' + common + '  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: ' + csp("'self'") + '\n')
 # 퍼가기(/embed)는 다른 사이트 안에 넣을 수 있게: 앞 규칙의 두 헤더를 먼저 떼고(파일 순서대로 적용), 다음 블록에서 새로 붙임
 for path in ('/embed/*', '/embed/'):
