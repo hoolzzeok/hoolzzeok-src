@@ -4,7 +4,7 @@
 - 사진·사람 얼굴·남의 로고 없음(퍼블리시티권·상표). 브랜드 색·훌쩍요원만
 - 경비.json(선택): build_month.js를 MONTH_CALC_OUT=경비.json 으로 돌려 나온 파일(계산기 값 그대로. 손으로 쓴 숫자 금지)
 - 글꼴: Inter(영어) / Noto Sans CJK(일·중). 없으면 DejaVu"""
-import json, os, sys, textwrap
+import re, json, os, sys, textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1350
@@ -26,12 +26,13 @@ def font(weight, lang, size):
 
 def wrap(d, text, f, maxw, cjk):
     lines, cur = [], ""
-    units = list(text) if cjk else text.split(" ")
+    # 한자·가나는 글자마다, 그 안의 영어 낱말·숫자·시각(10:00–18:00)은 통째로(가운데서 안 잘리게)
+    units = re.findall(r"[「『（“‘(]?(?:[0-9]+[年月日]|[A-Za-z0-9$%.,:'’–−℃°+-]+ ?|.)", text, re.S) if cjk else text.split(" ")
     for u in units:
         t = (cur + u) if cjk else (cur + " " + u).strip()
         if d.textlength(t, font=f) <= maxw: cur = t
         else:
-            if cur: lines.append(cur)
+            if cur: lines.append(cur.rstrip() if cjk else cur)
             cur = u
     if cur: lines.append(cur)
     # 줄 맨 앞에 오면 안 되는 문장부호는 앞줄로
