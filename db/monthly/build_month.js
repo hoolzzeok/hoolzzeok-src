@@ -17,21 +17,21 @@ const LANGS = {
     h1: m => `This month in Korea: ${m}`, hubH: 'This month in Korea', hubP: 'Every month: festivals, food in season, what is trending and what to wear, each checked against two or more sources and linked to a trip cost.',
     k: {fest: 'Festival', food: 'In season', trend: 'Trending now', weather: 'Weather & what to wear', data: 'By the numbers', tip: 'Good to know'},
     cost: (o, d, c) => `${o} → ${d}, 1 night: about ${c} per person`, plan: 'Plan this trip', src: 'Sources', when: 'When',
-    note: 'Facts are checked against two or more sources. Prices are estimates for two people sharing a room, from Seoul by bus or train, mid-range. No commission from links on this page.',
+    note: 'Facts are checked against two or more sources. Prices are estimates for two people sharing a room, from Seoul by bus or train, mid-range, including entry fees on our suggested route. Festival tickets are extra. No commission from links on this page.',
     foot: 'Hoolzzeok: Korea trip cost calculator. Prices are estimates and may differ.', cta: 'Plan Korea in 3 questions', all: 'All months', upd: d => `Published ${d}.`,
     md: (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'}), rng: (a, b) => `${a} – ${b}`},
   ja: {q: 'ja', src: 'ja', html: 'ja', og: 'ja_JP', hl: 'ja', brand: 'Hoolzzeok', loc: 'ja-JP',
     h1: m => `今月の韓国：${m}`, hubH: '今月の韓国', hubP: '毎月、祭り・旬の味・いま話題のこと・服装をまとめます。どれも2つ以上の出典で確かめ、旅の費用につなげています。',
     k: {fest: '祭り・イベント', food: '旬の味', trend: 'いま話題', weather: '天気と服装', data: 'データで見る', tip: '知っておきたい'},
     cost: (o, d, c) => `${o}→${d}、1泊2日：1人${c}`, plan: 'この旅を計画する', src: '出典', when: '期間',
-    note: '内容は2つ以上の出典で確認しています。金額はソウルからバス・列車、2人1室、ふつうの予算での目安です。このページのリンクから手数料は受け取っていません。',
+    note: '内容は2つ以上の出典で確認しています。金額はソウルからバス・列車、2人1室、ふつうの予算での目安で、おすすめコースの入場料を含みます（祭りの参加費は別）。このページのリンクから手数料は受け取っていません。',
     foot: 'Hoolzzeok：韓国旅行の費用計算。金額は見積もりで、実際と異なる場合があります。', cta: '3つの質問で韓国旅行プラン', all: 'これまでの号', upd: d => `${d}公開`,
     md: (y, m, d) => `${m}月${d}日`, rng: (a, b) => `${a}〜${b}`},
   zh: {q: 'zh', src: 'zh', html: 'zh-Hans', og: 'zh_CN', hl: 'zh-Hans', brand: 'Hoolzzeok', loc: 'zh-CN',
     h1: m => `本月韩国：${m}`, hubH: '本月韩国', hubP: '每月整理节庆、当季美食、正在流行的事和穿着建议，每条都用两个以上来源核实，并连到旅费计算。',
     k: {fest: '节庆活动', food: '当季美食', trend: '正在流行', weather: '天气与穿着', data: '数据看点', tip: '实用提示'},
     cost: (o, d, c) => `${o}→${d}，2天1夜：每人${c}`, plan: '规划这趟旅行', src: '来源', when: '时间',
-    note: '内容经两个以上来源核实。金额为从首尔坐巴士或火车、两人一间、中等预算的估算。本页链接不收取佣金。',
+    note: '内容经两个以上来源核实。金额为从首尔坐巴士或火车、两人一间、中等预算的估算，含推荐路线的门票（节庆活动费用另计）。本页链接不收取佣金。',
     foot: 'Hoolzzeok：韩国旅行费用计算。金额为估算，可能与实际不同。', cta: '回答3个问题，规划韩国旅行', all: '往期', upd: d => `${d}发布`,
     md: (y, m, d) => `${m}月${d}日`, rng: (a, b) => `${a}至${b}`},
 };
@@ -64,20 +64,25 @@ function whenTxt(w, L){
   // 도착지 이름·경비는 사이트 계산기에서
   const dests = [...new Set(EDS.flatMap(e => e.items.map(i => i.dest).filter(Boolean)))];
   const b = await chromium.launch(); const calc = {};
+  // v280: 경비 = '계획하기'를 눌렀을 때 나오는 1인 합계(추천 일정의 입장료·이동 거리 포함). 전에는 입장료를 뺀 값이라 누르면 금액이 달랐음(부산 $144 → $164)
+  const won = {}; { const ctx = await b.newContext({locale: 'ko-KR'}), p = await ctx.newPage(); await p.route(/fonts\.|cdn\.jsdelivr|unpkg|supabase|kakao/, r => r.fulfill({body: ''}));
+    for (const id of dests) { if (id === 'seoul') continue; await p.goto(`file://${SRC}?from=seoul&to=${id}&nights=1&people=2`); await p.waitForTimeout(900);
+      const t = await p.evaluate(() => (document.querySelector('#t-total') || {}).textContent || ''), v = +(t.match(/[\d,]+/) || ['0'])[0].replace(/,/g, ''); if (v < 30000) throw new Error('이달의 한국: 경비를 못 읽음 ' + id + ' ' + t); won[id] = v; }
+    await ctx.close(); }
   for (const [lg, L] of Object.entries(LANGS)) {
     const ctx = await b.newContext({locale: L.loc}); const p = await ctx.newPage();
     await p.route(/fonts\.|cdn\.jsdelivr|unpkg|supabase|kakao/, r => r.fulfill({body: ''}));
     await p.goto(`file://${SRC}?lang=${L.q}&intro=0`); await p.waitForTimeout(900);
-    calc[lg] = await p.evaluate(ds => {
+    calc[lg] = await p.evaluate(([ds, won]) => {
       const by = id => PLACES.find(x => x.id === id), o = by('seoul'), lk = document.documentElement.lang.startsWith('zh') ? 'zh' : document.documentElement.lang.slice(0, 2), L = T[lk] || T.en, out = {};
       out._seoul = L.name(o);
       for (const id of ds) { const d = by(id); if (!d) { out[id] = null; continue; }
         let c = null, mode = null;
         if (id !== 'seoul') { mode = ['transit', 'flight', 'ferry'].find(m => { try { return modeAvailable(o, d, m); } catch (e) { return false; } });
-          if (mode) { try { c = L.easy(calcPlain(o, d, 1, mode, 'standard', false, null).total); } catch (e) { c = null; } } }
+          if (mode && won[id]) c = L.easy(won[id]); }
         out[id] = {name: L.name(d), cost: c, mode}; }
       return out;
-    }, dests);
+    }, [dests, won]);
     await ctx.close();
   }
   await b.close();

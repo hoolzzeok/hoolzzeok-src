@@ -4118,7 +4118,7 @@ if (typeof module !== "undefined") module.exports = {calcBudget, souvFor, SOUV, 
 
 /* ===== 접수 중인 공모전 (마감일 지나면 자동 숨김). 지역: place=시·군, prov=도 전체, all=전국 ===== */
 /* v233: 외국인 '이달의 한국(This month in Korea)'. db/monthly/YYYY-MM.json 중 승인되고(approved) 공개일이 지난 최신 호 하나 → 빌드 때 apply_month.py가 이 줄을 바꿈. 없으면 null(카드 숨김) */
-const KTM = null;
+const KTM = {"ym":"2027-01","title":{"en":"January 2027","ja":"2027年1月","zh":"2027年1月"},"n":8};
 const CONTESTS = [
   {place:"anseong", end:"2026-12-10", ko:"2026 안성여행 스마트폰 사진공모전 (12월 10일까지 연장)", en:"Anseong travel smartphone photo contest 2026 (extended to Dec 10)", typeKo:"스마트폰 사진 (2025년 1월 이후 안성에서 찍은 것, 1인 2점까지)", typeEn:"Smartphone photos taken in Anseong since Jan 2025 (up to 2)", prizeKo:"57명, 총 420만 원 상당 상품권", prizeEn:"57 winners, vouchers worth 4.2M won in total", whoKo:"내·외국인 누구나", whoEn:"Anyone, Korean or foreign", url:"https://www.webeconomy.co.kr/news/articleView.html?idxno=2387382"},
   {place:"seoul", end:"2026-11-27", ko:"2026 내가 소개하는 서울 숏폼 공모전", en:"‘My Seoul’ short-form contest 2026", typeKo:"숏폼 영상 (서울 정책 소개)", typeEn:"Short-form on Seoul policies", prizeKo:"총 1,000만 원 (대상 300만 원)", prizeEn:"10M won total (top 3M)", whoKo:"국내 거주 내·외국인", whoEn:"Korea residents incl. foreigners", url:"https://news.seoul.go.kr/gov/archives/581847"},
