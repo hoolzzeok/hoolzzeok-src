@@ -4000,7 +4000,9 @@ function msgOrder(lang, zhT){
   return o.filter(has);
 }
 /* 보내기: 성공하면 true. 복사는 호출한 쪽이 알림을 띄움 */
+let TXT_OUT = t => t;   // v279: 화면 밖으로 나가는 글(보내기·입력칸·달력)도 번체일 때 번체로(아래 ZT가 채움)
 async function msgSend(k, txt, url, openT){
+  txt = TXT_OUT(txt); openT = TXT_OUT(openT);
   if (k === "kakao") {
     if (await kakaoReady()) { try { window.Kakao.Share.sendDefault({objectType: "text", text: txt.length > 200 ? txt.slice(0, 197) + "…" : txt, link: {webUrl: url, mobileWebUrl: url}, buttonTitle: openT || "자세히 보기"}); return "ok"; } catch(e) {} }
     if (navigator.share) { try { await navigator.share({text: txt}); return "ok"; } catch(e) { if (e && e.name === "AbortError") return "ok"; } }
@@ -5031,6 +5033,10 @@ const menuEsc = x => String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",
 const MENU_SET = [" set meal", "定食", "套餐"];
 /* v137: 새 도시 코스 밥집 메뉴. 사전에 있는 말(비빔밥·두루치기=볶음·갈치=Cutlassfish)을 같은 방식으로 조합 */
 if (window.HZ_FOOD_D) Object.assign(MENU_TR, window.HZ_FOOD_D.MENU_TR);
+/* v279: 결과 화면에서만 쓰는 나머지 자료(음성 해설·캠핑장·걷기 길·무장애·함께 가는 곳·관광식당·반려동물·주차·축제·충전소)도 늦게 받음(app/more-*.js → HZ_MORE) */
+function moreAdd(d){ const M = {ODII, CAMP, WALK, ACC, RLTE, TREST, PET, SPOT_PARK, FESTY, FEST2, EV_ST}; for (const k in M) Object.assign(M[k], d[k]); }
+let MORE_ON = Object.keys(ACC).length > 0;
+if (!MORE_ON && window.HZ_MORE_D) { moreAdd(window.HZ_MORE_D); MORE_ON = true; }
 Object.assign(MENU_TR, {"갈치국":["Cutlassfish Soup","太刀魚のスープ","带鱼汤"], "흑돼지두루치기":["Spicy Stir-fried Black Pork","黒豚炒め","辣炒黑猪肉"], "콩나물비빔밥":["Bean Sprout Bibimbap","豆もやしビビンバ","豆芽拌饭"], "야채비빔밥":["Vegetable Bibimbap","野菜ビビンバ","蔬菜拌饭"], "버섯샐러드":["Mushroom Salad","きのこサラダ","蘑菇沙拉"], "소고기마라탕":["Beef Malatang","牛肉マーラータン","牛肉麻辣烫"], "치즈피자":["Cheese Pizza","チーズピザ","芝士披萨"]});
 function menuTxt(n, lg){ if (lg === "ko") return n; const i = lg === "ja" ? 1 : lg === "zh" ? 2 : 0, k = menuKey(n), v = MENU_TR[k];
   if (v) return v[i] + menuQty(n);
@@ -5331,7 +5337,7 @@ ko:{
   srStep:n=>`${n} / 9`, srDone:"계산 끝", srSpeak:"소리로 듣기", srBack:"이전으로", srReset:"처음부터 다시", srPickTag:"요원 추천", srAbout:v=>`약 ${v}`,
   srPriceNote:n=>`금액은 ${n}, 보통 씀씀이로 미리 계산한 한 분 값이에요. 고르면 바로 계산하고, 날짜·인원은 결과에서 바꿀 수 있어요.`, srSameFrom:"출발하는 곳과 같은 지역이에요. 다른 곳을 적어 주세요.", srOther:"여기에 없으면 지역 이름을 적어 주세요", srOtherPh:"예: 통영",
   srNight:n=>n===0?"하루 만에 다녀오기":`${n}밤 자고 오기`,
-  srMode:{transit:["버스","가장 싼 고속·시외버스 요금으로 계산해요"], car:["내 차","기름값과 통행료를 같이 타는 분들이 나눠 내는 것으로 계산해요"], flight:["비행기","공항까지 버스비와 가장 싼 평일 요금을 더해요"], ferry:["배","항구까지 가는 버스비와 뱃삯을 더해요"]},
+  srMode:{transit:["버스","고속·시외버스 요금으로 계산해요"], car:["내 차","기름값과 통행료를 같이 타는 분들이 나눠 내는 것으로 계산해요"], flight:["비행기","공항까지 버스비와 가장 싼 평일 요금을 더해요"], ferry:["배","항구까지 가는 버스비와 뱃삯을 더해요"]},
   srStyle:{budget:["아껴서","점심 칼국수, 저녁 백반. 이동은 버스로"], standard:["보통으로","점심 비빔밥, 저녁 삼겹살. 버스에 택시 가끔"], comfort:["넉넉하게","점심 삼계탕, 저녁 삼겹살과 냉면. 택시로 편하게"]},
   srSumLabel:"한 분 예상 경비", srAllLabel:p=>p>1?`${["","한","두","세","네"][p]||p} 분 예상 경비`:"혼자 가실 때 예상 경비", srPerLabel:v=>`한 분에 약 ${v}`, srInc:t=>`${t} 포함`, srWkUp:(n,v)=>`${n > 1 ? "금·토요일 밤" : "토요일 밤"}에 묵으면 한 분 약 ${v} 더`, srTrust:(d,na)=>`${d} 기준 요금으로 어림 계산${na ? " · 훌쩍은 광고비·수수료를 안 받아요" : ""}`, srTrustGo:"계산 보기", srBkOrder:"예약은 이 순서로 해요", srBookTop:(k,n)=>{ const t = {bus:"버스표", ktx:"기차표", flight:"비행기표", ferry:"배표"}[k]; return "한 분 기준 금액이에요. " + (k === "car" ? (n ? "미리 예약할 건 숙소예요." : "당일 자가용이라 미리 예약할 건 없어요.") : `미리 예약할 건 ${t}${n ? "와 숙소" : ""}예요.`); }, srNoFee:"명소 입장료는 관광공사·국가유산청 정보가 있는 곳만 넣었어요(어른 1명). 주차비는 빠져 있어요.", srAllFree:"일정 속 명소는 모두 무료예요(관광공사 정보). 주차비는 빠져 있어요.", srFeeBig:t=>`${t}: 계절·요일·온라인 할인으로 값이 달라질 수 있어요. 가기 전에 확인하세요.`, srFeeUnk:t=>`요금 정보가 없는 곳: ${t} — 유료일 수 있으니 가기 전에 확인하세요.`, srRoomSub:(r,p,n)=>p > 1 ? `${String(r).includes("약") ? "방 1개 하룻밤 값 " + r : "방 1개 1박 약 " + r} · 방 ${ROOMS_N()}개${n && !String(r).includes("/") ? ` × ${n}박` : n ? ` (${n}박)` : ""} ÷ ${p}명` : `방 1개 1박 약 ${r}${n > 1 && !String(r).includes("/") ? ` × ${n}박` : ""}`, bkReady:"예약할 때 넣을 조건", airSale:(lo,hi,a)=>`${a}에 찾은 할인 항공권 왕복 약 ${lo}~${hi} (KAYAK·HotelsCombined) · 합계는 비싼 쪽(${hi})으로 계산`, airSave:a=>`항공사 정가로 사면 한 분 최대 약 ${a} 더 들어요`, bkWk:["이번 주말","다음 주말"], bkWkM:(m,i)=>`${m}월 ${["첫","둘째"][i]} 주말`, bkOther:"다른 날짜", bkAuto:"조건을 복사해 뒀어요. 예약 사이트 검색 칸에 붙여 넣으세요.", bkAuto2:(n,r)=>{ const c = n.charCodeAt(n.length - 1), j = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? "을" : "를"; return `'${n}'${j} 복사했어요. 검색 칸에 붙여 넣고 ${r}(으)로 고르세요.`.replace("(으)로", /방 \d개$/.test(r) || /명$/.test(r) ? "로" : "(으)로"); }, bkAuto3:r=>`예약 사이트에서 이 조건대로 고르세요: ${r}`, bkDateWhy:"넣으면 주말 숙박비·축제까지 다시 계산해요", bkCopy:"복사", bkCopied:"복사했어요", bkNoDate:"날짜 미정", bkP:p=>`${p}명`, bkRoom:r=>`방 ${r}개`, bkTrip:"왕복", srModeKtx:["KTX","일반실 요금(국토교통부 열차 정보)으로 계산해요"], calcKtx:f=>`KTX 일반실 편도 ${f} (국토교통부 TAGO 열차 정보, 기본 운임. 주말에도 운임은 같고, 할인표가 적고 취소 수수료가 더 커요)`, ktxSub:(n,a,b)=>`하루 ${n}편 · 첫차 ${a} · 막차 ${b}`, ktxSeg:["버스","KTX"],
   srMonth:(i,m)=>[["이번 달","다음 달"][i] || `${m}월`, `${m}월`], srFestShort:w=>`축제 ${w}`, srFestNote:(n,w)=>`대표 축제: ${n} (${w}). 축제에 맞춰 가시려면 그달을 고르세요.`, srMonthSub:(s,f)=>[f?`축제 ${f}`:"", s?`제철 ${s}`:""].filter(Boolean).join(", ") || "숙박비는 그 달 평균으로 계산해요",
@@ -5396,7 +5402,7 @@ ko:{
   hintSeaNo:"제주와 울릉 사이는 바로 가는 배·비행기가 없어요. 육지 도시를 출발지로 골라 주세요.",
   port:{pohang:"포항",donghae:"동해 묵호",wando:"완도",mokpo:"목포",jindo:"진도"}, calcFerry:(port,km)=>`${port}항까지 약 ${km}km + 왕복 배삯`, ctaFerry:"배편 예매, 공식 예매처 연결 예정",
   get hintCar(){ if (CAR_EV) return `전기차: 공공 급속충전 ${EV.wonPerKWh}원/kWh(100~200kW, 2026.8.1부터), 고속도로 전비 ${EV.kmPerKWh}km/kWh(기아 EV3 공인 값), 고속도로 통행료 ${Math.round(evTollDisc()*100)}% 할인으로 계산했어요. 집이나 회사에서 완속 충전하면 더 싸고, 민간 초급속은 더 비싸요. ${DV("ko")}`; return `${T.ko.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}, 휘발유 ${fuelTxt("ko")}, 고속도로 통행료(${tollTxt("ko")}${CAR_KIND === "light" ? ", 경차 50% 할인" : ""})로 계산해 ${PARTY === 1 ? "혼자 내는 금액이에요." : carCount() > 1 ? `${PARTY}명이 차 ${carCount()}대(5인승)에 나눠 타고 나눈 1인 몫이에요.` : PARTY + "명이 나눈 1인 몫이에요."}`; },
-  hintTransit:"가장 싼 등급인 일반 고속·시외버스 기준이에요 (2026년 10월 9% 인상 반영). KTX는 더 비싸요.",
+  hintTransit:"일반 고속·시외버스 기준이에요 (2026년 10월 9% 인상 반영). 일반이 하루 몇 편뿐인 구간은 우등 요금으로 계산해요. KTX는 더 비싸요.",
   hintFlight:"항공사 공시 주중 할인운임 기준이에요 (11월 유류할증료 25,300원 포함). 특가는 더 싸고 주말·성수기는 더 비싸요.",
   halfOn:"반값여행 시범 지역이에요", halfOff:"반값여행 대상 지역으로 가요", halfOpenTil:e=>`반값여행 신청 받는 중, 여행 기간 ${e}까지`, halfClosed:"반값여행 지역이지만 지금 차수는 신청이 마감됐어요", halfEnded:e=>`반값여행 지역, 확인된 올해 여행 기간(${e}까지)이 지났어요`, halfUnknown:"반값여행 지역, 올해 여행 기간은 공식 안내에서 확인하세요", barAfter:v=>`환급 후 (환급 전 ${v})`,
   halfSmall:"교통비 뺀 경비의 50%를 지역상품권으로 돌려받아요(1인 최대 10만 원). 떠나기 전 신청·승인 필수.",
@@ -5435,7 +5441,7 @@ en:{
   srStep:n=>`${n} / 9`, srDone:"Done", srSpeak:"Read aloud", srBack:"Back", srReset:"Start over", srPickTag:"popular with visitors", srAbout:v=>`about ${v}`,
   srPriceNote:n=>`Prices are per person for ${n} at standard spending. Tap one to see the full cost now; change dates and people on the results screen.`, srSameFrom:"That is where you are leaving from. Try another place.", srOther:"Not listed? Type the place name", srOtherPh:"e.g. Tongyeong",
   srNight:n=>n===0?"There and back in a day":`Stay ${n} night${n>1?"s":""}`,
-  srMode:{transit:["Bus","Uses the cheapest express or intercity bus fare"], car:["My car","Fuel and tolls, split among everyone in the car"], flight:["Flight","Bus to the airport plus the cheapest weekday fare"], ferry:["Ferry","Bus to the port plus the ferry fare"]},
+  srMode:{transit:["Bus","Uses express or intercity bus fares"], car:["My car","Fuel and tolls, split among everyone in the car"], flight:["Flight","Bus to the airport plus the cheapest weekday fare"], ferry:["Ferry","Bus to the port plus the ferry fare"]},
   srStyle:{budget:["Save money","Simple meals, buses to get around"], standard:["Standard","Ordinary restaurants, buses and a taxi now and then"], comfort:["Comfortable","Nicer restaurants, taxis to get around"]},
   srSumLabel:"Estimated cost per person", srAllLabel:p=>p>1?`Estimated total for ${p}`:"Estimated total for one", srPerLabel:v=>`about ${v} each`, srInc:t=>`Includes ${t}`, srWkUp:(n,v)=>`About ${v} more each if you stay ${n > 1 ? "Friday and Saturday nights" : "a Saturday night"}`, srTrust:(d,na)=>`An estimate using prices as of ${d}${na ? " · Hoolzzeok takes no ad money or commissions" : ""}`, srTrustGo:"See how", srBkOrder:"Book in this order", srBookTop:(k,n)=>{ const t = {bus:"bus tickets", ktx:"KTX tickets", flight:"flights", ferry:"ferry tickets"}[k]; return "Amounts are per person. " + (k === "car" ? (n ? "Book ahead: your stay." : "Nothing to book ahead for a day trip by car.") : `Book ahead: ${t}${n ? " and your stay" : ""}.`); }, srNoFee:"Entry fees are included where the Korea Tourism Organization or the Korea Heritage Service lists them (one adult). Parking isn't included.", srAllFree:"All sights in your plan are free (Korea Tourism Organization data). Parking isn't included.", srFeeBig:t=>`${t}: prices change by season, weekday and online discounts. Check before you go.`, srFeeUnk:t=>`No fee data for: ${t}. They may charge entry, so check before you go.`, srRoomSub:(r,p,n)=>p > 1 ? `Room about ${r} a night · ${ROOMS_N()} room${ROOMS_N() > 1 ? "s" : ""}${n && !String(r).includes("/") ? ` × ${n} night${n > 1 ? "s" : ""}` : ""} ÷ ${p}` : `Room about ${r} a night${n > 1 && !String(r).includes("/") ? ` × ${n}` : ""}`, bkReady:"Your details for booking", airSale:(lo,hi,a)=>`Discount fares found ${a}: about ${lo}–${hi} round trip (KAYAK, HotelsCombined) · the total uses the higher one (${hi})`, airSave:a=>`At the airline's full fare it costs up to about ${a} more each`, bkWk:["This weekend","Next weekend"], bkWkM:(m,i)=>`${["1st","2nd"][i]} weekend in ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1]}`, bkOther:"Other dates", bkAuto:"Your details are copied. Paste them into the site's search box.", bkAuto2:(n,r)=>`Copied “${n}”. Paste it into the search box, then choose: ${r}`, bkAuto3:r=>`On the booking site, choose: ${r}`, bkDateWhy:"Adds weekend rates and festivals to the cost", bkCopy:"Copy", bkCopied:"Copied", bkNoDate:"Dates not set", bkP:p=>`${p} adult${p > 1 ? "s" : ""}`, bkRoom:r=>`${r} room${r > 1 ? "s" : ""}`, bkTrip:"round trip", srModeKtx:["KTX train","Standard-class KTX fare (Korea's transport ministry rail data)"], calcKtx:f=>`KTX standard class, ${f} one way (Korea's transport ministry TAGO data, base fare. Weekend fares are the same, but there are fewer discounts and higher cancellation fees)`, ktxSub:(n,a,b)=>`${n} trains a day · first ${a} · last ${b}`, ktxSeg:["Bus","KTX"],
   srMonth:(i,m)=>{ const F = ["January","February","March","April","May","June","July","August","September","October","November","December"][m-1]; return [["This month","Next month"][i] || F, F]; }, srFestShort:w=>`festival ${w}`, srFestNote:(n,w)=>`Main festival: ${n} (${w}). Pick that month to catch it.`, srMonthSub:(s,f)=>[f?`Festival: ${f}`:"", s?`In season: ${s}`:""].filter(Boolean).join(", ") || "Lodging uses that month's average",
@@ -5497,7 +5503,7 @@ en:{
   hintSeaNo:"There is no direct ferry or flight between Jeju and Ulleung. Please start from a mainland city.",
   port:{pohang:"Pohang",donghae:"Mukho (Donghae)",wando:"Wando",mokpo:"Mokpo",jindo:"Jindo"}, calcFerry:(port,km)=>`About ${km} km to ${port} port + round-trip ferry`, ctaFerry:"Book ferries, official booking link coming",
   get hintCar(){ if (CAR_EV) return `EV: public fast charging at ${EV.wonPerKWh} won/kWh (100–200 kW, from Aug 1, 2026), highway efficiency ${EV.kmPerKWh} km/kWh (Kia EV3 official figure), and a ${Math.round(evTollDisc()*100)}% expressway toll discount. Charging at home is cheaper; private ultra-fast chargers cost more. ${DV("en")}`; return `${T.en.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}, gas at ${fuelTxt("en")}, and expressway tolls (${tollTxt("en")}${CAR_KIND === "light" ? ", 50% off for compact cars" : ""}), ${PARTY === 1 ? "paid by one person." : carCount() > 1 ? `${PARTY} people in ${carCount()} five-seat cars, split per person.` : `split between ${PARTY} people.`}`; },
-  hintTransit:"Based on the cheapest class: standard express and intercity buses (after the 9% rise in October 2026). KTX costs more.",
+  hintTransit:"Based on standard express and intercity buses (after the 9% rise in October 2026). Where standard buses run only a few times a day, we use the deluxe fare. KTX costs more.",
   hintFlight:"Airline-published weekday discount fares (incl. the November fuel surcharge of 25,300 won). Promo fares are lower; weekends and peak season are higher.",
   halfOn:"This is a half-price pilot region", halfOff:"My destination is in the half-price program", barAfter:v=>`after refund (before: ${v})`,
   get halfSmall(){ return `Korea's 2026 pilot refunds 50% of travel costs as local vouchers (up to ${this.won(100000)} per person). We have not confirmed whether foreign visitors can apply.`; },
@@ -5564,7 +5570,7 @@ T.ja = Object.setPrototypeOf({
   hintSea:"鬱陵島へは船のみです。最寄りの港（浦項・墨湖）までのバスと、最も安い席の往復フェリー（2026年標準運賃）を加えています。燃油サーチャージが別にかかる場合があり、冬は欠航が多いです。",
   hintSeaNo:"済州と鬱陵の間に直行の船・飛行機はありません。本土の都市から出発してください。",
   get hintCar(){ if (CAR_EV) return `電気自動車：公共急速充電 ${EV.wonPerKWh}ウォン/kWh（100〜200kW、2026年8月1日から）、高速道路の電費 ${EV.kmPerKWh}km/kWh（起亜EV3公認値）、高速料金${Math.round(evTollDisc()*100)}%割引で計算。自宅充電ならもっと安く、民間の超急速は高めです。${DV("ja")}`; return `${T.ja.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}、ガソリン${fuelTxt("ja")}、高速料金（${tollTxt("ja")}${CAR_KIND === "light" ? "、軽自動車50%割引" : ""}）${PARTY === 1 ? "。1人で負担。" : carCount() > 1 ? `。${PARTY}人が5人乗り${carCount()}台に分乗して割り勘。` : `を${PARTY}人で割り勘。`}`; },
-  hintTransit:"最も安い等級（一般高速・市外バス、2026年10月の9%値上げ後）で計算。KTXはもっと高いです。",
+  hintTransit:"一般高速・市外バス（2026年10月の9%値上げ後）で計算。一般が1日数便しかない区間は優等の料金で計算します。KTXはもっと高いです。",
   hintFlight:"航空会社の平日割引運賃（11月の燃油サーチャージ25,300ウォン込み）。セール運賃はもっと安く、週末・繁忙期は高くなります。",
   styleHint:"スタイルによって宿と食事が変わります。何で計算したかは内訳に出ます。",
   bookTitle:"予約する", bookNote:"各社のサイトが新しいタブで開きます。Hoolzzeokはこのリンクで手数料を受け取りません。", bookNoteJeju:" 済州行きの船は「가보고싶은섬」（ガボゴシプンソム）アプリか船会社のサイトで予約します。",
@@ -5594,7 +5600,7 @@ T.ja = Object.setPrototypeOf({
   srDone:"計算完了", srSpeak:"読み上げ", srBack:"戻る", srReset:"最初から", srPickTag:"外国人に人気", srAbout:v=>v,
   srPriceNote:n=>`金額は${n}・標準スタイルでの1人あたりの目安です。選ぶとすぐ計算し、日程・人数は結果で変えられます。`, srSameFrom:"出発地と同じ地域です。別の場所を入力してください。", srOther:"ここにない場合は地名を入力してください", srOtherPh:"例：統営 / Tongyeong",
   srNight:n=>n===0?"日帰りで行ってくる":`${n}泊する`,
-  srMode:{transit:["バス","いちばん安い高速・市外バス料金で計算"], car:["自分の車","燃料費と高速料金を同乗者で割り勘"], flight:["飛行機","空港までのバス代＋いちばん安い平日運賃"], ferry:["船","港までのバス代＋船代"]},
+  srMode:{transit:["バス","高速・市外バスの料金で計算"], car:["自分の車","燃料費と高速料金を同乗者で割り勘"], flight:["飛行機","空港までのバス代＋いちばん安い平日運賃"], ferry:["船","港までのバス代＋船代"]},
   srStyle:{budget:["節約して","食事は手軽に、移動はバスで"], standard:["ふつうに","一般の食堂で食べ、バスと時々タクシー"], comfort:["ゆったりと","良い店で食べ、移動はタクシーで楽に"]},
   srSumLabel:"1人あたりの目安", srAllLabel:p=>p>1?`${p}人の費用の目安`:"お1人の費用の目安", srPerLabel:v=>`1人あたり${v}`, srInc:t=>`${t}込み`, srWkUp:(n,v)=>`${n > 1 ? "金・土の夜" : "土曜の夜"}に泊まると1人${v}高くなります`, srTrust:(d,na)=>`${d}時点の料金で概算${na ? "・Hoolzzeokは広告費や手数料を受け取りません" : ""}`, srTrustGo:"計算を見る", srBkOrder:"予約はこの順番で", recSrc:"祭りの日程・半額旅行の地域（韓国のニュース・旅行サイト）:", srBookTop:(k,n)=>{ const t = {bus:"バスの切符", ktx:"KTXの切符", flight:"航空券", ferry:"船の切符"}[k]; return "金額は1人分です。" + (k === "car" ? (n ? "事前に予約するもの：宿。" : "日帰りの車なら事前予約は不要です。") : `事前に予約するもの：${t}${n ? "と宿" : ""}。`); }, srNoFee:"入場料は韓国観光公社・国家遺産庁に情報がある所だけ入れました（大人1人）。駐車料金は含みません。", srAllFree:"日程内の名所はすべて無料です（韓国観光公社の情報）。駐車料金は含みません。", srFeeBig:t=>`${t}：季節・曜日・オンライン割引で料金が変わります。行く前に確認してください。`, srFeeUnk:t=>`料金情報がない所：${t}。有料の場合もあるので出発前に確認してください。`, srRoomSub:(r,p,n)=>p > 1 ? `1室1泊 ${r}・${ROOMS_N()}室${n && !String(r).includes("/") ? `×${n}泊` : ""}÷${p}人` : `1室1泊 ${r}${n > 1 && !String(r).includes("/") ? `×${n}泊` : ""}`, bkReady:"予約時に入力する条件", airSale:(lo,hi,a)=>`${a}に見つけた割引航空券 往復 ${lo}〜${hi}（KAYAK・HotelsCombined）・合計は高いほう（${hi}）`, airSave:a=>`航空会社の正規運賃なら1人最大${a}高くなります`, bkWk:["今週末","来週末"], bkWkM:(m,i)=>`${m}月の${["最初","2番目"][i]}の週末`, bkOther:"別の日付", bkAuto:"条件をコピーしました。予約サイトの検索欄に貼り付けてください。", bkAuto2:(n,r)=>`「${n}」をコピーしました。検索欄に貼り付けて、次を選んでください：${r}`, bkAuto3:r=>`予約サイトでこの条件を選んでください：${r}`, bkDateWhy:"週末料金や祭りも入れて計算し直します", bkCopy:"コピー", bkCopied:"コピーしました", bkNoDate:"日付未定", bkP:p=>`${p}人`, bkRoom:r=>`${r}室`, bkTrip:"往復", srModeKtx:["KTX","KTX一般室の運賃で計算"], calcKtx:f=>`KTX一般室 片道${f}（国土交通部TAGO・基本運賃。週末も運賃は同じですが、割引が少なく取消手数料が高くなります）`, ktxSub:(n,a,b)=>`1日${n}本・始発${a}・最終${b}`, ktxSeg:["バス","KTX"],
   srMonth:(i,m)=>[["今月","来月"][i] || MJ[m-1], MJ[m-1]], srFestShort:w=>`お祭り ${w}`, srFestNote:(n,w)=>`代表的なお祭り：${n}（${w}）。合わせて行くならその月を選んでください。`, srMonthSub:(s,f)=>[f?`お祭り：${f}`:"", s?`旬：${s}`:""].filter(Boolean).join("・") || "宿泊費はその月の平均で計算",
@@ -5652,7 +5658,7 @@ T.zh = Object.setPrototypeOf({
   hintSea:"去郁陵岛只能坐船。已加入到最近港口（浦项·墨湖）的巴士和最便宜座位的往返轮船（2026年标准票价）。可能另加燃油附加费，冬季常停航。",
   hintSeaNo:"济州和郁陵之间没有直达的船或航班，请从本土城市出发。",
   get hintCar(){ if (CAR_EV) return `电动车：公共快充每千瓦时${EV.wonPerKWh}韩元（100〜200kW，2026年8月1日起），高速电耗每千瓦时${EV.kmPerKWh}公里（起亚EV3官方值），高速费优惠${Math.round(evTollDisc()*100)}%。在家充电更便宜，民营超快充更贵。${DV("zh")}`; return `${T.zh.carSrc[CAR_KIND === "my" && CAR_MY < 3 ? "avg" : CAR_KIND](carKmL())}，汽油${fuelTxt("zh")}，高速费（${tollTxt("zh")}${CAR_KIND === "light" ? "，小型车五折" : ""}），${PARTY === 1 ? "独自承担。" : carCount() > 1 ? `${PARTY}人分乘${carCount()}辆五座车分摊。` : `${PARTY}人分摊。`}`; },
-  hintTransit:"按最便宜的等级（普通高速·市外巴士，2026年10月上调9%后）计算。KTX更贵。",
+  hintTransit:"按普通高速·市外巴士（2026年10月上调9%后）计算。普通班次每天只有几班的路线，按优等票价计算。KTX更贵。",
   hintFlight:"航空公司公布的平日折扣票价（含11月燃油附加费25,300韩元）。促销票更便宜，周末和旺季更贵。",
   styleHint:"风格不同，住宿和餐饮也不同。计算依据显示在明细中。",
   bookTitle:"去预订", bookNote:"各公司网站会在新标签页打开。Hoolzzeok不从这些链接收取佣金。", bookNoteJeju:" 去济州的船票请在“가보고싶은섬”应用或船公司网站预订。",
@@ -5682,7 +5688,7 @@ T.zh = Object.setPrototypeOf({
   srDone:"计算完成", srSpeak:"朗读", srBack:"上一步", srReset:"重新开始", srPickTag:"外国游客热门", srAbout:v=>v,
   srPriceNote:n=>`金额为${n}、标准风格下的每人估算，选好就马上计算，日程和人数可在结果里修改。`, srSameFrom:"这是您的出发地，请输入其他地方。", srOther:"没有的话请输入地名", srOtherPh:"例如：统营 / Tongyeong",
   srNight:n=>n===0?"当天往返":`住${n}晚`,
-  srMode:{transit:["巴士","按最便宜的高速·市外巴士票价计算"], car:["自驾","油费和高速费由同车的人分摊"], flight:["飞机","到机场的巴士费＋最便宜的平日票价"], ferry:["轮船","到港口的巴士费＋船费"]},
+  srMode:{transit:["巴士","按高速·市外巴士票价计算"], car:["自驾","油费和高速费由同车的人分摊"], flight:["飞机","到机场的巴士费＋最便宜的平日票价"], ferry:["轮船","到港口的巴士费＋船费"]},
   srStyle:{budget:["省着花","吃得简单，坐巴士出行"], standard:["普通","在普通餐厅吃，巴士为主偶尔打车"], comfort:["宽裕","吃好一点，打车出行更轻松"]},
   srSumLabel:"每人估算", srAllLabel:p=>p>1?`${p}人估算合计`:"一个人估算", srPerLabel:v=>`每人${v}`, srInc:t=>`含${t}`, srWkUp:(n,v)=>`${n > 1 ? "周五和周六晚" : "周六晚"}入住每人多${v}`, srTrust:(d,na)=>`按${d}的价格估算${na ? "·Hoolzzeok不收广告费和佣金" : ""}`, srTrustGo:"查看计算", srBkOrder:"按这个顺序预订", recSrc:"节庆日期与半价旅行地区（韩国新闻和旅游网站）:", srBookTop:(k,n)=>{ const t = {bus:"巴士票", ktx:"KTX车票", flight:"机票", ferry:"船票"}[k]; return "金额按每人计算。" + (k === "car" ? (n ? "需提前预订：住宿。" : "自驾一日游不需要提前预订。") : `需提前预订：${t}${n ? "和住宿" : ""}。`); }, srNoFee:"门票只计入韩国观光公社、国家遗产厅有信息的景点（成人1人），不含停车费。", srAllFree:"行程内景点均免费（韩国观光公社信息），不含停车费。", srFeeBig:t=>`${t}：票价会因季节、星期和网上优惠而变化，出发前请确认。`, srFeeUnk:t=>`没有票价信息：${t}。可能收费，出发前请确认。`, srRoomSub:(r,p,n)=>p > 1 ? `每间每晚${r}·${ROOMS_N()}间${n && !String(r).includes("/") ? `×${n}晚` : ""}÷${p}人` : `每间每晚${r}${n > 1 && !String(r).includes("/") ? `×${n}晚` : ""}`, bkReady:"预订时填写的条件", airSale:(lo,hi,a)=>`${a}查到的折扣机票往返 ${lo}～${hi}（KAYAK·HotelsCombined）·合计按较高价（${hi}）`, airSave:a=>`按航空公司全价买每人最多多花${a}`, bkWk:["本周末","下周末"], bkWkM:(m,i)=>`${m}月第${["一","二"][i]}个周末`, bkOther:"其他日期", bkAuto:"已复制条件，可粘贴到预订网站的搜索框。", bkAuto2:(n,r)=>`已复制“${n}”。粘贴到搜索框后选择：${r}`, bkAuto3:r=>`请在预订网站选择：${r}`, bkDateWhy:"会按周末房价和节庆重新计算", bkCopy:"复制", bkCopied:"已复制", bkNoDate:"日期未定", bkP:p=>`${p}人`, bkRoom:r=>`${r}间`, bkTrip:"往返", srModeKtx:["KTX高铁","按KTX普通座票价计算"], calcKtx:f=>`KTX普通座单程${f}（国土交通部TAGO，基本票价。周末票价相同，但折扣较少、退票手续费较高）`, ktxSub:(n,a,b)=>`每天${n}班·首班${a}·末班${b}`, ktxSeg:["巴士","KTX"],
   srMonth:(i,m)=>[["本月","下个月"][i] || `${m}月`, `${m}月`], srFestShort:w=>`节庆 ${w}`, srFestNote:(n,w)=>`代表节庆：${n}（${w}）。想赶上就选那个月。`, srMonthSub:(s,f)=>[f?`节庆：${f}`:"", s?`当季：${s}`:""].filter(Boolean).join("·") || "住宿费按当月平均计算",
@@ -6008,6 +6014,7 @@ if (typeof document !== "undefined") {
         if (!hit) { const c = r[i]; o += cm.get(c) || c; i++; } }
       return o; };
     return t => t.replace(/[\u3400-\u9fff]+/g, run); })();
+  TXT_OUT = t => zhT && lang === "zh" && ZT && typeof t === "string" ? ZT(t) : t;
   const ZT_AT = ["placeholder", "aria-label", "title", "alt"], HAN = /[\u3400-\u9fff]/;
   const ztText = n => { const v = n.nodeValue; if (v && HAN.test(v)) { const t = ZT(v); if (t !== v) n.nodeValue = t; } };
   const ztAttr = el => ZT_AT.forEach(a => { const v = el.getAttribute && el.getAttribute(a); if (v && HAN.test(v)) { const t = ZT(v); if (t !== v) el.setAttribute(a, t); } });
@@ -6115,9 +6122,17 @@ if (typeof document !== "undefined") {
     }
     return priceMap[p.id] = v;
   }
-  let BUD_ON = false, BUD_WAIT = false;   // v277: 처음 열 때 165곳 금액 계산은 화면이 뜬 다음(한가할 때) 한 번에
+  /* v279: 지도 창은 눌러야 열림 → 닫혀 있을 땐 그리지 않고(열 때 setMapMode가 그림), 165곳 금액은 한가할 때 조금씩 미리 계산해 둠(전에는 켜자마자 한꺼번에 해서 느린 휴대폰이 잠깐 멈춤) */
+  const mapOff = () => $("map").hidden;
+  let PR_Q = null;
+  function priceWarm(){
+    const had = PR_Q; PR_Q = PLACES.filter(p => p.id !== "dokdo"); if (had) return;
+    const next = f => window.requestIdleCallback ? requestIdleCallback(f) : setTimeout(f, 40);
+    const tick = dl => { const end = performance.now() + (dl && dl.timeRemaining ? Math.min(8, Math.max(2, dl.timeRemaining())) : 6); while (PR_Q.length && performance.now() < end) { try { priceOf(PR_Q.pop()); } catch(e) {} } if (PR_Q.length) next(tick); else PR_Q = null; };
+    setTimeout(() => next(tick), 600);
+  }
   function renderBudget(){
-    if (!BUD_ON && state.budget == null) { if (!BUD_WAIT) { BUD_WAIT = true; const go = () => { BUD_ON = true; renderBudget(); drawMap(); }; if (window.requestIdleCallback) requestIdleCallback(go, {timeout: 1200}); else setTimeout(go, 250); } return; }
+    if (mapOff()) return priceWarm();
     const L = T[lang], cap = state.budget;
     const n = PLACES.filter(p => p.id !== "dokdo").filter(p => { const v = priceOf(p); return v != null && (cap == null || v <= cap * 10000); }).length;
     $("budget-label").innerHTML = cap == null ? L.budgetAll(n) : L.budgetCap(cap, n);
@@ -6131,6 +6146,7 @@ if (typeof document !== "undefined") {
       bc.innerHTML = [null, ...qs].slice(0, 4).map(c => `<button type="button" data-bud="${c == null ? "" : c}" aria-pressed="${(cap == null && c == null) || cap === c}"><b>${esc(c == null ? L.budAllS : L.budCapS(c))}</b><small>${esc(L.budN(cnt(c)))}</small></button>`).join(""); }
   }
   function drawMap(){
+    if (mapOff()) return;
     const L = T[lang], svg = $("korea"), s = vb.w / FULL.w, zoomed = s < .6;
     svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     const r = 2.7 * Math.pow(s, .55);
@@ -6144,7 +6160,7 @@ if (typeof document !== "undefined") {
     for (const p of order) {
       const hit = !!f && kindsOf(p.id).includes(f), on = p.id === state.picked;
       if (p.tier === 3 && !zoomed && !hit && !on) continue;
-      const pv = BUD_ON || on || state.budget != null ? priceOf(p) : null, over = state.budget != null && pv != null && pv > state.budget * 10000;
+      const pv = priceOf(p), over = state.budget != null && pv != null && pv > state.budget * 10000;
       const dim = (f && !hit) || over;
       const label = on || !dim || zoomed;
       const prio = (on ? 1000 : 0) + (hit ? 300 : 0) + (dim ? -500 : 0) + (4 - p.tier) * 100 + (p.kind === "g" ? 0 : 10);
@@ -7323,14 +7339,14 @@ if (typeof document !== "undefined") {
       if (active >= 0) inp.setAttribute("aria-activedescendant", `${key}-opt-${active}`); else inp.removeAttribute("aria-activedescendant");
     };
     const close = () => { list.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); active = -1; };
-    const choose = id => { close(); applyPlace(key, id); inp.value = T[lang].name(byId(id)); inp.blur(); };
+    const choose = id => { close(); applyPlace(key, id); inp.value = TXT_OUT(T[lang].name(byId(id))); inp.blur(); };
     inp.addEventListener("focus", () => { inp.select(); active = -1; paint(""); });
     inp.addEventListener("input", () => { active = inp.value.trim() ? 0 : -1; paint(); });
     inp.addEventListener("keydown", e => {
       if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(items.length - 1, active + 1); paint(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(0, active - 1); paint(); }
       else if (e.key === "Enter") { e.preventDefault(); const p = items[active >= 0 ? active : 0]; if (p && inp.value.trim()) choose(p.id); else if (p && active >= 0) choose(p.id); }
-      else if (e.key === "Escape") { inp.value = T[lang].name(current()); close(); }
+      else if (e.key === "Escape") { inp.value = TXT_OUT(T[lang].name(current())); close(); }
     });
     list.addEventListener("mousedown", e => e.preventDefault());
     list.addEventListener("click", e => { const li = e.target.closest("li[data-id]"); if (li) choose(li.dataset.id); });
@@ -7338,8 +7354,8 @@ if (typeof document !== "undefined") {
       if (list.hidden) return;
       const typed = inp.value.trim(), hit = acResolve(typed), was = current();
       if (hit) { if (hit.id !== was.id) applyPlace(key, hit.id); }
-      else if (typed && typed.replace(/\s+/g, "") !== String(T[lang].name(was)).replace(/\s+/g, "")) acMiss(T[lang].name(was));
-      inp.value = T[lang].name(current()); close();
+      else if (typed && typed.replace(/\s+/g, "") !== String(TXT_OUT(T[lang].name(was))).replace(/\s+/g, "")) acMiss(T[lang].name(was));
+      inp.value = TXT_OUT(T[lang].name(current())); close();
     });
   }
   function fillPlaceSelect(sel){
@@ -7365,6 +7381,7 @@ if (typeof document !== "undefined") {
     t: {ko: "12월 31일부터 개인정보 처리방침이 바뀌어요: 사용 횟수를 화면 언어별로 세고, 저장 위치를 도쿄로 바로잡아요", en: "Privacy policy update from Dec 31, 2026: usage totals by screen language, and a corrected storage location (Tokyo)", ja: "12月31日からプライバシーポリシーが変わります（利用回数を画面の言語別に集計、保存場所を東京リージョンに訂正）", zh: "隐私政策将于2026年12月31日更新：按界面语言统计使用次数，并更正数据存放地点（东京）"},
     more: {ko: "자세히", en: "Details", ja: "詳しく", zh: "详情"}, x: {ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭"}};
   const NOTICE = TODAY >= NOTICE3.from ? NOTICE3 : TODAY >= NOTICE2.from ? NOTICE2 : NOTICE1;
+  window.NOTICE_WIN = [NOTICE.from, NOTICE.to, NOTICE.key];   // 첫 화면 미리 그리기(db/prerender.js)가 읽음
   function noticeSync(){
     const el = $("hz-notice"); if (!el) return; let closed = false; try { closed = localStorage.getItem(NOTICE.key) === "1"; } catch(e) {}
     const on = !EMBED && !closed && TODAY >= NOTICE.from && TODAY <= NOTICE.to; el.hidden = !on; if (!on) return;
@@ -7486,7 +7503,7 @@ if (typeof document !== "undefined") {
   $("bar-go").addEventListener("click", () => { if (JSTAGE === "result") setSub("plan", true); else toResult(); });
   try { new IntersectionObserver(es => { SUM_VIS = es[0].isIntersecting; barOff(); }, {threshold: .6}).observe($("sum"));
         new IntersectionObserver(es => { GP_VIS = es[0].isIntersecting; barOff(); }, {threshold: .6}).observe($("go-plan")); } catch(e) { $("bar").dataset.off = "0"; }
-  $("map-open").addEventListener("click", openMap);
+  $("map-open").addEventListener("click", () => openMap());
   $("map-close").addEventListener("click", () => closeMap());
   $("sheet-ok").addEventListener("click", () => closeMap(true));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("map").hidden) closeMap(); });
@@ -7709,7 +7726,7 @@ if (typeof document !== "undefined") {
     const avail = {transit: modeAvailable(o,d,"transit"), car: modeAvailable(o,d,"car"), flight: modeAvailable(o,d,"flight"), ferry: modeAvailable(o,d,"ferry")};
     const sea = o.island === "ulleung" || d.island === "ulleung";
     if (!avail[state.mode]) { const m = ["transit","flight","car","ferry"].find(x => avail[x]); if (m) state.mode = m; }
-    ["origin","dest"].forEach(k => { if (document.activeElement !== $(k)) $(k).value = L.name(byId(state[k])); }); document.querySelectorAll("#nights button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === state.nights))); ddSync(); document.querySelectorAll("#people button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.p === state.people))); { const pn = $("people-n"); if (pn) { pn.closest(".pp-more").classList.toggle("on", state.people > 5); if (document.activeElement !== pn) pn.value = state.people > 5 ? String(state.people) : ""; } } $("half").checked = state.half;
+    ["origin","dest"].forEach(k => { if (document.activeElement !== $(k)) $(k).value = TXT_OUT(L.name(byId(state[k]))); }); document.querySelectorAll("#nights button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === state.nights))); ddSync(); document.querySelectorAll("#people button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.p === state.people))); { const pn = $("people-n"); if (pn) { pn.closest(".pp-more").classList.toggle("on", state.people > 5); if (document.activeElement !== pn) pn.value = state.people > 5 ? String(state.people) : ""; } } $("half").checked = state.half;
     const pk = [state.origin, state.nights, state.style, state.mode, state.people, lang, LODGE_PREF, TRAVEL_MONTH, WKND, TRIP_GO, CAR_EV, TRANSIT_KTX].join("|");
     if (pk !== lastPk) { lastPk = pk; drawMap(); renderRecs(); renderBudget(); }
     const md = x => `${+x.slice(5, 7)}월 ${+x.slice(8, 10)}일`;
@@ -7887,9 +7904,7 @@ if (typeof document !== "undefined") {
   const satDiffTxt = v => { const a = Math.abs(v), sg = v > 0 ? "+" : "−";
     if (lang === "ko" && a >= 1000) return sg + (ui === "senior" ? T.ko.easy(a) : T.ko.won(Math.round(a / 1000) * 1000)); /* v167: 소수 만 원(4.4만) 없앰 */
     if (a < 1000) return ({ko: "차이 거의 없음", en: "about the same", ja: "ほぼ同じ", zh: "几乎一样"})[lang] || "about the same";
-    if (lang === "en") return `${sg}₩${Math.round(a / 1000).toLocaleString("en-US")}k`;
-    const man = (a / 10000).toFixed(a < 100000 ? 1 : 0).replace(/\.0$/, "");
-    return `${sg}${man}${lang === "ko" ? "만 원" : "万"}`; };
+    return sg + String(T[lang].won(a)).replace(/^(?:≈|약|約|约)\s*/, ""); };   // v279: 외국어도 화면의 돈 단위로(전에는 원화 '2.4万'이라 엔·위안으로 잘못 읽힘)
   function satOptDiffs(){
     const keep = WKND, out = {};
     try { WKND = null; const base = srCalc(); if (!base) return out;
@@ -7904,10 +7919,10 @@ if (typeof document !== "undefined") {
       const k = b.dataset.sat; sm.textContent = k === "avg" ? (({ko: "평균 가격", en: "average price", ja: "平均価格", zh: "平均价格"})[lang] || "") : (df[k] != null ? satDiffTxt(df[k]) : ""); });
   }
   /* v150: 이동 수단 버튼 밑에 무엇으로 계산하는지 한 줄 — 입력 화면의 긴 설명 대신 */
-  const MODE_SUB = {ko:{transit:"버스 최저가", car:"기름+통행료", flight:"최저 평일가", ferry:"배삯 포함"},
-    en:{transit:"cheapest bus", car:"fuel + tolls", flight:"lowest weekday", ferry:"ferry fare"},
-    ja:{transit:"最安バス", car:"燃料+通行料", flight:"平日最安", ferry:"船賃込み"},
-    zh:{transit:"最便宜巴士", car:"油费+高速费", flight:"工作日最低价", ferry:"含船票"}};
+  const MODE_SUB = {ko:{transit:"버스 요금", car:"기름+통행료", flight:"최저 평일가", ferry:"배삯 포함"},
+    en:{transit:"bus fares", car:"fuel + tolls", flight:"lowest weekday", ferry:"ferry fare"},
+    ja:{transit:"バス料金", car:"燃料+通行料", flight:"平日最安", ferry:"船賃込み"},
+    zh:{transit:"巴士票价", car:"油费+高速费", flight:"工作日最低价", ferry:"含船票"}};
   /* v151: "더 싸게 가는 법" — 지금 조건에서 하나만 바꿨을 때 1인 경비가 얼마나 줄어드는지 계산해 큰 순서로 3개.
      평일 밤 / 다른 이동 수단 / 한 단계 아래 스타일 / 근처 비슷한 곳(40km 안). 누르면 그 조건으로 바로 바뀜 */
   const SAVE = {
@@ -7940,7 +7955,7 @@ if (typeof document !== "undefined") {
   function saveHtml(){
     const X = SAVE[lang] || SAVE.en, L = T[lang], li = saveList(); SAVE_CUR = li;
     if (!li.length) return "";
-    return `<section class="save" aria-label="${esc(X.t)}"><div class="save-h"><b>${IE("💸")} ${esc(X.t)}</b><small>${esc(X.s)}</small></div>${(() => { const row = (x, i) => `<li><span class="save-l">${esc(x.label)}</span><span class="save-v"><small>${esc(X.per)}</small> −${esc(wonJ(x.save))}</span><button type="button" class="save-go" data-save="${i}">${esc(X.go)}</button></li>`;
+    return `<section class="save" aria-label="${esc(X.t)}"><div class="save-h"><b>${IE("💸")} ${esc(X.t)}</b><small>${esc(X.s)}</small></div>${(() => { const row = (x, i) => `<li><span class="save-l">${esc(x.label)}</span><span class="save-v"><small>${esc(X.per)}</small> −${esc(String(wonJ(x.save)).replace(/^(?:≈|약|約|约)\s*/, ""))}</span><button type="button" class="save-go" data-save="${i}">${esc(X.go)}</button></li>`;
       return `<ol>${row(li[0], 0)}</ol>` + (li.length > 1 ? `<details class="save-more"><summary>${esc(L.saveMore(li.length - 1))}</summary><ol>${li.slice(1).map((x, j) => row(x, j + 1)).join("")}</ol></details>` : ""); })()}</section>`;
   }
   let SAVE_CUR = [];
@@ -8054,7 +8069,7 @@ if (typeof document !== "undefined") {
     root.querySelectorAll("[data-te-ics]").forEach(b => b.addEventListener("click", () => {
       const X = TE.ko, back = b.dataset.teIcs, nm = T.ko.name(byId(state.dest));
       const r = {id: "trip-" + state.dest, date: back, title: X.calT(nm), desc: X.calD + " " + srShareUrl()};
-      try { const ics = halfIcs(r).replace(`URL:${HALF_URL}`, `URL:${srShareUrl()}`).replace("//half//", "//trip//"), u = URL.createObjectURL(new Blob([ics], {type: "text/calendar;charset=utf-8"})), a = document.createElement("a");
+      try { const ics = TXT_OUT(halfIcs(r)).replace(`URL:${HALF_URL}`, `URL:${srShareUrl()}`).replace("//half//", "//trip//"), u = URL.createObjectURL(new Blob([ics], {type: "text/calendar;charset=utf-8"})), a = document.createElement("a");
         a.href = u; a.download = `hoolzzeok-trip-${state.dest}.ics`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
         toast("달력 파일을 받았어요. 열어서 '추가'를 누르세요"); } catch(e) { toast("이 브라우저에선 안 돼요. 구글 캘린더를 눌러 주세요"); } }));
     /* 카드가 화면에 들어올 때 한 번: 체크 표시가 그려짐 */
@@ -8959,11 +8974,11 @@ if (typeof document !== "undefined") {
         if (r === "copied" || r === "copiedK" || r === "copiedS") { nt.textContent = r === "copiedK" && L.srCopiedK ? L.srCopiedK : r === "copiedS" && L.msgSmsC ? L.msgSmsC : L.srCopied; b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 1600); }
         else if (r === "fail") {   // 공유도 복사도 안 되면 글을 그 자리에 펼쳐 직접 고르게
           let ta = $("sr-share-top").querySelector("textarea"); if (!ta) { ta = document.createElement("textarea"); ta.readOnly = true; ta.className = "sr-share-ta"; $("sr-share-top").appendChild(ta); }
-          nt.textContent = L.srCopyFail; ta.value = shareTxt; ta.focus(); ta.select();
+          nt.textContent = L.srCopyFail; ta.value = TXT_OUT(shareTxt); ta.focus(); ta.select();
         }
       })); }
       if ($("sr-share")) $("sr-share").addEventListener("click", () => {
-        const done = ok => { $("sr-share-msg").textContent = ok ? L.srCopied : L.srCopyFail; if (!ok) { const ta = $("sr-share-txt"); ta.hidden = false; ta.value = shareTxt; ta.focus(); ta.select(); } };
+        const done = ok => { $("sr-share-msg").textContent = ok ? L.srCopied : L.srCopyFail; if (!ok) { const ta = $("sr-share-txt"); ta.hidden = false; ta.value = TXT_OUT(shareTxt); ta.focus(); ta.select(); } };
         try { navigator.clipboard.writeText(shareTxt).then(() => done(true), () => done(false)); } catch(e) { done(false); }
       });
       $("sr-qs").innerHTML = "";
@@ -9364,8 +9379,8 @@ if (typeof document !== "undefined") {
   /* v96: 경로 고치기를 목록 대신 자동완성·버튼으로 */
   function cmPaintRoute(){
     const L = T[lang], o = byId($("cm-origin").value), d = byId($("cm-dest").value);
-    if (document.activeElement !== $("cm-origin-q")) $("cm-origin-q").value = o ? L.name(o) : "";
-    if (document.activeElement !== $("cm-dest-q")) $("cm-dest-q").value = d ? L.name(d) : "";
+    if (document.activeElement !== $("cm-origin-q")) $("cm-origin-q").value = o ? TXT_OUT(L.name(o)) : "";
+    if (document.activeElement !== $("cm-dest-q")) $("cm-dest-q").value = d ? TXT_OUT(L.name(d)) : "";
     const n = +$("cm-nights").value;
     $("cm-nights-c").innerHTML = [0,1,2,3,4,5,6].map(k => `<button type="button" data-n="${k}" aria-pressed="${k === n}">${L.nights(k)}</button>`).join("");
     const avail = o && d && o.id !== d.id ? ["transit","car","flight","ferry"].filter(m => modeAvailable(o, d, m)) : ["transit","car"];
@@ -9420,7 +9435,7 @@ if (typeof document !== "undefined") {
     inp.addEventListener("blur", () => { if (list.hidden) return;
       const typed = inp.value.trim(), hit = acResolve(typed), was = byId($(key).value);
       if (hit) { $(key).value = hit.id; cmRoute(); cmSave(); }
-      else if (typed && was && typed.replace(/\s+/g, "") !== String(T[lang].name(was)).replace(/\s+/g, "")) acMiss(T[lang].name(was));
+      else if (typed && was && typed.replace(/\s+/g, "") !== String(TXT_OUT(T[lang].name(was))).replace(/\s+/g, "")) acMiss(T[lang].name(was));
       close(); cmPaintRoute(); });
   }
   function cmRoute(){
@@ -10918,7 +10933,7 @@ if (typeof document !== "undefined") {
     const km = on && typeof KTM !== "undefined" && KTM && KTM.ym ? KTM : null, kl = lang === "zh" ? (zhT ? "zh-tw" : "zh") : lang;
     ["ktm-go", "ktm-go2"].forEach(id => { const a = $(id); if (!a) return; a.hidden = !km; if (!km) return;
       const KX = ({en: ["This month in Korea", n => `${n} things worth knowing before you go`], ja: ["今月の韓国", n => `行く前に知っておきたい${n}つのこと`], zh: ["本月韩国", n => `出发前值得知道的${n}件事`]})[lang] || ["This month in Korea", n => `${n} things worth knowing`];
-      a.href = `${/(^|\.)hoolzzeok\.com$/.test(location.hostname) ? "" : "https://www.hoolzzeok.com"}/${kl}/korea-this-month/${km.ym}/`; if (!/(^|\.)hoolzzeok\.com$/.test(location.hostname)) { a.target = "_blank"; a.rel = "noopener"; }   // 미리보기 창 등 다른 주소에서는 실제 사이트로
+      a.href = `${/(^|\.)hoolzzeok\.com$/.test(location.hostname) ? "" : "https://www.hoolzzeok.com"}/${kl === "zh" ? "zh-cn" : kl}/korea-this-month/${km.ym}/`; if (!/(^|\.)hoolzzeok\.com$/.test(location.hostname)) { a.target = "_blank"; a.rel = "noopener"; }   // 미리보기 창 등 다른 주소에서는 실제 사이트로
       a.innerHTML = `<span class="ktm-m" aria-hidden="true">${esc(String(+km.ym.slice(5)))}</span><span class="ktm-t"><b>${esc(KX[0])} · ${esc((km.title && (km.title[lang] || km.title.en)) || km.ym)}</b><small>${esc(KX[1](km.n || 8))}</small></span><span class="ktm-ar" aria-hidden="true">›</span>`; });
   }
 
@@ -11203,13 +11218,12 @@ if (typeof document !== "undefined") {
       document.head.appendChild(sc); };
     load(0);
   }
-  /* v278: 밥집 자료 늦게 받기 — 받으면 보고 있던 결과만 다시 그림(금액은 밥집 자료와 상관없음: tests/prerender.js가 확인) */
-  if (!FOOD_ON) {
-    window.HZ_FOOD = d => { if (FOOD_ON) return; foodAdd(d); Object.assign(MENU_TR, d.MENU_TR, {...MENU_TR}); FOOD_ON = true; MENU_NAT = null;
-      const y = window.scrollY; try { renderInfo(); renderDestInfo(); render(); if (ui === "senior" && sr.step === SR_DONE) renderSenior(); } catch(e) {} if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); };
-    const src = document.documentElement.dataset.food, get = n => { const x = document.createElement("script"); x.src = src; x.onerror = () => { if (n < 3) setTimeout(() => get(n + 1), 1500 * n); }; document.head.appendChild(x); };
-    if (src) get(1);
-  }
+  /* v278·v279: 결과 화면에서만 쓰는 자료는 첫 화면 뒤에 받기 — 밥집(food)과 해설·캠핑·축제·주차 등(more). 받으면 보고 있던 결과만 다시 그림(금액과 상관없음: tests/prerender.js가 확인) */
+  { const again = () => { const y = window.scrollY; try { renderInfo(); renderDestInfo(); render(); if (ui === "senior" && sr.step === SR_DONE) renderSenior(); if (!$("qt").hidden && qt.step === 4) { const t = $("qt").scrollTop; qtRender(); $("qt").scrollTop = t; } } catch(e) {} if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); };
+    const late = (src, n = 1) => { if (!src) return; const x = document.createElement("script"); x.src = src; x.onerror = () => { if (n < 3) setTimeout(() => late(src, n + 1), 1500 * n); }; document.head.appendChild(x); }, DS = document.documentElement.dataset;
+    if (!MORE_ON) { window.HZ_MORE = d => { if (MORE_ON) return; moreAdd(d); MORE_ON = true; again(); }; late(DS.more); }
+    if (!FOOD_ON) { window.HZ_FOOD = d => { if (FOOD_ON) return; foodAdd(d); Object.assign(MENU_TR, d.MENU_TR, {...MENU_TR}); FOOD_ON = true; MENU_NAT = null; again(); }; late(DS.food); } }
+  try { qtHero(); ztSync(); } catch(e) {}   // v279: 다음 차례로 미루지 않고 바로 → 미리 그린 화면을 걷을 때 번쩍이지 않게
   if (window.HZ_GO) HZ_GO();   // v278: 미리 그려 둔 첫 화면에서 먼저 누른 버튼 이어 주기(사이트 판만)
   cmInit();
 

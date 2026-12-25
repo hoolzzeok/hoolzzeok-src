@@ -8,6 +8,20 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/www.hoolzzeok.com'
 SB = 'https://ppymgfvjtrtcatedhfxu.supabase.co'
 os.makedirs(f'{OUT}/vendor', exist_ok=True)
 for f in glob.glob('/home/claude/hoolzzeok_db/vendor/*'): shutil.copy(f, f'{OUT}/vendor/')
+# v279: 안내·경비 쪽에서 계산기로 넘어갈 때 기다리지 않게 — 화면을 움직이거나 만진 사람만, 데이터 절약·느린 통신이 아니면 계산기 파일을 미리 받아 둠(/pre.js)
+_ix = open(f'{OUT}/index.html', encoding='utf-8').read()
+_app = re.findall(r'<script defer src="(app/[^"]+)"', _ix); _first = {k: u for u, k in re.findall(r'(app/first-([a-z]+)-[0-9a-f]+\.js)', _ix)}
+assert len(_app) == 3, _app
+open(f'{OUT}/pre.js', 'w', encoding='utf-8').write('(function(){var c=navigator.connection||{};if(c.saveData||/2g|3g/.test(c.effectiveType||"")||!window.fetch)return;var F=' + repr(_first).replace("'", '"') + ',L=document.documentElement.lang,k={"zh-Hant-TW":"zt","zh-Hans":"zh",ja:"ja",ko:""}[L],U=' + repr(_app).replace("'", '"')
+    + ',on=0;if(k===undefined)k="en";if(F[k])U.unshift(F[k]);function go(){if(on)return;on=1;["scroll","pointerdown","touchstart"].forEach(function(e){removeEventListener(e,go)});(window.requestIdleCallback||setTimeout)(function(){U.forEach(function(u){try{fetch("/"+u,{priority:"low"}).catch(function(){})}catch(x){}})})}["scroll","pointerdown","touchstart"].forEach(function(e){addEventListener(e,go,{passive:true})})})();\n')
+_n = 0
+for f in glob.glob(f'{OUT}/**/*.html', recursive=True):
+    r = os.path.relpath(f, OUT)
+    if r == 'index.html' or r.split('/')[0] in ('s', 'embed', 'privacy', 'terms', 'notice'): continue
+    t = open(f, encoding='utf-8').read()
+    if 'http-equiv="refresh"' in t or 'src="/pre.js"' in t or '</body>' not in t or not re.search(r'href="(?:https://www\.hoolzzeok\.com)?/\?', t): continue
+    i = t.rindex('</body>'); open(f, 'w', encoding='utf-8').write(t[:i] + '<script async src="/pre.js"></script>\n' + t[i:]); _n += 1
+print('pre.js 넣은 쪽', _n)
 hashes = set()
 for f in glob.glob(f'{OUT}/**/*.html', recursive=True):
     for m in re.finditer(r'<script([^>]*)>(.*?)</script>', open(f, encoding='utf-8').read(), re.S):

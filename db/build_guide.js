@@ -70,7 +70,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       island: 'Jeju is an island, so you fly (or take a ferry).',
       tripH: 'A 1-night trip, per person', tripP: (tot, by) => `About ${tot} per person for 1 night and 2 days on a standard budget (two people sharing a room): round-trip ${({ktx: 'KTX', bus: 'bus', flight: 'flight'})[by]}, stay, meals and local transport. Entrance fees are extra.`, bookF: 'Flights: book on the airline sites or a flight search site. Weekend and holiday fares rise, so book early.',
       book: 'Tickets: KTX on Korail, express buses at the terminal or on the bus company sites. Book early for weekends and holidays.', bookB: 'Tickets: express buses at the terminal or on the bus company sites. Book early for weekends and holidays.',
-      cta: 'Plan this trip in 3 taps', more: 'Other routes', hub: 'Korea transport: train and bus prices between cities', hubP: 'KTX and bus fares, travel times and trip costs for popular routes. Numbers come from Korea\'s official transport data and are updated automatically.',
+      cta: 'Plan this trip in 3 taps', ctaS: 'See a 3-day Seoul plan with costs', more: 'Other routes', hub: 'Korea transport: train and bus prices between cities', hubP: 'KTX and bus fares, travel times and trip costs for popular routes. Numbers come from Korea\'s official transport data and are updated automatically.',
       costT: 'How much does a day in Korea cost? Daily budget by city | Hoolzzeok', costH: 'How much does a day in Korea cost?',
       costP: 'Per person per day, two people sharing a room: stay, meals and local transport. Flights, intercity transport and entrance fees are not included.',
       lvl: {budget: 'Budget', standard: 'Standard', comfort: 'Comfort'}, city: 'City', note: 'Estimates from regional averages (Yanolja Research lodging, Korea Consumer Agency meal prices). Prices on your day can differ.',
@@ -94,7 +94,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       dist: km => `道路距離 約${km}km（推定）。`, island: '済州は島なので飛行機（または船）で行きます。',
       tripH: '1泊2日の1人あたり費用', tripP: (tot, by) => `標準の予算・2人1室で1泊2日1人約${tot}（往復${({ktx: 'KTX', bus: 'バス', flight: '飛行機'})[by]}・宿泊・食事・現地交通）。入場料は別です。`, bookF: '航空券：航空会社のサイトか航空券検索サイトで。週末・連休は高くなるので早めに。',
       book: 'きっぷ：KTXはKorail、高速バスはターミナルまたはバス会社のサイトで。週末・連休は早めに予約を。', bookB: 'きっぷ：高速バスはターミナルまたはバス会社のサイトで。週末・連休は早めに予約を。',
-      cta: 'この旅を3タップで計画', more: 'ほかの区間', hub: '韓国の交通：都市間の列車・バス料金', hubP: '人気区間のKTX・バス運賃と所要時間、旅行費用。数字は韓国の公式交通データから自動で更新しています。',
+      cta: 'この旅を3タップで計画', ctaS: 'ソウル3日間の日程と費用を見る', more: 'ほかの区間', hub: '韓国の交通：都市間の列車・バス料金', hubP: '人気区間のKTX・バス運賃と所要時間、旅行費用。数字は韓国の公式交通データから自動で更新しています。',
       costT: '韓国旅行は1日いくら？都市別の1日予算 | Hoolzzeok', costH: '韓国旅行は1日いくら？',
       costP: '2人1室で1人1日あたり：宿泊・食事・現地交通。航空券・都市間の移動・入場料は含みません。',
       lvl: {budget: '節約', standard: '標準', comfort: 'ゆったり'}, city: '都市', note: '地域平均（ヤノルジャリサーチの宿泊、韓国消費者院の外食価格）からの目安です。当日の値段とは違うことがあります。',
@@ -119,7 +119,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       island: 'Jeju es una isla: se llega en avión (o en ferry).',
       tripH: 'Un viaje de 1 noche, por persona', tripP: (tot, by) => `Unos ${tot} por persona por 1 noche y 2 días con presupuesto estándar (dos personas en una habitación): ${({ktx: 'KTX', bus: 'autobús', flight: 'avión'})[by]} de ida y vuelta, alojamiento, comidas y transporte local. Las entradas van aparte.`, bookF: 'Vuelos: en las webs de las aerolíneas o en un buscador de vuelos. Los fines de semana y festivos suben de precio: reserva con tiempo.',
       book: 'Billetes: el KTX en KORAIL; los autobuses exprés en la terminal o en las webs de las compañías. Reserva con tiempo para fines de semana y festivos.', bookB: 'Billetes: los autobuses exprés en la terminal o en las webs de las compañías. Reserva con tiempo para fines de semana y festivos.',
-      cta: 'Planifica este viaje en 3 toques (en inglés)', more: 'Otras rutas', hub: 'Transporte en Corea: precios de tren y autobús entre ciudades', hubP: 'Tarifas de KTX y autobús, tiempos y coste del viaje en las rutas más populares. Datos oficiales de transporte de Corea, actualizados automáticamente.',
+      cta: 'Planifica este viaje en 3 toques (en inglés)', ctaS: 'Ver un plan de 3 días en Seúl con costes (en inglés)', more: 'Otras rutas', hub: 'Transporte en Corea: precios de tren y autobús entre ciudades', hubP: 'Tarifas de KTX y autobús, tiempos y coste del viaje en las rutas más populares. Datos oficiales de transporte de Corea, actualizados automáticamente.',
       costT: '¿Cuánto cuesta un día en Corea? Presupuesto diario por ciudad | Hoolzzeok', costH: '¿Cuánto cuesta un día en Corea?',
       costP: 'Por persona y día, dos personas en una habitación: alojamiento, comidas y transporte local. No incluye vuelos, entradas ni transporte entre ciudades.',
       lvl: {budget: 'Económico', standard: 'Estándar', comfort: 'Cómodo'}, city: 'Ciudad', note: 'Estimaciones con medias regionales (alojamiento de Yanolja Research, precios de comidas de la Agencia del Consumidor de Corea). El precio de tu día puede variar.',
@@ -145,7 +145,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       island: 'Jeju est une île : on y va en avion (ou en ferry).',
       tripH: 'Un séjour d’une nuit, par personne', tripP: (tot, by) => `Environ ${tot} par personne pour 1 nuit et 2 jours avec un budget standard (deux personnes par chambre) : ${({ktx: 'KTX', bus: 'bus', flight: 'avion'})[by]} aller-retour, hébergement, repas et transports locaux. Entrées des sites en plus.`, bookF: 'Vols : sur les sites des compagnies ou un comparateur. Les week-ends et jours fériés sont plus chers : réservez tôt.',
       book: 'Billets : le KTX sur KORAIL, les bus express à la gare routière ou sur les sites des compagnies. Réservez tôt pour les week-ends et jours fériés.', bookB: 'Billets : les bus express à la gare routière ou sur les sites des compagnies. Réservez tôt pour les week-ends et jours fériés.',
-      cta: 'Préparer ce voyage en 3 clics (en anglais)', more: 'Autres trajets', hub: 'Transports en Corée : prix du train et du bus entre les villes', hubP: 'Tarifs KTX et bus, durées et coût du séjour pour les trajets les plus courants. Données officielles de transport coréennes, mises à jour automatiquement.',
+      cta: 'Préparer ce voyage en 3 clics (en anglais)', ctaS: 'Voir un programme de 3 jours à Séoul avec les coûts (en anglais)', more: 'Autres trajets', hub: 'Transports en Corée : prix du train et du bus entre les villes', hubP: 'Tarifs KTX et bus, durées et coût du séjour pour les trajets les plus courants. Données officielles de transport coréennes, mises à jour automatiquement.',
       costT: 'Combien coûte une journée en Corée ? Budget par ville | Hoolzzeok', costH: 'Combien coûte une journée en Corée ?',
       costP: 'Par personne et par jour, deux personnes par chambre : hébergement, repas et transports locaux. Vols, trajets entre villes et entrées des sites non compris.',
       lvl: {budget: 'Petit budget', standard: 'Standard', comfort: 'Confort'}, city: 'Ville', note: 'Estimations à partir de moyennes régionales (hébergement : Yanolja Research ; repas : Agence coréenne de la consommation). Le prix le jour J peut varier.',
@@ -171,7 +171,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       island: 'Jeju ist eine Insel: Man fliegt hin (oder nimmt die Fähre).',
       tripH: 'Eine Reise mit 1 Übernachtung, pro Person', tripP: (tot, by) => `Ca. ${tot} pro Person für 1 Nacht und 2 Tage mit Standardbudget (zwei Personen im Zimmer): ${({ktx: 'KTX', bus: 'Bus', flight: 'Flug'})[by]} hin und zurück, Unterkunft, Essen und Nahverkehr. Eintritte kommen extra dazu.`, bookF: 'Flüge: auf den Seiten der Airlines oder in einer Flugsuche buchen. Wochenenden und Feiertage sind teurer – früh buchen.',
       book: 'Tickets: KTX bei KORAIL, Expressbusse am Busbahnhof oder auf den Seiten der Busunternehmen. Für Wochenenden und Feiertage früh buchen.', bookB: 'Tickets: Expressbusse am Busbahnhof oder auf den Seiten der Busunternehmen. Für Wochenenden und Feiertage früh buchen.',
-      cta: 'Diese Reise in 3 Klicks planen (auf Englisch)', more: 'Weitere Strecken', hub: 'Verkehr in Korea: Zug- und Buspreise zwischen Städten', hubP: 'KTX- und Buspreise, Fahrzeiten und Reisekosten für beliebte Strecken. Aus offiziellen koreanischen Verkehrsdaten, automatisch aktualisiert.',
+      cta: 'Diese Reise in 3 Klicks planen (auf Englisch)', ctaS: '3-Tage-Plan für Seoul mit Kosten ansehen (auf Englisch)', more: 'Weitere Strecken', hub: 'Verkehr in Korea: Zug- und Buspreise zwischen Städten', hubP: 'KTX- und Buspreise, Fahrzeiten und Reisekosten für beliebte Strecken. Aus offiziellen koreanischen Verkehrsdaten, automatisch aktualisiert.',
       costT: 'Was kostet ein Tag in Korea? Tagesbudget nach Stadt | Hoolzzeok', costH: 'Was kostet ein Tag in Korea?',
       costP: 'Pro Person und Tag, zwei Personen im Zimmer: Unterkunft, Essen und Nahverkehr. Flüge, Fahrten zwischen Städten und Eintritte nicht enthalten.',
       lvl: {budget: 'Sparsam', standard: 'Standard', comfort: 'Komfort'}, city: 'Stadt', note: 'Schätzungen aus regionalen Durchschnittswerten (Unterkunft: Yanolja Research; Essen: koreanische Verbraucherbehörde). Am Reisetag können die Preise abweichen.',
@@ -196,7 +196,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       dist: km => `道路距離約${km}公里（估算）。`, island: '濟州是島嶼，要搭飛機（或船）。',
       tripH: '兩天一夜每人費用', tripP: (tot, by) => `標準預算、兩人一間房，兩天一夜每人約${tot}（來回${({ktx: 'KTX', bus: '巴士', flight: '飛機'})[by]}、住宿、餐費與當地交通）。門票另計。`, bookF: '機票：在航空公司網站或機票比價網站購買。週末和連假會變貴，請提早訂。',
       book: '車票：KTX在Korail購買，高速巴士在客運站或巴士公司網站購買。週末和連假請提早訂。', bookB: '車票：高速巴士在客運站或巴士公司網站購買。週末和連假請提早訂。',
-      cta: '點3下規劃這趟旅行', more: '其他路線', hub: '韓國交通：城市間火車與巴士票價', hubP: '熱門路線的KTX與巴士票價、時間和旅行費用。數字來自韓國官方交通資料並自動更新。',
+      cta: '點3下規劃這趟旅行', ctaS: '看首爾3天行程與花費', more: '其他路線', hub: '韓國交通：城市間火車與巴士票價', hubP: '熱門路線的KTX與巴士票價、時間和旅行費用。數字來自韓國官方交通資料並自動更新。',
       costT: '韓國旅行一天要花多少？各城市每日預算 | Hoolzzeok', costH: '韓國旅行一天要花多少？',
       costP: '兩人一間房，每人每天：住宿、餐費與當地交通。不含機票、城市間交通和門票。',
       lvl: {budget: '經濟', standard: '標準', comfort: '舒適'}, city: '城市', note: '依地區平均（Yanolja Research住宿、韓國消費者院外食價格）估算，當天價格可能不同。',
@@ -308,7 +308,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const desc = T.desc8 ? T.desc8[c.id] : c.desc && (lg === 'en' ? c.desc.en : lg === 'ja' ? c.desc.ja : c.desc.zh);
       const spots = c.spots.map(x => (lg === 'en' || T.desc8) ? x.en : lg === 'ja' ? x.ja : twc(x.zh)).filter(Boolean);
       const its = ITIN.filter(x => x.split('-').slice(2).includes(c.id)).slice(0, 4);
-      const qt = `/?from=${c.id === 'seoul' ? 'busan' : 'seoul'}&to=${c.id}&nights=1&people=2&ez=1&s=standard&th=p&lang=${LQ(lg)}`;
+      const qt = c.id === 'seoul' ? `/?qt=3.food.standard&lang=${LQ(lg)}` : `/?from=seoul&to=${c.id}&nights=1&people=2&ez=1&s=standard&th=p&lang=${LQ(lg)}`;   // v279: 서울 하루 경비를 보던 사람을 '부산→서울'로 보내던 것 → 서울 3일 일정
       /* v272: 부산처럼 확인한 실용 정보(패스·공항 교통·지하철·현금)가 있는 도시는 표 아래에 한 묶음 — guide/city_facts.json(출처·기준일 포함) */
       const CF = (CITY_FACTS[c.id] || {})[lg];
       /* v273: 3박 4일 총액 = 방 3밤 + 식비·시내 교통 4일, 위 표에 보이는 값 그대로 더함. 번체는 참고 항공권(CF.air, 대만달러)까지 */
@@ -322,7 +322,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const cfH = CF ? `<h2>${esc(CF.h)}</h2><ul>${[...(TOT[lg] ? [TOT[lg]()] : []), ...CF.li].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${esc(CF.src)}</p>` : '';
       const body = `<h1>${esc(T.cH(cn))}</h1>${desc ? `<p>${esc(twc(desc))}</p>` : ''}<p>${esc(T.cP(cn))}</p>${tbl}<p class="note">${esc(T.note)}</p>
 ${cfH}
-<p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
+<p><a class="cta" href="${esc(qt)}">${esc(c.id === 'seoul' ? T.ctaS : T.cta)}</a></p>
 ${rts.length ? `<h2>${esc(T.cGo)}</h2><p class="links">${rts.join(' · ')}</p>` : ''}
 ${spots.length ? `<h2>${esc(T.cSee)}</h2><ul>${spots.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
 ${lg === 'en' && c.musts.length ? `<h2>${esc(T.cEat)}</h2><ul>${c.musts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}

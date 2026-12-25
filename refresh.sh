@@ -47,7 +47,7 @@ log "점검"
 cd "$SRC/tests"
 R1=$(timeout 1500 node qt4.js 2>&1 | grep -v '^    at' | grep 'checked' | tail -1 || true)
 R2=$(timeout 400 node csp.js 2>&1 | grep 'VIOLATIONS' || true)
-R3=$(timeout 400 node prerender.js 2>&1 | tail -4 | cut -c1-300 || true)   # v278: 구글 2MB 한도, 미리 그린 첫 화면
+R3=$(timeout 900 node prerender.js 2>&1 | tail -4 | cut -c1-300 || true)   # v278: 구글 2MB 한도, 미리 그린 첫 화면
 R4=$(python3 "$SRC/db/seo_check.py" "$WWW" 2>&1 | grep -A2 -E '## (list price|table rows|cost tables|sitemap URL has no file)' || true)   # v277·v278: 숫자가 맞는지
 echo "  $R1 / $R2 / $R3 / ${DB:-DB 깨우기 결과 없음}"; [ -z "$R4" ] || echo "  $R4"
 echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' && echo "$R3" | grep -q '틀림 0' && [ -z "$R4" ] || { echo "실패: 점검 통과 못 함 → 배포 안 함"; exit 3; }

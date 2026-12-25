@@ -144,7 +144,7 @@ ${[go && [`${x.dko} 가는 편`, go], back && [`${x.oko} 오는 편`, back]].fil
     const fl = x.modes.includes('flight') && x.rows.flight.standard;
     const keys = [[`1박 2일 경비 (${MODE_KO[prim]})`, `1인 ${man(std.total)}`, '교통·숙박·식비 합계'],
       ...(tr ? [['KTX', hm(tr.min / 60), `편도 ${won(tr.fare)}, 하루 ${tr.n}편`]] : []),
-      ...(go ? [[go.exp ? '고속버스' : '시외버스', go.min ? hmX(go.min) : `하루 ${go.n}편`, `편도 ${go.fare != null ? won(go.fare) + '부터, ' : ''}하루 ${go.n}편`]] : []),
+      ...(go ? [[go.exp ? '고속버스' : '시외버스', go.min ? hmX(go.min) : `하루 ${go.n}편`, `${go.fareUp > go.fare ? `우등 편도 약 ${won(go.fareUp)}, ` : go.fare != null ? `편도 ${won(go.fare)}부터, ` : ''}하루 ${go.n}편`]] : []),
       ...(fl && !road ? [['비행기 왕복', won(fl.transport), '공항까지 버스비 포함, 가장 싼 평일']] : []),
       ...(road ? [['거리', `약 ${km}km`, `차로 약 ${hm(carH)}`]] : [])].slice(0, 4);
     const body = `

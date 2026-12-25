@@ -3,7 +3,7 @@
 ## 흐름
 1. 매달 20일 예약 작업: `node monthly/candidates.js YYYY-MM`로 축제·제철·기후 후보 → '지금 뜨는 것'은 뉴스·공식 발표 2~3곳 확인 → `YYYY-MM.json`(approved:false) 작성·커밋 → CEO에게 예/아니오
 2. CEO 승인 → `approved: true`로 커밋
-3. 공개일(pub, 보통 전달 26일) 아침 자동 갱신이 빌드: 외국어 첫 화면 카드 + `/{en,ja,zh,zh-tw}/korea-this-month/YYYY-MM/` + 사이트맵
+3. 공개일(pub, 보통 전달 26일) 아침 자동 갱신이 빌드: 외국어 첫 화면 카드 + `/{en,ja,zh-cn,zh-tw}/korea-this-month/YYYY-MM/` + 사이트맵
 4. 인스타 카드: `MONTH_INCLUDE_DRAFT=1 MONTH_CALC_OUT=/tmp/c.json node monthly/build_month.js /tmp/preview` 뒤 `python3 monthly/make_cards.py monthly/YYYY-MM.json /tmp/cards en /tmp/c.json`
 
 ## 파일 형식 `YYYY-MM.json`

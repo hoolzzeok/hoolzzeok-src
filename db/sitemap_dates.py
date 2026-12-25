@@ -16,7 +16,7 @@ def main_text(h):
     body = m.group(0) if m else re.sub(r'^.*?<body[^>]*>', '', h, flags=re.S)
     title = re.search(r'<title>(.*?)</title>', h, re.S)
     t = (title.group(1) if title else '') + ' | ' + body
-    t = re.sub(r'<(script|style|svg|noscript)\b.*?</\1>', ' ', t, flags=re.S)
+    t = re.sub(r'<(script|style|svg|noscript|nav)\b.*?</\1>', ' ', t, flags=re.S)   # v279: 위치 표시(nav)는 내용이 아님
     t = html.unescape(re.sub(r'<[^>]+>', ' ', t))
     t = t.replace('\u00a0', ' ').replace('\u202f', ' ').replace('\u2009', ' ')
     # 날짜·시각은 뜻 있는 변경이 아님

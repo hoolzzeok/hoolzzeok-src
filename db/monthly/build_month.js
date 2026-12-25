@@ -38,7 +38,8 @@ const LANGS = {
 LANGS['zh-tw'] = Object.assign({}, LANGS.zh, {q: 'zh-tw', html: 'zh-Hant-TW', og: 'zh_TW', hl: 'zh-Hant', loc: 'zh-TW'});
 const TW = s => (OCC ? OCC(String(s)) : String(s));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const url = (lg, ym) => `${SITE}/${lg}/korea-this-month/${ym ? ym + '/' : ''}`;
+const DL = lg => lg === 'zh' ? 'zh-cn' : lg;   // v279: 간체도 다른 안내 쪽과 같은 /zh-cn/ 아래(첫 호 공개 전에 바꿈)
+const url = (lg, ym) => `${SITE}/${DL(lg)}/korea-this-month/${ym ? ym + '/' : ''}`;
 const txt = (o, lg) => { if (!o) return ''; const v = o[lg === 'zh-tw' ? 'zh' : lg] || o.en || ''; return lg === 'zh-tw' ? TW(v) : v; };
 
 function editions(){
@@ -55,7 +56,7 @@ function whenTxt(w, L){
 
 (async () => {
   const EDS = editions();
-  for (const lg of Object.keys(LANGS)) fs.rmSync(path.join(OUT, lg, 'korea-this-month'), {recursive: true, force: true});
+  for (const lg of [...Object.keys(LANGS), 'zh-cn']) fs.rmSync(path.join(OUT, lg, 'korea-this-month'), {recursive: true, force: true});
   const sm = path.join(OUT, 'sitemap.xml');
   if (fs.existsSync(sm)) fs.writeFileSync(sm, fs.readFileSync(sm, 'utf8').replace(/<url><loc>[^<]*\/korea-this-month\/[^<]*<\/loc>[^\n]*\n/g, ''));
   if (!EDS.length) { console.log('이달의 한국 페이지 0 (승인·공개된 호 없음)'); return; }
@@ -105,7 +106,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
 
   const urls = [];
   for (const [lg, L] of Object.entries(LANGS)) {
-    const C = calc[lg], dir0 = path.join(OUT, lg, 'korea-this-month');
+    const C = calc[lg], dir0 = path.join(OUT, DL(lg), 'korea-this-month');
     fs.mkdirSync(dir0, {recursive: true});
     for (const e of EDS) {
       const mt = txt(e.title, lg) || e.ym, h1 = L.h1(mt), lede = txt(e.lede, lg), u = url(lg, e.ym);
@@ -117,7 +118,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
         const src = (i.src || []).filter(x => x && x[1]).map(([n, h]) => `<a href="${esc(h)}" rel="noopener nofollow" target="_blank">${esc(srcName(n, h))}</a>`).join(' · ');
         return `<section class="it"><span class="k">${esc(L.k[i.k] || L.k.trend)}</span><h2>${esc(txt(i.t, lg))}</h2>${i.when ? `<p class="w">${esc(L.when)}: ${esc(whenTxt(i.when, L))}</p>` : ''}<p>${esc(txt(i.d, lg))}</p>${cost}${plan ? `<a class="go" href="${plan}">${esc(L.plan)}</a>` : ''}${src ? `<p class="src">${esc(L.src)}: ${src}</p>` : ''}</section>`;
       }).join('\n');
-      const others = EDS.filter(x => x.ym !== e.ym).map(x => `<a href="/${lg}/korea-this-month/${x.ym}/">${esc(txt(x.title, lg) || x.ym)}</a>`).join(' · ');
+      const others = EDS.filter(x => x.ym !== e.ym).map(x => `<a href="/${DL(lg)}/korea-this-month/${x.ym}/">${esc(txt(x.title, lg) || x.ym)}</a>`).join(' · ');
       const ld = {'@context': 'https://schema.org', '@type': 'Article', headline: h1, datePublished: e.pub, dateModified: e.pub, inLanguage: L.html, url: u,
         publisher: {'@type': 'Organization', name: L.brand, url: SITE + '/'}, isPartOf: {'@type': 'WebSite', name: L.brand, url: SITE + '/'}};
       const body = `<h1>${esc(h1)}</h1>${lede ? `<p>${esc(lede)}</p>` : ''}\n${items}\n<p class="note">${esc(L.note)}</p><p><a class="cta" href="/?lang=${L.q}">${esc(L.cta)}</a></p>${others ? `<p>${esc(L.all)}: ${others}</p>` : ''}<p class="note">${esc(L.upd(e.pub))}</p>`;
@@ -126,7 +127,7 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       fs.writeFileSync(path.join(dir0, e.ym, 'index.html'), Z(shell(L, `${h1} | ${L.brand}`, lede || L.hubP, u, e.ym, body, ld)));
       urls.push(u);
     }
-    const hub = `<h1>${esc(L.hubH)}</h1><p>${esc(L.hubP)}</p><ul>${[...EDS].reverse().map(x => `<li><a href="/${lg}/korea-this-month/${x.ym}/">${esc(L.h1(txt(x.title, lg) || x.ym))}</a></li>`).join('')}</ul><p><a class="cta" href="/?lang=${L.q}">${esc(L.cta)}</a></p>`;
+    const hub = `<h1>${esc(L.hubH)}</h1><p>${esc(L.hubP)}</p><ul>${[...EDS].reverse().map(x => `<li><a href="/${DL(lg)}/korea-this-month/${x.ym}/">${esc(L.h1(txt(x.title, lg) || x.ym))}</a></li>`).join('')}</ul><p><a class="cta" href="/?lang=${L.q}">${esc(L.cta)}</a></p>`;
     fs.writeFileSync(path.join(dir0, 'index.html'), (lg === 'zh-tw' ? TW : String)(shell(L, `${L.hubH} | ${L.brand}`, L.hubP, url(lg, ''), '', hub, null)));
     urls.push(url(lg, ''));
   }

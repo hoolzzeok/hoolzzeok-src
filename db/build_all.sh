@@ -17,9 +17,10 @@ python3 build_www.py "$OUT"
 NODE_PATH=$(npm root -g) node build_seo.js "$OUT"
 NODE_PATH=$(npm root -g) node build_og.js "$OUT"   # v264 경비 페이지마다 공유 미리보기 그림(출발→도착·1인 경비). 실패해도 계속
 NODE_PATH=$(npm root -g) node build_trip.js "$OUT"   # v135 외국인 일정·경비 페이지(영·일·번체), 사이트맵에 덧붙임
+NODE_PATH=$(npm root -g) node monthly/build_month.js "$OUT"   # v233 이달의 한국 월간 페이지(영·일·간체·번체), 사이트맵에 덧붙임 · v279: 나라별 홈(build_guide)이 이달의 한국 링크를 넣을 수 있게 먼저
 NODE_PATH=$(npm root -g) node build_guide.js "$OUT"   # v249 외국인 교통(A to B)·하루 경비 페이지(영·일·번체), 사이트맵에 덧붙임
 NODE_PATH=$(npm root -g) node build_essentials.js "$OUT"   # v253 외국인 첫 여행 필수 안내(영·일·번체·간체), 사실은 guide/essentials_facts.json
-NODE_PATH=$(npm root -g) node monthly/build_month.js "$OUT"   # v233 이달의 한국 월간 페이지(영·일·간체·번체), 사이트맵에 덧붙임
+python3 build_nav.py "$OUT"   # v279 안내 쪽 위치 표시(홈 › 구분)·첫 한국 여행 안내 링크, 구조화 데이터 BreadcrumbList
 python3 build_legal.py "$OUT"
 python3 sitemap_dates.py "$OUT"   # v277 사이트맵·구조화 데이터 수정일 = 내용이 정말 바뀐 날(.github/seo/lastmod.json에 기록)
 python3 build_headers.py "$OUT"   # v142 보안 헤더(CSP 해시)·라이브러리 사본. 반드시 마지막
