@@ -71,7 +71,7 @@ h1{font-size:27px;line-height:1.35;letter-spacing:-.02em;text-wrap:balance;margi
 .key{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 8px;padding:0;list-style:none}.key li{margin:0;background:#fff;border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}.key span{display:block;font-size:14px;color:#5D6672}.key b{display:block;font-size:19px;line-height:1.35;color:var(--ink)}.key small{display:block;line-height:1.45}.key li:last-child:nth-child(odd){grid-column:1/-1}
 .nb{white-space:nowrap}details.tt{background:#fff;border-radius:16px;padding:0 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}details.tt summary{cursor:pointer;padding:13px 0;font-weight:700;min-height:48px}.hr{display:grid;grid-template-columns:52px 1fr;gap:2px 8px;margin:0 0 14px;font-variant-numeric:tabular-nums}.hr dt{font-weight:700}.hr dd{margin:0;color:var(--body)}
 .cta{display:inline-block;background:var(--teal);color:#fff;padding:14px 22px;border-radius:14px;text-decoration:none;font-weight:700;margin:6px 0 4px}
-ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.links a{color:var(--teal)}small,.note{font-size:14px;color:#5D6672}
+ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.links a{color:var(--teal)}p.links{display:flex;flex-wrap:wrap;gap:8px}p.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-size:16px;font-weight:600}small,.note{font-size:14px;color:#5D6672}
 footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
 
   const shell = (title, desc, url, body, ld) => `<!doctype html>
@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-ko.png?v=3"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="훌쩍"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="ko_KR">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}<style>${css}</style></head>
-<body><header><a href="/">훌쩍</a></header><main>${body}</main><footer>훌쩍, 얼마 들까? 여행 경비 계산기. 이 페이지에는 광고와 제휴 링크가 없습니다. 금액은 예상치이고 실제와 다를 수 있습니다.</footer></body></html>`;
+<body><header><a href="/">훌쩍</a></header><main>${body.replace(/<p class="links">[\s\S]*?<\/p>/g, m => m.replace(/<\/a> · <a/g, '</a><a'))}</main><footer>훌쩍, 얼마 들까? 여행 경비 계산기. 이 페이지에는 광고와 제휴 링크가 없습니다. 금액은 예상치이고 실제와 다를 수 있습니다.</footer></body></html>`;
 
   const pageUrl = x => `${SITE}/gyeongbi/${x.o}-${x.d}/`;
   const primOf = x => x.modes.includes('transit') ? 'transit' : x.modes.includes('flight') ? 'flight' : x.modes.slice().sort((a, b) => x.rows[a].standard.total - x.rows[b].standard.total)[0];   // 제목·목록이 같은 이동 방법을 쓰게 한 곳에서 정함

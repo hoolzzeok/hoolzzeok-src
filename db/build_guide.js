@@ -220,11 +220,13 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
   const IL = lg => /^(es|fr|de)$/.test(lg) ? 'en' : lg;   // v254: 일정 페이지는 앱이 이 언어를 몰라 영어로 연결
   const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","Noto Sans",system-ui,sans-serif}
-header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
+header{border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance}h2{font-size:21px;margin:32px 0 10px}p{margin:0 0 12px;color:var(--body)}
 ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.wrap{overflow-x:auto;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}@media(max-width:420px){table{font-size:14.5px}th,td{padding:8px 5px}.n small.lc{white-space:normal;text-wrap:balance}}td.n,th.n{white-space:nowrap}.n small.lc{display:block;font-size:13px;color:var(--body);font-weight:400}th:first-child,td:first-child{padding-left:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--teal)}
-.cta{display:inline-block;background:var(--teal);color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:10px 0}.links a,main a{color:var(--teal)}.note{font-size:14px;color:#5D6672}
-footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
+.key{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 8px;padding:0;list-style:none}.key li{margin:0;background:#fff;border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}.key li:last-child:nth-child(odd){grid-column:1/-1}.key span{display:block;font-size:14px;color:#5D6672}.key b{display:block;font-size:19px;line-height:1.35;color:var(--ink)}.key small{display:block;font-size:13.5px;line-height:1.45}
+.cta{display:inline-block;background:var(--teal);color:#fff!important;padding:14px 22px;border-radius:14px;text-decoration:none;font-weight:700;margin:10px 0}.links a,main a{color:var(--teal)}
+p.links{display:flex;flex-wrap:wrap;gap:8px}p.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-size:16px;font-weight:600;line-height:1.35}h2 a{text-decoration:none}h1{word-break:keep-all;overflow-wrap:anywhere}.note{font-size:14px;color:#5D6672}
+footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
   const url = (lg, rest) => `${SITE}/${lg}/${rest}`;
   const alts = rest => Object.keys(L).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l, rest)}">`).join('') + (rest === '' ? `<link rel="alternate" hreflang="ko" href="${SITE}/">` : '') + `<link rel="alternate" hreflang="x-default" href="${url('en', rest)}">`;
   const shell = (lg, title, desc, rest, body, ld) => `<!doctype html>
@@ -232,8 +234,18 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url(lg, rest)}">${alts(rest)}
 <meta property="og:type" content="article"><meta property="og:image" content="${OGI(lg)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
-<body><header><a href="/?lang=${LQ(lg)}">Hoolzzeok</a></header><main>${body}</main><footer>${esc(L[lg].foot)}</footer></body></html>`;
+<body><header><a href="/?lang=${LQ(lg)}">Hoolzzeok</a></header><main>${body.replace(/<p class="links">[\s\S]*?<\/p>/g, m => m.replace(/<\/a> · <a/g, '</a><a'))}</main><footer>${esc(L[lg].foot)}</footer></body></html>`;
   const urls = [];
+  /* v278 답 먼저: 걸리는 시간·요금(내 나라 돈도)·편수를 맨 위 칸으로 */
+  const K = {en: {ow: 'one way', d: n => `${n} a day`, bus: 'Express bus', fly: 'Flight', rt: 'round trip, airport transfers included', tr: '1-night trip', pp: 'per person, stay and meals included'},
+    ja: {ow: '片道', d: n => `1日${n}本`, bus: '高速バス', fly: '飛行機', rt: '往復、空港までの移動込み', tr: '1泊2日の費用', pp: '1人、宿泊・食事込み'},
+    es: {ow: 'solo ida', d: n => `${n} al día`, bus: 'Autobús exprés', fly: 'Avión', rt: 'ida y vuelta, con traslados al aeropuerto', tr: 'Viaje de 1 noche', pp: 'por persona, con alojamiento y comidas'},
+    fr: {ow: 'aller simple', d: n => `${n} par jour`, bus: 'Bus express', fly: 'Avion', rt: "aller-retour, trajets vers l'aéroport compris", tr: 'Voyage 1 nuit', pp: 'par personne, hébergement et repas compris'},
+    de: {ow: 'einfache Fahrt', d: n => `${n} pro Tag`, bus: 'Expressbus', fly: 'Flug', rt: 'hin und zurück, inkl. Flughafentransfer', tr: 'Reise mit 1 Nacht', pp: 'pro Person, inkl. Unterkunft und Essen'},
+    'zh-tw': {ow: '單程', d: n => `每天${n}班`, bus: '高速巴士', fly: '飛機', rt: '來回，含往返機場交通', tr: '兩天一夜花費', pp: '每人，含住宿和餐費'},
+    'zh-cn': {ow: '单程', d: n => `每天${n}班`, bus: '高速巴士', fly: '飞机', rt: '往返，含往返机场交通', tr: '两天一夜花费', pp: '每人，含住宿和餐费'}};
+  const card3 = (a, b, c) => `<li><span>${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></li>`;
+  const two = t => { const m = String(t).match(/^(.*?)\s*[（(](.*)[）)]$/); return m ? [m[1], m[2]] : [t, '']; };
   for (const [lg, T] of Object.entries(L)) {
     const base = path.join(OUT, lg, 'korea-transport'); fs.rmSync(base, {recursive: true, force: true}); fs.mkdirSync(base, {recursive: true});
     const list = [];
@@ -249,11 +261,17 @@ footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const qt = `/?from=${x}&to=${y}&nights=1&people=2&ez=1&m=${r.island ? 'flight' : 'transit'}&s=standard&th=p&lang=${LQ(lg)}`;
       const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: T.h1(an, zn), url: url(lg, rest), dateModified: today, inLanguage: HREFL[lg]};
       list.push({slug, an, zn, short: short.join(' · ')});
+      const k = K[lg], sep = /ja|zh/.test(lg) ? '、' : ', ', cards = [];
+      if (g.train) cards.push(card3('KTX', (T.hm || hm)(g.train.min), `${k.ow} ${T.money(g.train.fare)}${sep}${k.d(g.train.n)}`));
+      if (g.bus) cards.push(card3(k.bus, g.bus.info && g.bus.info.min < 1e8 && g.bus.info.min > 0 ? (T.hm || hm)(g.bus.info.min) : krw(g.bus.up ? g.bus.fare : g.bus.cheap), `${k.ow} ${T.money(g.bus.up ? g.bus.fare : g.bus.cheap)}${g.bus.info ? sep + k.d(g.bus.info.n) : ''}`));
+      if (r.flight) { const [w, f] = two(T.money(r.flight.rt)); cards.push(card3(k.fly, w, [f, k.rt].filter(Boolean).join(sep))); }
+      { const [w, f] = two(tot); cards.push(card3(k.tr, w, [f, k.pp].filter(Boolean).join(sep))); }
       const body = `<h1>${esc(T.h1(an, zn))}</h1>
+<ul class="key">${cards.join('')}</ul>
+<p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
 <ul>${lines.map(t => `<li>${esc(t)}</li>`).join('')}${r.island ? `<li>${esc(T.island)}</li>` : `<li>${esc(T.dist(r.km))}</li>`}</ul>
 <p>${esc(r.island ? T.bookF : (r.go && r.go.train) || !T.bookB ? T.book : T.bookB)}</p>${g.train && T.ktxCut ? `<p class="note">${esc(T.ktxCut)}</p>` : ''}
 <h2>${esc(T.tripH)}</h2><p>${esc(T.tripP(tot, r.trip.by))}</p>
-<p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
 <h2>${esc(T.more)}</h2><p class="links">@@MORE@@</p>
 <p class="links"><a href="/${lg}/korea-transport/">${esc(T.all)}</a> · <a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;

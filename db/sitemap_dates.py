@@ -35,7 +35,7 @@ def sign(h):
         try: total += float(m.group(0).replace(',', ''))
         except ValueError: pass
     masked = re.sub(r'(?:\d[\d,]*(?:\.\d+)?\s*[만천]?\s*)+', '#', t)
-    masked = re.sub(r'\s+', '', masked)
+    masked = re.sub(r'[\s·|]+', '', masked)   # 띄어쓰기·가운뎃점 같은 모양만 바뀐 것은 안 셈
     return hashlib.sha1(masked.encode()).hexdigest()[:16], round(total, 1)
 
 def update(out, today, state, urls):

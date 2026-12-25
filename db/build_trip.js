@@ -133,22 +133,22 @@ const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW'};
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260;--soft:#ECEEF8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","Noto Sans",system-ui,sans-serif}
-header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
+header{border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}
 h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance}h2{font-size:21px;margin:36px 0 10px}h3{font-size:18px;margin:22px 0 6px}p{margin:0 0 12px;color:var(--body)}
 .wrap{overflow-x:auto;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--teal)}
-.big{font-size:34px;font-weight:800;color:var(--ink);margin:4px 0}.cta{display:inline-block;background:var(--teal);color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:10px 0}
+.big{font-size:34px;font-weight:800;color:var(--ink);margin:4px 0}.cta{display:inline-block;background:var(--teal);color:#fff!important;padding:14px 22px;border-radius:14px;text-decoration:none;font-weight:700;margin:10px 0}
 .day{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:18px 0}.day ol{list-style:none;margin:6px 0 8px;padding:0}.day li{margin:3px 0}.day b.t{display:inline-block;min-width:52px;color:var(--teal)}.meal{color:var(--body)}.dn{display:inline-block;background:var(--soft);color:var(--teal);border-radius:6px;padding:0 8px;margin-right:4px;font-size:15px}
-ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.links a,main a{color:var(--teal)}small,.note{font-size:14px;color:#5D6672}
+ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.links a,main a{color:var(--teal)}p.links{display:flex;flex-wrap:wrap;gap:8px}p.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-size:16px;font-weight:600;line-height:1.35}small,.note{font-size:14px;color:#5D6672}
 .tips{list-style:none;padding:0;font-size:15px}.book li{margin-bottom:10px}
-footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
+footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
   const alts = slug => Object.keys(LANGS).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l, slug)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en', slug)}">`;
   const shell = (L, title, desc, u, slug, body, ld) => `<!doctype html>
 <html lang="${L.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${u}">${alts(slug)}
 <meta property="og:type" content="article"><meta property="og:image" content="${OGI(L.html)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="${L.brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${u}"><meta property="og:locale" content="${L.og}">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
-<body><header><a href="/?lang=${L.q}">${L.brand}</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
+<body><header><a href="/?lang=${L.q}">${L.brand}</a></header><main>${body.replace(/<p class="links">[\s\S]*?<\/p>/g, m => m.replace(/<\/a> · <a/g, '</a><a'))}</main><footer>${esc(L.foot)}</footer></body></html>`;
 
   const urls = [];
   for (const [lg, L] of Object.entries(LANGS)) {
