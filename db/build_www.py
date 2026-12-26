@@ -145,6 +145,7 @@ Free Korea trip cost planner. No sign-up, no Korean phone number. Costs shown in
 - [Train and bus fares between Korean cities]({SITE}/en/korea-transport/): KTX and express bus fares, times, trains per day
 - [How much a day in Korea costs, by city]({SITE}/en/korea-travel-cost/): Seoul, Busan, Jeju, Gyeongju, Jeonju, Gangneung, Sokcho, Yeosu
 - [First trip to Korea: entry, transport cards, maps, SIM, money]({SITE}/en/korea-travel-essentials/): checked against official sources, with dates
+- [From the airport to the city in Korea]({SITE}/en/korea-airport-transfer/): fares, times and last trains from Incheon, Gimpo, Gimhae and Jeju airports, International Taxi flat fares, direct buses from Incheon Airport, with sources and dates
 - [日本語]({SITE}/ja/) · [繁體中文]({SITE}/zh-tw/) · [简体中文]({SITE}/zh-cn/) · [Español]({SITE}/es/) · [Français]({SITE}/fr/) · [Deutsch]({SITE}/de/)
 - In-app: {SITE}/?lang=en (also ja, zh, zh-tw)
 ''')

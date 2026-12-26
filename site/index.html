@@ -1239,6 +1239,7 @@ header.top .top-right{min-width:0}
   html:not([lang="ko"]) header.top .lang-pick select{width:54px}
   html:not([lang="ko"]) header.top .top-right{gap:3px}
 }
+.qt-apt{margin:2px 0 6px}.qt-apt a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
 .qt-au{font-size:15px;line-height:1.6;margin:8px 0}.qt-au a{display:inline-block;margin-right:10px;color:var(--accent);font-weight:600}
 /* v147 폴더블: 펼친 폴더블(갤럭시 폴드 840px 안팎·아이폰 듀오·트라이폴드)은 840px부터 두 칸(왼쪽 지역 소개, 오른쪽 경비표).
    두 칸이면 지역 소개는 옆에 바로 보이므로 '어떤 곳일까요?' 버튼은 숨김 */
@@ -10514,7 +10515,7 @@ if (typeof document !== "undefined") {
         nature: ["Sea & nature", "Jeju, Busan beaches, lava cliffs"], kpop: ["K-pop & young Seoul", "K-pop spots, Hongdae, COEX (13.5%, rising)"], rest: ["Slow & relaxing", "Fewer stops, tea fields, sea views (17.4%, rising)"]},
       titleX: (n, b, c) => `${n} days in ${b}${c ? " + " + c : ""}`, air: "Landing at", airs: {icn: "Incheon (Seoul)", pus: "Gimhae (Busan)", cju: "Jeju"},
       start: "Trip start date", startNote: "Optional. We move days so palaces and sights are open.", clear: "Clear",
-      closed: n => `Closed this day: ${n}. Swap with another day or skip it.`, rain: "Rainy day? Indoors:", go: "Getting there:", dayTrip: "Day trip",
+      closed: n => `Closed this day: ${n}. Swap with another day or skip it.`, rain: "Rainy day? Indoors:", go: "Getting there:", dayTrip: "Day trip", arriveL: "Airport to city: fares and last trains",
       arriveAt: {icn: ["Arrive at Incheon Airport", "Take the Airport Railroad (AREX) or an airport bus into Seoul and check in. Get cash and a T-money card at the airport or a convenience store. Rest tonight."],
         pus: ["Arrive at Gimhae Airport (Busan)", "Take the light rail and subway, or a taxi, into Busan (about 30–40 min). Get a T-money card at a convenience store. Rest tonight."],
         cju: ["Arrive at Jeju Airport", "Jeju City is a 10–15 minute taxi ride. There is no subway on Jeju, so plan on taxis, a day taxi tour, or buses. Rest tonight."]},
@@ -10539,7 +10540,7 @@ if (typeof document !== "undefined") {
         nature: ["海と自然", "済州・釜山の海・柱状節理"], kpop: ["K-POPと若者のソウル", "K-POPスポット・弘大・COEX（13.5%、増加中）"], rest: ["のんびり", "移動少なめ・茶畑・海の景色（17.4%、増加中）"]},
       titleX: (n, b, c) => `${n}日間 ${b}${c ? "＋" + c : ""}`, air: "到着空港", airs: {icn: "仁川（ソウル）", pus: "金海（釜山）", cju: "済州"},
       start: "旅行の開始日", startNote: "任意。休館日を避けるように日を入れ替えます。", clear: "消す",
-      closed: n => `この日は休み：${n}。ほかの日と入れ替えるか、飛ばしてください。`, rain: "雨の日は屋内で：", go: "行き方：", dayTrip: "日帰り",
+      closed: n => `この日は休み：${n}。ほかの日と入れ替えるか、飛ばしてください。`, rain: "雨の日は屋内で：", go: "行き方：", dayTrip: "日帰り", arriveL: "空港から市内へ：料金と終電",
       arriveAt: {icn: ["仁川空港に到着", "空港鉄道（AREX）か空港バスでソウルへ行き、チェックイン。空港かコンビニで現金とT-moneyカードを用意。今夜は休みましょう。"],
         pus: ["金海空港（釜山）に到着", "軽電鉄と地下鉄、またはタクシーで釜山市内へ（約30〜40分）。コンビニでT-moneyカードを。今夜は休みましょう。"],
         cju: ["済州空港に到着", "済州市内までタクシー10〜15分。済州に地下鉄はないので、タクシー・貸切タクシー・バスで回ります。今夜は休みましょう。"]},
@@ -10564,7 +10565,7 @@ if (typeof document !== "undefined") {
         nature: ["大海与自然", "济州、釜山海滩、柱状节理"], kpop: ["K-pop与年轻首尔", "K-pop地点、弘大、COEX（13.5%，上升中）"], rest: ["慢慢玩", "少走动、茶园、海景（17.4%，上升中）"]},
       titleX: (n, b, c) => `${n}天 ${b}${c ? "＋" + c : ""}`, air: "到达机场", airs: {icn: "仁川（首尔）", pus: "金海（釜山）", cju: "济州"},
       start: "出发日期", startNote: "可不填。我们会调换日子，避开休馆日。", clear: "清除",
-      closed: n => `这天休息：${n}。和别的日子换一下，或跳过。`, rain: "下雨天去室内：", go: "怎么去：", dayTrip: "一日游",
+      closed: n => `这天休息：${n}。和别的日子换一下，或跳过。`, rain: "下雨天去室内：", go: "怎么去：", dayTrip: "一日游", arriveL: "机场到市区：票价和末班车",
       arriveAt: {icn: ["到达仁川机场", "坐机场铁路（AREX）或机场巴士进首尔，办理入住。在机场或便利店准备现金和T-money卡。今晚好好休息。"],
         pus: ["到达金海机场（釜山）", "坐轻轨和地铁，或打车进釜山市区（约30–40分钟）。在便利店买T-money卡。今晚好好休息。"],
         cju: ["到达济州机场", "打车10–15分钟到济州市区。济州没有地铁，靠打车、包车或巴士。今晚好好休息。"]},
@@ -10700,6 +10701,8 @@ if (typeof document !== "undefined") {
     return {...c0, fee: sum, unk, total: c0.total + sum}; }
   const qtName = pid => T[lang].name(byId(pid));
   const qtFmtDate = d => { try { return d.toLocaleDateString(lang === "zh" ? (zhT ? "zh-TW" : "zh-CN") : lang, {weekday: "short", month: "short", day: "numeric"}); } catch(e) { return ""; } };
+  /* v281 공항에서 시내 가는 법(요금·막차) 안내 쪽으로 */
+  function qtAptUrl(){ return `${/(^|\.)hoolzzeok\.com$/.test(location.hostname) ? "" : "https://www.hoolzzeok.com"}/${lang === "zh" ? (zhT ? "zh-tw" : "zh-cn") : lang}/korea-airport-transfer/#${qt.air === "pus" || qt.air === "cju" ? qt.air : "icn"}`; }
   function qtMove(p){ const X = QTX(), k = p.city === "jeju" ? "jeju" : (p.base === "busan" && p.city === "gyeongju") ? "gyeongju" : "_"; const [h, t] = X.moveTo[k]; return [h.replace("{c}", qtName(p.city)), t]; }
   function qtLeave(p){
     const X = QTX().leaveX, a = qt.air;
@@ -10732,7 +10735,7 @@ if (typeof document !== "undefined") {
     let html = "";
     if (!p.city && qt.days <= 3 && X.only1) html += `<p class="qt-only1" role="note">${esc(X.only1)}${qt.themes.length > 1 && X.themes[qt.themes[1]] && (() => { try { const q2 = Object.assign({}, qt, {themes: qt.themes.slice(1).concat(qt.themes[0])}); return JSON.stringify(qtPlan(q2).baseC) !== JSON.stringify(p.baseC); } catch(e) { return false; } })() ? ` <button type="button" class="qt-swap" data-qtswap>${esc(X.swapT(X.themes[qt.themes[1]][0]))}</button>` : ""}</p>`;
     days.forEach(d => {
-      if (d.k === "arrive") { const [h, t] = X.arriveAt[qt.air] || X.arriveAt.icn; html += dayCard(d, h, `${wxP(p.base, d)}<p>${t}</p>${tips(qt.air === "cju" ? ["taxi", "cash"] : ["tmoney", "taxi"])}`, "qt-move"); return; }
+      if (d.k === "arrive") { const [h, t] = X.arriveAt[qt.air] || X.arriveAt.icn; html += dayCard(d, h, `${wxP(p.base, d)}<p>${t}</p><p class="qt-apt"><a href="${esc(qtAptUrl())}"${/(^|\.)hoolzzeok\.com$/.test(location.hostname) ? "" : ` target="_blank" rel="noopener"`}>${esc(X.arriveL)}</a></p>${tips(qt.air === "cju" ? ["taxi", "cash"] : ["tmoney", "taxi"])}`, "qt-move"); return; }
       if (d.k === "leave") { const back = p.city && p.city !== "jeju" ? qtKtx(p.city, qt.air === "pus" ? "busan" : "seoul") : ""; html += dayCard(d, X.leaveX.home, `<p>${qtLeave(p)}</p>${back}`, "qt-move"); return; }
       const mv = d.move ? (([h, t]) => `<p class="qt-eve"><b>${esc(h)}</b> ${esc(t)}</p>${d.move === "jeju" ? "" : qtKtx(p.base, p.city)}${tips(d.move === "jeju" ? [] : ["ktx"])}`)(qtMove(p)) : "";
       if (d.k === "free") { html += dayCard(d, `${esc(qtName(d.pid))} · ${X.freeT}`, `${wxP(d.pid, d)}<p>${X.freeD}</p>` + mv, "qt-move"); return; }

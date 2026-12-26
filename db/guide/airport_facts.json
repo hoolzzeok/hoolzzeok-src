@@ -1,0 +1,32 @@
+{
+ "asof": "2026-12-27",
+ "note": "공항에서 시내 가는 법. 요금은 성인 편도 원. 출처 2곳 이상이 맞은 것만. 서로 다른 값(국제택시 통행료 등)은 서울시·공항 공식 안내를 따름. 김해 경전철+2호선 합계 요금은 출처가 달라 쓰지 않음.",
+ "icn": {
+  "allstop": {"t1": 4750, "t2": 5350, "m1": 59, "m2": 66},
+  "express": {"fare": 13000, "child": 9500, "m1": 43, "m2": 51, "last_t2": "22:40", "last_t1": "22:48", "first_t2": "05:15"},
+  "bus": {"lo": 17000, "hi": 18000},
+  "intl": [70000, 75000, 85000, 90000, 95000], "intl_big": [100000, 110000, 120000, 130000, 140000],
+  "meter": {"base": 4800, "base_m": 1600, "per_m": 131, "per_won": 100, "km": 60},
+  "night": {"N6000": 17000, "N6002": 17000, "N6701": 18000, "N6703": 18000}
+ },
+ "gmp": {"arex": 1750, "arex_m": [22, 24], "hongdae_m": 15, "subway": 1550, "line9_m": [30, 33], "taxi": [20000, 30000]},
+ "pus": {"lrt": 1600, "lrt_m": 6, "seomyeon_m": 35, "haeundae_m": 65, "bus1": 9500, "bus1_m": 98, "bus1_first": "07:10", "bus1_last": "21:40", "bus2": 6000, "bus307": 1550, "taxi_seomyeon": 18000, "taxi_haeundae": 25000},
+ "cju": {"bus": 1150, "taxi_city": [5000, 10000], "taxi_base": 4300, "b600_jungmun": 4500, "b600_seogwipo": 5500, "b600_m": 112, "b600_first": "06:30", "b600_last": "22:20", "express": [2000, 3000], "taxi_seogwipo": [43000, 58000]},
+ "direct": [
+  {"id": "gangneung", "fare": [41000, 49400], "per_day": 10, "m": [208, 238]},
+  {"id": "sokcho", "fare": [39600], "per_day": 4, "m": [228]},
+  {"id": "jeonju", "fare": [29800, 34000], "per_day": 41, "m": [204, 250]},
+  {"id": "gyeongju", "fare": [47900, 57500], "per_day": 10, "m": [245, 280]},
+  {"id": "andong", "fare": [54000], "per_day": 4, "m": [226, 247]},
+  {"id": "busan", "fare": [53900], "per_day": 2, "m": [336]}
+ ],
+ "sources": {
+  "icn": [["Incheon Airport (taxis)", "https://www.airport.kr/ap_en/1515/subview.do"], ["Seoul City (taxi fares, 2026-04-03)", "https://news.seoul.go.kr/traffic/archives/1659"], ["glasswallet.com (AREX fares)", "https://glasswallet.com/blog/airport-railroad-fare-guide"], ["holidaykr.com (AREX, 2026-10-11)", "https://holidaykr.com/blog/blog-details/guide-korea-subway"]],
+  "late": [["Incheon Airport (night buses)", "https://www.airport.kr/ap_ko/982/subview.do"], ["lacha.co.kr (last trains)", "https://lacha.co.kr/korea-guide/ko/incheon-airport-late-night-arrival/"], ["nowboarding.kr", "https://nowboarding.kr/airport/icn/bus"]],
+  "gmp": [["lacha.co.kr", "https://lacha.co.kr/korea-guide/en/gimpo-airport-transport/"], ["holidaykr.com", "https://holidaykr.com/blog/blog-details/guide-korea-subway"]],
+  "pus": [["Busan City", "https://www.busan.go.kr/eng/bsnews01/1714674"], ["lacha.co.kr", "https://lacha.co.kr/korea-guide/ko/busan-city-transport-guide/"], ["luggagent.com", "https://luggagent.com/ko/travel-guide/gimhae-airport-to-haeundae-seomyeon-luggage"]],
+  "cju": [["tripsoda.com", "https://tripsoda.com/article/4821"], ["taketraveller.com", "https://taketraveller.com/posts/jeju-express-bus-airport-limousine-fare-transfer-timetable"]],
+  "direct": [["asamaru.net (2026-12-24)", "https://transportation.asamaru.net/%EC%8B%9C%EC%99%B8%EB%B2%84%EC%8A%A4/%EC%8B%9C%EA%B0%84%ED%91%9C/%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD2%ED%84%B0%EB%AF%B8%EB%84%90/"], ["nowboarding.kr", "https://nowboarding.kr/airport/icn/bus"]]
+ },
+ "recheck_monthly": ["icn.allstop", "icn.express", "icn.bus", "icn.intl", "icn.night", "pus.bus1", "pus.bus2", "cju", "direct"]
+}

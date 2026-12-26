@@ -69,7 +69,7 @@ main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-lef
 h1{font-size:27px;line-height:1.35;letter-spacing:-.02em;text-wrap:balance;margin:0 0 12px}h2{font-size:21px;margin:36px 0 10px}p{margin:0 0 12px;color:var(--body)}
 .wrap{overflow-x:auto;margin:8px 0 14px;background:#fff;border-radius:16px;padding:4px 14px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #EDF0F4;padding:11px 4px;text-align:right;font-weight:400}th:first-child,td:first-child{text-align:left;color:var(--body);padding-right:8px}thead th{color:var(--ink);font-weight:700}th:first-child{white-space:nowrap}thead .note{font-weight:400}tbody tr:last-child>*{border-bottom:0}tr.sum>*{font-weight:800!important;color:var(--ink)!important}td small{display:block;font-size:14px;line-height:1.45}
 .key{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 8px;padding:0;list-style:none}.key li{margin:0;background:#fff;border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}.key span{display:block;font-size:14px;color:#5D6672}.key b{display:block;font-size:19px;line-height:1.35;color:var(--ink)}.key small{display:block;line-height:1.45}.key li:last-child:nth-child(odd){grid-column:1/-1}
-.nb{white-space:nowrap}details.tt{background:#fff;border-radius:16px;padding:0 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}details.tt summary{cursor:pointer;padding:13px 0;font-weight:700;min-height:48px}.hr{display:grid;grid-template-columns:52px 1fr;gap:2px 8px;margin:0 0 14px;font-variant-numeric:tabular-nums}.hr dt{font-weight:700}.hr dd{margin:0;color:var(--body)}
+.nb{white-space:nowrap}details.tt{background:#fff;border-radius:16px;padding:0 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}details.tt summary{cursor:pointer;padding:13px 0;font-weight:700;min-height:48px}.hr{display:grid;grid-template-columns:52px 1fr;gap:2px 8px;margin:0 0 14px;font-variant-numeric:tabular-nums}.hr dt{font-weight:700}.hr dd{margin:0;color:var(--body)}.nx{background:#fff;border-radius:16px;padding:14px;margin:8px 0 10px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}.nx b{display:block;font-size:16px;color:var(--teal);margin-bottom:4px}.nx dl{margin:0}.nx div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:6px 0}.nx dt{color:var(--body);font-size:16px}.nx dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}.nx dd small{font-weight:600;color:var(--teal);margin-right:4px}
 .cta{display:inline-block;background:var(--teal);color:#fff;padding:14px 22px;border-radius:14px;text-decoration:none;font-weight:700;margin:6px 0 4px}
 ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.links a{color:var(--teal)}p.links{display:flex;flex-wrap:wrap;gap:8px}p.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-size:16px;font-weight:600}small,.note{font-size:14px;color:#5D6672}
 footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
@@ -85,6 +85,8 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
   const primOf = x => x.modes.includes('transit') ? 'transit' : x.modes.includes('flight') ? 'flight' : x.modes.slice().sort((a, b) => x.rows[a].standard.total - x.rows[b].standard.total)[0];   // 제목·목록이 같은 이동 방법을 쓰게 한 곳에서 정함
   fs.rmSync(path.join(OUT, 'gyeongbi'), {recursive: true, force: true});
 
+  /* v281: KTX가 다니지만 아직 시간표 자료를 못 받은 구간(train/fetch_train.py EXTRA). 자료가 들어오면 이 줄 대신 시간표가 나옴 */
+  const KTX_ALSO = new Set([...fs.readFileSync(path.join(__dirname, 'train', 'fetch_train.py'), 'utf8').matchAll(/\('(seoul|busan)', '([a-z]+)', \[/g)].map(m => [m[1], m[2]].sort().join('-')));
   for (const x of data) {
     const prim = primOf(x);
     const std = x.rows[prim].standard;
@@ -101,7 +103,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
     // v267: 검색 결과 설명은 휴대폰에서 한글 80~100자 정도만 보여서 핵심만(첫차·막차·이동별 왕복은 본문에). 예전 185~210자
     const desc = `${road ? `${x.oko}에서 ${x.dko}까지 약 ${km}km, 차로 약 ${hm(carH)}.` : `${x.oko}에서 ${x.dko} 가는 법(${x.modes.map(m => MODE_KO[m]).join('·')}).`}${tr ? ` KTX 하루 ${tr.n}편·약 ${hm(tr.min / 60)}·편도 ${won(tr.fare)}.` : ''}${go ? ` 버스 하루 ${go.n}편, 첫차 ${go.first}·막차 ${go.last}${go.fare != null ? `, 편도 ${won(go.fare)}부터` : ''}.` : ''} 1박 2일 1인 약 ${man(std.total)}, 2박 3일 약 ${man(x.n2[prim].standard.total)}.`;
     const howRows = [...(road ? [`<li><b>거리</b>: 약 ${km}km (지도상 직선 거리에 1.2를 곱한 추정. 실제 길은 경로에 따라 다름)</li>`] : []),
-      ...(tr ? [`<li><b>KTX</b>: ${trBody} (${trDay} 운행표 기준, 국토교통부 열차정보)</li>`] : []),
+      ...(tr ? [`<li><b>KTX</b>: ${trBody} (${trDay} 운행표 기준, 국토교통부 열차정보)</li>`] : KTX_ALSO.has([x.o, x.d].sort().join('-')) ? [`<li><b>KTX</b>: 이 구간에는 KTX도 다닙니다. 시간과 요금은 <a href="https://www.korail.com/" target="_blank" rel="noopener">코레일</a>에서 확인하세요.</li>`] : []),
       ...x.modes.map(m => { const r = x.rows[m].standard; return `<li><b>${MODE_KO[m]}</b>: 왕복 1인 ${won(r.transport)}${m === 'car' ? `, 막히지 않으면 편도 약 ${hm(carH)}` : ''}. ${mNote(m)}</li>`; })];
 
     const T = (cols, rows) => `<div class="wrap"><table><thead><tr><th scope="col"><span class="note">1인, 원</span></th>${cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(([h, v, sum]) => `<tr${sum ? ' class="sum"' : ''}><th scope="row">${h}</th>${v.map(y => `<td>${typeof y === 'number' ? y.toLocaleString('ko-KR') : y}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -114,10 +116,13 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
     const ttCols = [go && `${x.dko} 가는 편`, back && `${x.oko} 오는 편`].filter(Boolean), ttV = f => [go, back].filter(Boolean).map(f);
     const byHour = t => { const h = {}; [...t.times].sort().forEach(v => (h[v.slice(0, 2)] = h[v.slice(0, 2)] || []).push(v.slice(3))); return `<dl class="hr">${Object.keys(h).sort().map(k => `<dt>${+k}시</dt><dd>${h[k].map(m => m + '분').join(' ')}</dd>`).join('')}</dl>`; };
     const ttHtml = tt ? `<h2>${tt.exp ? '고속' : '시외'}버스 시간과 요금</h2>
+<div class="nx"><b>첫차와 막차</b><dl>${ttV(t => t).map((t, i) => `<div><dt>${ttCols[i]}</dt><dd>${t.first} · ${t.last}</dd></div>`).join('')}</dl></div>
 <div class="wrap"><table><thead><tr><th scope="col"><span class="note">${mdKo(tt.day)} 운행표</span></th>${ttCols.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>
 <tr><th scope="row">타는 곳</th>${ttV(t => `<td>${esc(t.from)}</td>`).join('')}</tr><tr><th scope="row">내리는 곳</th>${ttV(t => `<td>${esc(t.to)}</td>`).join('')}</tr><tr><th scope="row">하루 편수</th>${ttV(t => `<td>${t.n}편${t.night ? `<small>심야 ${t.night}편 포함</small>` : ''}</td>`).join('')}</tr><tr><th scope="row">첫차</th>${ttV(t => `<td>${t.first}</td>`).join('')}</tr><tr><th scope="row">막차</th>${ttV(t => `<td>${t.last}</td>`).join('')}</tr>${ttV(t => t.min).some(Boolean) ? `<tr><th scope="row">걸리는 시간</th>${ttV(t => `<td>${t.min ? '약 ' + hmX(t.min) : '-'}</td>`).join('')}</tr>` : ''}<tr><th scope="row">편도 요금</th>${ttV(t => `<td>${fareTxt(t)}</td>`).join('')}</tr></tbody></table></div>
 ${[go && [`${x.dko} 가는 편`, go], back && [`${x.oko} 오는 편`, back]].filter(Boolean).map(([n, t]) => `<details class="tt"><summary>${n} 시간 모두 보기 (${t.n}편)</summary>${byHour(t)}</details>`).join('')}
-<p class="note">국토교통부 버스 운행정보(TAGO) 기준이고, 요금은 가장 싼 등급 어른 값입니다. 첫차·막차는 심야를 뺀 시간입니다. 요일과 날짜에 따라 달라지니 예매 화면에서 한 번 더 확인하세요.</p>` : '';
+<p class="note">국토교통부 버스 운행정보(TAGO) 기준이고, 요금은 가장 싼 등급 어른 값입니다. 첫차·막차는 심야를 뺀 시간입니다. 요일과 날짜에 따라 달라지니 예매 화면에서 한 번 더 확인하세요.</p>
+<p class="links"><a href="${tt.exp ? 'https://www.kobus.co.kr/' : 'https://txbus.t-money.co.kr/'}" target="_blank" rel="noopener">${tt.exp ? '고속버스 통합예매' : '시외버스 통합예매'}(공식)에서 표 확인</a></p>
+<script src="/gyeongbi/next.js?v=1" defer></script>` : '';
     const sameOrigin = data.filter(y => y.o === x.o && y.d !== x.d).map(y => `<a href="/gyeongbi/${y.o}-${y.d}/">${y.oko}에서 ${y.dko}</a>`).join(' · ');
     const sameDest = data.filter(y => y.d === x.d && y.o !== x.o).map(y => `<a href="/gyeongbi/${y.o}-${y.d}/">${y.oko}에서 ${y.dko}</a>`).join(' · ');
 
@@ -192,6 +197,7 @@ ${sameDest ? `<p class="links">${sameDest}</p>` : ''}
   /* 목록 페이지 — v277: 가장 싼 방법(대개 둘이 나눠 낸 차) 금액만 말없이 보여 줘서 200곳 중 197곳이 눌러 들어간 금액과 달랐음 → 상세 제목과 같은 방법·같은 금액 */
   const byO = {}; data.forEach(x => (byO[x.oko] = byO[x.oko] || []).push(x));
   const hub = Object.entries(byO).map(([k, arr]) => `<h2>${k}에서 출발</h2><ul class="links">${arr.map(x => `<li><a href="/gyeongbi/${x.o}-${x.d}/">${x.oko}에서 ${x.dko} 1박 2일</a>, ${MODE_KO[primOf(x)]}로 <span style="white-space:nowrap">1인 약 ${man(x.rows[primOf(x)].standard.total)}</span></li>`).join('')}</ul>`).join('');
+  fs.copyFileSync(path.join(__dirname, 'gyeongbi_next.js'), path.join(OUT, 'gyeongbi', 'next.js'));   // v281 다음 버스(지금 시각 기준)
   fs.writeFileSync(path.join(OUT, 'gyeongbi', 'index.html'), shell('국내 여행 1박 2일 경비 모아보기 | 훌쩍', '출발지와 도착지별 1박 2일 1인 여행 경비. 교통, 숙박, 식비, 현지 교통, 추천 일정의 입장료를 더해 계산했습니다.', SITE + '/gyeongbi/',
     `<h1>국내 여행 1박 2일 경비</h1><p>출발지와 도착지를 고르면 1인 기준 보통 여행 경비가 나옵니다. 아래는 많이 찾는 구간이고, 금액은 적어 둔 이동 방법으로 갈 때입니다. 차나 비행기로 가면 얼마인지는 각 페이지의 표에서 비교할 수 있습니다. 다른 구간은 <a href="/" style="color:var(--teal)">계산기</a>에서 직접 넣어 보세요.</p>${hub}`));
 

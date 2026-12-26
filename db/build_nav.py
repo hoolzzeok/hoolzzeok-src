@@ -5,13 +5,13 @@
 import glob, html, json, os, re, sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/www.hoolzzeok.com'; SITE = 'https://www.hoolzzeok.com'
 L = {   # 홈, 일정, 교통, 하루 경비, 이달의 한국, 첫 여행 안내, 위치 표시 이름
-    'en': ['Korea trip planner', 'Itineraries', 'Train & bus fares', 'Daily costs', 'Korea this month', 'First trip to Korea: what to sort out before you go', 'Where you are'],
-    'ja': ['韓国旅行プランナー', 'モデルコース', '列車・バス料金', '1日の予算', '今月の韓国', '初めての韓国旅行：出発前に準備すること', '現在のページ'],
-    'zh-tw': ['韓國自由行規劃', '行程', '火車・巴士票價', '每日花費', '本月韓國', '第一次去韓國：出發前要準備的事', '目前位置'],
-    'zh-cn': ['韩国自由行规划', '行程', '火车・巴士票价', '每日花费', '本月韩国', '第一次去韩国：出发前要准备的事', '当前位置'],
-    'es': ['Planificar un viaje a Corea', 'Itinerarios', 'Tren y autobús', 'Gasto diario', 'Corea este mes', 'Primer viaje a Corea: lo que conviene tener listo antes de salir', 'Dónde estás'],
-    'fr': ['Préparer un voyage en Corée', 'Itinéraires', 'Train et bus', 'Budget par jour', 'La Corée ce mois-ci', 'Premier voyage en Corée : ce qu’il faut régler avant de partir', 'Vous êtes ici'],
-    'de': ['Koreareise planen', 'Reiserouten', 'Zug und Bus', 'Tagesbudget', 'Korea in diesem Monat', 'Erste Koreareise: was du vor der Abreise erledigen solltest', 'Sie sind hier']}
+    'en': ['Korea trip planner', 'Itineraries', 'Train & bus fares', 'Daily costs', 'Korea this month', 'First trip to Korea: what to sort out before you go', 'Where you are', 'From the airport to the city in Korea'],
+    'ja': ['韓国旅行プランナー', 'モデルコース', '列車・バス料金', '1日の予算', '今月の韓国', '初めての韓国旅行：出発前に準備すること', '現在のページ', '韓国の空港から市内への行き方'],
+    'zh-tw': ['韓國自由行規劃', '行程', '火車・巴士票價', '每日花費', '本月韓國', '第一次去韓國：出發前要準備的事', '目前位置', '韓國機場到市區怎麼去'],
+    'zh-cn': ['韩国自由行规划', '行程', '火车・巴士票价', '每日花费', '本月韩国', '第一次去韩国：出发前要准备的事', '当前位置', '韩国机场到市区怎么去'],
+    'es': ['Planificar un viaje a Corea', 'Itinerarios', 'Tren y autobús', 'Gasto diario', 'Corea este mes', 'Primer viaje a Corea: lo que conviene tener listo antes de salir', 'Dónde estás', 'Del aeropuerto a la ciudad en Corea'],
+    'fr': ['Préparer un voyage en Corée', 'Itinéraires', 'Train et bus', 'Budget par jour', 'La Corée ce mois-ci', 'Premier voyage en Corée : ce qu’il faut régler avant de partir', 'Vous êtes ici', 'De l’aéroport à la ville en Corée'],
+    'de': ['Koreareise planen', 'Reiserouten', 'Zug und Bus', 'Tagesbudget', 'Korea in diesem Monat', 'Erste Koreareise: was du vor der Abreise erledigen solltest', 'Sie sind hier', 'Vom Flughafen in die Stadt in Korea']}
 SEC = {'korea-itinerary': 1, 'korea-transport': 2, 'korea-travel-cost': 3, 'korea-this-month': 4}
 CSS = '<style>.crumb{font-size:15px;margin:-6px 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;color:#5D6672}.crumb a{color:#33409F;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}.crumb i{font-style:normal;opacity:.6}.crumb2{margin:26px 0 14px}.crumb2 a{color:#33409F;display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-weight:600;line-height:1.4}</style>'
 e = lambda s: html.escape(s, quote=True)
@@ -29,10 +29,10 @@ for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + [x 
     nav = f'<nav class="crumb" aria-label="{e(lab)}">' + '<i aria-hidden="true">›</i>'.join(f'<a href="{h}">{e(x)}</a>' for x, h in up) + '</nav>\n'
     ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': x, 'item': SITE + h} for i, (x, h) in enumerate(up + [(name, p)])]}
     t = t.replace('<main>', '<main>' + nav, 1).replace('</head>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c') + '</script>' + CSS + '</head>', 1)
-    if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month') and '/korea-travel-essentials/' not in t:
+    if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month', 'korea-airport-transfer') and '/korea-travel-essentials/' not in t:
         i = t.rindex('<p class="note">') if '<p class="note">' in t[t.index('<main>'):] else t.index('</main>')
         i = i if i > t.index('</main>') - 400 else t.index('</main>')
-        t = t[:i] + f'<nav class="crumb2"><a href="/{seg[0]}/korea-travel-essentials/">{e(L[seg[0]][5])}</a></nav>\n' + t[i:]; m2 += 1
+        t = t[:i] + f'<nav class="crumb2"><a href="/{seg[0]}/korea-travel-essentials/">{e(L[seg[0]][5])}</a>' + ('' if '/korea-airport-transfer/' in p + t else f'<a href="/{seg[0]}/korea-airport-transfer/">{e(L[seg[0]][7])}</a>') + '</nav>\n' + t[i:]; m2 += 1   # v281 공항에서 시내 가는 법도 같이
     open(f, 'w', encoding='utf-8').write(t); n += 1
 print('위치 표시', n, '첫 여행 안내 링크', m2)
 # 없는 주소로 들어온 사람에게: 빈 화면 대신 갈 곳을 보여 줌(wrangler.jsonc의 not_found_handling "404-page", 상태 코드는 404 그대로)
