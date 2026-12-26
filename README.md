@@ -1,13 +1,25 @@
-# hoolzzeok-src (비공개)
+# 훌쩍 (hoolzzeok)
 
-훌쩍(www.hoolzzeok.com) 원본. 사이트 저장소에는 완성본만 올라가고, 여기에는 만드는 프로그램과 데이터가 있음.
+**어디 가지? 얼마 들지?** 출발지와 도착지만 고르면 국내 여행 경비와 일정을 보여 주는 무료 계산기예요. 가입도, 광고도, 제휴 수수료도 없어요.
 
-- `site/index.html` — 사이트 본문(한 파일). 공공데이터는 빌드 때 이 안에 들어감
-- `db/` — 데이터 받기·정리·빌드 스크립트 (`db/build_all.sh`가 전체 빌드)
-- `tests/` — 점검(딸깍 조합, 화면, 보안 헤더)
-- `refresh.sh daily|weekly [--dry]` — 자동 갱신(예약 작업이 실행)
+→ **https://www.hoolzzeok.com**
 
-규칙
-- 인증키는 파일에 쓰지 않음. 환경변수 `DATA_KEY`, `TOURAPI_KEY`(같은 data.go.kr 일반 인증키)
+- 쉽게: 큰 글씨, 한 번에 한 가지씩. 부모님 세대도 끝까지 쓸 수 있게
+- 직접: 조건을 바꾸며 바로 비교
+- 외국인: 영어·일본어·중국어(번체·간체)로 3번만 고르면 일정과 경비
+
+**Free Korea trip planner.** Three questions, then a day-by-day plan with costs in your currency. No sign-up, no ads, no commission. [English](https://www.hoolzzeok.com/en/) · [日本語](https://www.hoolzzeok.com/ja/) · [繁體中文](https://www.hoolzzeok.com/zh-tw/) · [简体中文](https://www.hoolzzeok.com/zh-cn/) · [Español](https://www.hoolzzeok.com/es/) · [Français](https://www.hoolzzeok.com/fr/) · [Deutsch](https://www.hoolzzeok.com/de/)
+
+## 숫자는 어디서 오나
+국토교통부(버스·열차 운행정보 TAGO), 한국공항공사, 한국해양교통안전공단, 한국관광공사 TourAPI, 기상청, 한국석유공사 오피넷, 한국도로공사, 한국소비자원 참가격. 손으로 쓴 요금은 넣지 않고, 화면마다 기준일을 적어요.
+
+## 저장소 구성
+- `site/index.html`: 사이트 본문(한 파일). 공공데이터는 만들 때 이 안에 들어감
+- `db/`: 자료 받기·정리·만들기(`db/build_all.sh`가 전체)
+- `tests/`: 점검(외국인 일정 950가지, 화면, 금액, 접근성, 보안 헤더)
+- `refresh.sh daily|weekly [--dry]`: 자동 갱신
+
+## 규칙
+- 인증키는 파일에 쓰지 않음(환경변수로만)
 - 점검을 통과해야만 배포
 - 원본 공공데이터 덩어리(raw/), 받은 파일(inbox/)은 올리지 않음

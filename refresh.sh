@@ -49,8 +49,9 @@ R1=$(timeout 1500 node qt4.js 2>&1 | grep -v '^    at' | grep 'checked' | tail -
 R2=$(timeout 400 node csp.js 2>&1 | grep 'VIOLATIONS' || true)
 R3=$(timeout 900 node prerender.js 2>&1 | tail -4 | cut -c1-300 || true)   # v278: 구글 2MB 한도, 미리 그린 첫 화면
 R4=$(python3 "$SRC/db/seo_check.py" "$WWW" 2>&1 | grep -A2 -E '## (list price|table rows|cost tables|sitemap URL has no file)' || true)   # v277·v278: 숫자가 맞는지
-echo "  $R1 / $R2 / $R3 / ${DB:-DB 깨우기 결과 없음}"; [ -z "$R4" ] || echo "  $R4"
-echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' && echo "$R3" | grep -q '틀림 0' && [ -z "$R4" ] || { echo "실패: 점검 통과 못 함 → 배포 안 함"; exit 3; }
+R5=$(timeout 600 node guide_eq.js "$WWW" 40 2>&1 | tail -4 | cut -c1-300 || true)   # v280: 안내 쪽 금액 = 버튼을 누르면 나오는 금액
+echo "  $R1 / $R2 / $R3 / $R5 / ${DB:-DB 깨우기 결과 없음}"; [ -z "$R4" ] || echo "  $R4"
+echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' && echo "$R3" | grep -q '틀림 0' && echo "$R5" | grep -q '틀림 0' && [ -z "$R4" ] || { echo "실패: 점검 통과 못 함 → 배포 안 함"; exit 3; }
 safe(){ # 커밋 직전: 인증키 값 자체가 섞였으면 중단
   if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY" || { [ -n "${OPINET_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$OPINET_KEY"; } || { [ -n "${EX_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$EX_KEY"; }; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
 [ "$DRY" = --dry ] && { echo "점검 통과(--dry라 배포 안 함)"; exit 0; }

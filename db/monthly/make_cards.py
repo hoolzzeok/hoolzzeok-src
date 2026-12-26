@@ -64,6 +64,7 @@ def main():
             import subprocess
             tw = lambda s: subprocess.run(["node", "-e", "const o=require('opencc-js').Converter({from:'cn',to:'twp'});process.stdout.write(o(require('fs').readFileSync(0,'utf8')))"], input=s, capture_output=True, text=True, env=dict(os.environ, NODE_PATH=subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip())).stdout or s
         except Exception: pass
+    if lang == "zh-tw": _tw = tw; tw = lambda s: _tw(s).replace("“", "「").replace("”", "」")   # v280: 대만은 따옴표가 「 」
     T = lambda o: tw((o or {}).get(base) or (o or {}).get("en") or "")
     MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     def when(w):

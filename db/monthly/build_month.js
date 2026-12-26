@@ -36,7 +36,7 @@ const LANGS = {
     md: (y, m, d) => `${m}月${d}日`, rng: (a, b) => `${a}至${b}`},
 };
 LANGS['zh-tw'] = Object.assign({}, LANGS.zh, {q: 'zh-tw', html: 'zh-Hant-TW', og: 'zh_TW', hl: 'zh-Hant', loc: 'zh-TW'});
-const TW = s => (OCC ? OCC(String(s)) : String(s));
+const TW = s => (OCC ? OCC(String(s)) : String(s)).replace(/“/g, '「').replace(/”/g, '」');   // v280: 대만은 따옴표가 「 」
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const DL = lg => lg === 'zh' ? 'zh-cn' : lg;   // v279: 간체도 다른 안내 쪽과 같은 /zh-cn/ 아래(첫 호 공개 전에 바꿈)
 const url = (lg, ym) => `${SITE}/${DL(lg)}/korea-this-month/${ym ? ym + '/' : ''}`;
