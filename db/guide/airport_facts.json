@@ -25,7 +25,7 @@
   "late": [["Incheon Airport (night buses)", "https://www.airport.kr/ap_ko/982/subview.do"], ["lacha.co.kr (last trains)", "https://lacha.co.kr/korea-guide/ko/incheon-airport-late-night-arrival/"], ["nowboarding.kr", "https://nowboarding.kr/airport/icn/bus"]],
   "gmp": [["lacha.co.kr", "https://lacha.co.kr/korea-guide/en/gimpo-airport-transport/"], ["holidaykr.com", "https://holidaykr.com/blog/blog-details/guide-korea-subway"]],
   "pus": [["Busan City", "https://www.busan.go.kr/eng/bsnews01/1714674"], ["lacha.co.kr", "https://lacha.co.kr/korea-guide/ko/busan-city-transport-guide/"], ["luggagent.com", "https://luggagent.com/ko/travel-guide/gimhae-airport-to-haeundae-seomyeon-luggage"]],
-  "cju": [["tripsoda.com", "https://tripsoda.com/article/4821"], ["taketraveller.com", "https://taketraveller.com/posts/jeju-express-bus-airport-limousine-fare-transfer-timetable"]],
+  "cju": [["Jeju Province (airport bus)", "https://www.jeju.go.kr/traffic/bus/airport.htm"], ["Jeju Bus Information System", "https://bus.jeju.go.kr/publicTrafficInformation/generalBusSchedule"], ["tripsoda.com (taxi, times)", "https://tripsoda.com/article/4821"]],
   "direct": [["asamaru.net (2026-12-24)", "https://transportation.asamaru.net/%EC%8B%9C%EC%99%B8%EB%B2%84%EC%8A%A4/%EC%8B%9C%EA%B0%84%ED%91%9C/%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD2%ED%84%B0%EB%AF%B8%EB%84%90/"], ["nowboarding.kr", "https://nowboarding.kr/airport/icn/bus"]]
  },
  "recheck_monthly": ["icn.allstop", "icn.express", "icn.bus", "icn.intl", "icn.night", "pus.bus1", "pus.bus2", "cju", "direct"]

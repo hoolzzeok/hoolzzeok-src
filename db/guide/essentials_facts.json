@@ -155,5 +155,5 @@
  ],
  "checked":"2026-12-16","status":"partial"}
 ],
-"also_recheck": "guide/airport_facts.json 의 recheck_monthly 도 같은 날 다시 확인(공항에서 시내 가는 법, build_airport.js). 고치면 asof도 고침",
+"also_recheck": "guide/airport_facts.json 의 recheck_monthly 도 같은 날 다시 확인(공항에서 시내 가는 법, build_airport.js). 고치면 asof도 고침. guide/busan_pass.json(부산패스, build_trip.js)도 같이",
  "recheck_monthly":["e_arrival","maps","climate_card","rail_pass","money","sim","emergency","keta","tax_refund"]}

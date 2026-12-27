@@ -1,8 +1,9 @@
+// 언어 나눠 돌리기: node qt4.js en / node qt4.js ja,zh,zt (v282 '한 도시만' 추가)
 // v136 조합 전수: 일수 3~7 × 테마(1~2개) × 공항 × 두 번째 도시, 4개 언어 일부
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const bad=[];let n=0;
-const TH=['food','shop','history','nature','kpop','rest'],AIR={icn:['','busan','jeju','gyeongju','jeonju','gangneung'],pus:['','gyeongju','jeju'],cju:['']};
-for(const [lg,loc] of [['en','en-US'],['ja','ja-JP'],['zh','zh-CN'],['zt','zh-TW']]){
+const TH=['food','shop','history','nature','kpop','rest'],AIR={icn:['','only','busan','jeju','gyeongju','jeonju','gangneung'],pus:['','only','gyeongju','jeju'],cju:['']};
+for(const [lg,loc] of [['en','en-US'],['ja','ja-JP'],['zh','zh-CN'],['zt','zh-TW']].filter(x=>!process.argv[2]||process.argv[2].split(',').includes(x[0]))){
  const c=await b.newContext({viewport:{width:360,height:780},locale:loc});let p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await c.route(/fonts\.|unpkg|supabase|jsdelivr/,r=>r.fulfill({body:''}));
  await p.goto('file:///home/claude/hoolzzeok_site/index.html');await p.waitForTimeout(800);

@@ -1,0 +1,9 @@
+{
+ "asof": "2026-12-27",
+ "note": "비짓부산패스(외국인 전용)와 정문 요금. 출처 2곳 이상이 맞은 것만. 해변열차 요금은 표 종류마다 달라 쓰지 않음.",
+ "h24": 55000, "h48": 85000, "big3": 45000, "big5": 65000,
+ "xsky": 29000, "songdo": 19000,
+ "sources": [["busan.net (2026-12)", "https://busan.net/en/guide/busan-transit-pass/"], ["busanlocalguide.com (2026-10-09)", "https://busanlocalguide.com/visit-busan-pass-how-to-use/"], ["Busan X the SKY", "https://www.busanxthesky.com/"]],
+ "official": "https://www.visitbusanpass.com",
+ "recheck_monthly": ["h24", "h48", "big3", "big5", "xsky", "songdo"]
+}

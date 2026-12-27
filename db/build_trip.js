@@ -29,6 +29,11 @@ const PLANS = [
   {slug: '4-days-seoul-gangneung', days: 4, style: 'sea', city: 'gangneung'},
   {slug: '5-days-seoul-gangneung', days: 5, style: 'sea', city: 'gangneung'},
   {slug: '3-days-busan', days: 3, style: 'sea', city: '', air: 'pus'},
+  // v282: 한 도시만(계산기 '한 도시만' 선택과 같은 결과). 부산 단독은 대만 손님, 서울 단독은 첫 방문 검색용
+  {slug: '4-days-busan', days: 4, style: 'food', city: 'only', air: 'pus'},
+  {slug: '5-days-busan', days: 5, style: 'food', city: 'only', air: 'pus'},
+  {slug: '4-days-seoul', days: 4, style: 'food', city: 'only'},
+  {slug: '5-days-seoul', days: 5, style: 'food', city: 'only'},
   {slug: '4-days-busan-gyeongju', days: 4, style: 'culture', city: 'gyeongju', air: 'pus'},
   {slug: '5-days-busan-gyeongju', days: 5, style: 'culture', city: 'gyeongju', air: 'pus'},
 ];
@@ -82,6 +87,12 @@ const LANGS = {
     foot: 'Hoolzzeok：韓國旅行費用計算。金額為估算，可能與實際不同。本頁連結不收取佣金。',
     upd: d => `${d}更新。匯率：首爾外匯經紀公司基準匯率（新台幣為約略換算）。`},
 };
+const BP = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'busan_pass.json'), 'utf8')), KW = v => '₩' + v.toLocaleString('en-US');
+/* 부산패스: 부산이 중심인 일정 쪽에만 */
+const PASS = {
+  en: {h: 'Do you need the Visit Busan Pass?', p: ['Not for this plan as it stands. Most of the stops are free.', `It starts to pay when you add paid sights. Busan X the SKY (${KW(BP.xsky)}) and the Songdo cable car (${KW(BP.songdo)}, round trip) cost ${KW(BP.xsky + BP.songdo)} at the door. The Big 3 pass is ${KW(BP.big3)}, covers both, and leaves one more small sight.`], l: [`Big 3: ${KW(BP.big3)} for 1 large and 2 small sights. Big 5: ${KW(BP.big5)} for 2 large and 3 small.`, `24 hours: ${KW(BP.h24)}. 48 hours: ${KW(BP.h48)}. Each sight once.`, 'For foreign visitors only. The Sky Capsule is not included.'], o: 'Official pass site', c: 'Checked', d: ': '},
+  ja: {h: 'Visit Busan Passは必要？', p: ['このプランのままなら不要です。ほとんどの場所が無料です。', `有料の場所を足すと得になります。釜山エックス・ザ・スカイ（${KW(BP.xsky)}）と松島海上ケーブルカー往復（${KW(BP.songdo)}）は、窓口で合計${KW(BP.xsky + BP.songdo)}。BIG3は${KW(BP.big3)}で両方に入れて、小さな施設をもう1か所選べます。`], l: [`BIG3：${KW(BP.big3)}（大きな施設1＋小さな施設2）。BIG5：${KW(BP.big5)}（大2＋小3）。`, `24時間券：${KW(BP.h24)}。48時間券：${KW(BP.h48)}。1施設1回まで。`, '外国人専用です。スカイカプセルは含まれません。'], o: 'パスの公式サイト', c: '確認日', d: '：'},
+  'zh-tw': {h: '需要買釜山通行證嗎？', p: ['照這個行程走不需要，大部分景點都免費。', `加上收費景點才划算。釜山X the SKY（${KW(BP.xsky)}）加松島海上纜車來回（${KW(BP.songdo)}），單買共${KW(BP.xsky + BP.songdo)}；BIG3只要${KW(BP.big3)}，兩個都能去，還能再選一個小景點。`], l: [`BIG3：${KW(BP.big3)}，大景點1個＋小景點2個。BIG5：${KW(BP.big5)}，大景點2個＋小景點3個。`, `24小時券：${KW(BP.h24)}。48小時券：${KW(BP.h48)}。每個景點限一次。`, '只限外國旅客購買。不含天空膠囊列車。'], o: '通行證官方網站', c: '查證日期', d: '：'}};
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const url = (lg, slug) => `${SITE}/${lg}/korea-itinerary/${slug ? slug + '/' : ''}`;
 const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW'};
@@ -90,7 +101,7 @@ const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW'};
   if (CN) { const src = LANGS['zh-tw'], conv = (v, k) => k === 'path' ? v : typeof v === 'string' ? CN(v) : typeof v === 'function' ? (...a) => CN(String(v(...a))) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, conv(x)])) : v;
     const d = {}; for (const [k, v] of Object.entries(src)) d[k] = conv(v, k);
     Object.assign(d, {q: 'zh', html: 'zh-Hans', loc: 'zh-CN', og: 'zh_CN', upd: x => `${x}更新。汇率：首尔外汇经纪公司基准汇率。`});
-    LANGS['zh-cn'] = d; HREFL['zh-cn'] = 'zh-Hans'; } }
+    LANGS['zh-cn'] = d; HREFL['zh-cn'] = 'zh-Hans'; PASS['zh-cn'] = conv(PASS['zh-tw']); PASS['zh-cn'].l = PASS['zh-tw'].l.map(CN); PASS['zh-cn'].p = PASS['zh-tw'].p.map(CN); } }
 
 (async () => {
   const b = await chromium.launch();
@@ -109,8 +120,8 @@ const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW'};
         const r = await p.evaluate(() => {
           const T = s => (document.querySelector(s) || {}).textContent?.trim() || '';
           const days = [...document.querySelectorAll('#qt-body .qt-day')].map(sec => {
-            const c = sec.cloneNode(true); c.querySelectorAll('details, button').forEach(x => x.remove());
-            return {move: sec.classList.contains('qt-move'), h: c.querySelector('h3').textContent.replace(/\s+/g, ' ').trim(),
+            const c = sec.cloneNode(true); const ap = c.querySelector('.qt-apt a'), apt = ap ? {h: ap.getAttribute('href').replace('https://www.hoolzzeok.com', ''), t: ap.textContent.trim()} : null; c.querySelectorAll('details, button, .qt-apt').forEach(x => x.remove());
+            return {apt, move: sec.classList.contains('qt-move'), h: c.querySelector('h3').textContent.replace(/\s+/g, ' ').trim(),
               dn: (c.querySelector('.qt-dn') || {}).textContent || '', rest: (() => { const h = c.querySelector('h3').cloneNode(true); const d = h.querySelector('.qt-dn'); if (d) d.remove(); return h.textContent.replace(/\s+/g, ' ').trim(); })(),
               brief: [...c.querySelectorAll('.qt-brief li')].map(li => ({t: (li.querySelector('b') || {}).textContent || '', x: li.textContent.replace((li.querySelector('b') || {}).textContent || '', '').replace(/\s+/g, ' ').trim(), meal: li.classList.contains('meal')})),
               ps: [...c.querySelectorAll(':scope > p')].map(x => { const bb = x.querySelector('b'); const bt = bb ? bb.textContent.trim() : ''; return {b: bt, r: x.textContent.replace(bt, '').replace(/\s+/g, ' ').trim()}; }),
@@ -150,17 +161,18 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
 <body><header><a href="/?lang=${L.q}">${L.brand}</a></header><main>${body.replace(/<p class="links">[\s\S]*?<\/p>/g, m => m.replace(/<\/a> · <a/g, '</a><a'))}</main><footer>${esc(L.foot)}</footer></body></html>`;
 
+  const passHtml = P => `<h2>${esc(P.h)}</h2>${P.p.map(t => `<p>${esc(t)}</p>`).join('')}<ul>${P.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="links"><a href="${BP.official}" rel="noopener" target="_blank">${esc(P.o)}</a></p><p class="note">${esc(P.c + P.d + BP.asof)}. ${BP.sources.map(([n, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${esc(n)}</a>`).join(' · ')}</p>\n`;
   const urls = [];
   for (const [lg, L] of Object.entries(LANGS)) {
     const dir0 = path.join(OUT, lg, 'korea-itinerary');
     fs.rmSync(dir0, {recursive: true, force: true}); fs.mkdirSync(dir0, {recursive: true});
     for (const x of data[lg]) {
       const u = url(lg, x.slug), t = x.title, c = x.totals.standard;
-      const title = L.title(t, c), desc = L.desc(t, c, L.path[x.air === 'cju' ? 'cju' : x.air === 'pus' ? 'pus_' + (x.city || '') : x.city]);
+      const title = L.title(t, c), desc = L.desc(t, c, L.path[x.air === 'cju' ? 'cju' : x.air === 'pus' ? 'pus_' + (x.city === 'only' ? '' : x.city || '') : x.city === 'only' ? '' : x.city]);
       const costRows = ['budget', 'standard', 'comfort'].map(k => `<tr><td>${esc(L.b[k])}</td><td>${esc(L.bNote[k])}</td><td class="n"><b>${esc(x.totals[k])}</b></td></tr>`).join('');
       const parts = x.parts.map(([a, v]) => `<li>${esc(a)}: ${esc(v)}</li>`).join('');
       const book = `<h2>${esc(x.bookH)}</h2><ol class="book">${x.book.map(k => `<li><b>${esc(k.b)}</b><br><small>${esc(k.s)}</small>${k.a ? ` <a href="${esc(k.a.h)}" rel="noopener" target="_blank">${esc(k.a.t)}</a>` : ''}</li>`).join('')}</ol><p class="note">${esc(x.bookNote)}</p>`;
-      const days = x.days.map(d => `<section class="day"><h3>${d.dn ? `<span class="dn">${esc(d.dn)}</span> ` : ''}${esc(d.dn ? d.rest : d.h)}</h3>${d.brief.length ? `<ol>${d.brief.map(s => `<li${s.meal ? ' class="meal"' : ''}><b class="t">${esc(s.t)}</b> ${esc(s.x)}</li>`).join('')}</ol>` : ''}${d.ps.map(s => `<p>${s.b ? `<b>${esc(s.b)}</b><br>` : ''}${esc(s.r)}</p>`).join('')}${d.tips.length ? `<ul class="tips">${d.tips.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</section>`).join('');
+      const days = x.days.map(d => `<section class="day"><h3>${d.dn ? `<span class="dn">${esc(d.dn)}</span> ` : ''}${esc(d.dn ? d.rest : d.h)}</h3>${d.brief.length ? `<ol>${d.brief.map(s => `<li${s.meal ? ' class="meal"' : ''}><b class="t">${esc(s.t)}</b> ${esc(s.x)}</li>`).join('')}</ol>` : ''}${d.ps.map(s => `<p>${s.b ? `<b>${esc(s.b)}</b><br>` : ''}${esc(s.r)}</p>`).join('')}${d.apt ? `<p><a href="${esc(d.apt.h)}">${esc(d.apt.t)}</a></p>` : ''}${d.tips.length ? `<ul class="tips">${d.tips.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</section>`).join('');
       const qt = `/?qt=${x.nd}.${x.style}.standard.${x.city || ''}${x.air ? '.' + x.air : ''}&amp;lang=${L.q}`;
       const others = data[lg].filter(y => y.slug !== x.slug).map(y => `<a href="/${lg}/korea-itinerary/${y.slug}/">${esc(y.title)}</a>`).join(' · ');
       const faq = [[L.q1(t), L.a1(c, x.totals.budget, x.totals.comfort, fxDate)]];
@@ -176,18 +188,13 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <p><a class="cta" href="${qt}">${esc(L.cta)}</a></p>
 ${book}
 <h2>${esc(L.days)}</h2>${days}
-<h2>${esc(faq[0][0])}</h2><p>${esc(faq[0][1])}</p>
+${x.air === 'pus' && x.city !== 'jeju' ? passHtml(PASS[lg]) : ''}<h2>${esc(faq[0][0])}</h2><p>${esc(faq[0][1])}</p>
 <p><a class="cta" href="${qt}">${esc(L.cta)}</a></p>
 <h2>${esc(L.more)}</h2><p class="links">${others}</p><p class="links"><a href="/${lg}/korea-itinerary/">${esc(L.all)}</a> · <a href="/${lg}/korea-transport/">${esc(({en: "Train & bus fares between cities", ja: "都市間の列車・バス料金", "zh-tw": "城市間火車・巴士票價", "zh-cn": "城市间火车・巴士票价"})[lg])}</a> · <a href="/${lg}/korea-travel-cost/">${esc(({en: "How much a day in Korea costs", ja: "韓国旅行は1日いくら？", "zh-tw": "韓國旅行一天要花多少？", "zh-cn": "韩国旅行一天要花多少？"})[lg])}</a></p>
 <p class="note">${esc(L.upd(today))}</p>`;
       fs.mkdirSync(path.join(dir0, x.slug), {recursive: true});
       fs.writeFileSync(path.join(dir0, x.slug, 'index.html'), shell(L, title, desc, u, x.slug, body, ld));
       urls.push(u);
-    }
-    // v252: 같은 내용이던 주소는 옮긴 곳으로 보냄(검색엔진 색인 정리, 사이트맵에는 안 넣음)
-    for (const [from, to] of Object.entries({'4-days-busan': '4-days-busan-gyeongju', '4-days-seoul': '4-days-seoul-busan', '5-days-seoul': '5-days-seoul-gyeongju'})) {
-      fs.mkdirSync(path.join(dir0, from), {recursive: true});
-      fs.writeFileSync(path.join(dir0, from, 'index.html'), `<!doctype html><html lang="${L.html}"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="${url(lg, to)}"><meta http-equiv="refresh" content="0;url=/${lg}/korea-itinerary/${to}/"><title>${esc(L.brand)}</title></head><body><a href="/${lg}/korea-itinerary/${to}/">${esc(L.brand)}</a></body></html>`);
     }
     const hub = `<h1>${esc(L.hubH)}</h1><p>${esc(L.hubP)}</p><ul class="links">${data[lg].map(y => `<li><a href="/${lg}/korea-itinerary/${y.slug}/">${esc(y.title)}</a>: ${esc(y.totals.standard)}</li>`).join('')}</ul><p class="links"><a href="/${lg}/korea-transport/">${esc(({en: 'Train & bus fares between cities', ja: '都市間の列車・バス料金', 'zh-tw': '城市間火車・巴士票價', 'zh-cn': '城市间火车・巴士票价'})[lg])}</a> · <a href="/${lg}/korea-travel-cost/">${esc(({en: 'How much a day in Korea costs', ja: '韓国旅行は1日いくら？', 'zh-tw': '韓國旅行一天要花多少？', 'zh-cn': '韩国旅行一天要花多少？'})[lg])}</a></p><p><a class="cta" href="/?lang=${L.q}">${esc(L.cta)}</a></p>`;
     fs.writeFileSync(path.join(dir0, 'index.html'), shell(L, L.hubT, L.hubP, url(lg, ''), '', hub, null));

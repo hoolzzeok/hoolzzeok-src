@@ -340,7 +340,7 @@ ${its.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${its.map(x => `<a href
     const hasMonth = fs.existsSync(path.join(OUT, IL(lg), 'korea-this-month'));
     const top = D.routes.slice(0, 6).map(r => `<a href="/${lg}/korea-transport/${r.a}-to-${r.z}/">${esc(T.nm(r.a, r.aen))} → ${esc(T.nm(r.z, r.zen))}</a>`).join(' · ');
     const hbody = `<h1>${esc(T.hH)}</h1><p>${esc(T.hP)}</p><p><a class="cta" href="/?lang=${LQ(lg)}">${esc(T.hApp)}</a></p>
-<h2><a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></h2><p class="links">${['3-days-seoul', '4-days-seoul-busan', '5-days-seoul-gyeongju', '5-days-jeju', '3-days-busan', '7-days-seoul-busan'].filter(x => ITIN.includes(x)).map(x => `<a href="/${IL(lg)}/korea-itinerary/${x}/">${esc(itT(x))}</a>`).join(' · ')}</p>
+<h2><a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></h2><p class="links">${['4-days-seoul', '5-days-seoul-busan', '4-days-busan', '5-days-seoul-gyeongju', '5-days-jeju', '7-days-seoul-busan'].filter(x => ITIN.includes(x)).map(x => `<a href="/${IL(lg)}/korea-itinerary/${x}/">${esc(itT(x))}</a>`).join(' · ')}</p>
 <h2><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a></h2><p class="links">${D.cities.map(o => `<a href="/${lg}/korea-travel-cost/${o.id}/">${esc(T.nm(o.id, o.en))}</a>`).join(' · ')}</p>
 <h2><a href="/${lg}/korea-transport/">${esc(T.hub)}</a></h2><p class="links">${top}</p>
 ${hasMonth ? `<h2><a href="/${IL(lg)}/korea-this-month/">${esc(T.hMonth)}</a></h2>` : ''}
