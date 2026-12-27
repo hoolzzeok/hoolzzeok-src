@@ -28,7 +28,8 @@ for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + [x 
     for _, h in up: assert os.path.exists(f'{OUT}{h}index.html'), (p, h)
     nav = f'<nav class="crumb" aria-label="{e(lab)}">' + '<i aria-hidden="true">›</i>'.join(f'<a href="{h}">{e(x)}</a>' for x, h in up) + '</nav>\n'
     ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': x, 'item': SITE + h} for i, (x, h) in enumerate(up + [(name, p)])]}
-    t = t.replace('<main>', '<main>' + nav, 1).replace('</head>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c') + '</script>' + CSS + '</head>', 1)
+    rb = '' if 'name="robots"' in t else '<meta name="robots" content="max-image-preview:large">'   # v283 검색 결과에 큰 사진을 써도 된다는 표시
+    t = t.replace('<main>', '<main>' + nav, 1).replace('</head>', rb + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c') + '</script>' + CSS + '</head>', 1)
     if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month', 'korea-airport-transfer') and '/korea-travel-essentials/' not in t:
         i = t.rindex('<p class="note">') if '<p class="note">' in t[t.index('<main>'):] else t.index('</main>')
         i = i if i > t.index('</main>') - 400 else t.index('</main>')

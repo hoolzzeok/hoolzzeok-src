@@ -170,7 +170,7 @@ ${h2('icn')}${tbl([row(L.r.allstop, hm(lg, [icn.allstop.m1, icn.allstop.m2]), [i
 <h3>${esc(L.zoneH)}</h3><table class="zone"><thead><tr><th scope="col">${esc(L.zone[0])}</th><th scope="col" class="n">${esc(L.zone[1])}</th><th scope="col" class="n">${esc(L.zone[2])}</th></tr></thead><tbody>${L.zones.map((z, i) => `<tr><td>${esc(z)}</td><td class="n">${W(icn.intl[i])}</td><td class="n">${W(icn.intl_big[i])}</td></tr>`).join('')}</tbody></table><p>${esc(L.zoneP)}</p>${src('icn')}
 ${h2('late')}${li(L.late)}${src('late')}
 <p><a class="cta" href="/?lang=${LQ(lg)}">${esc(L.cta)}<small>${esc(L.ctaS)}</small></a></p>
-${h2('gmp')}${tbl([row(L.g.arex, hm(lg, gmp.arex_m), gmp.arex), row(L.g.hong, hm(lg, gmp.hongdae_m), gmp.subway, 1), row(L.g.l9, hm(lg, gmp.line9_m), gmp.subway, 1), row(L.g.taxi, L.road, gmp.taxi)])}${src('gmp')}
+${h2('gmp')}${tbl([row(L.g.arex, hm(lg, gmp.arex_m), gmp.arex), row(L.g.hong, hm(lg, gmp.hongdae_m), gmp.hongdae), row(L.g.l9, hm(lg, gmp.line9_m), gmp.subway, 1), row(L.g.taxi, L.road, gmp.taxi)])}${src('gmp')}
 ${h2('pus')}${tbl([row(L.p.lrt, sm.join(/^zh|ja/.test(lg) ? '、' : ', '), pus.lrt, 1), row(L.p.b1, hm(lg, r10(pus.bus1_m)), pus.bus1), row(L.p.b2, L.road, pus.bus2), row(L.p.tx, L.road, [pus.taxi_seomyeon, pus.taxi_haeundae])])}<p>${esc(L.pNote)}</p>${src('pus')}
 ${h2('cju')}<p>${esc(L.cNote)}</p>${tbl([row(L.c.bus, L.road, cju.bus), row(L.c.tc, hm(lg, [10, 15]), cju.taxi_city), row(L.c.b6, hm(lg, r10(cju.b600_m)), [cju.b600_jungmun, cju.b600_seogwipo]), row(L.c.ex, L.road, cju.express), row(L.c.ts, L.road, cju.taxi_seogwipo)])}${src('cju')}
 ${h2('direct')}<p>${esc(D.p)}</p>${tbl(dr, D.h)}<p class="note">${esc(D.prem)}</p>${src('direct')}

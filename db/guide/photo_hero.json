@@ -1,0 +1,114 @@
+{
+ "busan": {
+  "k": "busan|해운대블루라인파크",
+  "nm": {
+   "en": "Haeundae coast",
+   "ja": "海雲台の海岸",
+   "zh-tw": "海雲臺海岸",
+   "zh-cn": "海云台海岸"
+  },
+  "pool": [
+   "busan|해운대블루라인파크",
+   "busan|해운대해수욕장",
+   "busan|자갈치시장",
+   "busan|태종대",
+   "busan|광안리해수욕장",
+   "busan|동백섬"
+  ]
+ },
+ "seoul": {
+  "k": "seoul|창덕궁",
+  "nm": {
+   "en": "Changdeokgung Palace",
+   "ja": "昌徳宮",
+   "zh-tw": "昌德宮",
+   "zh-cn": "昌德宫"
+  },
+  "pool": [
+   "seoul|창덕궁",
+   "seoul|경복궁",
+   "seoul|동대문디자인플라자",
+   "seoul|청계천"
+  ]
+ },
+ "jeju": {
+  "k": "jeju|성산일출봉",
+  "nm": {
+   "en": "Seongsan Ilchulbong",
+   "ja": "城山日出峰",
+   "zh-tw": "城山日出峰",
+   "zh-cn": "城山日出峰"
+  },
+  "pool": [
+   "jeju|성산일출봉",
+   "jeju|협재해수욕장",
+   "jeju|용두암",
+   "jeju|천지연폭포",
+   "jeju|주상절리대",
+   "jeju|카멜리아힐"
+  ]
+ },
+ "gyeongju": {
+  "k": "gyeongju|동궁과 월지",
+  "nm": {
+   "en": "Donggung Palace and Wolji Pond",
+   "ja": "東宮と月池",
+   "zh-tw": "東宮與月池",
+   "zh-cn": "东宫与月池"
+  },
+  "pool": [
+   "gyeongju|동궁과 월지",
+   "gyeongju|불국사",
+   "gyeongju|첨성대",
+   "gyeongju|월정교",
+   "gyeongju|대릉원",
+   "gyeongju|교촌마을"
+  ]
+ },
+ "jeonju": {
+  "k": "jeonju|경기전",
+  "nm": {
+   "en": "Gyeonggijeon Shrine",
+   "ja": "慶基殿",
+   "zh-tw": "慶基殿",
+   "zh-cn": "庆基殿"
+  },
+  "pool": [
+   "jeonju|경기전",
+   "jeonju|전동성당",
+   "jeonju|오목대"
+  ]
+ },
+ "gangneung": {
+  "k": "gangneung|경포대",
+  "nm": {
+   "en": "Gyeongpodae Pavilion",
+   "ja": "鏡浦台",
+   "zh-tw": "鏡浦臺",
+   "zh-cn": "镜浦台"
+  },
+  "pool": [
+   "gangneung|경포대",
+   "gangneung|오죽헌",
+   "gangneung|경포해변"
+  ]
+ },
+ "sokcho": {
+  "k": "sokcho|영금정",
+  "nm": {
+   "en": "Yeonggeumjeong Pavilion",
+   "ja": "霊琴亭",
+   "zh-tw": "靈琴亭",
+   "zh-cn": "灵琴亭"
+  }
+ },
+ "yeosu": {
+  "k": "yeosu|향일암",
+  "nm": {
+   "en": "Hyangiram Hermitage",
+   "ja": "向日庵",
+   "zh-tw": "向日庵",
+   "zh-cn": "向日庵"
+  }
+ }
+}

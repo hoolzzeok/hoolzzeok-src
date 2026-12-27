@@ -18,6 +18,11 @@ const ROUTES = [['seoul', 'busan'], ['seoul', 'gyeongju'], ['seoul', 'jeonju'], 
 const CITIES = ['seoul', 'busan', 'jeju', 'gyeongju', 'jeonju', 'gangneung', 'sokcho', 'yeosu'];
 // v265: 표 칸은 원화 한 줄 + 내 나라 돈 작은 글씨 한 줄(휴대폰에서 '（約' 'NT$613）'처럼 끊기던 것)
 const mcell = (t, tag = 'td') => { const m = String(t).match(/^(.*?)\s*[（(](.*)[）)]$/); return m ? `<${tag} class="n">${esc(m[1])}<small class="lc">${esc(m[2])}</small></${tag}>` : `<${tag} class="n">${esc(t)}</${tag}>`; };
+/* v283 도시별 하루 경비 쪽 대표 사진 1장(관광공사 공공누리 1유형, guide/photos.json·photo_hero.json) */
+const PHO = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'photos.json'), 'utf8')), HERO = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'photo_hero.json'), 'utf8'));
+const PHC = {en: 'Photo: Korea Tourism Organization (KOGL Type 1)', ja: '写真：韓国観光公社（公共ヌリ第1類型）', 'zh-tw': '照片：韓國觀光公社（公共Nuri第1類型）', 'zh-cn': '照片：韩国观光公社（公共Nuri第1类型）', es: 'Foto: Korea Tourism Organization (KOGL tipo 1)', fr: 'Photo : Korea Tourism Organization (KOGL type 1)', de: 'Foto: Korea Tourism Organization (KOGL Typ 1)'};
+const cityPhoto = (lg, id, cn) => { const h = HERO[id]; if (!h || !PHO[h.k]) return ''; const p = PHO[h.k], nm = h.nm[lg] || h.nm.en, cap = /^zh/.test(lg) ? cn + nm : lg === 'ja' ? `${cn} ${nm}` : `${nm}, ${cn}`;
+  return `<figure style="margin:18px 0 8px"><img src="/${p.f400}" srcset="/${p.f400} 400w, /${p.f800} 800w" sizes="(max-width:760px) 100vw, 728px" width="800" height="${p.h800}" alt="${esc(cap)}" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px"><figcaption class="note" style="margin-top:4px">${esc(cap)}${/^(ja|zh)/.test(lg) ? '。' : '. '}${esc(PHC[lg])}</figcaption></figure>`; };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const HREFL = {en: 'en', ja: 'ja', es: 'es', fr: 'fr', de: 'de', 'zh-tw': 'zh-Hant-TW'};
 let ZTW = null; try { const c = require('opencc-js').Converter({from: 'cn', to: 'tw'}); ZTW = t => c(t).replace(/裡(?=海|村|港|洞|市場)/g, '里'); } catch (e) {}   // v270: 지명 '里' 유지
@@ -321,6 +326,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
         ja: () => `3泊4日の合計（1人分、2人1室、航空券は別）：${lv3.map(x => `${T.lvl[x]} ${T.money(gnd(x))}`).join('、')}。買い物・入場料・空港からの移動は別です。`};
       const cfH = CF ? `<h2>${esc(CF.h)}</h2><ul>${[...(TOT[lg] ? [TOT[lg]()] : []), ...CF.li].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${esc(CF.src)}</p>` : '';
       const body = `<h1>${esc(T.cH(cn))}</h1>${desc ? `<p>${esc(twc(desc))}</p>` : ''}<p>${esc(T.cP(cn))}</p>${tbl}<p class="note">${esc(T.note)}</p>
+${cityPhoto(lg, c.id, cn)}
 ${cfH}
 <p><a class="cta" href="${esc(qt)}">${esc(c.id === 'seoul' ? T.ctaS : T.cta)}</a></p>
 ${rts.length ? `<h2>${esc(T.cGo)}</h2><p class="links">${rts.join(' · ')}</p>` : ''}
