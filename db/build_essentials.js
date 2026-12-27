@@ -237,7 +237,7 @@ ${secs}
   const dir = path.join(OUT, lg, 'korea-travel-essentials'); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'index.html'), html); urls.push(url(lg));
   // 언어 첫 화면에 연결(맨 위 CTA 바로 아래)
   const hub = path.join(OUT, lg, 'index.html');
-  if (fs.existsSync(hub)) { let h = fs.readFileSync(hub, 'utf8'); if (!h.includes('korea-travel-essentials')) { h = h.replace(/(<a class="cta" href="\/\?lang=[^"]*">[^<]*<\/a><\/p>)/, `$1\n<h2><a href="/${lg}/korea-travel-essentials/">${esc(L.h1)}</a></h2>`); fs.writeFileSync(hub, h); } }
+  if (fs.existsSync(hub)) { let h = fs.readFileSync(hub, 'utf8'); if (!h.includes('korea-travel-essentials')) { h = h.replace(/(<a class="cta" href="\/\?lang=[^"]*">[^<]*<\/a><\/p>)/, `$1\n<p class="links"><a href="/${lg}/korea-travel-essentials/">${esc(L.h1)}</a></p>`); fs.writeFileSync(hub, h); } }
 }
 const sm = path.join(OUT, 'sitemap.xml'); let s = fs.readFileSync(sm, 'utf8');
 s = s.replace(/<url><loc>[^<]*\/korea-travel-essentials\/<\/loc>[^\n]*\n/g, '');

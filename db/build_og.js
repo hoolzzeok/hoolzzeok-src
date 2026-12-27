@@ -3,6 +3,7 @@
 // - 숫자는 각 페이지의 큰 글씨(build_seo.js가 쓴 것)에서 읽는다 → 계산은 한 곳(build_seo)만.
 // - 글이 같으면 다시 그리지 않는다(파일 이름에 글의 해시). 안 쓰는 옛 그림은 지운다.
 // - 실패해도 사이트 빌드는 멈추지 않는다(기본 그림 og-ko.png 그대로).
+// - v284: 오른쪽에 도착지 사진(관광공사 공공누리 1유형, guide/og_photo/<도착지>.jpg). 사진이 들어가 PNG는 너무 커서 JPG로. 사진 없는 곳(평창·군산)은 글만
 // 쓰는 법: node build_og.js <사이트 폴더>
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const OUT = process.argv[2] || "/home/claude/www.hoolzzeok.com";
@@ -17,7 +18,10 @@ let FONT_CSS = "";
 try { FONT_CSS = fs.readFileSync(path.join(OUT, "vendor/pretendard/pretendard.css"), "utf8").replace(/url\(\/vendor\//g, `url(file://${OUT}/vendor/`); } catch (e) {}
 const ym = (() => { const d = new Date(Date.now() + 9 * 3600e3); return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월`; })();
 
+const PHD = path.join(__dirname, "guide", "og_photo");
+const FOCUS = {geoje: "30%", yangyang: "30%", jeonju: "50%"};   // 가로로 자를 때 남길 곳
 function card(r) {
+  const ph = r.ph ? `<div class="ph" style="background-image:url(file://${path.join(PHD, r.ph)});background-position:${FOCUS[r.ph.replace(".jpg", "")] || "50%"} center"><span>사진: 한국관광공사</span></div>` : "";
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <style>${FONT_CSS}</style>
 <style>
@@ -33,8 +37,10 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
 .sub{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:28px;font-weight:600}
 .sub b{font-weight:800}
 .sub span{opacity:.62;font-size:24px}
+.ph{position:absolute;right:0;top:0;bottom:0;width:440px;background-size:cover}.ph span{position:absolute;left:0;bottom:12px;padding:6px 12px;background:rgba(22,27,34,.72);font-size:17px;font-weight:600}
+.has .sub{flex-direction:column;align-items:flex-start;gap:8px}.has .sub span{font-size:22px}
 .bar{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(90deg,#7FB2FF 0 30%,#FFBE7A 30% 52%,#B9A6FF 52% 70%,#5DD3C6 70% 86%,#F5A3C7 86%)}
-</style></head><body>
+</style></head><body${ph ? ' class="has"' : ''}>${ph}
 <div class="top"><img src="file://${OUT}/img/app-192.png" alt="">훌쩍</div>
 <div class="route">${esc(r.from)}<i>→</i>${esc(r.to)}</div>
 <div class="lbl">1박 2일 · 1인 예상 경비</div>
@@ -56,8 +62,9 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
     const html = fs.readFileSync(f, "utf8");
     const r = read(html);
     if (!r) { console.error('og: 못 읽은 쪽 ' + slug); continue; }
-    const h = crypto.createHash("sha1").update(JSON.stringify(r) + ym + "v2").digest("hex").slice(0, 10);
-    jobs.push({slug, f, html, r, name: `${slug}-${h}.png`});
+    const to = slug.split("-").slice(1).join("-"); if (fs.existsSync(path.join(PHD, to + ".jpg"))) r.ph = to + ".jpg";
+    const h = crypto.createHash("sha1").update(JSON.stringify(r) + ym + "v5").digest("hex").slice(0, 10);
+    jobs.push({slug, f, html, r, name: `${slug}-${h}.jpg`});
   }
   const want = new Set(jobs.map(j => j.name));
   const todo = jobs.filter(j => !fs.existsSync(path.join(IMG, j.name)));
@@ -71,7 +78,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
         fs.writeFileSync(tmp, card(j.r));
         await p.goto("file://" + tmp, {waitUntil: "load"});
         await p.evaluate(() => document.fonts.ready);
-        await p.screenshot({path: path.join(IMG, j.name), type: "png"});
+        await p.screenshot({path: path.join(IMG, j.name), type: "jpeg", quality: 70});
         made++;
       }
     } finally { await b.close(); }
@@ -89,6 +96,6 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
   }
   // 안 쓰는 옛 그림 지우기
   let gone = 0;
-  for (const n of fs.readdirSync(IMG)) if (n.endsWith(".png") && !want.has(n)) { fs.unlinkSync(path.join(IMG, n)); gone++; }
+  for (const n of fs.readdirSync(IMG)) if (/\.(png|jpg)$/.test(n) && !want.has(n)) { fs.unlinkSync(path.join(IMG, n)); gone++; }
   console.log(`og: 경비 페이지 ${jobs.length}개, 새로 그림 ${made}, 연결 ${set}, 지움 ${gone}`);
 })().catch(e => { console.log("og: 실패 → 기본 그림 유지 (" + e.message + ")"); process.exitCode = 0; });

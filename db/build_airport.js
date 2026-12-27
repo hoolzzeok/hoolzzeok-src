@@ -190,7 +190,7 @@ ${h2('direct')}<p>${esc(D.p)}</p>${tbl(dr, D.h)}<p class="note">${esc(D.prem)}</
   const dir = path.join(OUT, lg, SLUG); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'index.html'), html); urls.push(url(lg));
   // 언어 첫 화면: 첫 여행 안내 바로 아래. 첫 여행 안내의 '교통' 끝에도 길을 냄
   const add = (f, re, to) => { if (!fs.existsSync(f)) return; const h = fs.readFileSync(f, 'utf8'); if (h.includes(SLUG)) return; const k = h.replace(re, to); if (k === h) throw new Error('링크 자리를 못 찾음: ' + f); fs.writeFileSync(f, k); };
-  add(path.join(OUT, lg, 'index.html'), /(<h2><a href="\/[^"]*\/korea-travel-essentials\/">[^<]*<\/a><\/h2>)/, `$1\n<h2><a href="/${lg}/${SLUG}/">${esc(L.h1)}</a></h2>`);
+  add(path.join(OUT, lg, 'index.html'), /(<p class="links"><a href="\/[^"]*\/korea-travel-essentials\/">[^<]*<\/a>)(<\/p>)/, `$1 <a href="/${lg}/${SLUG}/">${esc(L.h1)}</a>$2`);
   add(path.join(OUT, lg, 'korea-travel-essentials', 'index.html'), /(<a href="\/[^"]*\/korea-itinerary\/">)/, `<a href="/${lg}/${SLUG}/">${esc(L.h1)}</a> · $1`);
   add(path.join(OUT, lg, 'korea-transport', 'index.html'), /(<p class="note">|<\/main>)/, `<h2><a href="/${lg}/${SLUG}/">${esc(L.h1)}</a></h2>\n$1`);
 }
