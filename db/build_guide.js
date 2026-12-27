@@ -257,6 +257,8 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
   for (const [lg, T] of Object.entries(L)) {
     const base = path.join(OUT, lg, 'korea-transport'); fs.rmSync(base, {recursive: true, force: true}); fs.mkdirSync(base, {recursive: true});
     const list = [];
+    const ITIN = fs.existsSync(path.join(OUT, IL(lg), 'korea-itinerary')) ? fs.readdirSync(path.join(OUT, IL(lg), 'korea-itinerary')).filter(x => /^\d+-days-/.test(x) && !/noindex/.test(fs.readFileSync(path.join(OUT, IL(lg), 'korea-itinerary', x, 'index.html'), 'utf8'))) : [];
+    const itT = x => { try { const h = fs.readFileSync(path.join(OUT, IL(lg), 'korea-itinerary', x, 'index.html'), 'utf8').match(/<h1[^>]*>([^<]+)<\/h1>/); return h ? h[1].replace(/&amp;/g, '&') : x.replace(/-/g, ' '); } catch (e) { return x.replace(/-/g, ' '); } };
     for (const r of D.routes) for (const [x, y, g] of [[r.a, r.z, r.go], [r.z, r.a, r.back]]) {
       const an = T.nm(x, x === r.a ? r.aen : r.zen), zn = T.nm(y, y === r.a ? r.aen : r.zen), slug = `${x}-to-${y}`, rest = `korea-transport/${slug}/`;
       const lines = [], short = [];
@@ -268,7 +270,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const title = T.title(an, zn, r), desc = T.desc(an, zn, short.join(', '));
       const qt = `/?from=${x}&to=${y}&nights=1&people=2&ez=1&m=${r.island ? 'flight' : 'transit'}&s=standard&th=p&lang=${LQ(lg)}`;
       const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: T.h1(an, zn), url: url(lg, rest), dateModified: today, inLanguage: HREFL[lg]};
-      list.push({slug, an, zn, short: short.join(' · ')});
+      list.push({slug, an, zn, short: short.join(' · '), kf: g.train ? g.train.fare : 0, bf: g.bus ? (g.bus.up ? g.bus.fare : g.bus.cheap) : 0, ff: r.flight ? r.flight.rt / 2 : 0});
       const k = K[lg], sep = /ja|zh/.test(lg) ? '、' : ', ', cards = [];
       if (g.train) cards.push(card3('KTX', (T.hm || hm)(g.train.min), `${k.ow} ${T.money(g.train.fare)}${sep}${k.d(g.train.n)}`));
       if (g.bus) cards.push(card3(k.bus, g.bus.info && g.bus.info.min < 1e8 && g.bus.info.min > 0 ? (T.hm || hm)(g.bus.info.min) : krw(g.bus.up ? g.bus.fare : g.bus.cheap), `${k.ow} ${T.money(g.bus.up ? g.bus.fare : g.bus.cheap)}${g.bus.info ? sep + k.d(g.bus.info.n) : ''}`));
@@ -279,7 +281,9 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
 <ul>${lines.map(t => `<li>${esc(t)}</li>`).join('')}${r.island ? `<li>${esc(T.island)}</li>` : `<li>${esc(T.dist(r.km))}</li>`}</ul>
 <p>${esc(r.island ? T.bookF : (r.go && r.go.train) || !T.bookB ? T.book : T.bookB)}</p>${g.train && T.ktxCut ? `<p class="note">${esc(T.ktxCut)}</p>` : ''}
+${cityPhoto(lg, y, zn)}
 <h2>${esc(T.tripH)}</h2><p>${esc(T.tripP(tot, r.trip.by))}</p>
+${(z => z.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${z.map(i => `<a href="/${IL(lg)}/korea-itinerary/${i}/">${esc(itT(i))}</a>`).join(' · ')}</p>` : '')(ITIN.filter(i => { const c = i.split('-').slice(2); return c.includes(y) && (y !== 'seoul' || c.includes(x) || x === 'sokcho' || x === 'yeosu' || x === 'andong'); }).slice(0, 4))}
 <h2>${esc(T.more)}</h2><p class="links">@@MORE@@</p>
 <p class="links"><a href="/${lg}/korea-transport/">${esc(T.all)}</a> · <a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;
@@ -291,7 +295,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
       fs.writeFileSync(path.join(base, it.slug, 'index.html'), shell(lg, it.title, it.desc, it.rest, it.body.replace('@@MORE@@', more), it.ld));
       urls.push(url(lg, it.rest));
     }
-    const hub = `<h1>${esc(T.hub)}</h1><p>${esc(T.hubP)}</p><ul class="links">${list.map(o => `<li><a href="/${lg}/korea-transport/${o.slug}/">${esc(o.an)} → ${esc(o.zn)}</a>: ${esc(o.short)}</li>`).join('')}</ul><p class="links"><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>`;
+    const hub = `<h1>${esc(T.hub)}</h1><p>${esc(T.hubP)}</p><p><a class="cta" href="/?lang=${LQ(lg)}">${esc(T.hApp)}</a></p><div class="wrap"><table><thead><tr><th style="font-weight:400;color:var(--body)">${esc(K[lg].ow)}</th>${['KTX', T.sb[0][0].toUpperCase() + T.sb[0].slice(1), T.sb[1][0].toUpperCase() + T.sb[1].slice(1)].map(h => `<th class="n">${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.map(o => `<tr><td><a href="/${lg}/korea-transport/${o.slug}/">${esc(o.an)} → ${esc(o.zn)}</a></td>${[o.kf, o.bf, o.ff].map((v, i) => `<td class="n">${v ? (i === 2 ? '~' : '') + krw(v) : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="links"><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>`;
     fs.writeFileSync(path.join(base, 'index.html'), shell(lg, T.hub + ' | Hoolzzeok', T.hubP, 'korea-transport/', hub, null)); urls.push(url(lg, 'korea-transport/'));
     // 하루 경비
     const cdir = path.join(OUT, lg, 'korea-travel-cost'); fs.rmSync(cdir, {recursive: true, force: true}); fs.mkdirSync(cdir, {recursive: true});
@@ -305,9 +309,8 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;
     fs.writeFileSync(path.join(cdir, 'index.html'), shell(lg, T.costT, T.costP, 'korea-travel-cost/', cbody, faq)); urls.push(url(lg, 'korea-travel-cost/'));
     // v252: 도시별 경비 페이지(외국인이 'busan trip cost'처럼 찾는 말) — 숫자는 위와 같은 calcBudget
-    const r1k = v => Math.round(v / 1000) * 1000, ITIN = fs.existsSync(path.join(OUT, IL(lg), 'korea-itinerary')) ? fs.readdirSync(path.join(OUT, IL(lg), 'korea-itinerary')).filter(x => /^\d+-days-/.test(x) && !/noindex/.test(fs.readFileSync(path.join(OUT, IL(lg), 'korea-itinerary', x, 'index.html'), 'utf8'))) : [];
+    const r1k = v => Math.round(v / 1000) * 1000;
     const twc = t => lg === 'zh-tw' && ZTW ? ZTW(t) : t;
-    const itT = x => { try { const h = fs.readFileSync(path.join(OUT, IL(lg), 'korea-itinerary', x, 'index.html'), 'utf8').match(/<h1[^>]*>([^<]+)<\/h1>/); return h ? h[1].replace(/&amp;/g, '&') : x.replace(/-/g, ' '); } catch (e) { return x.replace(/-/g, ' '); } };
     for (const c of D.cities) {
       const cn = T.nm(c.id, c.en), rest = `korea-travel-cost/${c.id}/`;
       const row = (k, f) => `<tr><td>${esc(T.rows[k])}</td>${['budget', 'standard', 'comfort'].map(x => mcell(T.money(f(c.r[x])))).join('')}</tr>`;

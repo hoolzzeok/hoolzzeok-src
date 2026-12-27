@@ -10,6 +10,8 @@ const SITE = 'https://www.hoolzzeok.com';
 const ORIGINS = ['seoul', 'busan', 'daegu', 'gwangju', 'daejeon', 'incheon', 'ulsan', 'suwon', 'cheongju', 'changwon'];
 const DESTS = ['jeju', 'busan', 'gangneung', 'gyeongju', 'yeosu', 'sokcho', 'jeonju', 'seoul', 'tongyeong', 'chuncheon', 'andong', 'pohang', 'mokpo', 'geoje', 'suncheon', 'danyang', 'namhae', 'damyang', 'seogwipo', 'yangyang', 'pyeongchang', 'samcheok', 'gunsan', 'boryeong', 'taean', 'gapyeong', 'buyeo'];
 const PER_ORIGIN = 20;
+/* v285: 도착지별 경비 쪽(/gyeongbi/<도착지>/) — '부산 1박 2일 경비'처럼 출발지 없이 찾는 사람. 일정·볼 곳 자료가 모자란 곳은 아래 기준에서 자동으로 빠짐 */
+const DPAGES = [...DESTS, 'daegu', 'daejeon', 'incheon', 'gwangju', 'ulsan', 'suwon', 'donghae', 'taebaek', 'yeongwol', 'jeongseon', 'jecheon', 'chungju', 'hongcheon', 'inje', 'wonju', 'ganghwa', 'pocheon', 'paju', 'yangpyeong', 'gongju', 'asan', 'buan', 'gochang', 'namwon', 'muju', 'iksan', 'hadong', 'gurye', 'boseong', 'wando', 'haenam', 'jindo', 'yeongdeok', 'uljin', 'yeongju', 'mungyeong', 'hapcheon', 'sancheong', 'sacheon', 'jinju', 'changwon', 'cheongju'];
 const MODES = ['transit', 'car', 'flight', 'ferry'];
 const MODE_KO = {transit: '버스·기차', car: '내 차', flight: '비행기', ferry: '배'};
 const MODE_NOTE = {transit: '가장 싼 고속·시외버스 요금 기준', car: '기름값과 통행료를 두 명이 나눠 낸다고 본 값(혼자 타면 더 듭니다)', flight: '공항까지 버스비와 가장 싼 평일 요금', ferry: '항구까지 버스비와 뱃삯'};
@@ -26,12 +28,12 @@ function man(n) { // 147000 -> 14만 7천 원
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(); const p = await b.newPage({locale: 'ko-KR'});
   await p.goto('file://' + SRC); await p.waitForTimeout(1500);
   /* v284: 큰 도시는 외국어 일정 쪽에 쓰는 관광공사 사진(guide/photos.json)으로 볼 곳을 4곳까지 채움. 소개는 관광공사 글(courses/spots.json) 첫 문장 */
   const PH = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'photos.json'), 'utf8')), SP = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses', 'spots.json'), 'utf8'));
   const SEE_X = {}; for (const [c, ns] of Object.entries({seoul: ['창덕궁', '청계천'], busan: ['태종대'], jeju: ['성산일출봉'], gyeongju: ['첨성대'], jeonju: ['오목대'], gangneung: ['오죽헌', '강릉중앙시장']})) SEE_X[c] = ns.map(n => { const p = PH[c + '|' + n], o = SP[c + '|' + n]; return p && o && o.overview ? {n, t: (o.overview.replace(/\s+/g, ' ').match(/^.*?다\.(?=\s|$)/) || [''])[0], img: p.f400} : null; }).filter(x => x && x.t);
-  const data = await p.evaluate(({ORIGINS, DESTS, PER_ORIGIN, MODES, SEE_X}) => {
+  const {data, dst} = await p.evaluate(({ORIGINS, DESTS, PER_ORIGIN, MODES, SEE_X, DPAGES}) => {
     const by = id => PLACES.find(x => x.id === id);
     const out = [];
     const month = (TRAVEL_MONTH ?? KST_MONTH) + 1;
@@ -63,8 +65,25 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
         n++;
       }
     }
-    return out;
-  }, {ORIGINS, DESTS, PER_ORIGIN, MODES, SEE_X});
+    /* v285 도착지별 */
+    const dst = [];
+    for (const did of new Set(DPAGES)) { const d = by(did); if (!d) { console.log('없는 곳 ' + did); continue; }
+      const org = [], gnd = {}; let first = null;
+      for (const oid of ORIGINS) { const o = by(oid); if (oid === did || roadKm(o, d) < 60) continue;
+        const m = ['transit', 'flight', 'ferry'].find(x => modeAvailable(o, d, x)); if (!m) continue;
+        const a = HZ_CALC(o, d, 1, m, 'standard'), z = HZ_CALC(o, d, 2, m, 'standard'); first = first || [o, m];
+        const g = [a.total - a.transport, z.total - z.transport].join(); if (gnd.k && gnd.k !== g) throw new Error(`현지 경비가 출발지마다 다름: ${oid}-${did} ${gnd.k} / ${g}`); gnd.k = g;
+        org.push({o: oid, oko: o.ko, m, tr: a.transport, t1: a.total, t2: z.total, est: m === 'transit' ? !a.busIsReal && !a.ktx : !!a.est}); }
+      if (!first) continue;
+      const lv = {}; for (const n of [1, 2]) { lv[n] = {}; for (const s of STYLES) { const r = HZ_CALC(first[0], d, n, first[1], s); lv[n][s] = {lodging: r.lodging, food: r.food, local: r.local, act: r.act, sum: r.total - r.transport, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner}; } }
+      const fees = Object.fromEntries((HZ_CALC(first[0], d, 2, first[1], 'standard').planFees || []).map(f => [nz(f[0]), f[1]]));
+      const sf = Object.fromEntries(Object.entries((typeof SPOT_FEE !== 'undefined' && SPOT_FEE[did]) || {}).map(([k, v]) => [nz(k), v]));
+      const plan = n => HZ_DAYS(first[0], d, n, first[1]).map(l => l.filter(x => ['am', 'pm', 'night'].includes(x.slot) && x.t).map(x => ({s: x.s, t: x.t, rest: x.sub || '', fee: fees[nz(x.key || x.t)] ?? sf[nz(x.key || x.t)]})));
+      const eat = []; for (const x of HZ_DAYS(first[0], d, 2, first[1]).flat()) { const m = String(x.sub).match(/^착한가격 밥집: (.+?), (.+ [\d,]+원)$/); if (m && !eat.some(e => e[0] === m[1])) eat.push([m[1].replace(/ \(고기\)$/, ''), m[2]]); }
+      const p1 = plan(1), p2 = plan(2), see = seeOf(did); if (p1.flat().length < 4 || see.rows.length + see.more.length < 3) continue;
+      dst.push({d: did, dko: d.ko, prov: d.prov, see, org, lv, p1, p2, eat, half: HALF.has(did), month}); }
+    return {data: out, dst};
+  }, {ORIGINS, DESTS, PER_ORIGIN, MODES, SEE_X, DPAGES});
   await b.close();
 
   /* v277: 표의 항목을 더한 값과 합계가 다르면 만들지 않고 멈춤(부산 7쪽에 입장료 1만 9천 원이 섞여 나갔던 것) */
@@ -80,7 +99,7 @@ main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-lef
 h1{font-size:27px;line-height:1.35;letter-spacing:-.02em;text-wrap:balance;margin:0 0 12px}h2{font-size:21px;margin:36px 0 10px}p{margin:0 0 12px;color:var(--body)}
 .wrap{overflow-x:auto;margin:8px 0 14px;background:#fff;border-radius:16px;padding:4px 14px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #EDF0F4;padding:11px 4px;text-align:right;font-weight:400}th:first-child,td:first-child{text-align:left;color:var(--body);padding-right:8px}thead th{color:var(--ink);font-weight:700}th:first-child{white-space:nowrap}thead .note{font-weight:400}tbody tr:last-child>*{border-bottom:0}tr.sum>*{font-weight:800!important;color:var(--ink)!important}td small{display:block;font-size:14px;line-height:1.45}
 .key{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 8px;padding:0;list-style:none}.key li{margin:0;background:#fff;border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}.key span{display:block;font-size:14px;color:#5D6672}.key b{display:block;font-size:19px;line-height:1.35;color:var(--ink)}.key small{display:block;line-height:1.45}.key li:last-child:nth-child(odd){grid-column:1/-1}
-.nb{white-space:nowrap}details.tt{background:#fff;border-radius:16px;padding:0 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}details.tt summary{cursor:pointer;padding:13px 0;font-weight:700;min-height:48px}.hr{display:grid;grid-template-columns:52px 1fr;gap:2px 8px;margin:0 0 14px;font-variant-numeric:tabular-nums}.hr dt{font-weight:700}.hr dd{margin:0;color:var(--body)}.see{list-style:none;padding:0;margin:8px 0 10px;display:grid;gap:14px}.see li{display:flex;gap:14px;margin:0;align-items:flex-start}.see img{flex:none;width:124px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line)}.see div{min-width:0}.see b{display:block;color:var(--ink);font-size:17px;line-height:1.4}.see em{font-style:normal;font-size:15px;color:var(--teal);font-weight:600}.see p{margin:2px 0 0;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nx{background:#fff;border-radius:16px;padding:14px;margin:8px 0 10px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}.nx b{display:block;font-size:16px;color:var(--teal);margin-bottom:4px}.nx dl{margin:0}.nx div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:6px 0}.nx dt{color:var(--body);font-size:16px}.nx dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}.nx dd small{font-weight:600;color:var(--teal);margin-right:4px}
+.nb{white-space:nowrap}details.tt{background:#fff;border-radius:16px;padding:0 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}details.tt summary{cursor:pointer;padding:13px 0;font-weight:700;min-height:48px}.hr{display:grid;grid-template-columns:52px 1fr;gap:2px 8px;margin:0 0 14px;font-variant-numeric:tabular-nums}.hr dt{font-weight:700}.hr dd{margin:0;color:var(--body)}.see{list-style:none;padding:0;margin:8px 0 10px;display:grid;gap:14px}.see li{display:flex;gap:14px;margin:0;align-items:flex-start}.see img{flex:none;width:124px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line)}.see div{min-width:0}.see b{display:block;color:var(--ink);font-size:17px;line-height:1.4}.see em{font-style:normal;font-size:15px;color:var(--teal);font-weight:600}.see p{margin:2px 0 0;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pick a:not(:last-child){background:var(--teal)!important;color:#fff!important}.sum td{white-space:nowrap}.org th small{display:block}.dp{margin:0 0 6px}.dp h3{font-size:17px;margin:14px 0 4px}.dp .hr{grid-template-columns:52px 1fr;margin:0 0 8px;gap:6px 8px}.dp dd b{color:var(--ink)}.dp dd em{font-style:normal;color:var(--teal);font-size:15px;font-weight:600}td a,th a{color:var(--teal);font-weight:700}.cards{list-style:none;padding:0;margin:4px 0 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.cards li{margin:0}.cards a{display:block;text-decoration:none;color:var(--ink)}.cards img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--line);margin-bottom:6px}.cards b{display:block;font-size:17px;line-height:1.4}.cards span{font-size:15px;color:var(--body);font-variant-numeric:tabular-nums}@media(min-width:640px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}.nx{background:#fff;border-radius:16px;padding:14px;margin:8px 0 10px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}.nx b{display:block;font-size:16px;color:var(--teal);margin-bottom:4px}.nx dl{margin:0}.nx div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:6px 0}.nx dt{color:var(--body);font-size:16px}.nx dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}.nx dd small{font-weight:600;color:var(--teal);margin-right:4px}
 .cta{display:inline-block;background:var(--teal);color:#fff;padding:14px 22px;border-radius:14px;text-decoration:none;font-weight:700;margin:6px 0 4px}
 ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.links a{color:var(--teal)}p.links{display:flex;flex-wrap:wrap;gap:8px}p.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-size:16px;font-weight:600}small,.note{font-size:14px;color:#5D6672}
 footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
@@ -98,13 +117,15 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 
   /* v281: KTX가 다니지만 아직 시간표 자료를 못 받은 구간(train/fetch_train.py EXTRA). 자료가 들어오면 이 줄 대신 시간표가 나옴 */
   const KTX_ALSO = new Set([...fs.readFileSync(path.join(__dirname, 'train', 'fetch_train.py'), 'utf8').matchAll(/\('(seoul|busan)', '([a-z]+)', \[/g)].map(m => [m[1], m[2]].sort().join('-')));
+  const DST = new Set(dst.map(x => x.d)), rt = new Set(data.map(x => x.o + '-' + x.d));
   const seeHtml = x => { const S = x.see; if (!S || !(S.rows.length || S.more.length)) return '';
     const fee = f => f === 0 ? '입장료 없음' : f > 0 ? `입장료 ${won(f)}` : '';
     return `<h2>${x.dko}에서 볼 곳</h2>
 ${S.rows.length ? `<ul class="see">${S.rows.map(r => `<li><img src="/${r.img}" alt="${esc(x.dko + ' ' + r.n.replace(/\s*\(.*?\)/g, ''))}" width="400" height="300" loading="lazy" decoding="async"><div><b>${esc(r.n.replace(/\s*\((유네스코|야경)[^)]*\)/g, ''))}</b>${fee(r.fee) ? `<em>${fee(r.fee)}</em>` : ''}<p>${esc(r.t)}</p></div></li>`).join('')}</ul>` : ''}
 ${S.more.length ? `<p>${S.rows.length ? '이 밖에 가 볼 곳' : '가 볼 곳'}: ${S.more.map(esc).join(', ')}</p>` : ''}
 ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
-<p class="note">${S.rows.length ? '사진·소개·' : ''}${S.rows.some(r => fee(r.fee)) ? '입장료·' : ''}명소 자료: 한국관광공사${S.rows.length ? '(사진은 공공누리 1유형, 다른 계절일 수 있음)' : ''}. 여는 날과 요금은 가기 전에 확인하세요.</p>
+<p class="note">${S.rows.length ? '사진·소개·' : ''}${S.rows.some(r => fee(r.fee)) ? '입장료·' : ''}명소 자료: 한국관광공사${S.rows.length ? '(사진은 공공누리 1유형, 다른 계절일 수 있음)' : ''}. 여는 날과 요금은 가기 전에 확인하세요.</p>${x.o && DST.has(x.d) ? `
+<p class="links"><a href="/gyeongbi/${x.d}/">${x.dko} 추천 일정과 출발지별 경비</a></p>` : ''}
 `; };
   for (const x of data) {
     const prim = primOf(x);
@@ -213,15 +234,64 @@ ${sameDest ? `<p class="links">${sameDest}</p>` : ''}
     fs.writeFileSync(path.join(dir, 'index.html'), shell(title, desc, pageUrl(x), body, ld));
   }
 
+  /* v285 도착지별 경비 쪽 */
+  const DN = ['첫째 날', '둘째 날', '셋째 날'];
+  for (const x of dst) {
+    const g1 = x.lv[1], g2 = x.lv[2], f = x.org[0], url = `${SITE}/gyeongbi/${x.d}/`, all = x.org.every(o => o.m === x.org[0].m), cheap = x.org.slice().sort((a, b) => a.t1 - b.t1)[0], fee1 = v => v === 0 ? '입장료 없음' : v > 0 ? `입장료 ${won(v)}` : '';
+    const S3 = ['budget', 'standard', 'comfort'], td = v => `<td>${v.toLocaleString('ko-KR')}</td>`, thr = c => c.map(t => `<th scope="col">${t}</th>`).join('');
+    const orgT = `<div class="wrap"><table class="org"><thead><tr><th scope="col"><span class="note">1인, 원</span></th>${thr(['왕복 교통', '1박 2일', '2박 3일'])}</tr></thead><tbody>${x.org.map(o => `<tr><th scope="row"><a href="${rt.has(o.o + '-' + x.d) ? `/gyeongbi/${o.o}-${x.d}/` : `/?from=${o.o}&amp;to=${x.d}&amp;nights=1`}">${o.oko}</a>${all ? '' : `<small>${MODE_KO[o.m]}</small>`}</th>${td(o.tr)}${td(o.t1)}${td(o.t2)}</tr>`).join('')}</tbody></table></div>`;
+    const gT = `<div class="wrap"><table><thead><tr><th scope="col"><span class="note">1인, 원</span></th>${thr(S3.map(k => STYLE_KO[k]))}</tr></thead><tbody>${[['숙박 1박', 'lodging'], ['식비', 'food'], ['현지 교통', 'local'], ...(g1.standard.act ? [['입장료', 'act']] : [])].map(([n, k]) => `<tr><th scope="row">${n}</th>${S3.map(s => td(g1[s][k])).join('')}</tr>`).join('')}<tr class="sum"><th scope="row">1박 2일</th>${S3.map(s => td(g1[s].sum)).join('')}</tr><tr class="sum"><th scope="row">2박 3일</th>${S3.map(s => td(g2[s].sum)).join('')}</tr></tbody></table></div>`;
+    const row = l => l.map(p => `<dt>${p.s}</dt><dd><b>${esc(p.t.replace(/\s*\(유네스코[^)]*\)/g, ''))}</b>${fee1(p.fee) ? ` <em>${fee1(p.fee)}</em>` : ''}${p.rest ? ` <small>${esc(p.rest)}</small>` : ''}</dd>`).join('');
+    const had = new Set(x.p1.flat().map(p => p.t)), extra = x.p2.flat().filter(p => !had.has(p.t));
+    const planH = `<h2>${x.dko} 추천 일정</h2><div class="dp">${x.p1.map((l, i) => `<h3>${DN[i]}</h3><dl class="hr">${row(l)}</dl>`).join('')}${extra.length ? `<h3>하루 더 있으면(2박 3일)</h3><dl class="hr">${row(extra)}</dl>` : ''}</div>
+<p class="note">도착지 명소를 훌쩍 계산기가 하루에 두세 곳씩 나눈 것입니다. 위 금액의 입장료와 현지 교통은 이 일정 기준이고, 계산기에서 일정을 바꾸면 금액도 바뀝니다.</p>`;
+    const eatH = x.eat.length >= 2 ? `<h2>부담 없이 먹을 곳</h2><ul>${x.eat.slice(0, 5).map(([n, m]) => `<li><b>${esc(n)}</b>: ${esc(m)}</li>`).join('')}</ul><p class="note">행정안전부 착한가격업소 현황 자료입니다. 지자체가 값이 싼 곳으로 지정한 업소이고 맛 평가는 아닙니다. 가격과 영업일은 가기 전에 확인하세요.</p>` : '';
+    const by = m => m === 'transit' ? '버스·기차' : MODE_KO[m];
+    const title = `${x.dko} 1박 2일 경비 1인 약 ${man(f.t1)}(${f.oko} 출발), 2박 3일·추천 일정 | 훌쩍`;
+    const desc = `${x.dko}에서 쓰는 돈은 1박 2일 1인 약 ${man(g1.standard.sum)}, 2박 3일 약 ${man(g2.standard.sum)}. ${f.oko}에서 ${by(f.m)}로 가면 교통비까지 약 ${man(f.t1)}. 출발지 ${x.org.length}곳 비교와 추천 일정.`;
+    const faq = [
+      [`${x.dko} 1박 2일 여행 경비는 1인 얼마인가요?`, `${x.dko}에서 쓰는 돈은 보통 여행 기준 1인 약 ${man(g1.standard.sum)}입니다(숙박 ${won(g1.standard.lodging)}, 식비 ${won(g1.standard.food)}, 현지 교통 ${won(g1.standard.local)}${g1.standard.act ? `, 추천 일정의 입장료 ${won(g1.standard.act)}` : ''}). 여기에 오가는 교통비를 더하면 ${f.oko}에서 ${by(f.m)}로 갈 때 약 ${man(f.t1)}입니다. ${dateKo} 기준 훌쩍 계산값이며 기념품은 빠져 있습니다.`],
+      [`${x.dko} 2박 3일이면 얼마인가요?`, `${x.dko}에서 쓰는 돈은 1인 약 ${man(g2.standard.sum)}, ${f.oko}에서 ${by(f.m)}로 가면 교통비까지 약 ${man(f.t2)}입니다(${dateKo} 기준, 2인 1실).`],
+      [`둘이 가면 모두 얼마인가요?`, `1인 금액은 두 명이 방 하나를 나눠 쓰는 값이라, 둘이 가면 두 배입니다. ${f.oko}에서 ${by(f.m)}로 1박 2일이면 둘이 약 ${man(f.t1 * 2)}입니다.`],
+      [`${x.dko} 여행을 가장 아끼면 얼마인가요?`, `게스트하우스 도미토리에 묵고 칼국수·백반으로 먹으면 ${x.dko}에서 쓰는 돈은 1박 2일 1인 약 ${man(g1.budget.sum)}입니다(교통비 별도).`]];
+    const ld = {"@context": "https://schema.org", "@graph": [{"@type": "FAQPage", "mainEntity": faq.map(([q, a]) => ({"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}))}, {"@type": "WebPage", "name": `${x.dko} 1박 2일 여행 경비와 추천 일정`, "url": url, "dateModified": dateIso, "inLanguage": "ko", "about": {"@type": "Place", "name": x.dko}, "isPartOf": {"@type": "WebSite", "name": "훌쩍", "url": SITE + "/"}}]};
+    const near = [...dst.filter(o => o.d !== x.d && o.prov === x.prov), ...dst.filter(o => o.d !== x.d && o.prov !== x.prov)].slice(0, 14);
+    const body = `
+<h1>${x.dko} 1박 2일 <span class="nb">여행 경비와 일정</span></h1>
+<ul class="key"><li><span>${x.dko}에서 쓰는 돈</span><b>1인 ${man(g1.standard.sum)}</b><small>1박 2일, 숙박·식비·현지 교통${g1.standard.act ? '·입장료' : ''}</small></li><li><span>${f.oko}에서 가면</span><b>1인 ${man(f.t1)}</b><small>1박 2일, ${by(f.m)} 왕복 포함</small></li><li><span>2박 3일이면</span><b>1인 ${man(f.t2)}</b><small>${f.oko}에서, 교통비 포함</small></li><li><span>아껴 쓰면</span><b>1인 ${man(g1.budget.sum)}</b><small>1박 2일, 교통비 빼고</small></li></ul>
+<h2 id="from">어디서 출발하세요?</h2>
+<p class="links pick">${x.org.map(o => `<a href="/?from=${o.o}&amp;to=${x.d}&amp;nights=1">${o.oko}</a>`).join('')}<a href="/">다른 곳</a></p>
+<p class="note">누르면 날짜·인원·숙소를 바꿔 가며 계산할 수 있습니다.</p>
+<h2>출발지별 ${x.dko} 여행 경비</h2>
+${orgT}
+<p class="note">보통 여행(모텔·여관 2인 1실) 기준 1인 금액입니다. ${all && x.org[0].m === 'transit' ? '모두 버스·기차 요금 기준이고, ' : x.org.some(o => o.m === 'flight') ? '비행기는 가장 싼 평일 요금에 공항까지 버스비를 더한 값이고, ' : ''}${x.org.some(o => o.est) ? '일부 구간 요금은 거리나 비슷한 노선으로 추정했습니다. ' : ''}가장 적게 드는 곳은 ${cheap.oko} 출발(약 ${man(cheap.t1)})입니다.</p>
+<h2>${x.dko}에서 쓰는 돈: 1인 약 ${man(g1.standard.sum)}</h2>
+${gT}
+<p class="note">교통비를 뺀 금액입니다. 식비는 한국소비자원 참가격 시·도별 외식비, 숙박은 ${x.month}월 지역 평균 기준입니다. 아침과 기념품은 뺐습니다. ${dateKo} 기준으로 계산했습니다.</p>
+${planH}
+${seeHtml({...x, o: ''})}${eatH}
+${x.half ? `<p>${x.dko}은 인구감소지역 반값여행(지역사랑 휴가지원) 대상일 수 있는 지역입니다. 신청 기간과 환급 조건이 있으니 앱에서 확인하세요.</p>` : ''}
+<h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<h3 style="font-size:17px;margin:18px 0 6px">${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
+<p><a class="cta" href="/?from=${f.o}&amp;to=${x.d}&amp;nights=1">${f.oko}에서 ${x.dko}, 계산기에서 열기</a></p>
+<h2>다른 곳 여행 경비</h2>
+<p class="links">${near.map(o => `<a href="/gyeongbi/${o.d}/">${o.dko}</a>`).join('')}<a href="/gyeongbi/">전체 목록</a></p>`;
+    const dir = path.join(OUT, 'gyeongbi', x.d); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'index.html'), shell(title, desc, url, body, ld));
+  }
+
   /* 목록 페이지 — v277: 가장 싼 방법(대개 둘이 나눠 낸 차) 금액만 말없이 보여 줘서 200곳 중 197곳이 눌러 들어간 금액과 달랐음 → 상세 제목과 같은 방법·같은 금액 */
   const byO = {}; data.forEach(x => (byO[x.oko] = byO[x.oko] || []).push(x));
-  const hub = Object.entries(byO).map(([k, arr]) => `<h2>${k}에서 출발</h2><ul class="links">${arr.map(x => `<li><a href="/gyeongbi/${x.o}-${x.d}/">${x.oko}에서 ${x.dko} 1박 2일</a>, ${MODE_KO[primOf(x)]}로 <span style="white-space:nowrap">1인 약 ${man(x.rows[primOf(x)].standard.total)}</span></li>`).join('')}</ul>`).join('');
+  const cardX = dst.filter(x => x.see.rows.length).slice(0, 24), restX = dst.filter(x => !cardX.includes(x));
+  const HERO = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'photo_hero.json'), 'utf8')), hp = x => { const h = x.d === 'jeju' ? PH['jeju|협재해수욕장'] : HERO[x.d] && PH[HERO[x.d].k]; return h ? h.f400 : x.see.rows[0].img; };
+  const hub = `<ul class="cards">${cardX.map((x, i) => `<li><a href="/gyeongbi/${x.d}/"><img src="/${hp(x)}" alt="" width="400" height="267"${i < 4 ? '' : ' loading="lazy"'} decoding="async"><b>${x.dko}</b><span>${x.org[0].o === 'seoul' ? '' : x.org[0].oko + '에서 '}1인 약 ${man(x.org[0].t1)}</span></a></li>`).join('')}</ul>
+<p class="note">서울에서 출발하는 1박 2일, 1인 금액입니다(제주·서귀포는 비행기, 나머지는 버스·기차). 사진: 한국관광공사(공공누리 1유형)</p>
+<h2>다른 도착지</h2><p class="links">${restX.map(x => `<a href="/gyeongbi/${x.d}/">${x.dko}</a>`).join('')}</p>
+<h2>출발지에서 찾기</h2>` + Object.entries(byO).map(([k, arr]) => `<details class="tt"><summary>${k}에서 출발 (${arr.length}곳)</summary><ul class="links">${arr.map(x => `<li><a href="/gyeongbi/${x.o}-${x.d}/">${x.oko}에서 ${x.dko} 1박 2일</a>, ${MODE_KO[primOf(x)]}로 <span style="white-space:nowrap">1인 약 ${man(x.rows[primOf(x)].standard.total)}</span></li>`).join('')}</ul></details>`).join('');
   fs.copyFileSync(path.join(__dirname, 'gyeongbi_next.js'), path.join(OUT, 'gyeongbi', 'next.js'));   // v281 다음 버스(지금 시각 기준)
   fs.writeFileSync(path.join(OUT, 'gyeongbi', 'index.html'), shell('국내 여행 1박 2일 경비 모아보기 | 훌쩍', '출발지와 도착지별 1박 2일 1인 여행 경비. 교통, 숙박, 식비, 현지 교통, 추천 일정의 입장료를 더해 계산했습니다.', SITE + '/gyeongbi/',
-    `<h1>국내 여행 1박 2일 경비</h1><p>출발지와 도착지를 고르면 1인 기준 보통 여행 경비가 나옵니다. 아래는 많이 찾는 구간이고, 금액은 적어 둔 이동 방법으로 갈 때입니다. 차나 비행기로 가면 얼마인지는 각 페이지의 표에서 비교할 수 있습니다. 다른 구간은 <a href="/" style="color:var(--teal)">계산기</a>에서 직접 넣어 보세요.</p>${hub}`));
+    `<h1>국내 여행 1박 2일 경비</h1><p>가고 싶은 곳을 누르면 출발지별 경비와 추천 일정이 나옵니다. 교통, 숙박, 식비, 현지 교통, 입장료를 더한 1인 금액입니다.</p><p><a class="cta" href="/">내 조건으로 계산하기</a></p>${hub}`));
 
   /* 사이트맵 */
-  const urls = [SITE + '/', SITE + '/gyeongbi/', ...data.map(pageUrl)];
+  const urls = [SITE + '/', SITE + '/gyeongbi/', ...dst.map(x => `${SITE}/gyeongbi/${x.d}/`), ...data.map(pageUrl)];
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc><lastmod>${dateIso}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-  console.log('pages', data.length, 'urls', urls.length);
+  console.log('pages', data.length, '도착지', dst.length, 'urls', urls.length);
 })();

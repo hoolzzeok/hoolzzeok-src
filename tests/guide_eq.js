@@ -8,11 +8,17 @@ const ls = (d, k) => fs.existsSync(path.join(W, d)) ? fs.readdirSync(path.join(W
   const b = await chromium.launch(); let ok = 0, bad = 0; const chk = (c, m) => { if (c) ok++; else { bad++; console.log('  X ' + m); } };
   const open = async (loc, q) => { const c = await b.newContext({viewport: {width: 390, height: 844}, locale: loc}), p = await c.newPage(); await p.route(/^https:/, r => r.abort()); await p.goto(F + q); await p.waitForTimeout(700); const t = await p.evaluate(() => [(document.querySelector('#t-total') || {}).textContent || '', document.body.innerText]); await c.close(); return t; };
   /* 1 한국어: 표의 합계(보통) = 결과 합계, 1박·2박 */
-  for (const d of ls('gyeongbi', STEP)) { const t = rd('gyeongbi/' + d); if (!t) continue;
+  const GA = ls('gyeongbi', 1);
+  for (const d of GA.filter(x => x.includes('-')).filter((_, i) => i % STEP === 0)) { const t = rd('gyeongbi/' + d); if (!t) continue;
     const tb = [...t.matchAll(/<table>[\s\S]*?<\/table>/g)].map(m => m[0]).filter(x => /입장료/.test(x)), sum = x => [...x.match(/<tr class="sum">[\s\S]*?<\/tr>/)[0].matchAll(/<td>([\d,]+)<\/td>/g)].map(m => num(m[1]));
     if (tb.length !== 2) { chk(false, d + ' 표가 둘이 아님'); continue; }
     const heads = [...tb[0].matchAll(/<th scope="col">([^<]*)<\/th>/g)].map(m => m[1]), key = num((t.match(/1인 약 (\d+)만/) || [])[1]);
     for (const n of [1, 2]) { const q = un(t.match(new RegExp(`/(\\?from=[a-z-]+&amp;to=[a-z-]+&amp;nights=${n})"`))[1]), v = num((await open('ko-KR', q))[0]); chk(n === 1 ? sum(tb[0]).includes(v) && sum(tb[1]).length === 3 : sum(tb[1])[1] === v, `${d} ${n}박: 쪽 ${n === 1 ? sum(tb[0]) + ' ' + heads : sum(tb[1])[1]} / 계산기 ${v}`); } }
+  /* 1-2 도착지별 쪽(v285): 출발지 표의 1박·2박 금액 = 그 출발지 버튼을 누른 결과, 현지 경비 = 합계 - 왕복 교통 */
+  for (const [i, d] of GA.filter(x => !x.includes('-')).filter((_, i) => i % Math.max(3, Math.round(STEP / 2)) === 0).entries()) { const t = rd('gyeongbi/' + d); if (!t) continue;
+    const rows = [...t.match(/<table class="org">[\s\S]*?<\/table>/)[0].matchAll(/<tr><th scope="row">([\s\S]*?)<\/th><td>([\d,]+)<\/td><td>([\d,]+)<\/td><td>([\d,]+)<\/td>/g)].map(m => [m[1], num(m[2]), num(m[3]), num(m[4])]), k = i % rows.length, R = rows[k];
+    const q = un([...t.match(/<p class="links pick">[\s\S]*?<\/p>/)[0].matchAll(/href="\/(\?from=[^"]+)"/g)][k][1]), g = [...t.matchAll(/<tr class="sum">[\s\S]*?<\/tr>/g)].map(m => [...m[0].matchAll(/<td>([\d,]+)<\/td>/g)].map(x => num(x[1]))[1]);
+    for (const n of [1, 2]) { const v = num((await open('ko-KR', q.replace(/nights=\d/, 'nights=' + n)))[0]); chk(v === R[n + 1] && Math.abs(R[n + 1] - R[1] - g[n - 1]) <= 1, `${d} ${q} ${n}박: 쪽 ${R[n + 1]} / 계산기 ${v} / 현지 ${g[n - 1]}`); } }
   /* 2 외국어 교통 쪽: 맨 위 '1박 2일' 칸 = 버튼을 누른 결과 */
   for (const [lg, loc, st] of [['en', 'en-US', 5], ['ja', 'ja-JP', 11], ['zh-tw', 'zh-TW', 11], ['zh-cn', 'zh-CN', 13], ['de', 'de-DE', 13], ['es', 'es-ES', 17], ['fr', 'fr-FR', 19]]) for (const d of ls(lg + '/korea-transport', st)) { const t = rd(`${lg}/korea-transport/${d}`); if (!t) continue;
     const li = [...t.match(/<ul class="key">[\s\S]*?<\/ul>/)[0].matchAll(/<li>[\s\S]*?<\/li>/g)].map(m => m[0]).pop(), a = num((li.match(/[\d.,\u202f\u00a0]+\s?€|\$[\d,]+|[\d,]+\s?[円元]/) || [''])[0]), q = un(t.match(/class="cta" href="\/(\?from=[^"]+)"/)[1]);

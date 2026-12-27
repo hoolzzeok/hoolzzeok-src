@@ -13,9 +13,19 @@ L = {   # 홈, 일정, 교통, 하루 경비, 이달의 한국, 첫 여행 안�
     'fr': ['Préparer un voyage en Corée', 'Itinéraires', 'Train et bus', 'Budget par jour', 'La Corée ce mois-ci', 'Premier voyage en Corée : ce qu’il faut régler avant de partir', 'Vous êtes ici', 'De l’aéroport à la ville en Corée'],
     'de': ['Koreareise planen', 'Reiserouten', 'Zug und Bus', 'Tagesbudget', 'Korea in diesem Monat', 'Erste Koreareise: was du vor der Abreise erledigen solltest', 'Sie sind hier', 'Vom Flughafen in die Stadt in Korea']}
 SEC = {'korea-itinerary': 1, 'korea-transport': 2, 'korea-travel-cost': 3, 'korea-this-month': 4}
+DT = {'en': ['Day trips from Seoul', 'Day trips from Busan'], 'ja': ['ソウルから日帰り旅行', '釜山から日帰り旅行'], 'zh-tw': ['首爾近郊一日遊', '釜山近郊一日遊'], 'zh-cn': ['首尔近郊一日游', '釜山近郊一日游']}   # v285 build_daytrips.js
 CSS = '<style>.crumb{font-size:15px;margin:-6px 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;color:#5D6672}.crumb a{color:#33409F;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}.crumb i{font-style:normal;opacity:.6}.crumb2{margin:26px 0 14px;display:flex;flex-wrap:wrap;gap:8px}.crumb2 a{color:#33409F;display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-weight:600;line-height:1.4}</style>'
 e = lambda s: html.escape(s, quote=True)
-n = m2 = 0
+n = m2 = nb = 0
+# v285: 긴 안내 쪽에서 '계산하기'가 언제든 한눈에 보이게(본문 버튼이 안 보일 때만 아래에 나옴, db/guide_bar.js)
+import hashlib
+BAR = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guide_bar.js'), encoding='utf-8').read(); open(f'{OUT}/guide.js', 'w', encoding='utf-8').write(BAR); BV = hashlib.sha1(BAR.encode()).hexdigest()[:8]
+BCSS = '<style>#gobar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:rgba(247,248,250,.94);border-top:1px solid #DCE0E8}#gobar[hidden]{display:none}#gobar a{display:flex;align-items:center;justify-content:center;max-width:728px;min-height:52px;margin:0 auto;padding:10px 18px;background:#33409F;color:#fff;border-radius:14px;text-decoration:none;font-weight:700;font-size:17px;line-height:1.35;text-align:center}footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}html{scroll-behavior:smooth}#from{scroll-margin-top:16px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{#gobar{display:none}}</style>'
+def bar(t):
+    global nb
+    c = ('#from', '출발지 고르고 계산하기') if 'id="from"' in t else (lambda x: (x.group(1), re.sub(r'<[^>]+>', '', x.group(2)).strip()) if x else None)(re.search(r'<a class="cta" href="([^"]+)"[^>]*>(.*?)</a>', t, re.S))
+    if c and 'id="gobar"' not in t: t = t.replace('</head>', BCSS + '</head>', 1).replace('</body>', f'<div id="gobar" hidden><a href="{c[0]}">{c[1]}</a></div><script src="/guide.js?v={BV}" defer></script></body>', 1); nb += 1
+    return t
 for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + [x for lg in L for x in glob.glob(f'{OUT}/{lg}/**/index.html', recursive=True)]):
     p = '/' + os.path.relpath(f, OUT)[:-len('index.html')]; seg = p.strip('/').split('/')
     t = open(f, encoding='utf-8').read()
@@ -23,19 +33,20 @@ for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + [x 
     name = html.unescape(re.sub(r'<[^>]+>', '', re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S).group(1))).strip()
     if seg[0] == 'gyeongbi': up = [('훌쩍 여행 경비 계산기', '/')] + ([('구간별 여행 경비', '/gyeongbi/')] if len(seg) > 1 else []); lab = '지금 위치'
     else:
-        if len(seg) < 2: continue
+        if len(seg) < 2: open(f, 'w', encoding='utf-8').write(bar(t)); continue
         X = L[seg[0]]; up = [(X[0], f'/{seg[0]}/')] + ([(X[SEC[seg[1]]], f'/{seg[0]}/{seg[1]}/')] if len(seg) > 2 and seg[1] in SEC else []); lab = X[6]
     for _, h in up: assert os.path.exists(f'{OUT}{h}index.html'), (p, h)
     nav = f'<nav class="crumb" aria-label="{e(lab)}">' + '<i aria-hidden="true">›</i>'.join(f'<a href="{h}">{e(x)}</a>' for x, h in up) + '</nav>\n'
     ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': x, 'item': SITE + h} for i, (x, h) in enumerate(up + [(name, p)])]}
     rb = '' if 'name="robots"' in t else '<meta name="robots" content="max-image-preview:large">'   # v283 검색 결과에 큰 사진을 써도 된다는 표시
     t = t.replace('<main>', '<main>' + nav, 1).replace('</head>', rb + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c') + '</script>' + CSS + '</head>', 1)
-    if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month', 'korea-airport-transfer') and '/korea-travel-essentials/' not in t:
+    if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month', 'korea-airport-transfer', 'day-trips-from-seoul', 'day-trips-from-busan') and '/korea-travel-essentials/' not in t:
         i = t.rindex('<p class="note">') if '<p class="note">' in t[t.index('<main>'):] else t.index('</main>')
         i = i if i > t.index('</main>') - 400 else t.index('</main>')
-        t = t[:i] + f'<nav class="crumb2"><a href="/{seg[0]}/korea-travel-essentials/">{e(L[seg[0]][5])}</a>' + ('' if '/korea-airport-transfer/' in p + t else f'<a href="/{seg[0]}/korea-airport-transfer/">{e(L[seg[0]][7])}</a>') + '</nav>\n' + t[i:]; m2 += 1   # v281 공항에서 시내 가는 법도 같이
+        t = t[:i] + f'<nav class="crumb2"><a href="/{seg[0]}/korea-travel-essentials/">{e(L[seg[0]][5])}</a>' + ('' if '/korea-airport-transfer/' in p + t else f'<a href="/{seg[0]}/korea-airport-transfer/">{e(L[seg[0]][7])}</a>') + ''.join(f'<a href="/{seg[0]}/day-trips-from-{c}/">{e(DT[seg[0]][j])}</a>' for j, c in enumerate(('seoul', 'busan')) if seg[0] in DT and seg[1] in ('korea-itinerary', 'korea-travel-cost') and len(seg) > 2 and c in seg[2].split('-') and f'/day-trips-from-{c}/' not in t) + '</nav>\n' + t[i:]; m2 += 1   # v281 공항에서 시내 가는 법도 같이
+    t = bar(t)
     open(f, 'w', encoding='utf-8').write(t); n += 1
-print('위치 표시', n, '첫 여행 안내 링크', m2)
+print('위치 표시', n, '첫 여행 안내 링크', m2, '아래 계산 줄', nb)
 # 없는 주소로 들어온 사람에게: 빈 화면 대신 갈 곳을 보여 줌(wrangler.jsonc의 not_found_handling "404-page", 상태 코드는 404 그대로)
 go = [('/gyeongbi/', '구간별 여행 경비', 'ko'), ('/en/', 'English', 'en'), ('/ja/', '日本語', 'ja'), ('/zh-tw/', '繁體中文', 'zh-Hant'), ('/zh-cn/', '简体中文', 'zh-Hans'), ('/es/', 'Español', 'es'), ('/fr/', 'Français', 'fr'), ('/de/', 'Deutsch', 'de')]
 open(f'{OUT}/404.html', 'w', encoding='utf-8').write('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>찾는 화면이 없어요 | 훌쩍</title><meta name="robots" content="noindex"><meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'

@@ -13,6 +13,8 @@ const DIR = path.join(OUT, "gyeongbi"), IMG = path.join(OUT, "og", "r");
 // v278: 제목 모양이 구간마다 달라져서(시간표가 있으면 시간표 먼저) 제목 대신 본문의 큰 글씨에서 읽음 → 제주 같은 섬 구간도 그림이 생김
 const pick = (h, re) => (h.match(re) || [])[1];
 const read = h => { const r = {from: pick(h, /<h1>(.+?)에서 /), to: pick(h, /<h1>.+?에서 (.+?) <span/), n1: pick(h, /<h2>1박 2일 경비: 1인 약 ([^<]+)<\/h2>/), n2: pick(h, /<h2>2박 3일이면: 1인 약 ([^<]+)<\/h2>/)}; const by = pick(h, /<span>1박 2일 경비 \(([^)]+)\)<\/span>/); if (by && by !== "버스·기차") r.by = by; return r.from && r.to && r.n1 && r.n2 ? r : null; };
+// v285: 도착지별 쪽(/gyeongbi/<도착지>/)은 '○○ 1박 2일'과 '서울 출발' 금액
+const readD = h => { const r = {d: pick(h, /<h1>(.+?) 1박 2일 /), from: pick(h, /<li><span>([^<]+?)에서 가면<\/span>/), n1: pick(h, /에서 가면<\/span><b>1인 ([^<]+)<\/b>/), n2: pick(h, /<span>2박 3일이면<\/span><b>1인 ([^<]+)<\/b>/), by: pick(h, /에서 가면<\/span><b>[^<]+<\/b><small>1박 2일, (.+?) 왕복 포함/)}; return r.d && r.from && r.n1 && r.n2 ? r : null; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
 let FONT_CSS = "";
 try { FONT_CSS = fs.readFileSync(path.join(OUT, "vendor/pretendard/pretendard.css"), "utf8").replace(/url\(\/vendor\//g, `url(file://${OUT}/vendor/`); } catch (e) {}
@@ -42,8 +44,8 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
 .bar{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(90deg,#7FB2FF 0 30%,#FFBE7A 30% 52%,#B9A6FF 52% 70%,#5DD3C6 70% 86%,#F5A3C7 86%)}
 </style></head><body${ph ? ' class="has"' : ''}>${ph}
 <div class="top"><img src="file://${OUT}/img/app-192.png" alt="">훌쩍</div>
-<div class="route">${esc(r.from)}<i>→</i>${esc(r.to)}</div>
-<div class="lbl">1박 2일 · 1인 예상 경비</div>
+<div class="route">${r.d ? esc(r.d) + ' 1박 2일' : `${esc(r.from)}<i>→</i>${esc(r.to)}`}</div>
+<div class="lbl">${r.d ? esc(r.from) + ' 출발 · 1인 예상 경비' : '1박 2일 · 1인 예상 경비'}</div>
 <div class="big">약 ${esc(r.n1)}</div>
 <div class="sub"><div>2박 3일이면 <b>약 ${esc(r.n2)}</b></div><span>${esc(r.by || "버스·기차")}, 보통 여행 기준 · ${ym} · hoolzzeok.com</span></div>
 <div class="bar"></div>
@@ -60,9 +62,9 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
     const f = path.join(DIR, slug, "index.html");
     if (!fs.existsSync(f)) continue;
     const html = fs.readFileSync(f, "utf8");
-    const r = read(html);
+    const r = slug.includes('-') ? read(html) : readD(html);
     if (!r) { console.error('og: 못 읽은 쪽 ' + slug); continue; }
-    const to = slug.split("-").slice(1).join("-"); if (fs.existsSync(path.join(PHD, to + ".jpg"))) r.ph = to + ".jpg";
+    const to = slug.includes("-") ? slug.split("-").slice(1).join("-") : slug; if (fs.existsSync(path.join(PHD, to + ".jpg"))) r.ph = to + ".jpg";
     const h = crypto.createHash("sha1").update(JSON.stringify(r) + ym + "v5").digest("hex").slice(0, 10);
     jobs.push({slug, f, html, r, name: `${slug}-${h}.jpg`});
   }
@@ -88,7 +90,7 @@ body{font-family:"Pretendard Variable",Pretendard,"Noto Sans CJK KR",sans-serif;
   for (const j of jobs) {
     if (!fs.existsSync(path.join(IMG, j.name))) continue;
     const url = `${SITE}/og/r/${j.name}`;
-    const alt = `${j.r.from} → ${j.r.to} 1박 2일 1인 약 ${j.r.n1}, 2박 3일 약 ${j.r.n2}`;
+    const alt = `${j.r.d ? j.r.d + ' 여행, ' + j.r.from + ' 출발' : j.r.from + ' → ' + j.r.to} 1박 2일 1인 약 ${j.r.n1}, 2박 3일 약 ${j.r.n2}`;
     let out = j.html.replace(/\n?<meta property="og:image:(?:width|height|alt)" content="[^"]*">/g, "")
       .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${url}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${esc(alt)}">`)
       .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${url}">`);

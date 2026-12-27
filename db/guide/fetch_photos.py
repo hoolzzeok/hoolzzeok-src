@@ -14,10 +14,16 @@ for k, m in json.load(open(os.path.join(DB, 'courses', 'spots.json'), encoding='
 for x in json.load(open(os.path.join(DB, 'tourapi', 'out', 'spots_matched.json'), encoding='utf8')):
     t = x.get('match') or {}
     if x['place'] in ('sokcho', 'yeosu') and t.get('cpyrhtDivCd') == 'Type1' and t.get('firstimage'): src[f"{x['place']}|{x['spot']}"] = (t['firstimage'], t['contentid'])
+# v285 당일치기 안내(build_daytrips.js)에만 쓰는 사진. 외국인 결과 화면(G_PH)에는 넣지 않음. 남이섬(3유형)·DMZ(표기 없음)는 못 씀
+EXTRA = {'incheon|월미도': 'incheon|월미도', 'chuncheon|소양강 스카이워크': 'chuncheon|소양강 스카이워크', 'ulsan|대왕암공원': 'ulsan|대왕암공원', 'tongyeong|한산도 제승당': 'tongyeong|한산도 제승당', 'pohang|스페이스워크': 'pohang|스페이스워크', 'daegu|수성못': 'daegu|수성못'}
+for x in json.load(open(os.path.join(DB, 'tourapi', 'out', 'spots_matched.json'), encoding='utf8')):
+    t = x.get('match') or {}; k = EXTRA.get(f"{x['place']}|{x['spot']}")
+    if k and t.get('cpyrhtDivCd') == 'Type1' and t.get('firstimage'): src[k] = (t['firstimage'], t['contentid'])
 old = json.load(open(os.path.join(D, 'photos.json'), encoding='utf8')) if os.path.exists(os.path.join(D, 'photos.json')) else {}
 res = {}
 for k, (u, cid) in sorted(src.items()):
     if k in SKIP: continue
+    if k in old and all(os.path.exists(os.path.join(DB, '..', 'site', old[k][f])) for f in ('f800', 'f400')): res[k] = old[k]; continue   # 이미 받은 것은 그대로
     best = None
     for v in dict.fromkeys([u.replace('http://', 'https://').replace('_image3_1', '_image2_1'), u.replace('http://', 'https://')]):
         try:
@@ -37,6 +43,6 @@ for n in os.listdir(OUT):
 # 외국인 일정 결과 화면에서도 씀: site/index.html 의 G_PH 줄(400px 것만)
 p = os.path.join(DB, '..', 'site', 'index.html'); h = open(p, encoding='utf8').read(); i = h.find('const G_PH = ')
 if i > 0:
-    j = h.index('\n', i); line = 'const G_PH = ' + json.dumps({k: r['f400'][6:-5] for k, r in res.items()}, ensure_ascii=False, separators=(',', ':')) + ';   // v283 일정 사진(guide/fetch_photos.py, 관광공사 공공누리 1유형)'
+    j = h.index('\n', i); line = 'const G_PH = ' + json.dumps({k: r['f400'][6:-5] for k, r in res.items() if k not in EXTRA.values()}, ensure_ascii=False, separators=(',', ':')) + ';   // v283 일정 사진(guide/fetch_photos.py, 관광공사 공공누리 1유형)'
     open(p, 'w', encoding='utf8').write(h[:i] + line + h[j:])
 print('사진', len(res), '장', round(sum(os.path.getsize(os.path.join(OUT, n)) for n in keep) / 1e6, 1), 'MB')

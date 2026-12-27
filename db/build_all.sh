@@ -17,11 +17,12 @@ python3 build_www.py "$OUT"
 NODE_PATH=$(npm root -g) node build_seo.js "$OUT"
 NODE_PATH=$(npm root -g) node build_og.js "$OUT"   # v264 경비 페이지마다 공유 미리보기 그림(출발→도착·1인 경비). 실패해도 계속
 NODE_PATH=$(npm root -g) node build_trip.js "$OUT"
-NODE_PATH=$(npm root -g) node build_og_trip.js "$OUT" || true   # v283 일정 쪽마다 공유 그림(사진+제목). 글·사진이 같으면 다시 안 그림   # v135 외국인 일정·경비 페이지(영·일·번체), 사이트맵에 덧붙임
 NODE_PATH=$(npm root -g) node monthly/build_month.js "$OUT"   # v233 이달의 한국 월간 페이지(영·일·간체·번체), 사이트맵에 덧붙임 · v279: 나라별 홈(build_guide)이 이달의 한국 링크를 넣을 수 있게 먼저
 NODE_PATH=$(npm root -g) node build_guide.js "$OUT"   # v249 외국인 교통(A to B)·하루 경비 페이지(영·일·번체), 사이트맵에 덧붙임
 NODE_PATH=$(npm root -g) node build_essentials.js "$OUT"   # v253 외국인 첫 여행 필수 안내(영·일·번체·간체), 사실은 guide/essentials_facts.json
 NODE_PATH=$(npm root -g) node build_airport.js "$OUT"   # v281 외국인 공항에서 시내 가는 법(7개 언어), 사실은 guide/airport_facts.json
+NODE_PATH=$(npm root -g) node build_daytrips.js "$OUT"   # v285 외국인 서울·부산 근교 당일치기(영·일·번체·간체), 사실은 guide/daytrip_facts.json
+NODE_PATH=$(npm root -g) node build_og_trip.js "$OUT" || true   # v283 일정 쪽마다 공유 그림(사진+제목). 글·사진이 같으면 다시 안 그림. v285: 당일치기 쪽도 그려서 그 뒤로 옮김
 python3 build_nav.py "$OUT"   # v279 안내 쪽 위치 표시(홈 › 구분)·첫 한국 여행 안내 링크, 구조화 데이터 BreadcrumbList
 python3 build_legal.py "$OUT"
 python3 sitemap_dates.py "$OUT"   # v277 사이트맵·구조화 데이터 수정일 = 내용이 정말 바뀐 날(.github/seo/lastmod.json에 기록)

@@ -11,16 +11,16 @@ let CSS = ''; try { CSS = fs.readFileSync(path.join(OUT, 'vendor/pretendard/pret
 const card = j => `<!doctype html><html lang="${HL[j.lg]}"><head><meta charset="utf-8"><style>${CSS}</style><style>
 *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;display:flex;background:#161B22;color:#fff;font-family:${FONT[j.lg]};letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:${j.lg === 'en' ? 'normal' : 'keep-all'}}
 .l{width:560px;padding:56px 40px 52px 60px;display:flex;flex-direction:column}.b{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800;letter-spacing:-.04em}.b img{width:52px;height:52px;border-radius:13px}
-h1{margin-top:auto;font-size:${j.t.length > (j.lg === 'en' ? 22 : 11) ? 60 : 72}px;line-height:1.16;font-weight:800;text-wrap:balance}p{margin-top:18px;font-size:33px;line-height:1.35;font-weight:600;color:#C9D0E8}
+h1{margin-top:auto;font-size:${j.lg !== 'en' && !/[＋+から ]/.test(j.t) && j.t.length > 6 ? Math.floor(456 / j.t.length) : j.t.length > (j.lg === 'en' ? 22 : 11) ? 60 : 72}px;line-height:1.16;font-weight:800;text-wrap:balance}p{margin-top:18px;font-size:33px;line-height:1.35;font-weight:600;color:#C9D0E8}
 .f{margin-top:auto;font-size:26px;font-weight:700;color:#9BA8F5}.r{flex:1;display:flex;gap:6px;position:relative}.r div{flex:1;background:#222 center/cover}.c{position:absolute;left:0;bottom:0;padding:7px 14px;background:rgba(22,27,34,.72);font-size:18px}
-</style></head><body><div class="l"><div class="b"><img src="file://${OUT}/img/app-192.png" alt="">Hoolzzeok</div><h1>${j.t}</h1><p>${j.s}</p><div class="f">hoolzzeok.com</div></div><div class="r">${j.ph.map(x => `<div style="background-image:url(file://${OUT}${x})"></div>`).join('')}<span class="c">${CR[j.lg]}</span></div></body></html>`;
+</style></head><body><div class="l"><div class="b"><img src="file://${OUT}/img/app-192.png" alt="">Hoolzzeok</div><h1>${j.t.replace('から', 'から<wbr>')}</h1><p>${j.s}</p><div class="f">hoolzzeok.com</div></div><div class="r">${j.ph.map(x => `<div style="background-image:url(file://${OUT}${x})"></div>`).join('')}<span class="c">${CR[j.lg]}</span></div></body></html>`;
 (async () => {
   let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('og-trip: playwright 없음 → 기본 그림 유지'); return; }
   const jobs = [];
   for (const lg of Object.keys(CR)) { const d = path.join(OUT, lg, 'korea-itinerary'); if (!fs.existsSync(d)) continue;
-    for (const slug of fs.readdirSync(d)) { const f = path.join(d, slug, 'index.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8');
+    for (const slug of [...fs.readdirSync(d), ...['day-trips-from-seoul', 'day-trips-from-busan'].map(x => '../' + x)]) { const f = path.join(d, slug, 'index.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8');
       const h1 = (h.match(/<h1>([^<]+)<\/h1>/) || [])[1], hero = (h.match(/<div class="hero[^>]*>[\s\S]*?<\/div>/) || [''])[0], ph = [...hero.matchAll(/srcset="[^"]*?, (\/img\/g\/[^ ]+) 800w"/g)].map(m => m[1]); if (!h1 || !ph.length) continue;
-      const m = h1.match(/^(.+?)(?:: |：)(.+)$/); const j = {lg, slug, f, t: m ? m[1] : h1, s: m ? m[2][0].toUpperCase() + m[2].slice(1) : '', ph}; j.name = `${lg}-${slug}-${crypto.createHash('sha1').update(JSON.stringify([VER, j.t, j.s, ph])).digest('hex').slice(0, 8)}.jpg`; jobs.push(j); } }
+      const m = h1.match(/^(.+?)(?:: |：)(.+)$/); const j = {lg, slug, f, t: m ? m[1] : h1, s: m ? m[2][0].toUpperCase() + m[2].slice(1) : '', ph}; j.name = `${lg}-${slug.replace('../', '')}-${crypto.createHash('sha1').update(JSON.stringify([VER, j.t, j.s, ph])).digest('hex').slice(0, 8)}.jpg`; jobs.push(j); } }
   if (!jobs.length) { console.log('og-trip: 일정 쪽 없음'); return; }
   fs.mkdirSync(IMG, {recursive: true}); const todo = jobs.filter(j => !fs.existsSync(path.join(IMG, j.name)));
   if (todo.length) { const b = await chromium.launch(); try { const p = await b.newPage({viewport: {width: 1200, height: 630}}); const tmp = path.join(os.tmpdir(), 'hz_og_trip.html');
