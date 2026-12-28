@@ -19,7 +19,8 @@ const USE = {entry: ['keta', 'e_arrival'], move: ['transport_card', 'climate_car
 const link = (h, t) => `<a href="${esc(h)}" rel="noopener" target="_blank">${esc(t)}</a>`;
 
 const T = {
-  en: {title: 'First trip to Korea: entry, transport cards, maps, SIM, money (checked ' + ASOF + ') | Hoolzzeok',
+  en: {title: 'First trip to Korea: K-ETA, T-money, maps, SIM and cash | Hoolzzeok',
+   md: 'Who needs a K-ETA, which transport card and map app to use, SIM or eSIM, and how much cash to carry. Checked against official sources on ' + ASOF + '.',
     h1: 'First trip to Korea: what to sort out before you go',
     lede: `The practical bits first-time visitors ask about, checked against official sources on ${ASOF}. Rules change, so follow the official links before you book.`,
     s: {
@@ -49,7 +50,8 @@ const T = {
     src: 'Sources', chk: d => `Checked ${d}. Rules can change: the official sites have the final word.`, cta: 'Now plan the trip and see the cost (3 questions)',
     rel: 'More for your trip', itin: 'Korea itineraries with costs', tr: 'Train and bus fares between cities', cost: 'Daily cost by city',
     foot: 'Hoolzzeok: Korea trip cost calculator. This page has no ads or commission links.'},
-  ja: {title: '初めての韓国旅行：入国・交通カード・地図・SIM・お金（' + ASOF + '確認）| Hoolzzeok',
+  ja: {title: '初めての韓国旅行：入国・交通カード・地図・SIM・お金 | Hoolzzeok',
+   md: '入国に必要なもの、交通カードと地図アプリの選び方、SIMとeSIM、現金はいくら持つか。' + ASOF + 'に公式情報で確認しました。',
     h1: '初めての韓国旅行：出発前に準備すること',
     lede: `初めての人がよく迷う点を、${ASOF}に公式情報で確認しました。制度は変わるので、予約前に公式リンクも確認してください。`,
     s: {
@@ -78,7 +80,8 @@ const T = {
     src: '出典', chk: d => `${d}確認。制度は変わることがあるので、最終的には公式サイトで確認してください。`, cta: '旅行の計画と費用を見る（質問は3つ）',
     rel: '旅行に役立つページ', itin: '韓国旅行モデルコースと費用', tr: '都市間の列車・バス料金', cost: '都市別の1日費用',
     foot: 'Hoolzzeok：韓国旅行の費用計算。このページに広告や手数料リンクはありません。'},
-  es: {title: 'Primer viaje a Corea: entrada, tarjeta de transporte, mapas, SIM y dinero (revisado ' + ASOF + ') | Hoolzzeok',
+  es: {title: 'Primer viaje a Corea: K-ETA, T-money, mapas, SIM y dinero | Hoolzzeok',
+   md: 'Quién necesita la K-ETA, qué tarjeta de transporte y qué mapas usar, SIM o eSIM y cuánto efectivo llevar. Comprobado con fuentes oficiales el ' + ASOF + '.',
     h1: 'Primer viaje a Corea: lo que conviene tener listo antes de salir',
     lede: `Lo práctico que más preguntan quienes viajan a Corea por primera vez, comprobado con fuentes oficiales el ${ASOF}. Las normas cambian: revisa los enlaces oficiales antes de reservar.`,
     s: {
@@ -108,7 +111,8 @@ const T = {
     src: 'Fuentes', chk: d => `Revisado el ${d}. Las normas pueden cambiar: lo que dicen las webs oficiales es lo que vale.`, cta: 'Planifica el viaje y mira el coste (en inglés, 3 preguntas)',
     rel: 'Más para tu viaje', itin: 'Itinerarios por Corea (en inglés)', tr: 'Precios de tren y autobús entre ciudades', cost: 'Coste diario por ciudad',
     foot: 'Hoolzzeok: calculadora del coste de un viaje a Corea. Esta página no tiene anuncios ni enlaces con comisión.'},
-  fr: {title: 'Premier voyage en Corée : entrée, carte de transport, cartes, SIM et argent (vérifié le ' + ASOF + ') | Hoolzzeok',
+  fr: {title: 'Premier voyage en Corée : K-ETA, T-money, SIM, argent | Hoolzzeok',
+   md: 'Qui a besoin de la K-ETA, quelle carte de transport et quel plan utiliser, SIM ou eSIM, combien d’espèces prévoir. Vérifié à la source officielle le ' + ASOF + '.',
     h1: 'Premier voyage en Corée : ce qu’il faut régler avant de partir',
     lede: `Les questions pratiques des voyageurs qui découvrent la Corée, vérifiées auprès de sources officielles le ${ASOF}. Les règles changent : consultez les liens officiels avant de réserver.`,
     s: {
@@ -138,7 +142,8 @@ const T = {
     src: 'Sources', chk: d => `Vérifié le ${d}. Les règles peuvent changer : les sites officiels font foi.`, cta: 'Préparer le voyage et voir le coût (en anglais, 3 questions)',
     rel: 'Pour aller plus loin', itin: 'Itinéraires en Corée (en anglais)', tr: 'Prix du train et du bus entre les villes', cost: 'Coût par jour selon la ville',
     foot: 'Hoolzzeok : calculateur du coût d’un voyage en Corée. Cette page ne contient ni publicité ni lien commissionné.'},
-  de: {title: 'Erste Koreareise: Einreise, Verkehrskarte, Karten-Apps, SIM und Geld (geprüft ' + ASOF + ') | Hoolzzeok',
+  de: {title: 'Erste Koreareise: K-ETA, T-money, Karten-Apps, SIM, Geld | Hoolzzeok',
+   md: 'Wer eine K-ETA braucht, welche Verkehrskarte und Karten-App passt, SIM oder eSIM und wie viel Bargeld. Mit offiziellen Quellen geprüft am ' + ASOF + '.',
     h1: 'Erste Koreareise: was du vor der Abreise erledigen solltest',
     lede: `Die praktischen Fragen von Erstbesuchern, am ${ASOF} anhand offizieller Quellen geprüft. Regeln ändern sich – sieh vor der Buchung in die offiziellen Links.`,
     s: {
@@ -168,7 +173,8 @@ const T = {
     src: 'Quellen', chk: d => `Geprüft am ${d}. Regeln können sich ändern – maßgeblich sind die offiziellen Seiten.`, cta: 'Reise planen und Kosten sehen (auf Englisch, 3 Fragen)',
     rel: 'Mehr für deine Reise', itin: 'Reiserouten für Korea (auf Englisch)', tr: 'Zug- und Buspreise zwischen Städten', cost: 'Tageskosten nach Stadt',
     foot: 'Hoolzzeok: Reisekostenrechner für Korea. Diese Seite enthält keine Werbung und keine Provisionslinks.'},
-  'zh-tw': {title: '第一次去韓國：入境、交通卡、地圖、SIM卡、錢（' + ASOF + '查證）| Hoolzzeok',
+  'zh-tw': {title: '第一次去韓國：入境、交通卡、地圖、SIM卡、換錢 | Hoolzzeok',
+   md: '入境要準備什麼、交通卡和地圖App怎麼選、SIM卡還是eSIM、要帶多少現金。' + ASOF + '用官方資料查證。',
     h1: '第一次去韓國：出發前要準備的事',
     lede: `第一次去韓國最常問的實用資訊，${ASOF}用官方資料查證。規定會變，訂之前請再看官方連結。`,
     s: {
@@ -230,8 +236,8 @@ ${secs}
   const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: L.h1, url: url(lg), dateModified: ASOF, inLanguage: HREFL[lg]};
   const html = `<!doctype html>
 <html lang="${HREFL[lg]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(L.title)}</title><meta name="description" content="${esc(L.lede)}"><link rel="canonical" href="${url(lg)}">${alts}
-<meta property="og:type" content="article"><meta property="og:image" content="${OGI(lg)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(L.title)}"><meta property="og:description" content="${esc(L.lede)}">
+<title>${esc(L.title)}</title><meta name="description" content="${esc(L.md)}"><link rel="canonical" href="${url(lg)}">${alts}
+<meta property="og:type" content="article"><meta property="og:image" content="${OGI(lg)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(L.title)}"><meta property="og:description" content="${esc(L.md)}">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>${css}</style></head>
 <body><header><a href="/${lg}/">Hoolzzeok</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
   const dir = path.join(OUT, lg, 'korea-travel-essentials'); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'index.html'), html); urls.push(url(lg));

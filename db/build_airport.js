@@ -29,9 +29,8 @@ const DN = {gangneung: ['Gangneung', '江陵', '江陵'], sokcho: ['Sokcho', '�
 const four = icn.intl[2], bus4 = icn.bus.lo * 4;
 
 const T = {
-en: {title: 'Incheon Airport to Seoul: train, bus and taxi fares (Busan, Jeju too) | Hoolzzeok',
+en: {title: `Incheon Airport to Seoul: train ${W(icn.allstop.t1)}, bus ${W(icn.bus.lo)}, taxi | Hoolzzeok`,
   h1: 'From the airport to the city in Korea', lede: `Incheon Airport to Seoul costs ${W([icn.allstop.t1, icn.allstop.t2])} on the all-stop train, ${W(icn.express.fare)} on the express, about ${W([icn.bus.lo, icn.bus.hi])} by airport bus and ${W([icn.intl[0], icn.intl[4]])} by flat-fare taxi.`,
-  desc: 'Fares, times and last trains from Incheon, Gimpo, Gimhae (Busan) and Jeju airports to the city, plus direct buses from Incheon Airport to Gangneung, Gyeongju and Jeonju.',
   jump: 'On this page', way: 'How', time: 'Time', fare: 'Adult, one way', road: 'Depends on traffic', src: 'Sources',
   sec: {icn: 'Incheon Airport to Seoul', late: 'Landing late at Incheon', gmp: 'Gimpo Airport to Seoul', pus: 'Gimhae Airport to Busan', cju: 'Jeju Airport', direct: 'Incheon Airport straight to another city'},
   r: {allstop: ['AREX all-stop train', 'To Seoul Station with a transport card. Also stops at Hongik University (Hongdae). Terminal 2 costs a little more.'], express: ['AREX express train', `Reserved seat, no stops before Seoul Station. Children ${W(icn.express.child)}.`],
@@ -47,9 +46,8 @@ en: {title: 'Incheon Airport to Seoul: train, bus and taxi fares (Busan, Jeju to
   d: {h: ['Going to', 'Time', 'Adult, one way'], day: n => `${n} buses a day`, busan: 'The KTX from Seoul Station is much faster.', prem: 'Higher fare: premium or late-night seats.', p: 'These buses leave from the airport, so you skip Seoul. Buy a ticket at the airport bus counter or book ahead on the intercity bus site. Fares rose about 9% on 1 October 2026, so older posts show less.', nm: id => DN[id][0]},
   book: 'Official sites', cta: 'Plan the trip and see the cost', ctaS: '3 questions, free', rel: 'More for your trip', itin: 'Korea itineraries with prices', tr: 'Train and bus fares between cities', cost: 'Daily costs by city',
   note: `Checked on ${F.asof}. Fares and timetables change, so look again on the official sites before you travel. Exchange rate from ${FX.date}.`, foot: 'Hoolzzeok: Korea trip cost calculator. This page has no ads or commission links.', here: 'Airport to city'},
-ja: {title: '仁川空港からソウルへの行き方と料金・終電（金浦・釜山・済州も）| Hoolzzeok',
+ja: {title: `仁川空港からソウルへの行き方：電車${W(icn.allstop.t1)}・バス${W(icn.bus.lo)}〜 | Hoolzzeok`,
   h1: '韓国の空港から市内への行き方', lede: `仁川空港からソウルまでは、一般列車が${W([icn.allstop.t1, icn.allstop.t2])}、直通列車が${W(icn.express.fare)}、空港バスが約${W([icn.bus.lo, icn.bus.hi])}、定額タクシーが${W([icn.intl[0], icn.intl[4]])}です。`,
-  desc: '仁川・金浦・金海（釜山）・済州空港から市内までの料金、所要時間、終電。仁川空港から江陵・慶州・全州へ直接行くバスも。',
   jump: 'このページの内容', way: '行き方', time: '所要時間', fare: '大人片道', road: '道路状況による', src: '出典',
   sec: {icn: '仁川空港からソウルへ', late: '仁川空港に夜遅く着いたら', gmp: '金浦空港からソウルへ', pus: '金海空港から釜山へ', cju: '済州空港から', direct: '仁川空港からほかの都市へ直接'},
   r: {allstop: ['AREX 一般列車', '交通カードでソウル駅まで。弘大入口駅にも止まります。第2ターミナルからは少し高くなります。'], express: ['AREX 直通列車', `全席指定、ソウル駅までノンストップ。子どもは${W(icn.express.child)}。`],
@@ -65,9 +63,8 @@ ja: {title: '仁川空港からソウルへの行き方と料金・終電（金�
   d: {h: ['行き先', '所要時間', '大人片道'], day: n => `1日${n}本`, busan: 'ソウル駅からKTXのほうがずっと速いです。', prem: '高いほうはプレミアム・深夜便の料金。', p: '空港から出るバスなので、ソウルに寄らずに行けます。切符は空港のバス窓口か、市外バスの予約サイトで。2026年10月1日に約9%値上がりしたので、古い記事の料金は安めです。', nm: id => DN[id][1]},
   book: '公式サイト', cta: '旅を計画して費用を見る', ctaS: '質問は3つ・無料', rel: 'ほかの役立つページ', itin: '韓国旅行モデルコースと費用', tr: '都市間の列車・バス料金', cost: '都市別の1日の費用',
   note: `${F.asof}に確認。料金と時刻は変わるので、出発前に公式サイトをもう一度見てください。為替は${FX.date}。`, foot: 'Hoolzzeok：韓国旅行の費用計算。このページに広告や手数料つきリンクはありません。', here: '空港から市内へ'},
-'zh-tw': {title: '仁川機場到首爾怎麼去：票價、時間、末班車（含釜山、濟州）| Hoolzzeok',
+'zh-tw': {title: `仁川機場到首爾怎麼去：電車${W(icn.allstop.t1)}、巴士${W(icn.bus.lo)}起 | Hoolzzeok`,
   h1: '韓國機場到市區怎麼去', lede: `仁川機場到首爾：普通列車${W([icn.allstop.t1, icn.allstop.t2])}，直達列車${W(icn.express.fare)}，機場巴士約${W([icn.bus.lo, icn.bus.hi])}，定額計程車${W([icn.intl[0], icn.intl[4]])}。`,
-  desc: '仁川、金浦、金海（釜山）、濟州機場到市區的票價、時間與末班車，還有從仁川機場直達江陵、慶州、全州的巴士。',
   jump: '本頁內容', way: '方式', time: '時間', fare: '成人單程', road: '看路況', src: '資料來源',
   sec: {icn: '仁川機場到首爾', late: '深夜抵達仁川機場', gmp: '金浦機場到首爾', pus: '金海機場到釜山', cju: '濟州機場出發', direct: '從仁川機場直達其他城市'},
   r: {allstop: ['AREX普通列車', '刷交通卡到首爾站，也停弘大入口站。從第二航廈出發會貴一點。'], express: ['AREX直達列車', `對號座，中途不停，直達首爾站。兒童${W(icn.express.child)}。`],
@@ -83,9 +80,8 @@ ja: {title: '仁川空港からソウルへの行き方と料金・終電（金�
   d: {h: ['目的地', '時間', '成人單程'], day: n => `每天${n}班`, busan: '從首爾站搭KTX快很多。', prem: '較高的是豪華座或深夜班次票價。', p: '這些巴士直接從機場發車，不用先進首爾。車票在機場巴士櫃台買，或先在市外巴士網站訂。2026年10月1日漲價約9%，舊文章的票價會偏低。', nm: id => DN[id][2]},
   book: '官方網站', cta: '規劃行程、看費用', ctaS: '回答3個問題，免費', rel: '其他實用頁面', itin: '韓國自由行行程與費用', tr: '城市間火車與巴士票價', cost: '各城市每日費用',
   note: `${F.asof}查證。票價和時刻會變，出發前請再看官方網站。匯率為${FX.date}。`, foot: 'Hoolzzeok：韓國旅行費用計算。本頁沒有廣告或佣金連結。', here: '機場到市區'},
-es: {title: 'Del aeropuerto de Incheon a Seúl: tren, autobús y taxi, precios | Hoolzzeok',
+es: {title: `Aeropuerto de Incheon a Seúl: tren ${W(icn.allstop.t1)}, bus ${W(icn.bus.lo)}, taxi | Hoolzzeok`,
   h1: 'Del aeropuerto a la ciudad en Corea', lede: `Del aeropuerto de Incheon a Seúl: ${W([icn.allstop.t1, icn.allstop.t2])} en el tren con paradas, ${W(icn.express.fare)} en el exprés, unos ${W([icn.bus.lo, icn.bus.hi])} en autobús y ${W([icn.intl[0], icn.intl[4]])} en taxi de tarifa fija.`,
-  desc: 'Precios, duración y últimos trenes desde los aeropuertos de Incheon, Gimpo, Gimhae (Busan) y Jeju, y autobuses directos de Incheon a Gangneung, Gyeongju y Jeonju.',
   jump: 'En esta página', way: 'Cómo', time: 'Duración', fare: 'Adulto, ida', road: 'Según el tráfico', src: 'Fuentes',
   sec: {icn: 'Del aeropuerto de Incheon a Seúl', late: 'Si llegas tarde a Incheon', gmp: 'Del aeropuerto de Gimpo a Seúl', pus: 'Del aeropuerto de Gimhae a Busan', cju: 'Desde el aeropuerto de Jeju', direct: 'De Incheon directamente a otra ciudad'},
   r: {allstop: ['Tren AREX con paradas', 'Hasta la estación de Seúl con tarjeta de transporte. También para en Hongik University (Hongdae). Desde la Terminal 2 cuesta un poco más.'], express: ['Tren AREX exprés', `Asiento reservado y sin paradas hasta la estación de Seúl. Niños: ${W(icn.express.child)}.`],
@@ -101,9 +97,8 @@ es: {title: 'Del aeropuerto de Incheon a Seúl: tren, autobús y taxi, precios |
   d: {h: ['Destino', 'Duración', 'Adulto, ida'], day: n => `${n} autobuses al día`, busan: 'El KTX desde la estación de Seúl es mucho más rápido.', prem: 'El precio más alto es para asientos premium o nocturnos.', p: 'Estos autobuses salen del aeropuerto, así que no pasas por Seúl. Compra el billete en el mostrador de autobuses del aeropuerto o resérvalo en la web de autobuses interurbanos. Los precios subieron cerca de un 9 % el 1 de octubre de 2026; las guías antiguas dan precios más bajos.', nm: id => DN[id][0]},
   book: 'Webs oficiales', cta: 'Planifica el viaje y mira el coste', ctaS: 'en inglés, 3 preguntas, gratis', rel: 'Más para tu viaje', itin: 'Itinerarios por Corea (en inglés)', tr: 'Tren y autobús entre ciudades', cost: 'Gasto diario por ciudad',
   note: `Comprobado el ${F.asof}. Los precios y horarios cambian: míralos otra vez en las webs oficiales antes de viajar. Tipo de cambio del ${FX.date}.`, foot: 'Hoolzzeok: calculadora de gastos para viajar por Corea. Esta página no tiene anuncios ni enlaces con comisión.', here: 'Del aeropuerto a la ciudad'},
-fr: {title: 'Aéroport d’Incheon à Séoul : train, bus, taxi et prix | Hoolzzeok',
+fr: {title: `Aéroport d’Incheon à Séoul : train ${W(icn.allstop.t1)}, bus ${W(icn.bus.lo)} | Hoolzzeok`,
   h1: 'De l’aéroport à la ville en Corée', lede: `De l’aéroport d’Incheon à Séoul : ${W([icn.allstop.t1, icn.allstop.t2])} en train omnibus, ${W(icn.express.fare)} en train express, environ ${W([icn.bus.lo, icn.bus.hi])} en bus et ${W([icn.intl[0], icn.intl[4]])} en taxi à prix fixe.`,
-  desc: 'Prix, durées et derniers trains depuis les aéroports d’Incheon, Gimpo, Gimhae (Busan) et Jeju, et bus directs d’Incheon vers Gangneung, Gyeongju et Jeonju.',
   jump: 'Sur cette page', way: 'Moyen', time: 'Durée', fare: 'Adulte, aller', road: 'Selon la circulation', src: 'Sources',
   sec: {icn: 'De l’aéroport d’Incheon à Séoul', late: 'Arrivée tardive à Incheon', gmp: 'De l’aéroport de Gimpo à Séoul', pus: 'De l’aéroport de Gimhae à Busan', cju: 'Depuis l’aéroport de Jeju', direct: 'D’Incheon directement vers une autre ville'},
   r: {allstop: ['Train AREX omnibus', 'Jusqu’à la gare de Séoul avec une carte de transport. S’arrête aussi à Hongik University (Hongdae). Un peu plus cher depuis le terminal 2.'], express: ['Train AREX express', `Place réservée, sans arrêt jusqu’à la gare de Séoul. Enfants : ${W(icn.express.child)}.`],
@@ -119,9 +114,8 @@ fr: {title: 'Aéroport d’Incheon à Séoul : train, bus, taxi et prix | Hoolzz
   d: {h: ['Destination', 'Durée', 'Adulte, aller'], day: n => `${n} bus par jour`, busan: 'Le KTX depuis la gare de Séoul est bien plus rapide.', prem: 'Le prix le plus haut : places premium ou de nuit.', p: 'Ces bus partent de l’aéroport : pas besoin de passer par Séoul. Achetez le billet au guichet des bus de l’aéroport ou réservez sur le site des bus interurbains. Les prix ont augmenté d’environ 9 % le 1er octobre 2026 ; les anciens articles indiquent moins.', nm: id => DN[id][0]},
   book: 'Sites officiels', cta: 'Préparer le voyage et voir le coût', ctaS: 'en anglais, 3 questions, gratuit', rel: 'Plus pour votre voyage', itin: 'Itinéraires en Corée (en anglais)', tr: 'Train et bus entre les villes', cost: 'Budget par jour et par ville',
   note: `Vérifié le ${F.asof}. Les prix et horaires changent : revérifiez sur les sites officiels avant de partir. Taux de change du ${FX.date}.`, foot: 'Hoolzzeok : calculateur de budget pour voyager en Corée. Cette page ne contient ni publicité ni lien rémunéré.', here: 'De l’aéroport à la ville'},
-de: {title: 'Flughafen Incheon nach Seoul: Zug, Bus, Taxi und Preise | Hoolzzeok',
-  h1: 'Vom Flughafen in die Stadt in Korea', lede: `Vom Flughafen Incheon nach Seoul: ${W([icn.allstop.t1, icn.allstop.t2])} mit dem AREX-Zug mit allen Halten, ${W(icn.express.fare)} mit dem AREX Express, etwa ${W([icn.bus.lo, icn.bus.hi])} mit dem Flughafenbus und ${W([icn.intl[0], icn.intl[4]])} mit dem Festpreis-Taxi.`,
-  desc: 'Preise, Fahrzeiten und letzte Züge ab den Flughäfen Incheon, Gimpo, Gimhae (Busan) und Jeju, dazu Direktbusse von Incheon nach Gangneung, Gyeongju und Jeonju.',
+de: {title: `Flughafen Incheon nach Seoul: Zug ${W(icn.allstop.t1)}, Bus ${W(icn.bus.lo)} | Hoolzzeok`,
+  h1: 'Vom Flughafen in die Stadt in Korea', md: `Flughafen Incheon nach Seoul: AREX-Zug ${W([icn.allstop.t1, icn.allstop.t2])}, AREX Express ${W(icn.express.fare)}, Bus ${W([icn.bus.lo, icn.bus.hi])}, Festpreis-Taxi ${W([icn.intl[0], icn.intl[4]])}. Auch Busan und Jeju.`, lede: `Vom Flughafen Incheon nach Seoul: ${W([icn.allstop.t1, icn.allstop.t2])} mit dem AREX-Zug mit allen Halten, ${W(icn.express.fare)} mit dem AREX Express, etwa ${W([icn.bus.lo, icn.bus.hi])} mit dem Flughafenbus und ${W([icn.intl[0], icn.intl[4]])} mit dem Festpreis-Taxi.`,
   jump: 'Auf dieser Seite', way: 'Womit', time: 'Fahrzeit', fare: 'Erwachsene, einfach', road: 'Je nach Verkehr', src: 'Quellen',
   sec: {icn: 'Flughafen Incheon nach Seoul', late: 'Späte Ankunft in Incheon', gmp: 'Flughafen Gimpo nach Seoul', pus: 'Flughafen Gimhae nach Busan', cju: 'Ab Flughafen Jeju', direct: 'Von Incheon direkt in eine andere Stadt'},
   r: {allstop: ['AREX mit allen Halten', 'Bis Seoul Station mit Verkehrskarte. Hält auch an Hongik University (Hongdae). Ab Terminal 2 etwas teurer.'], express: ['AREX Express', `Reservierter Sitzplatz, ohne Halt bis Seoul Station. Kinder ${W(icn.express.child)}.`],
@@ -181,8 +175,8 @@ ${h2('direct')}<p>${esc(D.p)}</p>${tbl(dr, D.h)}<p class="note">${esc(D.prem)}</
   const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: L.h1, url: url(lg), dateModified: F.asof, inLanguage: HREFL[lg]};
   const html = `<!doctype html>
 <html lang="${HREFL[lg]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(L.title)}</title><meta name="description" content="${esc(L.desc)}"><link rel="canonical" href="${url(lg)}">${alts}
-<meta property="og:type" content="article"><meta property="og:image" content="${OGI(lg)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(L.title)}"><meta property="og:description" content="${esc(L.desc)}">
+<title>${esc(L.title)}</title><meta name="description" content="${esc((L.md || L.lede).replace(/\u2060/g, ''))}"><link rel="canonical" href="${url(lg)}">${alts}
+<meta property="og:type" content="article"><meta property="og:image" content="${OGI(lg)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(L.title)}"><meta property="og:description" content="${esc(L.lede.replace(/\u2060/g, ''))}">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>${css}</style></head>
 <body><header><a href="/${lg}/">Hoolzzeok</a></header><main>${body}</main><footer>${esc(L.foot)}</footer></body></html>`;
   if (!/^(ja|zh)/.test(lg) && /[\uac00-\ud7a3\u4e00-\u9fff]/.test(html)) throw new Error('다른 언어 글자가 섞임: ' + lg);

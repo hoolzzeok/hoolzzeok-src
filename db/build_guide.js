@@ -13,7 +13,6 @@ const SITE = 'https://www.hoolzzeok.com';
 const STN = {en: {seoul: 'Seoul', cheongnyangni: 'Cheongnyangni', yongsan: 'Yongsan'}, ja: {seoul: 'ソウル駅', cheongnyangni: '清凉里駅', yongsan: '龍山駅'}, zt: {seoul: '首爾站', cheongnyangni: '清涼里站', yongsan: '龍山站'}};
 const stList = (t, lg) => { if (!t || !t.sts) return ''; const ks = Object.keys(t.sts).sort((a, b) => t.sts[b] - t.sts[a]); if (ks.length === 1 && ks[0] === 'seoul') return ''; const m = STN[lg] || STN.en; return ks.map(k => m[k] || k).join(lg === 'ja' ? '・' : lg === 'zt' ? '、' : ', '); };
 const CITY_FACTS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'city_facts.json'), 'utf8')); } catch (e) { return {}; } })();
-const RMODES = (x, w) => [x.go && x.go.train && w[0], x.go && x.go.bus && w[1], x.flight && w[2]].filter(Boolean);
 const ROUTES = [['seoul', 'busan'], ['seoul', 'gyeongju'], ['seoul', 'jeonju'], ['seoul', 'gangneung'], ['busan', 'gyeongju'], ['seoul', 'jeju'], ['busan', 'jeju'], ['seoul', 'sokcho'], ['seoul', 'yeosu'], ['seoul', 'andong']];
 const CITIES = ['seoul', 'busan', 'jeju', 'gyeongju', 'jeonju', 'gangneung', 'sokcho', 'yeosu'];
 // v265: 표 칸은 원화 한 줄 + 내 나라 돈 작은 글씨 한 줄(휴대폰에서 '（約' 'NT$613）'처럼 끊기던 것)
@@ -35,6 +34,30 @@ const INC = {
   'zh-tw': ['三種預算包含什麼', ['青年旅館床位、午餐刀切麵、晚餐辛奇（泡菜）鍋套餐、公車與地鐵。', '兩人一間汽車旅館、午餐拌飯、晚餐烤五花肉、一杯咖啡、公車與地鐵加一趟短程計程車。', '兩人一間飯店、午餐蔘雞湯、晚餐烤五花肉與冷麵、一杯拿鐵、兩趟公車或地鐵加三趟短程計程車。'], '不含早餐。韓國的汽車旅館是有獨立衛浴的私人房間，通常比飯店便宜。'],
   'zh-cn': ['三种预算包含什么', ['青旅床位、午餐刀切面、晚餐泡菜锅套餐、公交和地铁。', '两人一间汽车旅馆、午餐拌饭、晚餐烤五花肉、一杯咖啡、公交和地铁加一趟短途出租车。', '两人一间酒店、午餐参鸡汤、晚餐烤五花肉和冷面、一杯拿铁、两趟公交或地铁加三趟短途出租车。'], '不含早餐。韩国的汽车旅馆是有独立卫浴的私人房间，通常比酒店便宜。']};
 const incHtml = (lg, lvl) => { const [h, a, n] = INC[lg]; return `<h2>${esc(h)}</h2><ul>${['budget', 'standard', 'comfort'].map((k, i) => `<li><b>${esc(lvl[k])}</b>${/^(ja|zh)/.test(lg) ? '：' : lg === 'fr' ? ' : ' : ': '}${esc(a[i])}</li>`).join('')}</ul><p>${esc(n)}</p>`; };
+/* v292 검색 결과에 보이는 제목·설명: 묻는 말 다음에 바로 답(금액·시간)이 오게. 글자 폭(한자·가나는 2칸) 제목 64, 설명 158 안쪽 */
+const WID = t => [...t].reduce((n, c) => n + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7a3\uf900-\ufaff\uff00-\uff60]/.test(c) ? 2 : 1), 0);
+const SN = {
+  en: {ct: (c, m) => `${c} trip cost: ${m} a day per person`, cd: (c, s, b, h) => `A day in ${c} costs ${s} per person: half a motel room, lunch, dinner, local transport. Hostel ${b}, hotel ${h}. Flights not included.`,
+    ht: r => `How much does a day in Korea cost? About ${r}`, hd: l => `Per person, full day: ${l}. Half a motel room, lunch, dinner, local transport. Flights not included.`, rg: (a, b) => `$${a}–${b}`, cur: 'usd', st: 1,
+    pre: (a, z) => `${a} to ${z}: `, low: (a, z) => `${a} to ${z}, one way: `, sep: ', ', sp: ' ', tail: m => ` A 1-night trip is ${m} per person with a room and meals.`},
+  ja: {ct: (c, m) => `${c}旅行の費用：1日1人${m}`, cd: (c, s, b, h) => `${c}で過ごす1日の費用は1人${s}。モーテル2人1室・昼食・夕食・現地交通込みです。相部屋なら${b}、ホテルなら${h}。航空券は別。`,
+    ht: r => `韓国旅行は1日いくら？1人約${r}`, hd: l => `丸1日の1人あたり：${l}。モーテル2人1室・昼食・夕食・現地交通込み。航空券は別です。`, rg: (a, b) => `${a}〜${b}円`, cur: 'jpy', st: 100,
+    pre: (a, z) => `${a}から${z}への行き方：`, low: (a, z) => `${a}から${z}まで片道：`, sep: '、', sp: '', tail: m => `1泊2日は宿と食事込みで1人${m}。`},
+  es: {ct: (c, m) => `Cuánto cuesta viajar a ${c}: ${m} al día`, cd: (c, s, b, h) => `Un día en ${c} cuesta ${s} por persona: media habitación de motel, dos comidas y transporte. Hostal ${b}, hotel ${h}. Sin vuelos.`,
+    ht: r => `¿Cuánto cuesta un día en Corea? Unos ${r}`, hd: l => `Por persona y día completo: ${l}. Media habitación de motel, comida, cena y transporte local. Sin vuelos.`, rg: (a, b) => `${a}–${b} €`, cur: 'eur', st: 1,
+    pre: (a, z) => `De ${a} a ${z}: `, low: (a, z) => `De ${a} a ${z}, solo ida: `, sep: ', ', sp: ' ', tail: m => ` Viaje de 1 noche: ${m} por persona con alojamiento y comidas.`},
+  fr: {ct: (c, m) => `Budget pour ${c} : ${m} par jour`, cd: (c, s, b, h) => `Une journée à ${c} coûte ${s} par personne : demi-chambre de motel, deux repas, transports. Auberge ${b}, hôtel ${h}. Hors vols.`,
+    ht: r => `Combien coûte une journée en Corée ? Environ ${r}`, hd: l => `Par personne, journée complète : ${l}. Demi-chambre de motel, deux repas et transports. Hors vols.`, rg: (a, b) => `${a}–${b} €`, cur: 'eur', st: 1,
+    pre: (a, z) => `${a} – ${z} : `, low: (a, z) => `${a} – ${z}, aller simple : `, sep: ', ', sp: ' ', tail: m => ` Séjour d’une nuit : ${m} par personne, hébergement et repas compris.`},
+  de: {ct: (c, m) => `Reisekosten ${c}: ${m} pro Tag`, cd: (c, s, b, h) => `Ein voller Tag in ${c} kostet ${s} pro Person: halbes Motelzimmer, Mittag- und Abendessen, Nahverkehr. Hostel ${b}, Hotel ${h}. Ohne Flüge.`,
+    ht: r => `Was kostet ein Tag in Korea? Etwa ${r}`, hd: l => `Pro Person für einen vollen Tag: ${l}. Halbes Motelzimmer, Mittag- und Abendessen, Nahverkehr. Ohne Flüge.`, rg: (a, b) => `${a}–${b} €`, cur: 'eur', st: 1,
+    pre: (a, z) => `${a} nach ${z}: `, low: (a, z) => `${a} nach ${z}, einfache Fahrt: `, sep: ', ', sp: ' ', tail: m => ` Reise mit 1 Nacht: ${m} pro Person inkl. Unterkunft und Essen.`},
+  'zh-tw': {ct: (c, m) => `${c}自由行花費：每人每天${m}`, cd: (c, s, b, h) => `在${c}玩一整天，每人${s}：兩人一間汽車旅館、午餐、晚餐和當地交通。住青年旅館床位${b}，住飯店${h}。不含機票。`,
+    ht: r => `韓國旅行一天要花多少？每人約${r}`, hd: l => `每人一整天的花費：${l}。含兩人一間汽車旅館、午餐、晚餐和當地交通，不含機票。`, rg: (a, b) => `NT$${a}～${b}`, cur: 'twd', st: 10,
+    pre: (a, z) => `${a}到${z}怎麼去：`, low: (a, z) => `${a}到${z}單程：`, sep: '、', sp: '', tail: m => `兩天一夜含住宿和餐費，每人${m}。`},
+  'zh-cn': {ct: (c, m) => `${c}自由行花费：每人每天${m}`, cd: (c, s, b, h) => `在${c}玩一整天，每人${s}：两人一间汽车旅馆、午餐、晚餐和当地交通。住青旅床位${b}，住酒店${h}。不含机票。`,
+    ht: r => `韩国旅行一天要花多少？每人约${r}`, hd: l => `每人一整天的花费：${l}。含两人一间汽车旅馆、午餐、晚餐和当地交通，不含机票。`, rg: (a, b) => `${a}～${b}元`, cur: 'cny', st: 1,
+    pre: (a, z) => `${a}到${z}怎么去：`, low: (a, z) => `${a}到${z}单程：`, sep: '、', sp: '', tail: m => `两天一夜含住宿和餐费，每人${m}。`}};
 const cityCard = (lg, id, cn, price) => { const h = HERO[id], p = h && PHO[h.k]; return `<li><a href="/${lg}/korea-travel-cost/${id}/">${p ? `<img src="/${p.f400}" srcset="/${p.f400} 400w, /${p.f800} 800w" sizes="(max-width:639px) 46vw, 180px" width="800" height="${p.h800}" alt="" loading="lazy" decoding="async">` : ''}<b>${esc(cn)}</b><span>${esc(price)}</span></a></li>`; };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const HREFL = {en: 'en', ja: 'ja', es: 'es', fr: 'fr', de: 'de', 'zh-tw': 'zh-Hant-TW'};
@@ -78,9 +101,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
   const hm = m => `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`;
   const L = {
     en: {sb: ['bus', 'flight'], nm: (id, en) => en, money: v => `${krw(v)} (about $${Math.round(v / D.fx.usd).toLocaleString('en-US')})`, hm,
-      title: (a, z, x) => `${a} to ${z}: ${RMODES(x, ['KTX', 'bus', 'flight', 'ferry']).join(', ')} prices and time | Hoolzzeok`,
       h1: (a, z) => `${a} to ${z}: how to get there and what it costs`,
-      desc: (a, z, s, isl) => `${a} to ${z} for travelers: ${s}. ${isl ? 'Published airline fares, plus a 1-night trip cost per person.' : "Fares from Korea's official transport data, plus a 1-night trip cost per person."}`,
       ktx: (t, d) => `KTX: ${t.n} trains a day (first ${t.first}, last ${t.last}), about ${hm(t.min)}, adult one way ${krw(t.fare)}. Timetable for ${d} (Korea's transport ministry TAGO).${stList(t, 'en') ? ` Seoul-side stations: ${stList(t, 'en')}.` : ''}`,
       ktxCut: 'KTX fares fell about 10% on 1 Sep 2026, when KTX and SRT merged (Seoul–Busan: ₩59,800 → ₩54,400). Older blog posts may still show the old price.',
       bus: (x) => `Express/intercity bus: ${x.up ? (x.ok ? `most buses are deluxe, ${krw(x.fare)} one way (the cheapest standard bus at ${krw(x.cheap)} runs only ${x.up} a day)` : `deluxe about ${krw(x.fare)} one way (estimate; the cheapest standard bus at ${krw(x.cheap)} runs only ${x.up} a day)`) : `from ${krw(x.cheap)} one way`}${x.info ? `, ${x.info.n} buses a day, about ${hm(x.info.min)}` : ''}.`,
@@ -90,22 +111,21 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       tripH: 'A 1-night trip, per person', tripP: (tot, by) => `About ${tot} per person for 1 night and 2 days on a standard budget (two people sharing a motel room): round-trip ${({ktx: 'KTX', bus: 'bus', flight: 'flight'})[by]}, stay, meals, local transport and entry fees on our suggested route.`, bookF: 'Flights: book on the airline sites or a flight search site. Weekend and holiday fares rise, so book early.',
       book: 'Tickets: KTX on Korail, express buses at the terminal or on the bus company sites. Book early for weekends and holidays.', bookB: 'Tickets: express buses at the terminal or on the bus company sites. Book early for weekends and holidays.',
       cta: 'See the full cost', ctaS: 'See a 3-day Seoul plan with costs', more: 'Other routes', hub: 'Korea transport: train and bus prices between cities', hubP: 'KTX and bus fares, travel times and trip costs for popular routes. Numbers come from Korea\'s official transport data and are updated automatically.',
-      costT: 'How much does a day in Korea cost? Daily budget by city | Hoolzzeok', costH: 'How much does a day in Korea cost?',
+      costH: 'How much does a day in Korea cost?',
       costP: 'Per person for a full day, two people sharing a room: stay, lunch, dinner and local transport. Flights, intercity transport and entrance fees are not included.',
       lvl: {budget: 'Budget', standard: 'Standard', comfort: 'Comfort'}, city: 'City', note: 'Estimates from regional averages (Yanolja Research lodging, Korea Consumer Agency meal prices). Prices on your day can differ.',
       fx: d => `Exchange rate: Seoul Money Brokerage base rate, ${d}.`, upd: d => `Updated ${d}.`, home: 'Hoolzzeok', all: 'All routes', itin: 'Ready-made Korea itineraries',
       foot: 'Hoolzzeok: Korea trip cost calculator. Prices are estimates. No commission from links on this page.',
-      cT: c => `${c} trip cost: daily budget, getting there and top sights | Hoolzzeok`, cH: c => `How much does a trip to ${c} cost?`,
+      cH: c => `How much does a trip to ${c} cost?`,
       cP: c => `Per person per day in ${c}, two people sharing a room. Flights, intercity transport and entrance fees are not included.`,
       rows: {stay: 'Stay (shared room)', food: 'Lunch and dinner', local: 'Local transport', day: 'Per day'},
       cGo: 'Getting there', cSee: 'Top sights', cEat: 'Try', cItin: 'Itineraries with this city', cNote: 'Good to know', cAll: 'Daily cost in other cities',
       hT: 'Korea trip planner: costs, transport and itineraries | Hoolzzeok', hH: 'Plan a Korea trip: what it costs, how to get around, what to see',
+      hD: 'What a Korea trip costs per person, KTX and bus fares, and day-by-day plans for Seoul, Busan and Jeju. Free, no sign-up, in your own currency.',
       hP: 'Free, no sign-up, no Korean phone number. Costs in your currency, from Korea\'s public transport and tourism data.',
       hApp: 'Plan my trip: 3 questions', hMonth: 'This month in Korea'},
     ja: {sb: ['バス', '飛行機'], nm: (id, en) => NM.ja[id] || en, money: v => `${krw(v)}（約${(Math.round(v / D.fx.jpy100 * 10) * 10).toLocaleString('ja-JP')}円）`, hm: m => `約${Math.floor(m / 60)}時間${m % 60 ? m % 60 + '分' : ''}`,
-      title: (a, z, x) => `${a}から${z}への行き方：${RMODES(x, ['KTX', 'バス', '飛行機', 'フェリー']).join('・')}の料金と時間 | Hoolzzeok`,
       h1: (a, z) => `${a}から${z}への行き方と費用`,
-      desc: (a, z, s, isl) => `${a}から${z}へ：${s}。${isl ? '航空会社が公表した運賃と、1泊2日の1人あたり費用。' : '韓国の公式交通データの運賃と、1泊2日の1人あたり費用。'}`,
       ktx: (t, d) => `KTX：1日${t.n}本（始発${t.first}、最終${t.last}）、所要${('約' + Math.floor(t.min / 60) + '時間' + t.min % 60 + '分')}、大人片道${krw(t.fare)}。${d}の時刻表（国土交通部TAGO）。${stList(t, 'ja') ? `ソウル側の駅：${stList(t, 'ja')}。` : ''}`,
       ktxCut: '2026年9月1日のKTX・SRT統合で、KTXの運賃は平均約10%下がりました（ソウル〜釜山：59,800ウォン→54,400ウォン）。古いブログの料金は旧料金のことがあります。',
       bus: (x) => `高速・市外バス：${x.up ? (x.ok ? `大半が優等で片道${krw(x.fare)}（最安の一般${krw(x.cheap)}は1日${x.up}便のみ）` : `優等の目安 片道約${krw(x.fare)}（最安の一般${krw(x.cheap)}は1日${x.up}便のみ）`) : `片道${krw(x.cheap)}から`}${x.info ? `、1日${x.info.n}便、所要約${Math.floor(x.info.min / 60)}時間${x.info.min % 60}分` : ''}。`,
@@ -114,22 +134,21 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       tripH: '1泊2日の1人あたり費用', tripP: (tot, by) => `標準の予算（モーテル2人1室）で1泊2日1人約${tot}（往復${({ktx: 'KTX', bus: 'バス', flight: '飛行機'})[by]}・宿泊・食事・現地交通・おすすめコースの入場料込み）。`, bookF: '航空券：航空会社のサイトか航空券検索サイトで。週末・連休は高くなるので早めに。',
       book: 'きっぷ：KTXはKorail、高速バスはターミナルまたはバス会社のサイトで。週末・連休は早めに予約を。', bookB: 'きっぷ：高速バスはターミナルまたはバス会社のサイトで。週末・連休は早めに予約を。',
       cta: 'この旅の費用を全部見る', ctaS: 'ソウル3日間の日程と費用を見る', more: 'ほかの区間', hub: '韓国の交通：都市間の列車・バス料金', hubP: '人気区間のKTX・バス運賃と所要時間、旅行費用。数字は韓国の公式交通データから自動で更新しています。',
-      costT: '韓国旅行は1日いくら？都市別の1日予算 | Hoolzzeok', costH: '韓国旅行は1日いくら？',
+      costH: '韓国旅行は1日いくら？',
       costP: '2人1室で、丸1日の1人あたり：宿泊・昼食・夕食・現地交通。航空券・都市間の移動・入場料は含みません。',
       lvl: {budget: '節約', standard: '標準', comfort: 'ゆったり'}, city: '都市', note: '地域平均（ヤノルジャリサーチの宿泊、韓国消費者院の外食価格）からの目安です。当日の値段とは違うことがあります。',
       fx: d => `為替：ソウル外国為替仲介の基準レート（${d}）。`, upd: d => `${d}更新。`, home: 'Hoolzzeok', all: '全区間', itin: '韓国旅行モデルコース',
       foot: 'Hoolzzeok：韓国旅行の費用計算。金額は目安です。このページのリンクから手数料は受け取っていません。',
-      cT: c => `${c}旅行の費用：1日の予算・行き方・観光地 | Hoolzzeok`, cH: c => `${c}旅行はいくらかかる？`,
+      cH: c => `${c}旅行はいくらかかる？`,
       cP: c => `${c}で2人1室の場合の1人1日あたり。航空券・都市間の移動・入場料は含みません。`,
       rows: {stay: '宿泊（2人1室）', food: '昼食と夕食', local: '現地交通', day: '1日あたり'},
       cGo: '行き方', cSee: '主な観光地', cEat: '食べたいもの', cItin: 'この都市を含むモデルコース', cNote: '知っておくこと', cAll: 'ほかの都市の1日費用',
       hT: '韓国旅行プランナー：費用・交通・モデルコース | Hoolzzeok', hH: '韓国旅行の計画：いくらかかるか、どう移動するか、どこへ行くか',
+      hD: '韓国旅行の1人あたりの費用、KTXとバスの料金、ソウル・釜山・済州の日ごとのモデルコース。無料・登録不要、日本円で表示します。',
       hP: '無料・登録不要・韓国の電話番号不要。韓国の公共交通・観光データをもとに、日本円で費用を表示します。',
       hApp: '3つの質問で旅行を計画', hMonth: '今月の韓国'},
     es: {sb: ['autobús', 'avión'], nm: (id, en) => ({seoul: 'Seúl'})[id] || en, money: v => `${krw(v)} (unos ${Math.round(v / D.fx.eur).toLocaleString('es-ES')} € / ${Math.round(v / D.fx.usd).toLocaleString('es-ES')} US$)`, hm: m => `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`,
-      title: (a, z, x) => `De ${a} a ${z}: ${RMODES(x, ['KTX', 'autobús', 'avión', 'ferri']).join(', ')}, precios y tiempo | Hoolzzeok`,
       h1: (a, z) => `De ${a} a ${z}: cómo llegar y cuánto cuesta`,
-      desc: (a, z, s, isl) => `De ${a} a ${z}: ${s}. ${isl ? 'Tarifas publicadas por las aerolíneas y coste por persona de un viaje de 1 noche.' : 'Tarifas oficiales de Corea y coste por persona de un viaje de 1 noche.'}`,
       ktx: (t, d) => `KTX: ${t.n} trenes al día (primero ${t.first}, último ${t.last}), unas ${Math.floor(t.min / 60)} h ${String(t.min % 60).padStart(2, '0')} min, adulto solo ida ${krw(t.fare)}. Horario del ${d} (TAGO, Ministerio de Transporte de Corea).${stList(t, 'en') ? ` Estaciones en Seúl: ${stList(t, 'en')}.` : ''}`,
       ktxCut: 'Las tarifas del KTX bajaron en torno a un 10 % el 1 de septiembre de 2026, al unirse KTX y SRT (Seúl–Busan: 59.800 → 54.400 wones). Los blogs antiguos pueden mostrar el precio anterior.',
       bus: (x) => `Autobús exprés/interurbano: ${x.up ? (x.ok ? `la mayoría son de clase superior (deluxe), ${krw(x.fare)} solo ida (el normal más barato, ${krw(x.cheap)}, sale solo ${x.up} veces al día)` : `clase superior unos ${krw(x.fare)} solo ida (estimación; el normal más barato, ${krw(x.cheap)}, sale solo ${x.up} veces al día)`) : `desde ${krw(x.cheap)} solo ida`}${x.info ? `, ${x.info.n} autobuses al día, unas ${Math.floor(x.info.min / 60)} h ${String(x.info.min % 60).padStart(2, '0')} min` : ''}.`,
@@ -139,23 +158,22 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       tripH: 'Un viaje de 1 noche, por persona', tripP: (tot, by) => `Unos ${tot} por persona por 1 noche y 2 días con presupuesto estándar (dos personas en una habitación de motel): ${({ktx: 'KTX', bus: 'autobús', flight: 'avión'})[by]} de ida y vuelta, alojamiento, comidas, transporte local y las entradas de la ruta sugerida.`, bookF: 'Vuelos: en las webs de las aerolíneas o en un buscador de vuelos. Los fines de semana y festivos suben de precio: reserva con tiempo.',
       book: 'Billetes: el KTX en KORAIL; los autobuses exprés en la terminal o en las webs de las compañías. Reserva con tiempo para fines de semana y festivos.', bookB: 'Billetes: los autobuses exprés en la terminal o en las webs de las compañías. Reserva con tiempo para fines de semana y festivos.',
       cta: 'Ver el coste completo (en inglés)', ctaS: 'Ver un plan de 3 días en Seúl con costes (en inglés)', more: 'Otras rutas', hub: 'Transporte en Corea: precios de tren y autobús entre ciudades', hubP: 'Tarifas de KTX y autobús, tiempos y coste del viaje en las rutas más populares. Datos oficiales de transporte de Corea, actualizados automáticamente.',
-      costT: '¿Cuánto cuesta un día en Corea? Presupuesto diario por ciudad | Hoolzzeok', costH: '¿Cuánto cuesta un día en Corea?',
+      costH: '¿Cuánto cuesta un día en Corea?',
       costP: 'Por persona y día completo, dos personas en una habitación: alojamiento, comida, cena y transporte local. No incluye vuelos, entradas ni transporte entre ciudades.',
       lvl: {budget: 'Económico', standard: 'Estándar', comfort: 'Cómodo'}, city: 'Ciudad', note: 'Estimaciones con medias regionales (alojamiento de Yanolja Research, precios de comidas de la Agencia del Consumidor de Corea). El precio de tu día puede variar.',
       fx: d => `Tipo de cambio: tipo base de Seoul Money Brokerage, ${d}.`, upd: d => `Actualizado el ${d}.`, home: 'Hoolzzeok', all: 'Todas las rutas', itin: 'Itinerarios por Corea (en inglés)',
       foot: 'Hoolzzeok: calculadora del coste de un viaje a Corea. Los precios son estimaciones. Los enlaces de esta página no generan comisiones.',
-      cT: c => `Cuánto cuesta viajar a ${c}: presupuesto diario, cómo llegar y qué ver | Hoolzzeok`, cH: c => `¿Cuánto cuesta un viaje a ${c}?`,
+      cH: c => `¿Cuánto cuesta un viaje a ${c}?`,
       cP: c => `Por persona y día en ${c}, dos personas en una habitación. No incluye vuelos, entradas ni transporte entre ciudades.`,
       rows: {stay: 'Alojamiento (habitación compartida)', food: 'Comida y cena', local: 'Transporte local', day: 'Por día'},
       cGo: 'Cómo llegar', cSee: 'Qué ver', cEat: 'Qué probar', cItin: 'Itinerarios con esta ciudad (en inglés)', cNote: 'Conviene saber', cAll: 'Coste diario en otras ciudades',
       hT: 'Planificador de viajes a Corea: costes, transporte e itinerarios | Hoolzzeok', hH: 'Planifica un viaje a Corea: cuánto cuesta, cómo moverte y qué ver',
+      hD: 'Cuánto cuesta un viaje a Corea por persona, precios de KTX y autobús e itinerarios día a día por Seúl, Busan y Jeju. Gratis, sin registro y en euros.',
       hP: 'Gratis, sin registro y sin número de teléfono coreano. Costes en euros y dólares, con datos públicos de transporte y turismo de Corea.',
       hApp: 'Planificar mi viaje: 3 preguntas (en inglés)', hMonth: 'Este mes en Corea (en inglés)',
       desc8: {seoul: 'La capital de Corea: palacios de la dinastía Joseon, callejones de casas hanok, mercados y vistas nocturnas en una sola ciudad.', busan: 'Una ciudad portuaria de playas, mercados de pescado y barrios en las laderas.', jeju: 'El centro del norte de Jeju, con el aeropuerto: aquí empiezan la mayoría de los viajes.', gyeongju: 'Capital del reino de Silla durante mil años. Toda la ciudad es un museo al aire libre.', jeonju: 'La ciudad principal de Jeonbuk, famosa por su barrio de casas hanok y su comida.', gangneung: 'Playas del mar del Este, una calle del café y el milenario festival Danoje.'}},
     fr: {sb: ['bus', 'avion'], nm: (id, en) => ({seoul: 'Séoul'})[id] || en, money: v => `${krw(v)} (environ ${Math.round(v / D.fx.eur).toLocaleString('fr-FR')} €)`, hm: m => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`,
-      title: (a, z, x) => `${a} – ${z} : ${RMODES(x, ['KTX', 'bus', 'avion', 'ferry']).join(', ')}, prix et durée | Hoolzzeok`,
       h1: (a, z) => `De ${a} à ${z} : comment y aller et combien ça coûte`,
-      desc: (a, z, s, isl) => `De ${a} à ${z} : ${s}. ${isl ? 'Tarifs publiés par les compagnies aériennes et coût par personne d’un séjour d’une nuit.' : 'Tarifs officiels coréens et coût par personne d’un séjour d’une nuit.'}`,
       ktx: (t, d) => `KTX : ${t.n} trains par jour (premier ${t.first}, dernier ${t.last}), environ ${Math.floor(t.min / 60)} h ${String(t.min % 60).padStart(2, '0')}, aller simple adulte ${krw(t.fare)}. Horaires du ${d} (TAGO, ministère coréen des Transports).${stList(t, 'en') ? ` Gares à Séoul : ${stList(t, 'en')}.` : ''}`,
       ktxCut: 'Les tarifs du KTX ont baissé d’environ 10 % le 1er septembre 2026, avec la fusion KTX‑SRT (Séoul–Busan : 59 800 → 54 400 wons). Les anciens blogs peuvent afficher l’ancien prix.',
       bus: (x) => `Bus express/interurbain : ${x.up ? (x.ok ? `la plupart sont de classe supérieure (deluxe), ${krw(x.fare)} l’aller simple (le bus normal le moins cher, ${krw(x.cheap)}, ne circule que ${x.up} fois par jour)` : `classe supérieure environ ${krw(x.fare)} l’aller simple (estimation ; le bus normal le moins cher, ${krw(x.cheap)}, ne circule que ${x.up} fois par jour)`) : `à partir de ${krw(x.cheap)} l’aller simple`}${x.info ? `, ${x.info.n} bus par jour, environ ${Math.floor(x.info.min / 60)} h ${String(x.info.min % 60).padStart(2, '0')}` : ''}.`,
@@ -165,23 +183,22 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       tripH: 'Un séjour d’une nuit, par personne', tripP: (tot, by) => `Environ ${tot} par personne pour 1 nuit et 2 jours avec un budget standard (deux personnes par chambre de motel) : ${({ktx: 'KTX', bus: 'bus', flight: 'avion'})[by]} aller-retour, hébergement, repas, transports locaux et entrées de l’itinéraire proposé.`, bookF: 'Vols : sur les sites des compagnies ou un comparateur. Les week-ends et jours fériés sont plus chers : réservez tôt.',
       book: 'Billets : le KTX sur KORAIL, les bus express à la gare routière ou sur les sites des compagnies. Réservez tôt pour les week-ends et jours fériés.', bookB: 'Billets : les bus express à la gare routière ou sur les sites des compagnies. Réservez tôt pour les week-ends et jours fériés.',
       cta: 'Voir le coût complet (en anglais)', ctaS: 'Voir un programme de 3 jours à Séoul avec les coûts (en anglais)', more: 'Autres trajets', hub: 'Transports en Corée : prix du train et du bus entre les villes', hubP: 'Tarifs KTX et bus, durées et coût du séjour pour les trajets les plus courants. Données officielles de transport coréennes, mises à jour automatiquement.',
-      costT: 'Combien coûte une journée en Corée ? Budget par ville | Hoolzzeok', costH: 'Combien coûte une journée en Corée ?',
+      costH: 'Combien coûte une journée en Corée ?',
       costP: 'Par personne pour une journée complète, deux personnes par chambre : hébergement, déjeuner, dîner et transports locaux. Vols, trajets entre villes et entrées des sites non compris.',
       lvl: {budget: 'Petit budget', standard: 'Standard', comfort: 'Confort'}, city: 'Ville', note: 'Estimations à partir de moyennes régionales (hébergement : Yanolja Research ; repas : Agence coréenne de la consommation). Le prix le jour J peut varier.',
       fx: d => `Taux de change : taux de référence de Seoul Money Brokerage, ${d}.`, upd: d => `Mis à jour le ${d}.`, home: 'Hoolzzeok', all: 'Tous les trajets', itin: 'Itinéraires en Corée (en anglais)',
       foot: 'Hoolzzeok : calculateur du coût d’un voyage en Corée. Les prix sont des estimations. Aucune commission sur les liens de cette page.',
-      cT: c => `Budget pour ${c} : coût par jour, accès et visites | Hoolzzeok`, cH: c => `Combien coûte un voyage à ${c} ?`,
+      cH: c => `Combien coûte un voyage à ${c} ?`,
       cP: c => `Par personne et par jour à ${c}, deux personnes par chambre. Vols, trajets entre villes et entrées des sites non compris.`,
       rows: {stay: 'Hébergement (chambre partagée)', food: 'Déjeuner et dîner', local: 'Transports locaux', day: 'Par jour'},
       cGo: 'Comment y aller', cSee: 'À voir', cEat: 'À goûter', cItin: 'Itinéraires avec cette ville (en anglais)', cNote: 'Bon à savoir', cAll: 'Coût par jour dans les autres villes',
       hT: 'Préparer un voyage en Corée : budget, transports et itinéraires | Hoolzzeok', hH: 'Préparer un voyage en Corée : combien ça coûte, comment se déplacer, quoi voir',
+      hD: 'Le coût d’un voyage en Corée par personne, les prix du KTX et des bus, et des itinéraires jour par jour (Séoul, Busan, Jeju). Gratuit, sans inscription.',
       hP: 'Gratuit, sans inscription ni numéro de téléphone coréen. Coûts en euros, à partir des données publiques coréennes de transport et de tourisme.',
       hApp: 'Préparer mon voyage : 3 questions (en anglais)', hMonth: 'Ce mois-ci en Corée (en anglais)',
       desc8: {seoul: 'La capitale de la Corée : palais de la dynastie Joseon, ruelles de maisons hanok, marchés et vues nocturnes réunis dans une seule ville.', busan: 'Une ville portuaire de plages, de marchés aux poissons et de villages à flanc de colline.', jeju: 'Le centre du nord de Jeju, avec l’aéroport : la plupart des séjours commencent ici.', gyeongju: 'Capitale du royaume de Silla pendant mille ans. Toute la ville est un musée à ciel ouvert.', jeonju: 'La grande ville du Jeonbuk, connue pour son village de maisons hanok et sa cuisine.', gangneung: 'Les plages de la mer de l’Est, une rue des cafés et le festival Danoje, vieux de mille ans.'}},
     de: {sb: ['Bus', 'Flug'], nm: (id, en) => en, money: v => `${krw(v)} (ca. ${Math.round(v / D.fx.eur).toLocaleString('de-DE')} €)`, hm: m => `${Math.floor(m / 60)} Std.${m % 60 ? ` ${m % 60} Min.` : ''}`,
-      title: (a, z, x) => `${a} nach ${z}: ${RMODES(x, ['KTX', 'Bus', 'Flug', 'Fähre']).join(', ')} – Preise und Fahrzeit | Hoolzzeok`,
       h1: (a, z) => `Von ${a} nach ${z}: Anreise und Kosten`,
-      desc: (a, z, s, isl) => `Von ${a} nach ${z}: ${s}. ${isl ? 'Veröffentlichte Flugpreise und Kosten pro Person für 1 Übernachtung.' : 'Offizielle koreanische Fahrpreise und Kosten pro Person für 1 Übernachtung.'}`,
       ktx: (t, d) => `KTX: ${t.n} Züge pro Tag (erster ${t.first}, letzter ${t.last}), ca. ${Math.floor(t.min / 60)} Std. ${String(t.min % 60).padStart(2, '0')} Min., Erwachsene einfach ${krw(t.fare)}. Fahrplan vom ${d} (TAGO, koreanisches Verkehrsministerium).${stList(t, 'en') ? ` Bahnhöfe in Seoul: ${stList(t, 'en')}.` : ''}`,
       ktxCut: 'Seit dem 1. September 2026 (Fusion von KTX und SRT) sind die KTX-Preise um rund 10 % gesunken (Seoul–Busan: 59.800 → 54.400 Won). Ältere Blogs zeigen oft noch den alten Preis.',
       bus: (x) => `Express-/Überlandbus: ${x.up ? (x.ok ? `die meisten Busse sind Komfortklasse (Deluxe), ${krw(x.fare)} einfach (der günstigste Normalbus für ${krw(x.cheap)} fährt nur ${x.up}-mal am Tag)` : `Komfortklasse ca. ${krw(x.fare)} einfach (Schätzung; der günstigste Normalbus für ${krw(x.cheap)} fährt nur ${x.up}-mal am Tag)`) : `ab ${krw(x.cheap)} einfach`}${x.info ? `, ${x.info.n} Busse pro Tag, ca. ${Math.floor(x.info.min / 60)} Std. ${String(x.info.min % 60).padStart(2, '0')} Min.` : ''}.`,
@@ -191,23 +208,22 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       tripH: 'Eine Reise mit 1 Übernachtung, pro Person', tripP: (tot, by) => `Ca. ${tot} pro Person für 1 Nacht und 2 Tage mit Standardbudget (zwei Personen im Motelzimmer): ${({ktx: 'KTX', bus: 'Bus', flight: 'Flug'})[by]} hin und zurück, Unterkunft, Essen, Nahverkehr und Eintritte der vorgeschlagenen Route.`, bookF: 'Flüge: auf den Seiten der Airlines oder in einer Flugsuche buchen. Wochenenden und Feiertage sind teurer – früh buchen.',
       book: 'Tickets: KTX bei KORAIL, Expressbusse am Busbahnhof oder auf den Seiten der Busunternehmen. Für Wochenenden und Feiertage früh buchen.', bookB: 'Tickets: Expressbusse am Busbahnhof oder auf den Seiten der Busunternehmen. Für Wochenenden und Feiertage früh buchen.',
       cta: 'Gesamtkosten ansehen (auf Englisch)', ctaS: '3-Tage-Plan für Seoul mit Kosten ansehen (auf Englisch)', more: 'Weitere Strecken', hub: 'Verkehr in Korea: Zug- und Buspreise zwischen Städten', hubP: 'KTX- und Buspreise, Fahrzeiten und Reisekosten für beliebte Strecken. Aus offiziellen koreanischen Verkehrsdaten, automatisch aktualisiert.',
-      costT: 'Was kostet ein Tag in Korea? Tagesbudget nach Stadt | Hoolzzeok', costH: 'Was kostet ein Tag in Korea?',
+      costH: 'Was kostet ein Tag in Korea?',
       costP: 'Pro Person für einen vollen Tag, zwei Personen im Zimmer: Unterkunft, Mittag- und Abendessen und Nahverkehr. Flüge, Fahrten zwischen Städten und Eintritte nicht enthalten.',
       lvl: {budget: 'Sparsam', standard: 'Standard', comfort: 'Komfort'}, city: 'Stadt', note: 'Schätzungen aus regionalen Durchschnittswerten (Unterkunft: Yanolja Research; Essen: koreanische Verbraucherbehörde). Am Reisetag können die Preise abweichen.',
       fx: d => `Wechselkurs: Referenzkurs von Seoul Money Brokerage, ${d}.`, upd: d => `Aktualisiert am ${d}.`, home: 'Hoolzzeok', all: 'Alle Strecken', itin: 'Reiserouten für Korea (auf Englisch)',
       foot: 'Hoolzzeok: Reisekostenrechner für Korea. Die Preise sind Schätzungen. Keine Provision für Links auf dieser Seite.',
-      cT: c => `Reisekosten ${c}: Tagesbudget, Anreise und Sehenswürdigkeiten | Hoolzzeok`, cH: c => `Was kostet eine Reise nach ${c}?`,
+      cH: c => `Was kostet eine Reise nach ${c}?`,
       cP: c => `Pro Person und Tag in ${c}, zwei Personen im Zimmer. Flüge, Fahrten zwischen Städten und Eintritte nicht enthalten.`,
       rows: {stay: 'Unterkunft (Doppelzimmer geteilt)', food: 'Mittag- und Abendessen', local: 'Nahverkehr', day: 'Pro Tag'},
       cGo: 'Anreise', cSee: 'Sehenswürdigkeiten', cEat: 'Probieren', cItin: 'Reiserouten mit dieser Stadt (auf Englisch)', cNote: 'Gut zu wissen', cAll: 'Tageskosten in anderen Städten',
       hT: 'Koreareise planen: Kosten, Verkehr und Reiserouten | Hoolzzeok', hH: 'Koreareise planen: was sie kostet, wie man reist, was man sieht',
+      hD: 'Was eine Koreareise pro Person kostet, Preise für KTX und Bus und Tagespläne für Seoul, Busan und Jeju. Kostenlos, ohne Anmeldung, in Euro.',
       hP: 'Kostenlos, ohne Anmeldung und ohne koreanische Telefonnummer. Kosten in Euro, aus öffentlichen koreanischen Verkehrs- und Tourismusdaten.',
       hApp: 'Reise planen: 3 Fragen (auf Englisch)', hMonth: 'Diesen Monat in Korea (auf Englisch)',
       desc8: {seoul: 'Koreas Hauptstadt: Paläste der Joseon-Dynastie, Gassen mit Hanok-Häusern, Märkte und Nachtpanoramen in einer Stadt.', busan: 'Eine Hafenstadt mit Stränden, Fischmärkten und Hangdörfern.', jeju: 'Das Zentrum im Norden von Jeju mit dem Flughafen – hier beginnen die meisten Reisen.', gyeongju: 'Tausend Jahre lang Hauptstadt des Silla-Reichs. Die ganze Stadt ist ein Freilichtmuseum.', jeonju: 'Die größte Stadt von Jeonbuk, bekannt für ihr Hanok-Dorf und ihre Küche.', gangneung: 'Strände am Ostmeer, eine Kaffeestraße und das tausendjährige Danoje-Fest.'}},
     'zh-tw': {sb: ['巴士', '飛機'], nm: (id, en) => NM['zh-tw'][id] || en, money: v => `${krw(v)}（約NT$${Math.round(v / D.fx.twd).toLocaleString('en-US')}）`, hm: m => `約${Math.floor(m / 60)}小時${m % 60 ? m % 60 + '分' : ''}`,
-      title: (a, z, x) => `${a}到${z}怎麼去：${RMODES(x, ['KTX', '巴士', '飛機', '渡輪']).join('、')}票價與時間 | Hoolzzeok`,
       h1: (a, z) => `${a}到${z}怎麼去、要花多少`,
-      desc: (a, z, s, isl) => `${a}到${z}：${s}。${isl ? '票價為航空公司公布的票價，另附兩天一夜每人費用。' : '票價來自韓國官方交通資料，另附兩天一夜每人費用。'}`,
       ktx: (t, d) => `KTX：每天${t.n}班（首班${t.first}、末班${t.last}），約${Math.floor(t.min / 60)}小時${t.min % 60}分，成人單程${krw(t.fare)}。${d}時刻表（國土交通部TAGO）。${stList(t, 'zt') ? `首爾端車站：${stList(t, 'zt')}。` : ''}`,
       ktxCut: '2026年9月1日KTX與SRT合併後，KTX票價平均調降約10%（首爾～釜山：59,800韓元→54,400韓元）。舊文章的票價可能已過時。',
       bus: (x) => `高速／市外巴士：${x.up ? (x.ok ? `多數班次為優等，單程${krw(x.fare)}（最便宜的一般${krw(x.cheap)}每天只有${x.up}班）` : `優等估算單程約${krw(x.fare)}（最便宜的一般${krw(x.cheap)}每天只有${x.up}班）`) : `單程${krw(x.cheap)}起`}${x.info ? `，每天${x.info.n}班，約${Math.floor(x.info.min / 60)}小時${x.info.min % 60}分` : ''}。`,
@@ -216,16 +232,17 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       tripH: '兩天一夜每人費用', tripP: (tot, by) => `標準預算（兩人一間汽車旅館），兩天一夜每人約${tot}（來回${({ktx: 'KTX', bus: '巴士', flight: '飛機'})[by]}、住宿、餐費、當地交通與推薦路線的門票）。`, bookF: '機票：在航空公司網站或機票比價網站購買。週末和連假會變貴，請提早訂。',
       book: '車票：KTX在Korail購買，高速巴士在客運站或巴士公司網站購買。週末和連假請提早訂。', bookB: '車票：高速巴士在客運站或巴士公司網站購買。週末和連假請提早訂。',
       cta: '看這趟旅行的完整花費', ctaS: '看首爾3天行程與花費', more: '其他路線', hub: '韓國交通：城市間火車與巴士票價', hubP: '熱門路線的KTX與巴士票價、時間和旅行費用。數字來自韓國官方交通資料並自動更新。',
-      costT: '韓國旅行一天要花多少？各城市每日預算 | Hoolzzeok', costH: '韓國旅行一天要花多少？',
+      costH: '韓國旅行一天要花多少？',
       costP: '兩人一間房，每人一整天：住宿、午餐、晚餐與當地交通。不含機票、城市間交通和門票。',
       lvl: {budget: '經濟', standard: '標準', comfort: '舒適'}, city: '城市', note: '依地區平均（Yanolja Research住宿、韓國消費者院外食價格）估算，當天價格可能不同。',
       fx: d => `匯率：首爾外匯經紀公司基準匯率（${d}，新台幣為約略換算）。`, upd: d => `${d}更新。`, home: 'Hoolzzeok', all: '全部路線', itin: '韓國自由行行程',
       foot: 'Hoolzzeok：韓國旅行費用計算。金額為估算。本頁連結不收取佣金。',
-      cT: c => `${c}自由行花費：每日預算、交通與景點 | Hoolzzeok`, cH: c => `${c}自由行要花多少錢？`,
+      cH: c => `${c}自由行要花多少錢？`,
       cP: c => `在${c}兩人一間房時，每人每天的費用。不含機票、城市間交通和門票。`,
       rows: {stay: '住宿（兩人一間）', food: '午餐和晚餐', local: '當地交通', day: '每天'},
       cGo: '怎麼去', cSee: '主要景點', cEat: '必吃', cItin: '包含這座城市的行程', cNote: '小提醒', cAll: '其他城市每日費用',
       hT: '韓國自由行規劃：花費、交通與行程 | Hoolzzeok', hH: '規劃韓國自由行：要花多少、怎麼移動、去哪裡',
+      hD: '韓國自由行每人要花多少、KTX和巴士票價、首爾、釜山、濟州每天的行程。免費、不用註冊，用新台幣顯示。',
       hP: '免費、不用註冊、不需要韓國手機號碼。依韓國公共交通與觀光資料，用新台幣顯示費用。',
       hApp: '回答3個問題，規劃旅行', hMonth: '本月韓國'}};
   // v253: 간체 중국어 — 번체 문구를 OpenCC(tw→cn)로, 돈은 위안화
@@ -233,6 +250,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
     if (CN) { const CNF = t => t.replace(/连假/g, '节假日'); const conv = v => typeof v === 'string' ? CNF(CN(v)) : typeof v === 'function' ? (...a) => CNF(CN(String(v(...a)))) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, conv(x)])) : v;
       const d = {}; for (const [k, v] of Object.entries(L['zh-tw'])) d[k] = conv(v);
       Object.assign(d, {money: v => `${krw(v)}（约${Math.round(v / D.fx.cny).toLocaleString('en-US')}元）`, fx: x => `汇率：首尔外汇经纪公司基准汇率（${x}）。`,
+        hD: '韩国自由行每人要花多少、KTX和巴士票价、首尔、釜山、济州每天的行程。免费、不用注册，用人民币显示。',
         hP: '免费、不用注册、不需要韩国手机号码。依据韩国公共交通与旅游数据，用人民币显示费用。'});
       L['zh-cn'] = d; HREFL['zh-cn'] = 'zh-Hans'; } }
   const LQ = lg => lg === 'zh-cn' ? 'zh' : /^(es|fr|de)$/.test(lg) ? 'en' : lg;
@@ -272,16 +290,22 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
     const itT = x => { try { const h = fs.readFileSync(path.join(OUT, IL(lg), 'korea-itinerary', x, 'index.html'), 'utf8').match(/<h1[^>]*>([^<]+)<\/h1>/); return h ? h[1].replace(/&amp;/g, '&') : x.replace(/-/g, ' '); } catch (e) { return x.replace(/-/g, ' '); } };
     for (const r of D.routes) for (const [x, y, g] of [[r.a, r.z, r.go], [r.z, r.a, r.back]]) {
       const an = T.nm(x, x === r.a ? r.aen : r.zen), zn = T.nm(y, y === r.a ? r.aen : r.zen), slug = `${x}-to-${y}`, rest = `korea-transport/${slug}/`;
-      const lines = [], short = [];
-      if (g.train) { lines.push(T.ktx(g.train, td)); short.push(`KTX ${krw(g.train.fare)}`); }
-      if (g.bus) { lines.push(T.bus(g.bus)); short.push(`${T.sb[0]} ${krw(g.bus.up ? g.bus.fare : g.bus.cheap)}`); }
-      if (r.flight) { lines.push(T.fl(r.flight.rt) + (g.air ? T.flI(g.air) : '')); short.push(`${T.sb[1]} ~${krw(r.flight.rt / 2)}`); }
+      const lines = [];
+      if (g.train) { lines.push(T.ktx(g.train, td)); }
+      if (g.bus) { lines.push(T.bus(g.bus)); }
+      if (r.flight) { lines.push(T.fl(r.flight.rt) + (g.air ? T.flI(g.air) : '')); }
       if (!lines.length) continue;
       const tot = T.money(x === r.a ? r.trip.total : r.trip.back);
-      const title = T.title(an, zn, r), desc = T.desc(an, zn, short.join(', '), r.island);
+      /* v292: '서울에서 부산: KTX 2시간 40분 ₩54,400, 버스 ₩29,100'처럼 답이 제목에 보이게. 길면 첫 방법만 */
+      const Q = SN[lg], hmL = T.hm || hm, bf = g.bus && krw(g.bus.up ? g.bus.fare : g.bus.cheap), cap = t => /^(en|es|fr|de)$/.test(lg) ? t[0].toUpperCase() + t.slice(1) : t;
+      const seg = [g.train && ['KTX', g.train.min, krw(g.train.fare), T.money(g.train.fare)], g.bus && [T.sb[0], g.bus.info && g.bus.info.min, bf, g.train ? bf : T.money(g.bus.up ? g.bus.fare : g.bus.cheap)], !g.train && !g.bus && r.flight && [T.sb[1], g.air && g.air.min, '~' + krw(r.flight.rt / 2), '~' + T.money(r.flight.rt / 2)]].filter(Boolean);
+      const tp = seg.map((x, i) => [x[0], !i && x[1] ? hmL(x[1]) : '', x[2]].filter(Boolean).join(' ')), tt = n => Q.pre(an, zn) + tp.slice(0, n).join(Q.sep) + ' | Hoolzzeok';
+      const title = WID(tt(2)) <= 64 ? tt(2) : tt(1);
+      const stop = Q.sp ? '.' : '。', dl = Q.low(an, zn) + seg.map((x, i) => (i ? cap(x[0]) : x[0]) + ' ' + [x[1] ? hmL(x[1]) : '', x[3]].filter(Boolean).join(Q.sep)).join(stop + Q.sp) + stop, dt = dl + Q.tail(two(tot)[1].split(' / ')[0]);
+      const desc = WID(dt) <= 160 ? dt : dl;
       const qt = `/?from=${x}&to=${y}&nights=1&people=2&ez=1&m=${r.island ? 'flight' : 'transit'}&s=standard&th=p&lang=${LQ(lg)}`;
       const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: T.h1(an, zn), url: url(lg, rest), dateModified: today, inLanguage: HREFL[lg]};
-      list.push({slug, an, zn, short: short.join(' · '), kf: g.train ? g.train.fare : 0, bf: g.bus ? (g.bus.up ? g.bus.fare : g.bus.cheap) : 0, ff: r.flight ? r.flight.rt / 2 : 0});
+      list.push({slug, an, zn, kf: g.train ? g.train.fare : 0, bf: g.bus ? (g.bus.up ? g.bus.fare : g.bus.cheap) : 0, ff: r.flight ? r.flight.rt / 2 : 0});
       const k = K[lg], sep = /ja|zh/.test(lg) ? '、' : ', ', cards = [];
       if (g.train) cards.push(card3('KTX', (T.hm || hm)(g.train.min), `${k.ow} ${T.money(g.train.fare)}${sep}${k.d(g.train.n)}`));
       if (g.bus) cards.push(card3(k.bus, g.bus.info && g.bus.info.min < 1e8 && g.bus.info.min > 0 ? (T.hm || hm)(g.bus.info.min) : krw(g.bus.up ? g.bus.fare : g.bus.cheap), `${k.ow} ${T.money(g.bus.up ? g.bus.fare : g.bus.cheap)}${g.bus.info ? sep + k.d(g.bus.info.n) : ''}`));
@@ -313,6 +337,8 @@ ${(z => z.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${z.map(i => `<a hr
     const cdir = path.join(OUT, lg, 'korea-travel-cost'); fs.rmSync(cdir, {recursive: true, force: true}); fs.mkdirSync(cdir, {recursive: true});
     const rows = D.cities.map(c => `<tr><td>${esc(T.nm(c.id, c.en))}</td>${['budget', 'standard', 'comfort'].map(k => mcell(T.money(c.r[k].day))).join('')}</tr>`).join('');
     const faq = {'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{'@type': 'Question', name: T.costH, acceptedAnswer: {'@type': 'Answer', text: `${T.costP} ${D.cities.map(c => `${T.nm(c.id, c.en)}: ${T.money(c.r.standard.day)}`).join(', ')}.`}}]};
+    const Q0 = SN[lg], days = D.cities.map(c => c.r.standard.day), cv = (v, f) => (f(v / (Q0.cur === 'jpy' ? D.fx.jpy100 / 100 : D.fx[Q0.cur]) / Q0.st) * Q0.st).toLocaleString('en-US');
+    const hubT = Q0.ht(Q0.rg(cv(Math.min(...days), Math.floor), cv(Math.max(...days), Math.ceil))), hubD = Q0.hd(['seoul', 'busan', 'jeju', 'gyeongju'].map(id => D.cities.find(c => c.id === id)).filter(Boolean).map(c => `${T.nm(c.id, c.en)} ${krw(c.r.standard.day)}`).join(Q0.sep));
     const cbody = `<h1>${esc(T.costH)}</h1><p>${esc(T.costP)}</p>
 <div class="wrap"><table><thead><tr><th>${esc(T.city)}</th>${['budget', 'standard', 'comfort'].map(k => `<th class="n">${esc(T.lvl[k])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note">${esc(T.note)}</p>
@@ -320,7 +346,7 @@ ${incHtml(lg, T.lvl)}
 <p><a class="cta" href="/?lang=${LQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p>
 <p class="links"><a href="/${lg}/korea-transport/">${esc(T.hub)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;
-    fs.writeFileSync(path.join(cdir, 'index.html'), shell(lg, T.costT, T.costP, 'korea-travel-cost/', cbody, faq)); urls.push(url(lg, 'korea-travel-cost/'));
+    fs.writeFileSync(path.join(cdir, 'index.html'), shell(lg, hubT + ' | Hoolzzeok', hubD, 'korea-travel-cost/', cbody, faq)); urls.push(url(lg, 'korea-travel-cost/'));
     // v252: 도시별 경비 페이지(외국인이 'busan trip cost'처럼 찾는 말) — 숫자는 위와 같은 calcBudget
     const r1k = v => Math.round(v / 1000) * 1000;
     const twc = t => lg === 'zh-tw' && ZTW ? ZTW(t) : t;
@@ -359,7 +385,7 @@ ${its.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${its.map(x => `<a href
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;
       const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: T.cH(cn), url: url(lg, rest), dateModified: today, inLanguage: HREFL[lg], about: {'@type': 'City', name: c.en}};
       fs.mkdirSync(path.join(cdir, c.id), {recursive: true});
-      fs.writeFileSync(path.join(cdir, c.id, 'index.html'), shell(lg, T.cT(cn), T.cP(cn), rest, body, ld)); urls.push(url(lg, rest));
+      fs.writeFileSync(path.join(cdir, c.id, 'index.html'), shell(lg, Q0.ct(cn, two(T.money(c.r.standard.day))[1].split(' / ')[0]) + ' | Hoolzzeok', Q0.cd(cn, T.money(c.r.standard.day), krw(c.r.budget.day), krw(c.r.comfort.day)), rest, body, ld)); urls.push(url(lg, rest));
     }
     // 도시 링크를 하루 경비 표에 연결
     { const f = path.join(cdir, 'index.html'); let h = fs.readFileSync(f, 'utf8'); for (const c of D.cities) h = h.replace(`<tr><td>${esc(T.nm(c.id, c.en))}</td>`, `<tr><td><a href="/${lg}/korea-travel-cost/${c.id}/">${esc(T.nm(c.id, c.en))}</a></td>`); fs.writeFileSync(f, h); }
@@ -377,7 +403,7 @@ ${its.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${its.map(x => `<a href
 <h2><a href="/${lg}/korea-transport/">${esc(T.hub)}</a></h2><p class="links">${top}</p>
 ${hasMonth ? `<h2><a href="/${IL(lg)}/korea-this-month/">${esc(T.hMonth)}</a></h2>` : ''}
 <p class="note">${esc(T.upd(today))}</p>`;
-    fs.writeFileSync(path.join(OUT, lg, 'index.html'), shell(lg, T.hT, T.hP, '', hbody, {'@context': 'https://schema.org', '@type': 'WebSite', name: 'Hoolzzeok', url: url(lg, ''), inLanguage: HREFL[lg]})); urls.push(url(lg, ''));
+    fs.writeFileSync(path.join(OUT, lg, 'index.html'), shell(lg, T.hT, T.hD, '', hbody, {'@context': 'https://schema.org', '@type': 'WebSite', name: 'Hoolzzeok', url: url(lg, ''), inLanguage: HREFL[lg]})); urls.push(url(lg, ''));
   }
   const sm = path.join(OUT, 'sitemap.xml'); let s = fs.readFileSync(sm, 'utf8');
   s = s.replace(/<url><loc>[^<]*\/(korea-transport|korea-travel-cost)\/[^<]*<\/loc>[^\n]*\n/g, '').replace(/<url><loc>https:\/\/www\.hoolzzeok\.com\/(en|ja|zh-tw|zh-cn|es|fr|de)\/<\/loc>[^\n]*\n/g, '');

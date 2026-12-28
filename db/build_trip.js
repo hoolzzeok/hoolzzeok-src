@@ -40,8 +40,8 @@ const PLANS = [
 const LANGS = {
   en: {q: 'en', html: 'en', loc: 'en-US', og: 'en_US', brand: 'Hoolzzeok',
     h1: t => `${t}: day-by-day plan and cost`,
-    title: (t, c) => `${t} itinerary and cost (about ${c} per person) | Hoolzzeok`,
-    desc: (t, c, p) => `${t} for first-time visitors: ${/^land/.test(p) ? '' : 'arrive at Incheon, '}${p}. About ${c} per person, two sharing a room. Daily stops, meals and trains.`,
+    title: (t, c) => `${t} itinerary, about ${c} per person | Hoolzzeok`,
+    desc: (t, c, p) => `${t}: ${/^land/.test(p) ? '' : 'arrive at Incheon, '}${p}. About ${c} per person, two sharing a room. Daily stops, meals and trains.`,
     path: {busan: 'then take the KTX to Busan', gyeongju: 'then take the KTX to Gyeongju', jeju: 'then fly to Jeju', cju: 'land at Jeju Airport', pus_jeju: 'land in Busan and fly to Jeju', pus_: 'land at Gimhae Airport and stay in Busan', pus_gyeongju: 'land in Busan, then go to Gyeongju', jeonju: 'then take the KTX to Jeonju', gangneung: 'then take the KTX to Gangneung', '': 'stay in Seoul'},
     intro: 'A ready-made plan for people who don\'t want to plan. No sign-up, no Korean phone number needed.',
     cost: 'Cost per person', costNote: 'Two people sharing a room, at average prices for each area. Motels in Korea are private rooms with their own bathroom. Food is lunch and dinner; breakfast is not included. Entrance fees are included where the Korea Tourism Organization or the Korea Heritage Service lists them. Flights and shopping are not included. Prices are estimates.',

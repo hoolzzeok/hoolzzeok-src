@@ -145,10 +145,10 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
     const road = x.modes.includes('car'), tr = x.train, trBody = tr ? `하루 ${tr.n}편(첫차 ${tr.first}, 막차 ${tr.last}), 보통 ${hm(tr.min / 60)}, 어른 편도 ${won(tr.fare)}` : '', trTxt = tr ? 'KTX ' + trBody : '';
     const trDay = x.trainDate ? `${+x.trainDate.slice(4, 6)}월 ${+x.trainDate.slice(6, 8)}일` : '';
     const [go, back] = x.tt, tt = go || back, mdKo = v => { const m = String(v || '').match(/(\d{4})-(\d\d)-(\d\d)/); return m ? `${+m[2]}월 ${+m[3]}일` : ''; };
-    const title = go ? `${x.oko}에서 ${x.dko} ${tr ? 'KTX·' : ''}버스 시간표·요금${road ? `, 거리 ${km}km` : ''}, 1박 2일 경비 1인 ${man(std.total)} | 훌쩍` : road ? `${x.oko}에서 ${x.dko} 거리 약 ${km}km·가는 법, 1박 2일 1인 약 ${man(std.total)}·2박 3일 약 ${man(x.n2[prim].standard.total)} | 훌쩍` : `${x.oko}에서 ${x.dko} 가는 법(${x.modes.map(m => MODE_KO[m]).join('·')}), 1박 2일 1인 약 ${man(std.total)}·2박 3일 약 ${man(x.n2[prim].standard.total)} | 훌쩍`;   // 섬(제주 등)은 도로 거리가 없어서 빼기
-    const howShort = x.modes.map(m => `${MODE_KO[m]} 왕복 1인 ${won(x.rows[m].standard.transport)}`).join(', ');
+    const m10 = v => `${Math.round(v / 10000)}만 원`;   // v292: 제목은 휴대폰에서 두 줄(한글 30자쯤)까지만 보여서 짧게
+    const title = go ? `${x.oko}에서 ${x.dko} ${tr ? 'KTX·' : ''}버스 시간표·요금${road && !tr ? `, 거리 ${km}km` : ''}, 1박 2일 경비 | 훌쩍` : road ? `${x.oko}에서 ${x.dko} 거리 ${km}km, 가는 법과 1박 2일 경비 ${m10(std.total)} | 훌쩍` : `${x.oko}에서 ${x.dko} 가는 법(${x.modes.map(m => MODE_KO[m]).join('·')}), 1박 2일 경비 ${m10(std.total)} | 훌쩍`;   // 섬(제주 등)은 도로 거리가 없어서 빼기
     // v267: 검색 결과 설명은 휴대폰에서 한글 80~100자 정도만 보여서 핵심만(첫차·막차·이동별 왕복은 본문에). 예전 185~210자
-    const desc = `${road ? `${x.oko}에서 ${x.dko}까지 약 ${km}km, 차로 약 ${hm(carH)}.` : `${x.oko}에서 ${x.dko} 가는 법(${x.modes.map(m => MODE_KO[m]).join('·')}).`}${tr ? ` KTX 하루 ${tr.n}편·약 ${hm(tr.min / 60)}·편도 ${won(tr.fare)}.` : ''}${go ? ` 버스 하루 ${go.n}편, 첫차 ${go.first}·막차 ${go.last}${go.fare != null ? `, 편도 ${won(go.fare)}부터` : ''}.` : ''} 1박 2일 1인 약 ${man(std.total)}, 2박 3일 약 ${man(x.n2[prim].standard.total)}.`;
+    const desc = `${x.oko}에서 ${x.dko}까지 ${[tr && `KTX 약 ${hm(tr.min / 60)}·편도 ${won(tr.fare)}`, go && `버스 하루 ${go.n}편(첫차 ${go.first}, 막차 ${go.last})${go.fare != null ? `·편도 ${won(go.fare)}부터` : ''}`, !tr && !go && !road && x.modes.map(m => MODE_KO[m]).join('·') + '로 갑니다', road && !tr && `거리 약 ${km}km, 차로 약 ${hm(carH)}`].filter(Boolean).join('. ')}. 1박 2일 1인 약 ${man(std.total)}, 2박 3일 약 ${man(x.n2[prim].standard.total)}.`;
     const howRows = [...(road ? [`<li><b>거리</b>: 약 ${km}km (지도상 직선 거리에 1.2를 곱한 추정. 실제 길은 경로에 따라 다름)</li>`] : []),
       ...(tr ? [`<li><b>KTX</b>: ${trBody} (${trDay} 운행표 기준, 국토교통부 열차정보)</li>`] : KTX_ALSO.has([x.o, x.d].sort().join('-')) ? [`<li><b>KTX</b>: 이 구간에는 KTX도 다닙니다. 시간과 요금은 <a href="https://www.korail.com/" target="_blank" rel="noopener">코레일</a>에서 확인하세요.</li>`] : []),
       ...x.modes.map(m => { const r = x.rows[m].standard; return `<li><b>${MODE_KO[m]}</b>: 왕복 1인 ${won(r.transport)}${m === 'car' ? `, 막히지 않으면 편도 약 ${hm(carH)}` : ''}. ${mNote(m)}</li>`; })];
@@ -269,7 +269,7 @@ ${sameDest ? `<p class="links">${sameDest}</p>` : ''}
 <p class="note">도착지 명소를 훌쩍 계산기가 하루에 두세 곳씩 나눈 것입니다. 위 금액의 입장료와 현지 교통은 이 일정 기준이고, 계산기에서 일정을 바꾸면 금액도 바뀝니다.</p>`;
     const eatH = x.eat.length >= 2 ? `<h2>부담 없이 먹을 곳</h2><ul>${x.eat.slice(0, 5).map(([n, m]) => `<li><b>${esc(n)}</b>: ${esc(m)}</li>`).join('')}</ul><p class="note">행정안전부 착한가격업소 현황 자료입니다. 지자체가 값이 싼 곳으로 지정한 업소이고 맛 평가는 아닙니다. 가격과 영업일은 가기 전에 확인하세요.</p>` : '';
     const by = m => m === 'transit' ? '버스·기차' : MODE_KO[m];
-    const title = `${x.dko} 1박 2일 경비 1인 약 ${man(f.t1)}(${f.oko} 출발), 2박 3일·추천 일정 | 훌쩍`;
+    const title = `${x.dko} 1박 2일 경비 1인 약 ${Math.round(f.t1 / 10000)}만 원, 2박 3일·추천 일정 | 훌쩍`;
     const desc = `${x.dko}에서 쓰는 돈은 1박 2일 1인 약 ${man(g1.standard.sum)}, 2박 3일 약 ${man(g2.standard.sum)}. ${f.oko}에서 ${by(f.m)}로 가면 교통비까지 약 ${man(f.t1)}. 출발지 ${x.org.length}곳 비교와 추천 일정.`;
     const faq = [
       [`${x.dko} 1박 2일 여행 경비는 1인 얼마인가요?`, `${x.dko}에서 쓰는 돈은 보통 여행 기준 1인 약 ${man(g1.standard.sum)}입니다(숙박 ${won(g1.standard.lodging)}, 식비 ${won(g1.standard.food)}, 현지 교통 ${won(g1.standard.local)}${g1.standard.act ? `, 추천 일정의 입장료 ${won(g1.standard.act)}` : ''}). 여기에 오가는 교통비를 더하면 ${f.oko}에서 ${by(f.m)}로 갈 때 약 ${man(f.t1)}입니다. ${dateKo} 기준 훌쩍 계산값이며 기념품은 빠져 있습니다.`],
