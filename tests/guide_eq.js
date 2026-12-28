@@ -26,5 +26,8 @@ const ls = (d, k) => fs.existsSync(path.join(W, d)) ? fs.readdirSync(path.join(W
   /* 3 이달의 한국 */
   for (const [lg, loc] of [['en', 'en-US'], ['zh-tw', 'zh-TW']]) { const ym = ls(lg + '/korea-this-month', 1).pop(), t = ym && rd(`${lg}/korea-this-month/${ym}`); if (!t) continue;
     for (const m of t.matchAll(/→[^<]*?\$([\d,]+)[^<]*<\/p>[\s\S]{0,200}?href="\/(\?[^"]*to=[^"]+)"/g)) { const v = num((await open(loc, un(m[2])))[0]); chk(num(m[1]) === v, `이달의 한국 ${lg} ${m[2]}: 쪽 ${m[1]} / 계산기 ${v}`); } }
+  /* 4 설 연휴 쪽(v286): 카드 금액 = 누르면 날짜가 채워진 계산기의 결과(약 ○만 ○천 원, 천 원 단위). 연휴가 시작되면 건너뜀 */
+  { const t = rd('seollal'), man = s => { const m = s.match(/(?:(\d+)만)?\s*(?:(\d+)천)?\s*원/); return (+m[1] || 0) * 10000 + (+m[2] || 0) * 1000; }, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    if (t) for (const m of [...t.matchAll(/<a href="\/(\?from=[^"]+go=([\d-]+))">[\s\S]*?<b>([^<]+)<\/b><span>[^<]*약 ([^<]+)<\/span>/g)].filter((_, i) => i % 3 === 0)) { if (m[2] < today) continue; const v = num((await open('ko-KR', un(m[1])))[0]); chk(Math.abs(v - man(m[4])) <= 500, `설 연휴 ${m[3]}: 쪽 ${m[4]} / 계산기 ${v}`); } }
   await b.close(); console.log(`안내 쪽 = 계산기: 맞음 ${ok} / 틀림 ${bad}`); process.exit(bad ? 1 : 0);
 })();

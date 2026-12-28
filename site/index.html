@@ -1868,7 +1868,7 @@ html.stg-result .bar{display:none}
 
 /* ===== v133 3번 누르면 한국 여행 ===== */
 .ktm-go{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;margin:0 0 10px;padding:12px 16px;border-radius:var(--r-lg);background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
-.ktm-go[hidden]{display:none}
+.ktm-go[hidden]{display:none}#ktm-go-s,#ktm-go2-s{margin-bottom:-4px}
 .ktm-m{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
 .ktm-t{flex:1;min-width:0;display:grid;gap:2px}.ktm-t b{font-size:16px;font-weight:800;letter-spacing:-.01em}.ktm-t small{font-size:13.5px;color:var(--muted)}
 .ktm-ar{flex:none;font-size:24px;color:var(--accent);font-weight:700}
@@ -3829,7 +3829,12 @@ function tollOf(a, b){
   if (c === "zz") return 0;
   const v = parseInt(c, 36); return v > 0 ? v * 100 : null;
 }
-function tollTxt(l){   // 설명 문구 안쪽: 실제 요금을 썼으면 그 값·출처, 아니면 예전 공식
+/* v286 설·추석 통행료 면제: 유료도로법 시행령 제8조 — 명절 전날·당일·다음날 고속도로 0원. 하루 더 늘리는 해가 있지만(국무회의) 정해진 사흘만 넣음. 가는 날·오는 날이 그 사흘이면 그쪽 통행료를 뺌 */
+let TOLL_OFF = 0;
+function tollOff(nights){ if (!TRIP_GO) return 0; const on = d => [...DAY_L.seollal, ...DAY_L.chuseok].some(x => d === x || d === addDays(x, -1) || d === addDays(x, 1)); return (on(TRIP_GO) ? 1 : 0) + (on(addDays(TRIP_GO, nights)) ? 1 : 0); }
+const TOLL_OFF_TX = {ko: n => n === 2 ? ", 명절 면제로 가는 날·오는 날 0원" : ", 명절 면제로 하루 0원", en: n => n === 2 ? "; free both ways for the holiday" : "; free one way for the holiday", ja: n => n === 2 ? "、旧正月・秋夕の無料化で往復0ウォン" : "、旧正月・秋夕の無料化で片道0ウォン", zh: n => n === 2 ? "，节日期间往返免费" : "，节日期间单程免费"};
+function tollTxt(l){ return tollTxt0(l) + (TOLL_OFF && TOLL_USED !== 0 ? TOLL_OFF_TX[l](TOLL_OFF) : ""); }
+function tollTxt0(l){   // 설명 문구 안쪽: 실제 요금을 썼으면 그 값·출처, 아니면 예전 공식
   const v = TOLL_USED, F = {ko: "900원+44.3원/km", en: "900 won + 44.3 won/km", ja: "900ウォン＋44.3ウォン/km", zh: "900韩元＋每公里44.3韩元"};
   if (v == null || !TOLL.date) return F[l];
   const [, m, d] = TOLL.date.split("-").map(Number), n = v.toLocaleString("en-US");
@@ -4084,7 +4089,7 @@ function calcBudget(o, d, nights, mode, style, half, actPick){
     transport = round1000(2 * (busReal(land, port) ?? busFare(km)) + 2 * FERRY[group][port.id]);
   }
   else if (mode === "transit") { const kt = TRANSIT_KTX ? ktxRoute(o, d) : null; if (kt) { transport = round1000(2 * kt.fare); ktx = kt; } else { let r = busReal(o, d); if (r != null) { const bt = busTyp(o, d, r); r = bt.fare; busUp = bt.up ? (bt.ok ? bt.up : -bt.up) : 0; } transport = round1000(2 * (r ?? busFare(km))); busIsReal = r != null; } }
-  else if (mode === "car") { const fp = Math.round((fuelOf(o.prov) + fuelOf(d.prov)) / 2); FUEL_USED = {p: fp, a: o.prov, b: d.prov}; const tv = tollOf(o.id, d.id); TOLL_USED = tv; transport = round1000(2 * (km * carPerKm(false, fp) + (tv ?? (CAR.tollBase + CAR.tollPerKm * km)) * carTollF()) / carShare()); }   // v224: 실제 통행료가 있으면 그 값   // v223: 출발·도착 시도 평균 기름값
+  else if (mode === "car") { const fp = Math.round((fuelOf(o.prov) + fuelOf(d.prov)) / 2); FUEL_USED = {p: fp, a: o.prov, b: d.prov}; const tv = tollOf(o.id, d.id); TOLL_USED = tv; TOLL_OFF = tollOff(nights); transport = round1000((2 * km * carPerKm(false, fp) + (2 - TOLL_OFF) * (tv ?? (CAR.tollBase + CAR.tollPerKm * km)) * carTollF()) / carShare()); }   // v224: 실제 통행료가 있으면 그 값   // v223: 출발·도착 시도 평균 기름값
   else { const f = flightOne(o, d); est = f.est;
     if (f.via) { const m = o.island ? d : o; km = roadKm(m, f.via); transport = round1000(2 * (busReal(m, f.via) ?? busFare(km)) + 2 * f.fare); via = f.via.id; }
     else transport = 2 * f.fare;
@@ -10972,6 +10977,11 @@ if (typeof document !== "undefined") {
       const KX = ({en: ["This month in Korea", n => `${n} things worth knowing before you go`], ja: ["今月の韓国", n => `行く前に知っておきたい${n}つのこと`], zh: ["本月韩国", n => `出发前值得知道的${n}件事`]})[lang] || ["This month in Korea", n => `${n} things worth knowing`];
       a.href = `${/(^|\.)hoolzzeok\.com$/.test(location.hostname) ? "" : "https://www.hoolzzeok.com"}/${kl === "zh" ? "zh-cn" : kl}/korea-this-month/${km.ym}/`; if (!/(^|\.)hoolzzeok\.com$/.test(location.hostname)) { a.target = "_blank"; a.rel = "noopener"; }   // 미리보기 창 등 다른 주소에서는 실제 사이트로
       a.innerHTML = `<span class="ktm-m" aria-hidden="true">${esc(String(+km.ym.slice(5)))}</span><span class="ktm-t"><b>${esc(KX[0])} · ${esc((km.title && (km.title[lang] || km.title.en)) || km.ym)}</b><small>${esc(KX[1](km.n || 8))}</small></span><span class="ktm-ar" aria-hidden="true">›</span>`; });
+    /* v286: 설 연휴 안내 카드(한국 설 2027-02-07, 대만·중국보다 하루 늦음). 연휴가 끝나면 저절로 사라짐. 쪽은 db/build_seollal.js */
+    const sl = on && TODAY_KST >= "2026-12-28" && TODAY_KST <= "2027-02-09", SX = {en: ["Lunar New Year in Korea", "6–9 Feb: what’s open, trains"], ja: ["韓国の旧正月", "2月6〜9日：お店と列車のきっぷ"], zh: ["韩国春节", "2月6日至9日：营业时间和火车票"]}[lang];
+    ["ktm-go", "ktm-go2"].forEach(id => { const a = $(id); if (!a) return; let c = $(id + "-s"); if (!sl || !SX) { if (c) c.remove(); return; } if (!c) { c = document.createElement("a"); c.className = "ktm-go"; c.id = id + "-s"; a.before(c); }
+      const hz = /(^|\.)hoolzzeok\.com$/.test(location.hostname); c.href = `${hz ? "" : "https://www.hoolzzeok.com"}/${kl === "zh" ? "zh-cn" : kl}/korea-lunar-new-year/`; if (!hz) { c.target = "_blank"; c.rel = "noopener"; }
+      c.innerHTML = `<span class="ktm-m" aria-hidden="true">2/7</span><span class="ktm-t"><b>${esc(SX[0])}</b><small>${esc(SX[1])}</small></span><span class="ktm-ar" aria-hidden="true">›</span>`; });
   }
 
   $("rp-close").addEventListener("click", () => rpClose());
