@@ -61,14 +61,15 @@ for rid,txt in re.findall(r'<a href="/gyeongbi/([a-z-]+)/">[^<]*</a>, (.*?)</li>
     if v is None or v!=w: issues['list price != page price'].append(f'{rid} {v} / {w}')
 for u,h in pages.items():   # v278: 표가 세로형(위 = 방법, 줄 = 항목). 교통·숙박·식비·현지 교통을 더한 값 = 합계
     if '/gyeongbi/' not in u or u.endswith('/gyeongbi/'): continue
-    nt=0
+    nt=0; city='-' not in u.split('/gyeongbi/')[1]   # v285 도착지 쪽(/gyeongbi/busan/)은 표 모양이 다름: 숙박·식비·현지 교통·입장료를 더한 값 = 1박 2일, 표 1개
     for t in re.findall(r'<table>.*?</table>',h,re.S):
         rows={re.sub(r'<[^>]+>','',a).strip():[int(re.sub(r'\D','',x) or 0) for x in re.findall(r'<td>(.*?)</td>',b,re.S)] for a,b in re.findall(r'<tr[^>]*><th scope="row">(.*?)</th>(.*?)</tr>',t,re.S)}
+        if city and '1박 2일' in rows and '식비' in rows: rows={('합계' if k=='1박 2일' else k):v for k,v in rows.items() if k!='2박 3일'}
         if '합계' in rows and '식비' in rows:
             nt+=1; parts=[v for k,v in rows.items() if k!='합계']
             for c,tot in enumerate(rows['합계']):
                 if abs(sum(p[c] for p in parts)-tot)>1: issues['table rows do not add up'].append(f'{u} 칸{c+1} {sum(p[c] for p in parts)} / {tot}')
-    if nt!=2: issues['cost tables missing'].append(f'{u} {nt}')
+    if nt!=(1 if city else 2): issues['cost tables missing'].append(f'{u} {nt}')
 for lg in ('en','ja','zh-tw','zh-cn'):
     h=pages.get(f'{SITE}/{lg}/korea-itinerary/','')
     for href,price in re.findall(r'<a href="(/[a-z-]+/korea-itinerary/[^"]+/)">[^<]*</a>[^<\d]*([^<]*)<',h):

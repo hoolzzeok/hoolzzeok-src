@@ -2,28 +2,24 @@
 # 사이트 저장소는 비공개라 무료 실행 시간이 끝나면 멈춤 → 시간 제한이 없는 이 공개 저장소에서 돌림
 # 여기에는 열쇠를 적지 않음. 사이트가 스스로 내거는 확인용 파일(/indexnow.txt)을 그때그때 읽어서 씀
 name: indexnow
-on:
-  push:
-    branches: [main]
+on:   # v290: 원본을 올릴 때마다 보내지 않음(바뀌지 않은 쪽까지 되풀이해서 보내게 됨). 하루 한 번, 어제·오늘 바뀐 쪽만
   schedule:
     - cron: "37 3 * * *"
   workflow_dispatch:
     inputs:
-      days: { description: "며칠 안에 바뀐 쪽을 보낼까", default: "3" }
+      days: { description: "며칠 안에 바뀐 쪽을 보낼까", default: "1" }
 permissions:
   contents: read
 concurrency: { group: indexnow, cancel-in-progress: true }
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
-      - name: 배포 기다렸다가 바뀐 쪽 보내기
+      - name: 바뀐 쪽 보내기
         env:
-          DAYS: ${{ inputs.days || '3' }}
-          WAIT: ${{ github.event_name == 'push' && '600' || '0' }}
+          DAYS: ${{ inputs.days || '1' }}
         run: |
-          sleep "$WAIT"
           python3 - <<'PY'
           import datetime, json, os, re, sys, urllib.request
           H = "www.hoolzzeok.com"; UA = {"User-Agent": "hoolzzeok-indexnow/1 (+https://www.hoolzzeok.com)"}
