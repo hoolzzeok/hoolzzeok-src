@@ -1,0 +1,11 @@
+{"asof": "2026-12-28", "year": 2027,
+ "note": "언제 가면 좋나(build_when.js: 외국어 best-time-to-visit-korea, 한국어 /yeonhyu/ 2027 황금연휴). 날씨는 site의 CLIMATE(기상청 1991~2020), 공휴일은 holiday/holidays.json, 금액은 계산기에서 읽음",
+ "rain": {"jeju": "06-19", "south": "06-23", "seoul": "06-25", "y26": ["2026-07-01", "2026-07-26"]},
+ "leaf": {"seorak": "10-17", "bukhan": "10-28"},
+ "wyd": {"from": "2027-08-03", "to": "2027-08-08", "n": 500000}, "uni": {"from": "2027-08-01", "to": "2027-08-12"},
+ "hwacheon": {"from": "2027-01-09", "to": "2027-01-31"},
+ "sources": {
+  "climate": [["기상청 기후평년값(1991~2020)", "KMA climate normals 1991–2020", "https://www.kma.go.kr/kma/flexer/html/press/2021/03/25/ATC202103250932093_863521e7-fd31-4f26-bfce-04a9e14ffb33.hwp.files/Sections1.html"], ["세계일보(장마, 2026-07-27)", "Segye Ilbo, 27 Jul 2026 (rainy season)", "https://www.segye.com/newsView/20260727513582"], ["정책브리핑(단풍)", "Korea.kr, 2026 (autumn colours, KMA averages)", "https://www.korea.kr/multi/visualNewsView.do?newsId=148973186"]],
+  "busy": [["우주항공청 월력요항(세계일보, 2026-06-29)", "Segye Ilbo, 29 Jun 2026 (official 2027 calendar)", "https://www.segye.com/newsView/20260629506183"], ["", "Vatican News, Jul 2026 (World Youth Day)", "https://www.vaticannews.va/en/church/news/2026-07/world-youth-day-seoul-preparations-theme-song-tree-planting.print.html"], ["", "SBS News, 5 Nov 2026 (500,000 people)", "https://news.sbs.co.kr/english/endPagePrintPopup.do?news_id=N1008832548"], ["", "Money Today, 22 Dec 2026 (University Games)", "https://www.mt.co.kr/sports/2026/12/22/2026122209192140423"]],
+  "ko": [["세계일보(월력요항, 2026-06-29)", "", "https://www.segye.com/newsView/20260629506183"], ["파이낸셜뉴스(2026-06-30)", "", "https://www.fnnews.com/news/202606300006323866"], ["유료도로법 시행령 제8조", "", "https://www.law.go.kr/법령/유료도로법시행령"]]},
+ "recheck": ["임시공휴일이 새로 정해지면 holidays.json이 바뀌고 쪽도 저절로 바뀜", "7월: 세계청년대회 기간 교통 통제·숙소", "12월: 다음 해로 year 바꾸기(외국어 글의 행사·연휴 이름 확인)"]}

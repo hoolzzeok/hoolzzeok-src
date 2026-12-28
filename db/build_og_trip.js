@@ -18,15 +18,15 @@ h1{margin-top:auto;font-size:${j.lg !== 'en' && !/[＋+から ]/.test(j.t) && j.
   let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('og-trip: playwright 없음 → 기본 그림 유지'); return; }
   const jobs = [];
   for (const lg of Object.keys(CR)) { const d = path.join(OUT, lg, 'korea-itinerary'); if (!fs.existsSync(d)) continue;
-    for (const slug of [...fs.readdirSync(d), ...['day-trips-from-seoul', 'day-trips-from-busan', 'korea-lunar-new-year', 'korea-cherry-blossom'].map(x => '../' + x)]) { const f = path.join(d, slug, 'index.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8');
+    for (const slug of [...fs.readdirSync(d), ...['day-trips-from-seoul', 'day-trips-from-busan', 'korea-lunar-new-year', 'korea-cherry-blossom', 'best-time-to-visit-korea'].map(x => '../' + x)]) { const f = path.join(d, slug, 'index.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8');
       const h1 = (h.match(/<h1>([^<]+)<\/h1>/) || [])[1], hero = (h.match(/<div class="hero[^>]*>[\s\S]*?<\/div>/) || [''])[0], ph = [...hero.matchAll(/srcset="[^"]*?, (\/img\/g\/[^ ]+) 800w"/g)].map(m => m[1]); if (!h1 || !ph.length) continue;
-      const m = h1.match(/^(.+?)(?:: |：)(.+)$/); const j = {lg, slug, f, t: m ? m[1] : h1, s: m ? m[2][0].toUpperCase() + m[2].slice(1) : '', ph}; j.name = `${lg}-${slug.replace('../', '')}-${crypto.createHash('sha1').update(JSON.stringify([VER, j.t, j.s, ph])).digest('hex').slice(0, 8)}.jpg`; jobs.push(j); } }
+      const m = h1.match(/^(.+?)(?:: |：)(.+)$/) || h1.match(/^(.+？)(.+)$/); const j = {lg, slug, f, t: m ? m[1] : h1, s: m ? m[2][0].toUpperCase() + m[2].slice(1) : '', ph}; j.name = `${lg}-${slug.replace('../', '')}-${crypto.createHash('sha1').update(JSON.stringify([VER, j.t, j.s, ph])).digest('hex').slice(0, 8)}.jpg`; jobs.push(j); } }
   if (!jobs.length) { console.log('og-trip: 일정 쪽 없음'); return; }
   fs.mkdirSync(IMG, {recursive: true}); const todo = jobs.filter(j => !fs.existsSync(path.join(IMG, j.name)));
   if (todo.length) { const b = await chromium.launch(); try { const p = await b.newPage({viewport: {width: 1200, height: 630}}); const tmp = path.join(os.tmpdir(), 'hz_og_trip.html');
     for (const j of todo) { fs.writeFileSync(tmp, card(j)); await p.goto('file://' + tmp, {waitUntil: 'load'}); await p.evaluate(() => document.fonts.ready); await p.screenshot({path: path.join(IMG, j.name), type: 'jpeg', quality: 78}); } } finally { await b.close(); } }
   for (const j of jobs) { if (!fs.existsSync(path.join(IMG, j.name))) continue; const h = fs.readFileSync(j.f, 'utf8');
-    const k = h.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${SITE}/og/t/${j.name}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${j.t}">`); if (k !== h) fs.writeFileSync(j.f, k); }
+    const k = h.replace(/<meta property="og:image" content="[^"]*">(?:<meta property="og:image:(?:width|height|alt)" content="[^"]*">)*/, `<meta property="og:image" content="${SITE}/og/t/${j.name}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${j.t}">`); if (k !== h) fs.writeFileSync(j.f, k); }
   const want = new Set(jobs.map(j => j.name)); let gone = 0; for (const n of fs.readdirSync(IMG)) if (!want.has(n)) { fs.unlinkSync(path.join(IMG, n)); gone++; }
   console.log(`og-trip: 일정 ${jobs.length}쪽, 새로 그림 ${todo.length}, 지움 ${gone}`);
 })().catch(e => { console.log('og-trip: 실패 → 기본 그림 유지 (' + e.message + ')'); });

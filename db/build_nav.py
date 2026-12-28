@@ -26,12 +26,12 @@ def bar(t):
     c = ('#from', '출발지 고르고 계산하기') if 'id="from"' in t else (lambda x: (x.group(1), re.sub(r'<[^>]+>', '', x.group(2)).strip()) if x else None)(re.search(r'<a class="cta" href="([^"]+)"[^>]*>(.*?)</a>', t, re.S))
     if c and 'id="gobar"' not in t: t = t.replace('</head>', BCSS + '</head>', 1).replace('</body>', f'<div id="gobar" hidden><a href="{c[0]}">{c[1]}</a></div><script src="/guide.js?v={BV}" defer></script></body>', 1); nb += 1
     return t
-for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + glob.glob(f'{OUT}/seollal/index.html') + glob.glob(f'{OUT}/beotkkot/index.html') + [x for lg in L for x in glob.glob(f'{OUT}/{lg}/**/index.html', recursive=True)]):
+for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + glob.glob(f'{OUT}/seollal/index.html') + glob.glob(f'{OUT}/beotkkot/index.html') + glob.glob(f'{OUT}/yeonhyu/index.html') + [x for lg in L for x in glob.glob(f'{OUT}/{lg}/**/index.html', recursive=True)]):
     p = '/' + os.path.relpath(f, OUT)[:-len('index.html')]; seg = p.strip('/').split('/')
     t = open(f, encoding='utf-8').read()
     if 'http-equiv="refresh"' in t or 'class="crumb"' in t or '<main>' not in t: continue
     name = html.unescape(re.sub(r'<[^>]+>', '', re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S).group(1))).strip()
-    if seg[0] in ('gyeongbi', 'seollal', 'beotkkot'): up = [('훌쩍 여행 경비 계산기', '/')] + ([('구간별 여행 경비', '/gyeongbi/')] if len(seg) > 1 or seg[0] != 'gyeongbi' else []); lab = '지금 위치'
+    if seg[0] in ('gyeongbi', 'seollal', 'beotkkot', 'yeonhyu'): up = [('훌쩍 여행 경비 계산기', '/')] + ([('구간별 여행 경비', '/gyeongbi/')] if len(seg) > 1 or seg[0] != 'gyeongbi' else []); lab = '지금 위치'
     else:
         if len(seg) < 2: open(f, 'w', encoding='utf-8').write(bar(t)); continue
         X = L[seg[0]]; up = [(X[0], f'/{seg[0]}/')] + ([(X[SEC[seg[1]]], f'/{seg[0]}/{seg[1]}/')] if len(seg) > 2 and seg[1] in SEC else []); lab = X[6]
@@ -40,7 +40,7 @@ for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + glo
     ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': x, 'item': SITE + h} for i, (x, h) in enumerate(up + [(name, p)])]}
     rb = '' if 'name="robots"' in t else '<meta name="robots" content="max-image-preview:large">'   # v283 검색 결과에 큰 사진을 써도 된다는 표시
     t = t.replace('<main>', '<main>' + nav, 1).replace('</head>', rb + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c') + '</script>' + CSS + '</head>', 1)
-    if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month', 'korea-airport-transfer', 'day-trips-from-seoul', 'day-trips-from-busan', 'korea-lunar-new-year', 'korea-cherry-blossom') and '/korea-travel-essentials/' not in t:
+    if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month', 'korea-airport-transfer', 'day-trips-from-seoul', 'day-trips-from-busan', 'korea-lunar-new-year', 'korea-cherry-blossom', 'best-time-to-visit-korea') and '/korea-travel-essentials/' not in t:
         i = t.rindex('<p class="note">') if '<p class="note">' in t[t.index('<main>'):] else t.index('</main>')
         i = i if i > t.index('</main>') - 400 else t.index('</main>')
         t = t[:i] + f'<nav class="crumb2"><a href="/{seg[0]}/korea-travel-essentials/">{e(L[seg[0]][5])}</a>' + ('' if '/korea-airport-transfer/' in p + t else f'<a href="/{seg[0]}/korea-airport-transfer/">{e(L[seg[0]][7])}</a>') + ''.join(f'<a href="/{seg[0]}/day-trips-from-{c}/">{e(DT[seg[0]][j])}</a>' for j, c in enumerate(('seoul', 'busan')) if seg[0] in DT and seg[1] in ('korea-itinerary', 'korea-travel-cost') and len(seg) > 2 and c in seg[2].split('-') and f'/day-trips-from-{c}/' not in t) + '</nav>\n' + t[i:]; m2 += 1   # v281 공항에서 시내 가는 법도 같이

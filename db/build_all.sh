@@ -24,6 +24,7 @@ NODE_PATH=$(npm root -g) node build_airport.js "$OUT"   # v281 외국인 공항�
 NODE_PATH=$(npm root -g) node build_daytrips.js "$OUT"   # v285 외국인 서울·부산 근교 당일치기(영·일·번체·간체), 사실은 guide/daytrip_facts.json
 NODE_PATH=$(npm root -g) node build_seollal.js "$OUT"   # v286 설 연휴(한국어 /seollal/, 외국어 korea-lunar-new-year), 사실은 guide/seollal_facts.json. 연휴가 끝나면 저절로 '끝났어요'로 바뀜
 NODE_PATH=$(npm root -g) node build_blossom.js "$OUT"   # v287 벚꽃(한국어 /beotkkot/, 외국어 korea-cherry-blossom), 사실은 guide/blossom_facts.json. 예보가 나오면 forecast를 채움
+NODE_PATH=$(npm root -g) node build_when.js "$OUT"   # v288 언제 가면 좋나(외국어 best-time-to-visit-korea), 황금연휴(한국어 /yeonhyu/). 날씨·연휴·금액은 사이트 자료에서
 NODE_PATH=$(npm root -g) node build_og_trip.js "$OUT" || true   # v283 일정 쪽마다 공유 그림(사진+제목). 글·사진이 같으면 다시 안 그림. v285: 당일치기 쪽도 그려서 그 뒤로 옮김
 python3 build_nav.py "$OUT"   # v279 안내 쪽 위치 표시(홈 › 구분)·첫 한국 여행 안내 링크, 구조화 데이터 BreadcrumbList
 python3 build_legal.py "$OUT"

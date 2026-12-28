@@ -155,5 +155,5 @@
  ],
  "checked":"2026-12-16","status":"partial"}
 ],
-"also_recheck": "guide/airport_facts.json 의 recheck_monthly 도 같은 날 다시 확인(공항에서 시내 가는 법, build_airport.js). 고치면 asof도 고침. guide/busan_pass.json(부산패스, build_trip.js), guide/daytrip_facts.json(서울·부산 근교 당일치기, build_daytrips.js)도 같이. guide/seollal_facts.json(설 연휴, build_seollal.js)은 1월 초·20일쯤·말에 recheck 목록대로. guide/blossom_facts.json(벚꽃, build_blossom.js)은 1월 하순·2월 하순·3월 말에 recheck 목록대로",
+"also_recheck": "guide/airport_facts.json 의 recheck_monthly 도 같은 날 다시 확인(공항에서 시내 가는 법, build_airport.js). 고치면 asof도 고침. guide/busan_pass.json(부산패스, build_trip.js), guide/daytrip_facts.json(서울·부산 근교 당일치기, build_daytrips.js)도 같이. guide/seollal_facts.json(설 연휴, build_seollal.js)은 1월 초·20일쯤·말에 recheck 목록대로. guide/blossom_facts.json(벚꽃, build_blossom.js)은 1월 하순·2월 하순·3월 말에 recheck 목록대로. guide/when_facts.json(언제 가면 좋나·황금연휴)은 7월·12월",
  "recheck_monthly":["e_arrival","maps","climate_card","rail_pass","money","sim","emergency","keta","tax_refund"]}
