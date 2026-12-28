@@ -18,7 +18,7 @@ h1{margin-top:auto;font-size:${j.lg !== 'en' && !/[＋+から ]/.test(j.t) && j.
   let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('og-trip: playwright 없음 → 기본 그림 유지'); return; }
   const jobs = [];
   for (const lg of Object.keys(CR)) { const d = path.join(OUT, lg, 'korea-itinerary'); if (!fs.existsSync(d)) continue;
-    for (const slug of [...fs.readdirSync(d), ...['day-trips-from-seoul', 'day-trips-from-busan', 'korea-lunar-new-year'].map(x => '../' + x)]) { const f = path.join(d, slug, 'index.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8');
+    for (const slug of [...fs.readdirSync(d), ...['day-trips-from-seoul', 'day-trips-from-busan', 'korea-lunar-new-year', 'korea-cherry-blossom'].map(x => '../' + x)]) { const f = path.join(d, slug, 'index.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8');
       const h1 = (h.match(/<h1>([^<]+)<\/h1>/) || [])[1], hero = (h.match(/<div class="hero[^>]*>[\s\S]*?<\/div>/) || [''])[0], ph = [...hero.matchAll(/srcset="[^"]*?, (\/img\/g\/[^ ]+) 800w"/g)].map(m => m[1]); if (!h1 || !ph.length) continue;
       const m = h1.match(/^(.+?)(?:: |：)(.+)$/); const j = {lg, slug, f, t: m ? m[1] : h1, s: m ? m[2][0].toUpperCase() + m[2].slice(1) : '', ph}; j.name = `${lg}-${slug.replace('../', '')}-${crypto.createHash('sha1').update(JSON.stringify([VER, j.t, j.s, ph])).digest('hex').slice(0, 8)}.jpg`; jobs.push(j); } }
   if (!jobs.length) { console.log('og-trip: 일정 쪽 없음'); return; }

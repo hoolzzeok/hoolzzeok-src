@@ -134,6 +134,7 @@ open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
 
 ## 구간별 1박 2일 경비
 - [전체 목록]({SITE}/gyeongbi/): 서울·부산·대구 등 10개 도시 출발 구간별, 교통 방법별·여행 스타일별 1인 경비
+- [2027 벚꽃 여행]({SITE}/beotkkot/): 서울 벚꽃 12년 개화·만발 기록(기상청), 도시별 개화일, 주말별 갈 곳과 1박 2일 1인 경비
 - [2027 설 연휴 여행]({SITE}/seollal/): 연휴 날짜, 설 기차표 예매, 고속도로 통행료 면제, 문 여는 곳, 2박 3일 1인 경비
 
 ## 계산기
@@ -148,6 +149,7 @@ Free Korea trip cost planner. No sign-up, no Korean phone number. Costs shown in
 - [First trip to Korea: entry, transport cards, maps, SIM, money]({SITE}/en/korea-travel-essentials/): checked against official sources, with dates
 - [From the airport to the city in Korea]({SITE}/en/korea-airport-transfer/): fares, times and last trains from Incheon, Gimpo, Gimhae and Jeju airports, International Taxi flat fares, direct buses from Incheon Airport, with sources and dates
 - [Day trips from Seoul]({SITE}/en/day-trips-from-seoul/) and [from Busan]({SITE}/en/day-trips-from-busan/): return fare plus entry, ride times, DMZ tour price from 1 January 2027, with sources
+- [Cherry blossom in Korea 2027]({SITE}/en/korea-cherry-blossom/): first bloom and full bloom dates in Seoul for 2015-2026 (Korea Meteorological Administration), usual dates by city, which week to visit where, trip cost per person
 - [Lunar New Year (Seollal) in Korea]({SITE}/en/korea-lunar-new-year/): 2027 dates (7 February in Korea, one day after China and Taiwan), what is open, holiday train tickets, day by day
 - [日本語]({SITE}/ja/) · [繁體中文]({SITE}/zh-tw/) · [简体中文]({SITE}/zh-cn/) · [Español]({SITE}/es/) · [Français]({SITE}/fr/) · [Deutsch]({SITE}/de/)
 - In-app: {SITE}/?lang=en (also ja, zh, zh-tw)

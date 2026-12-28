@@ -29,5 +29,9 @@ const ls = (d, k) => fs.existsSync(path.join(W, d)) ? fs.readdirSync(path.join(W
   /* 4 설 연휴 쪽(v286): 카드 금액 = 누르면 날짜가 채워진 계산기의 결과(약 ○만 ○천 원, 천 원 단위). 연휴가 시작되면 건너뜀 */
   { const t = rd('seollal'), man = s => { const m = s.match(/(?:(\d+)만)?\s*(?:(\d+)천)?\s*원/); return (+m[1] || 0) * 10000 + (+m[2] || 0) * 1000; }, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     if (t) for (const m of [...t.matchAll(/<a href="\/(\?from=[^"]+go=([\d-]+))">[\s\S]*?<b>([^<]+)<\/b><span>[^<]*약 ([^<]+)<\/span>/g)].filter((_, i) => i % 3 === 0)) { if (m[2] < today) continue; const v = num((await open('ko-KR', un(m[1])))[0]); chk(Math.abs(v - man(m[4])) <= 500, `설 연휴 ${m[3]}: 쪽 ${m[4]} / 계산기 ${v}`); } }
+  /* 5 벚꽃 쪽(v287): 한국어 목록과 영어 도시 칸의 금액 = 누르면 나오는 결과. 날짜가 지나면 건너뜀 */
+  { const man = s => { const m = s.match(/(?:(\d+)만)?\s*(?:(\d+)천)?\s*원/); return (+m[1] || 0) * 10000 + (+m[2] || 0) * 1000; }, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), k = rd('beotkkot'), e = rd('en/korea-cherry-blossom');
+    if (k) for (const m of [...k.matchAll(/<a href="\/(\?from=[^"]+go=([\d-]+))"><b>([^<]+)<[\s\S]*?<span>약 ([^<]+)<\/span>/g)].filter((_, i) => i % 3 === 0)) { if (m[2] < today) continue; const v = num((await open('ko-KR', un(m[1])))[0]); chk(Math.abs(v - man(m[4])) <= 500, `벚꽃 ${m[3]}: 쪽 ${m[4]} / 계산기 ${v}`); }
+    if (e) for (const m of [...e.matchAll(/<a href="\/(\?lang=en[^"]+go=([\d-]+))"[^>]*>[^<]*\(\$(\d+)\)<\/a>/g)].filter((_, i) => i % 3 === 0)) { if (m[2] < today) continue; const v = num((await open('en-US', un(m[1])))[0]); chk(Math.abs(v - +m[3]) <= 1, `벚꽃 영어 ${m[1]}: 쪽 ${m[3]} / 계산기 ${v}`); } }
   await b.close(); console.log(`안내 쪽 = 계산기: 맞음 ${ok} / 틀림 ${bad}`); process.exit(bad ? 1 : 0);
 })();

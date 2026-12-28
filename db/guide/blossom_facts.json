@@ -1,0 +1,174 @@
+{
+ "asof": "2026-12-28",
+ "year": 2027,
+ "from": "2027-03-20",
+ "to": "2027-04-30",
+ "note": "벚꽃 안내(build_blossom.js: /beotkkot/, /{en,ja,zh-tw,zh-cn}/korea-cherry-blossom/). 2027년 예보·축제 날짜는 발표 전이라 넣지 않음. 예보가 나오면(2026년은 2월 26일 웨더아이) forecast를 채우면 표와 글이 바뀜",
+ "seoul": {
+  "2015": [
+   "04-03",
+   "04-06"
+  ],
+  "2016": [
+   "04-02",
+   "04-05"
+  ],
+  "2017": [
+   "04-06",
+   "04-10"
+  ],
+  "2018": [
+   "04-02",
+   "04-04"
+  ],
+  "2019": [
+   "04-03",
+   "04-08"
+  ],
+  "2020": [
+   "03-27",
+   "04-01"
+  ],
+  "2021": [
+   "03-24",
+   "03-29"
+  ],
+  "2022": [
+   "04-04",
+   "04-08"
+  ],
+  "2023": [
+   "03-25",
+   "03-30"
+  ],
+  "2024": [
+   "04-01",
+   "04-04"
+  ],
+  "2025": [
+   "04-04",
+   "04-10"
+  ],
+  "2026": [
+   "03-29",
+   null
+  ]
+ },
+ "seoul_avg": [
+  "04-08",
+  "04-10"
+ ],
+ "cities": {
+  "jeju": {
+   "avg": "03-24",
+   "y25": "03-27",
+   "go": "2027-03-27"
+  },
+  "busan": {
+   "avg": "03-28",
+   "y25": "03-28",
+   "go": "2027-04-03"
+  },
+  "changwon": {
+   "avg": "03-29",
+   "y25": "03-27",
+   "go": "2027-04-03"
+  },
+  "gyeongju": {
+   "avg": "03-27",
+   "y25": null,
+   "go": "2027-04-03"
+  },
+  "daegu": {
+   "avg": "03-29",
+   "y25": "03-26",
+   "go": "2027-04-03"
+  },
+  "gangneung": {
+   "avg": "04-04",
+   "y25": "04-01",
+   "go": "2027-04-10"
+  },
+  "seoul": {
+   "avg": "04-08",
+   "y25": "04-04",
+   "go": "2027-04-07"
+  }
+ },
+ "forecast": null,
+ "forecast_note": "예: {\"date\":\"2027-02-25\",\"cities\":{\"jeju\":\"03-25\",...}} (웨더아이 등 발표처를 sources.forecast에 추가)",
+ "festival": {
+  "y2027": null,
+  "y2026": [
+   "2026-03-27",
+   "2026-04-05"
+  ],
+  "y2025": [
+   "2025-03-29",
+   "2025-04-06"
+  ]
+ },
+ "double": {
+  "peak26": "2026-04-18"
+ },
+ "sources": {
+  "seoul": [
+   [
+    "기상청 보도자료(2026-03-29)",
+    "KMA press release, 29 Mar 2026",
+    "https://www.kma.go.kr/kma/flexer/html/press/2026/03/29/ATC202603291603412_b86c30ac-d966-46d4-94a2-02c312fb8a7f.hwp.files/Sections1.html"
+   ],
+   [
+    "기상청 보도자료(2025-04-04)",
+    "KMA press release, 4 Apr 2025",
+    "https://www.kma.go.kr/kma/flexer/html/press/2025/04/04/ATC202504041406132_1b2121a2-f6d6-4e38-836a-b37c7b8f1a66.hwp.files/Sections1.html"
+   ]
+  ],
+  "cities": [
+   [
+    "웨더아이(평년·2025년, 2026-02-26)",
+    "Weatheri, 26 Feb 2026 (averages and 2025)",
+    "https://weatheri.co.kr/board/board03_read.php?id=316"
+   ],
+   [
+    "",
+    "Voyage Blogger, Nov 2026",
+    "https://voyageblogger.com/2026/11/05/cherry-blossom-forecast-2027-japan-korea/"
+   ]
+  ],
+  "jinhae": [
+   [
+    "머니투데이(2026-02-23)",
+    "Money Today, 23 Feb 2026 (festival dates)",
+    "https://www.mt.co.kr/policy/2026/02/23/2026022316355810363"
+   ],
+   [
+    "하니서울(가는 길)",
+    "HaniSeoul (transport)",
+    "https://www.haniseoul.com/ko/travels/korea/jinhae-gunhangje-cherry-blossom-festival"
+   ],
+   [
+    "Trazy(가는 길)",
+    "Trazy, Mar 2026 (transport)",
+    "https://blog.trazy.com/how-to-get-to-the-jinhae-cherry-blossom-festival/"
+   ]
+  ],
+  "double": [
+   [
+    "경주시",
+    "Gyeongju City",
+    "https://gyeongju.go.kr/tour/page.do?mnu_uid=4710&"
+   ],
+   [
+    "뉴시스(2026-04-18)",
+    "Newsis, 18 Apr 2026",
+    "https://www.newsis.com/view/NISX20260418_0003596616"
+   ]
+  ]
+ },
+ "recheck": [
+  "1월 하순: 진해군항제 2027 날짜(작년 1월 22일 발표) → festival.y2027",
+  "2월 하순: 벚꽃 예보(웨더아이 등) → forecast",
+  "3월 말: 서울 개화 발표(기상청) → seoul.2027"
+ ]
+}

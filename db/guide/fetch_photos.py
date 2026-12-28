@@ -15,7 +15,8 @@ for x in json.load(open(os.path.join(DB, 'tourapi', 'out', 'spots_matched.json')
     t = x.get('match') or {}
     if x['place'] in ('sokcho', 'yeosu') and t.get('cpyrhtDivCd') == 'Type1' and t.get('firstimage'): src[f"{x['place']}|{x['spot']}"] = (t['firstimage'], t['contentid'])
 # v285 당일치기 안내(build_daytrips.js)에만 쓰는 사진. 외국인 결과 화면(G_PH)에는 넣지 않음. 남이섬(3유형)·DMZ(표기 없음)는 못 씀
-EXTRA = {'incheon|월미도': 'incheon|월미도', 'chuncheon|소양강 스카이워크': 'chuncheon|소양강 스카이워크', 'ulsan|대왕암공원': 'ulsan|대왕암공원', 'tongyeong|한산도 제승당': 'tongyeong|한산도 제승당', 'pohang|스페이스워크': 'pohang|스페이스워크', 'daegu|수성못': 'daegu|수성못'}
+EXTRA = {'incheon|월미도': 'incheon|월미도', 'chuncheon|소양강 스카이워크': 'chuncheon|소양강 스카이워크', 'ulsan|대왕암공원': 'ulsan|대왕암공원', 'tongyeong|한산도 제승당': 'tongyeong|한산도 제승당', 'pohang|스페이스워크': 'pohang|스페이스워크', 'daegu|수성못': 'daegu|수성못',
+    'gumi|금오산 도립공원': 'gumi|금오산 도립공원', 'icheon|이천도자예술마을 (예스파크)': 'icheon|이천도자예술마을 (예스파크)'}   # 아래 둘은 v287 벚꽃 쪽(실제 벚꽃이 찍힌 사진)
 for x in json.load(open(os.path.join(DB, 'tourapi', 'out', 'spots_matched.json'), encoding='utf8')):
     t = x.get('match') or {}; k = EXTRA.get(f"{x['place']}|{x['spot']}")
     if k and t.get('cpyrhtDivCd') == 'Type1' and t.get('firstimage'): src[k] = (t['firstimage'], t['contentid'])
