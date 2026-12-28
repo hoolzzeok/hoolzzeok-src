@@ -75,8 +75,8 @@
    "go": "2027-04-03"
   },
   "gyeongju": {
-   "avg": "03-27",
-   "y25": null,
+   "avg": null,
+   "y25": "03-27",
    "go": "2027-04-03"
   },
   "daegu": {
@@ -131,10 +131,10 @@
     "https://weatheri.co.kr/board/board03_read.php?id=316"
    ],
    [
-    "",
-    "Voyage Blogger, Nov 2026",
-    "https://voyageblogger.com/2026/11/05/cherry-blossom-forecast-2027-japan-korea/"
-   ]
+     "웨더아이 표(2026-02-26)",
+     "Weatheri, 26 Feb 2026 (table by city)",
+     "https://www.weatheri.co.kr/board/data/%5BWeatheri%5D2026_spring_flower2.pdf"
+    ]
   ],
   "jinhae": [
    [

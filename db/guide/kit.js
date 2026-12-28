@@ -22,4 +22,9 @@ const link = (f, re, to, mark) => { if (!fs.existsSync(f)) return; const h = fs.
 const sitemap = (OUT, re, urls, date) => { const f = path.join(OUT, 'sitemap.xml'), s = fs.readFileSync(f, 'utf8').replace(new RegExp(`<url><loc>[^<]*/(${re})/</loc>[^\\n]*\\n`, 'g'), ''); fs.writeFileSync(f, s.replace('</urlset>', urls.map(u => `<url><loc>${u}</loc><lastmod>${date}</lastmod></url>`).join('\n') + '\n</urlset>')); };
 const toCN = (T, FIX) => { const CN = require('opencc-js').Converter({from: 'twp', to: 'cn'}), c = t => FIX.reduce((x, [a, z]) => x.split(a).join(z), CN(t)), go = v => typeof v === 'string' ? c(v) : Array.isArray(v) ? v.map(go) : typeof v === 'function' ? (...a) => c(v(...a)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, go(x)])) : v; return go(T); };
 const pure = (lg, html) => { if (/[\uac00-\ud7a3]/.test(html) || (lg === 'en' && /[\u3040-\u30ff\u4e00-\u9fff]/.test(html))) throw new Error('다른 언어 글자가 섞임: ' + lg); return html; };
-module.exports = {fs, path, SITE, J, esc, TODAY, HREFL, LQ, EN, M, DD, MD, FULL, man, won, cv, key, dy, ul, faq, src, pic, shell, put, link, sitemap, toCN, pure};
+/* v289 한국어 연휴·설·벚꽃 쪽의 출발지 고르기. 6곳 금액을 미리 넣어 두고 guide.js(guide_bar.js)가 글자와 주소만 바꿈 */
+const ORG = [['seoul', '서울'], ['busan', '부산'], ['daegu', '대구'], ['gwangju', '광주'], ['daejeon', '대전'], ['incheon', '인천']];
+const orgBox = `<h2 id="from">어디서 출발하세요?</h2><p class="links opick" role="group" aria-label="출발지">${ORG.map(([id, n], i) => `<button type="button" data-org="${id}" data-n="${n}" aria-pressed="${!i}">${n}</button>`).join('')}<a href="/">다른 곳</a></p>`;
+/* 줄마다: 출발지 > 도착지 > 이름 > 금액 글자(> 내 차 글자). 도착지가 출발지와 같고 바꿀 곳이 없으면 '-' (그 줄을 감춤) */
+const oattr = list => ` data-o="${esc(list.map(x => x.join('>')).join('|'))}"`;
+module.exports = {ORG, orgBox, oattr, fs, path, SITE, J, esc, TODAY, HREFL, LQ, EN, M, DD, MD, FULL, man, won, cv, key, dy, ul, faq, src, pic, shell, put, link, sitemap, toCN, pure};

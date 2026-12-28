@@ -1,0 +1,40 @@
+# v289: 새로 만들거나 바뀐 쪽을 IndexNow로 알림(빙·네이버·얀덱스 등이 함께 받음. 구글은 참여 안 함 → 구글은 사이트맵과 사이트 안 링크로)
+# 사이트 저장소는 비공개라 무료 실행 시간이 끝나면 멈춤 → 시간 제한이 없는 이 공개 저장소에서 돌림
+# 여기에는 열쇠를 적지 않음. 사이트가 스스로 내거는 확인용 파일(/indexnow.txt)을 그때그때 읽어서 씀
+name: indexnow
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+    inputs:
+      days: { description: "며칠 안에 바뀐 쪽을 보낼까", default: "3" }
+permissions:
+  contents: read
+concurrency: { group: indexnow, cancel-in-progress: true }
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 배포 기다렸다가 바뀐 쪽 보내기
+        env:
+          DAYS: ${{ inputs.days || '3' }}
+          WAIT: ${{ github.event_name == 'push' && '600' || '0' }}
+        run: |
+          sleep "$WAIT"
+          python3 - <<'PY'
+          import datetime, json, os, re, sys, urllib.request
+          H = "www.hoolzzeok.com"; UA = {"User-Agent": "hoolzzeok-indexnow/1 (+https://www.hoolzzeok.com)"}
+          get = lambda p: urllib.request.urlopen(urllib.request.Request(f"https://{H}{p}", headers=UA), timeout=30).read().decode()
+          key = get("/indexnow.txt").strip()
+          if not re.fullmatch(r"[0-9a-f]{32}", key): sys.exit("확인용 파일이 없음")
+          since = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))) - datetime.timedelta(days=int(os.environ["DAYS"]))).strftime("%Y-%m-%d")
+          urls = [u for u, d in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", get("/sitemap.xml")) if d >= since]
+          print("보낼 주소", len(urls), "개,", since, "부터")
+          if urls:
+              body = json.dumps({"host": H, "key": key, "keyLocation": f"https://{H}/indexnow.txt", "urlList": urls[:10000]}).encode()
+              r = urllib.request.urlopen(urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8", **UA}), timeout=60)
+              print("IndexNow", r.status)
+          PY

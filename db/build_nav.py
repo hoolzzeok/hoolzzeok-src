@@ -14,9 +14,20 @@ L = {   # 홈, 일정, 교통, 하루 경비, 이달의 한국, 첫 여행 안�
     'de': ['Koreareise planen', 'Reiserouten', 'Zug und Bus', 'Tagesbudget', 'Korea in diesem Monat', 'Erste Koreareise: was du vor der Abreise erledigen solltest', 'Sie sind hier', 'Vom Flughafen in die Stadt in Korea']}
 SEC = {'korea-itinerary': 1, 'korea-transport': 2, 'korea-travel-cost': 3, 'korea-this-month': 4}
 DT = {'en': ['Day trips from Seoul', 'Day trips from Busan'], 'ja': ['ソウルから日帰り旅行', '釜山から日帰り旅行'], 'zh-tw': ['首爾近郊一日遊', '釜山近郊一日遊'], 'zh-cn': ['首尔近郊一日游', '釜山近郊一日游']}   # v285 build_daytrips.js
+# v289 철에 맞는 안내로 가는 길(모든 안내 쪽과 첫 화면). 구글이 자주 읽는 쪽에서 새 쪽으로 이어 줌. 날짜가 지나면 저절로 빠짐
+import datetime
+TD = os.environ.get('HZ_TODAY') or (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))).strftime('%Y-%m-%d')
+SE = [   # (주소, 한국어 주소, 언제까지, 말마다 이름)
+    ('best-time-to-visit-korea', 'yeonhyu', '2027-12-20', {'ko': '2027 황금연휴', 'en': 'Best time to visit Korea', 'ja': '韓国旅行のベストシーズン', 'zh-tw': '韓國幾月去最好', 'zh-cn': '韩国几月去最好', 'es': 'Mejor época para ir (en inglés)', 'fr': 'Quand partir (en anglais)', 'de': 'Beste Reisezeit (auf Englisch)'}),
+    ('korea-cherry-blossom', 'beotkkot', '2027-04-25', {'ko': '벚꽃 시기와 경비', 'en': 'Cherry blossom 2027', 'ja': '韓国の桜2027', 'zh-tw': '2027韓國櫻花', 'zh-cn': '2027韩国樱花', 'es': 'Cerezos en flor 2027 (en inglés)', 'fr': 'Cerisiers en fleurs 2027 (en anglais)', 'de': 'Kirschblüte 2027 (auf Englisch)'}),
+    ('korea-lunar-new-year', 'seollal', '2027-02-09', {'ko': '설 연휴 기차표·경비', 'en': 'Lunar New Year 2027', 'ja': '韓国の旧正月2027', 'zh-tw': '2027韓國春節', 'zh-cn': '2027韩国春节', 'es': 'Año Nuevo lunar 2027 (en inglés)', 'fr': 'Nouvel an lunaire 2027 (en anglais)', 'de': 'Mondneujahr 2027 (auf Englisch)'})]
+SH = {'ko': '철에 맞는 안내', 'en': 'Planning by season', 'ja': '季節で選ぶ', 'zh-tw': '依季節規劃', 'zh-cn': '按季节规划', 'es': 'Según la temporada', 'fr': 'Selon la saison', 'de': 'Nach Jahreszeit'}
+def season(lg, t='', p=''):
+    a = [((f'/{k}/' if lg == 'ko' else f"/{lg if lg in ('en', 'ja', 'zh-tw', 'zh-cn') else 'en'}/{s}/"), nm[lg]) for s, k, end, nm in SE if TD <= end]
+    return [(h, x) for h, x in a if h != p and f'href="{h}"' not in t and os.path.exists(f'{OUT}{h}index.html')]
 CSS = '<style>.crumb{font-size:15px;margin:-6px 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;color:#5D6672}.crumb a{color:#33409F;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}.crumb i{font-style:normal;opacity:.6}.crumb2{margin:26px 0 14px;display:flex;flex-wrap:wrap;gap:8px}.crumb2 a{color:#33409F;display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-weight:600;line-height:1.4}</style>'
 e = lambda s: html.escape(s, quote=True)
-n = m2 = nb = 0
+n = m2 = nb = ns = 0
 # v285: 긴 안내 쪽에서 '계산하기'가 언제든 한눈에 보이게(본문 버튼이 안 보일 때만 아래에 나옴, db/guide_bar.js)
 import hashlib
 BAR = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guide_bar.js'), encoding='utf-8').read(); open(f'{OUT}/guide.js', 'w', encoding='utf-8').write(BAR); BV = hashlib.sha1(BAR.encode()).hexdigest()[:8]
@@ -44,9 +55,19 @@ for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + glo
         i = t.rindex('<p class="note">') if '<p class="note">' in t[t.index('<main>'):] else t.index('</main>')
         i = i if i > t.index('</main>') - 400 else t.index('</main>')
         t = t[:i] + f'<nav class="crumb2"><a href="/{seg[0]}/korea-travel-essentials/">{e(L[seg[0]][5])}</a>' + ('' if '/korea-airport-transfer/' in p + t else f'<a href="/{seg[0]}/korea-airport-transfer/">{e(L[seg[0]][7])}</a>') + ''.join(f'<a href="/{seg[0]}/day-trips-from-{c}/">{e(DT[seg[0]][j])}</a>' for j, c in enumerate(('seoul', 'busan')) if seg[0] in DT and seg[1] in ('korea-itinerary', 'korea-travel-cost') and len(seg) > 2 and c in seg[2].split('-') and f'/day-trips-from-{c}/' not in t) + '</nav>\n' + t[i:]; m2 += 1   # v281 공항에서 시내 가는 법도 같이
+    lg = seg[0] if seg[0] in L else 'ko'; ss = season(lg, t, p)
+    if ss: t = t.replace('</main>', f'<nav class="crumb2" aria-label="{e(SH[lg])}">' + ''.join(f'<a href="{h}">{e(x)}</a>' for h, x in ss) + '</nav></main>', 1); ns += 1
     t = bar(t)
     open(f, 'w', encoding='utf-8').write(t); n += 1
-print('위치 표시', n, '첫 여행 안내 링크', m2, '아래 계산 줄', nb)
+# 첫 화면 맨 아래에도(구글이 가장 자주 읽는 쪽)
+hf = f'{OUT}/index.html'; h0 = open(hf, encoding='utf-8').read(); a, b = '<div class="sfoot-row sfoot-gb sfoot-pop">', '<div class="sfoot-row"><a href="/en/korea-travel-essentials/" lang="en">'
+if 'class="sfoot-row sfoot-gb sfoot-se"' not in h0:
+    assert h0.count(a) == 1 and h0.count(b) == 1, '첫 화면 아래 자리를 못 찾음'
+    ko, en = season('ko'), season('en')
+    if ko: h0 = h0.replace(a, '<div class="sfoot-row sfoot-gb sfoot-se">' + ''.join(f'<a href="{x}">{e(y)}</a>' for x, y in ko) + '</div>' + a, 1)
+    if en: h0 = h0.replace(b, '<div class="sfoot-row">' + ''.join(f'<a href="{x}" lang="en">{e(y)}</a>' for x, y in en) + '<a href="/en/korea-travel-essentials/" lang="en">', 1)
+    open(hf, 'w', encoding='utf-8').write(h0)
+print('위치 표시', n, '첫 여행 안내 링크', m2, '아래 계산 줄', nb, '철 링크', ns)
 # 없는 주소로 들어온 사람에게: 빈 화면 대신 갈 곳을 보여 줌(wrangler.jsonc의 not_found_handling "404-page", 상태 코드는 404 그대로)
 go = [('/gyeongbi/', '구간별 여행 경비', 'ko'), ('/en/', 'English', 'en'), ('/ja/', '日本語', 'ja'), ('/zh-tw/', '繁體中文', 'zh-Hant'), ('/zh-cn/', '简体中文', 'zh-Hans'), ('/es/', 'Español', 'es'), ('/fr/', 'Français', 'fr'), ('/de/', 'Deutsch', 'de')]
 open(f'{OUT}/404.html', 'w', encoding='utf-8').write('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>찾는 화면이 없어요 | 훌쩍</title><meta name="robots" content="noindex"><meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'

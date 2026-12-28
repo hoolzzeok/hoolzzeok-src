@@ -46,7 +46,7 @@ const T = {
       help: ['If you need help', [
         'Police 112. Fire and ambulance 119.',
         'Korea Travel Hotline 1330 (Korea Tourism Organization): free help in English, Japanese, Chinese and more. From a foreign phone: +82-2-1330.']]},
-    src: 'Sources', chk: d => `Checked ${d}. Rules can change: the official sites have the final word.`, cta: 'Now plan the trip and see the cost (3 taps)',
+    src: 'Sources', chk: d => `Checked ${d}. Rules can change: the official sites have the final word.`, cta: 'Now plan the trip and see the cost (3 questions)',
     rel: 'More for your trip', itin: 'Korea itineraries with costs', tr: 'Train and bus fares between cities', cost: 'Daily cost by city',
     foot: 'Hoolzzeok: Korea trip cost calculator. This page has no ads or commission links.'},
   ja: {title: '初めての韓国旅行：入国・交通カード・地図・SIM・お金（' + ASOF + '確認）| Hoolzzeok',
@@ -75,7 +75,7 @@ const T = {
       help: ['困ったとき', [
         '警察112、消防・救急119。',
         '観光通訳案内1330（韓国観光公社）：日本語・英語・中国語などで無料。海外の電話から +82-2-1330。']]},
-    src: '出典', chk: d => `${d}確認。制度は変わることがあるので、最終的には公式サイトで確認してください。`, cta: '旅行の計画と費用を見る（3タップ）',
+    src: '出典', chk: d => `${d}確認。制度は変わることがあるので、最終的には公式サイトで確認してください。`, cta: '旅行の計画と費用を見る（質問は3つ）',
     rel: '旅行に役立つページ', itin: '韓国旅行モデルコースと費用', tr: '都市間の列車・バス料金', cost: '都市別の1日費用',
     foot: 'Hoolzzeok：韓国旅行の費用計算。このページに広告や手数料リンクはありません。'},
   es: {title: 'Primer viaje a Corea: entrada, tarjeta de transporte, mapas, SIM y dinero (revisado ' + ASOF + ') | Hoolzzeok',
@@ -105,7 +105,7 @@ const T = {
       help: ['Si necesitas ayuda', [
         'Policía 112. Bomberos y ambulancia 119.',
         'Línea de ayuda al viajero 1330 (Organización de Turismo de Corea): ayuda gratuita en inglés, japonés, chino y otros idiomas. Desde un teléfono extranjero: +82-2-1330.']]},
-    src: 'Fuentes', chk: d => `Revisado el ${d}. Las normas pueden cambiar: lo que dicen las webs oficiales es lo que vale.`, cta: 'Planifica el viaje y mira el coste (en inglés, 3 toques)',
+    src: 'Fuentes', chk: d => `Revisado el ${d}. Las normas pueden cambiar: lo que dicen las webs oficiales es lo que vale.`, cta: 'Planifica el viaje y mira el coste (en inglés, 3 preguntas)',
     rel: 'Más para tu viaje', itin: 'Itinerarios por Corea (en inglés)', tr: 'Precios de tren y autobús entre ciudades', cost: 'Coste diario por ciudad',
     foot: 'Hoolzzeok: calculadora del coste de un viaje a Corea. Esta página no tiene anuncios ni enlaces con comisión.'},
   fr: {title: 'Premier voyage en Corée : entrée, carte de transport, cartes, SIM et argent (vérifié le ' + ASOF + ') | Hoolzzeok',
@@ -135,7 +135,7 @@ const T = {
       help: ['En cas de besoin', [
         'Police 112. Pompiers et ambulance 119.',
         'Ligne d’aide aux voyageurs 1330 (Office national du tourisme coréen) : aide gratuite en anglais, japonais, chinois et d’autres langues. Depuis un téléphone étranger : +82-2-1330.']]},
-    src: 'Sources', chk: d => `Vérifié le ${d}. Les règles peuvent changer : les sites officiels font foi.`, cta: 'Préparer le voyage et voir le coût (en anglais, 3 clics)',
+    src: 'Sources', chk: d => `Vérifié le ${d}. Les règles peuvent changer : les sites officiels font foi.`, cta: 'Préparer le voyage et voir le coût (en anglais, 3 questions)',
     rel: 'Pour aller plus loin', itin: 'Itinéraires en Corée (en anglais)', tr: 'Prix du train et du bus entre les villes', cost: 'Coût par jour selon la ville',
     foot: 'Hoolzzeok : calculateur du coût d’un voyage en Corée. Cette page ne contient ni publicité ni lien commissionné.'},
   de: {title: 'Erste Koreareise: Einreise, Verkehrskarte, Karten-Apps, SIM und Geld (geprüft ' + ASOF + ') | Hoolzzeok',
@@ -165,7 +165,7 @@ const T = {
       help: ['Wenn du Hilfe brauchst', [
         'Polizei 112. Feuerwehr und Rettungsdienst 119.',
         'Reise-Hotline 1330 (Korea Tourism Organization): kostenlose Hilfe auf Englisch, Japanisch, Chinesisch und weiteren Sprachen. Von einem ausländischen Telefon: +82-2-1330.']]},
-    src: 'Quellen', chk: d => `Geprüft am ${d}. Regeln können sich ändern – maßgeblich sind die offiziellen Seiten.`, cta: 'Reise planen und Kosten sehen (auf Englisch, 3 Klicks)',
+    src: 'Quellen', chk: d => `Geprüft am ${d}. Regeln können sich ändern – maßgeblich sind die offiziellen Seiten.`, cta: 'Reise planen und Kosten sehen (auf Englisch, 3 Fragen)',
     rel: 'Mehr für deine Reise', itin: 'Reiserouten für Korea (auf Englisch)', tr: 'Zug- und Buspreise zwischen Städten', cost: 'Tageskosten nach Stadt',
     foot: 'Hoolzzeok: Reisekostenrechner für Korea. Diese Seite enthält keine Werbung und keine Provisionslinks.'},
   'zh-tw': {title: '第一次去韓國：入境、交通卡、地圖、SIM卡、錢（' + ASOF + '查證）| Hoolzzeok',
@@ -195,7 +195,7 @@ const T = {
       help: ['需要幫忙時', [
         '警察112，消防與救護119。',
         '觀光翻譯服務專線1330（韓國觀光公社）：免費，有中文、英文、日文等。用外國手機撥 +82-2-1330。']]},
-    src: '資料來源', chk: d => `${d}查證。規定可能變動，請以官方網站為準。`, cta: '規劃行程、看費用（點3下）',
+    src: '資料來源', chk: d => `${d}查證。規定可能變動，請以官方網站為準。`, cta: '規劃行程、看費用（回答3個問題）',
     rel: '其他實用頁面', itin: '韓國自由行行程與費用', tr: '城市間火車與巴士票價', cost: '各城市每日費用',
     foot: 'Hoolzzeok：韓國旅行費用計算。本頁沒有廣告或佣金連結。'}};
 // 간체: 번체 문구를 OpenCC(twp→cn)로. 비자 줄은 본토 여행자에게 맞게
@@ -223,7 +223,7 @@ for (const [lg, L] of Object.entries(T)) {
   const body = `<h1>${esc(L.h1)}</h1><p>${esc(L.lede)}</p>
 <p class="src">${link('https://www.k-eta.go.kr', 'k-eta.go.kr')} · ${link('https://www.e-arrivalcard.go.kr', 'e-arrivalcard.go.kr')} · ${link('https://www.korail.com', 'KORAIL')} · ${link('https://english.visitkorea.or.kr', 'VISITKOREA')}</p>
 ${secs}
-<p><a class="cta" href="/?lang=${LQ(lg)}">${esc(L.cta)}</a></p>
+<p><a class="cta" href="/?lang=${LQ(lg)}&amp;qt=new">${esc(L.cta)}</a></p>
 <h2>${esc(L.rel)}</h2><p><a href="/${IL(lg)}/korea-itinerary/">${esc(L.itin)}</a> · <a href="/${lg}/korea-transport/">${esc(L.tr)}</a> · <a href="/${lg}/korea-travel-cost/">${esc(L.cost)}</a></p>
 <p class="note">${esc(L.chk(ASOF))}</p>`;
   const alts = Object.keys(T).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en')}">`;

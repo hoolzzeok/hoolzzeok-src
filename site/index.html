@@ -946,6 +946,7 @@ html.one-card #mode-hint.hint-info,html.one-card #form>p.hint[data-i="styleHint"
 .save ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .save li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface)}
 .save-l{font-size:16px;font-weight:600;line-height:1.35;min-width:0}
+@media (max-width:480px){.save li{grid-template-columns:minmax(0,1fr) auto!important;gap:4px 10px!important}.save .save-l{grid-column:1/-1}.save .save-v{text-align:left}}
 .save-v{font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap}.save-v small{font-size:12px;font-weight:600;color:var(--muted);margin-right:2px}
 .save-go{border:0;border-radius:10px;padding:8px 12px;min-height:40px;background:var(--ink);color:var(--bg);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #save-box .save{margin:12px 0 0}
@@ -1885,6 +1886,7 @@ html.stg-result .bar{display:none}
 html:not([lang="ko"]) #easy-go{opacity:.95}
 .qt-step{font-size:13px;font-weight:700;color:var(--muted);min-width:42px;text-align:right}
 .qt-body{display:grid;gap:14px;padding-bottom:24px}
+.qt-dt{margin:-6px 0 0;font-size:17px;font-weight:600;color:var(--accent)}
 .qt-h{margin:8px 0 0;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.25;text-wrap:balance}
 .qt-sub{margin:-6px 0 0;color:var(--muted);font-size:14px}
 .qt-opts{display:grid;gap:10px}
@@ -2639,7 +2641,7 @@ section.save li{background:var(--surface-2)!important}
 /* 큰 버튼 모서리 통일 */
 .qt-go{border-radius:var(--rad-card)!important}
 /* 바닥글 언어 줄: 폰에서 4+3으로 고르게 */
-@media (max-width:520px){.sfoot-gb+.sfoot-row{display:grid!important;grid-template-columns:repeat(4,auto);justify-content:center;gap:0 14px!important}}
+@media (max-width:520px){.sfoot-pop+.sfoot-row{display:grid!important;grid-template-columns:repeat(4,auto);justify-content:center;gap:0 14px!important}}
 /* 계속 움직이는 효과는 두 번만 */
 /* ===== v257 촌스러움 2차: 글자색·버튼 한 종류·아이콘 정리 ===== */
 /* 1) 설명 글씨는 회색. 청록은 누르는 것에만 */
@@ -2771,7 +2773,13 @@ button{-webkit-tap-highlight-color:transparent}
 .line .ln-lbl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;display:block;min-width:0;width:100%;white-space:normal;-webkit-tap-highlight-color:transparent}
 .line .ln-lbl:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .jr-h1{display:none}#junior[data-stage="result"] .jr-h1{display:block}
-.qt-opt{border:0!important;background:var(--surface-2)!important;border-radius:var(--rad-ctl)!important;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.qt-opt{border:0!important;background:var(--surface)!important;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.06);border-radius:var(--rad-ctl)!important;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+:root[data-theme="dark"] .qt-opt{background:var(--surface-2)!important;box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .qt-opt{background:var(--surface-2)!important;box-shadow:none}}
+#ts-t{display:block}#ts-t b,#ts-t span{display:block;line-height:1.45;font-size:15px}#ts-t b+span{color:var(--accent);font-weight:700}#ts-t span+span{color:var(--muted);font-weight:500;font-size:14px}
+.sr-big .sr-big-r .sr-big-d{display:block;margin-top:2px;font-size:16px;font-weight:700;opacity:1;color:#B9C3F2}
+/* v289 결과 화면에서는 첫 화면 카드(3문항·철 안내·이달)를 결과 위에 두지 않음 */
+#senior.sr-isdone #qt-go2,#senior.sr-isdone .ktm-go{display:none!important}
 .qt-opt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)!important;background:var(--accent-soft)!important}
 @media (hover:hover){.qt-opt:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 18%,transparent)!important}}
 html:not([lang="ko"]) :is(h1,h2,h3){letter-spacing:-.018em}
@@ -4855,7 +4863,7 @@ const STAY_SUPPLY = {"seoul":[738,1416,236,464,13],"busan":[409,1163,66,663,5],"
 const GSV = {"seoul|일루와":["o","07044963716"],"seoul|호텔 컬리넌":["o","027448441"],"seoul|호텔라와":["o","027414455"],"gokseong|알프스모텔":["o","0613638025"],"gwangju|순천장":["c","0623669902"],"gwangju|GO모텔":["o","0625276201"],"muan|무안국제호텔":["o","0614548500"],"muan|무안비치호텔":["o","0614544900"],"muan|휴 관광펜션":["o","0614533381"],"boseong|바다스토리리조트":["o","0618528500"],"naju|현대여관":["o","0613321855"],"jangheung|수문리조트":["o","0618627000"],"mokpo|건맥스테이":["o","0612440946"],"gwangyang|비치모텔":["o","0617727727"],"busan|동래온천호텔":["o","0519120815"],"busan|트래블라이트":["o",""],"busan|몽블랑 모텔":["o","0515220606"],"busan|테마모텔":["o","0514658488"],"busan|베니스 모텔":["o","0515213535"],"busan|더월드모텔":["o","0514683113"],"busan|한미장여관":["o","0512613109"],"busan|블루호텔":["o","0514129757"],"busan|스위트":["o","0515529798"],"busan|호텔오마이":["o","0517515800"],"busan|클라우드나인":["o","07086772498"],"busan|엘리스모텔":["o","0513366673"],"busan|금강모텔":["o","0519167700"],"busan|비치호텔":["o","0514053331"],"busan|라메르관광호텔부산해수랜드㈜":["o","0516343001"],"gijang|휴모텔":["o","0517245335"],"daegu|스위트호텔":["o","0534747680"],"yeoju|프린스모텔":["o","0318816881"],"goyang|우래장여관":["o","0319629420"],"donghae|별무인텔":["o","0335336000"],"sokcho|속초휘테":["o",""],"sokcho|설악온천맘모스리조텔":["o","0336318811"],"inje|국제모텔":["o","0334616172"],"chuncheon|시네마모텔":["o","0332411575"],"chuncheon|계림산장":["o","0332547392"],"chuncheon|서울파크":["o","0332445400"],"wonju|부론장":["o","0337326132"],"yangyang|금강산모텔":["o","0336710066"],"chungju|래미안느":["o","0438578855"],"eumseong|모텔첼로":["o","0438778705"],"taean|연포펜션":["o","0416731587"],"taean|힐링비치":["o","0416723922"],"seosan|서산 호텔":["o",""],"gongju|하얀성호텔(모텔)":["o","0418546800"],"buyeo|수모텔":["o","0418328222"],"cheonan|굿모닝호텔":["o","0415786363"],"sunchang|강천산모텔":["o","0636526767"],"sunchang|S모텔":["o",""],"jangsu|하얏트모텔":["o","0633511501"],"buan|나이스모텔":["o",""],"andong|하루더모텔":["o","0548541588"],"ulleung|세운호텔":["o","0547912171"],"yeongju|제우스모텔":["o","0546355822"],"hapcheon|드림모텔":["o","0559320260"],"hapcheon|제우스모텔":["o","0559335034"],"hapcheon|M모텔":["o","0559333577"],"tongyeong|칸느모텔":["o","0556446520"],"tongyeong|V모텔":["o","0556414135"],"tongyeong|브릿지호텔":["o","0556493800"],"geoje|퀸모텔":["o","0556881001"],"geoje|큐Q모텔":["o","0556352744"],"sacheon|뷰HOTEL":["o",""],"seogwipo|슬로시티게스트하우스":["o","0647624636"],"seogwipo|바다해호텔":["o","0647625300"],"seogwipo|중문리조트":["o","0647380085"],"seogwipo|제주에코 스위츠":["o","0647389975"],"seogwipo|비스비제주앤팜빌리지":["o","0647395100"],"jeju|제주마실게스트하우스":["o","0647221800"],"jeju|민트게스트하우스":["o","0647210106"],"jeju|숨게스트하우스 제주공항점":["o","07088100106"],"jeju|농땡이연구소":["o",""],"jeju|제주스테이":["o","0647528870"],"jeju|시드니호텔":["o","0647136688"],"jeju|라인호텔":["o","0647228161"]};
 /* v75 여행객 흐름 공통(주니어 칸·시니어 줄) */
 function crowdParts(pid, lg, m){ const cr = CROWD[pid]; if (!cr) return null; const L = T[lg];
-  const [nb, yoy, idx, wr, nc] = cr, mi = idx[m], md = d8 => `${+d8.slice(4, 6)}.${+d8.slice(6)}`;
+  const [nb, yoy, idx, wr, nc] = cr, mi = idx[m], md = d8 => { const a = +d8.slice(4, 6), b = +d8.slice(6); return lg === "ko" ? `${a}.${b}` : lg === "en" ? `${b} ${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[a - 1]}` : `${a}月${b}日`; };
   const lv = mi == null ? "" : mi >= 112 ? L.crowdLv.busy : mi <= 90 ? L.crowdLv.calm : L.crowdLv.mid;
   const mx = Math.max(...idx.filter(x => x != null));
   const bars = idx.every(x => x != null) ? `<ol class="cr-bars" aria-hidden="true">${idx.map((v, i) => `<li${i === m ? ' class="on"' : ""}><i style="height:${Math.max(3, Math.round(v / mx * 52))}px"></i><small>${i + 1}</small></li>`).join("")}</ol>` : "";
@@ -6393,11 +6401,18 @@ if (typeof document !== "undefined") {
     { const fb = $("fb-box"); if (fb) { const k = fbOn() ? fbKey() + (rvOk() ? "|rv" : "") : ""; if (fb.dataset.k !== k) { fb.dataset.k = k; fb.innerHTML = fbHtml(); fbBind(fb); } } } }
   function setStage(sg){ const was = JSTAGE; JSTAGE = sg;
     if (sg === "result" && was !== "result" && !reduce) { const j = $("junior"); j.classList.remove("res-in"); void j.offsetWidth; j.classList.add("res-in"); setTimeout(() => j.classList.remove("res-in"), 260); } if (sg !== "result") { PSUB = "cost"; $("junior").dataset.sub = "cost"; } if (sg === "result") setTimeout(saveBoxSync, 0); $("junior").dataset.stage = sg; document.documentElement.classList.toggle("stg-result", sg === "result"); stageSync(); }
+  /* v289 고른 날짜를 결과 맨 위에도: 4월 3일(토)~4일(일) / Sat 3 – Sun 4 Apr. short는 아래 줄용(3–4 Apr) */
+  const EN_M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const mdF = x => { const y = String(x).replace(/-/g, ""), m = +y.slice(-4, -2), d = +y.slice(-2); return lang === "ko" ? md(x) : lang === "en" ? `${d} ${EN_M[m - 1]}` : `${m}月${d}日`; };   // v289 축제 날짜
+  function tripSpan(short, a = TRIP_GO, n = state.nights){ if (!a) return ""; const L = T[lang] || T.ko, z = addDays(a, n), W = lang === "en" ? L.calWdS : L.calWd, m = y => +y.slice(5, 7), d = y => +y.slice(8, 10), w = y => W[new Date(y + "T00:00:00").getDay()], one = !n, same = m(a) === m(z);
+    if (lang === "en") { const M = y => EN_M[m(y) - 1], x = (y, mo) => (short ? "" : w(y) + " ") + d(y) + (mo ? " " + M(y) : ""); return one ? x(a, 1) : same ? `${x(a)}${short ? "–" : " – "}${x(z, 1)}` : `${x(a, 1)}${short ? "–" : " – "}${x(z, 1)}`; }
+    const U = lang === "ko" ? ["월 ", "일"] : ["月", "日"], [o, c] = lang === "zh" ? ["（", "）"] : ["(", ")"], t = lang === "ko" ? "~" : lang === "ja" ? "〜" : "～", x = (y, mo, last) => (mo ? m(y) + U[0] : "") + d(y) + (short && !last && same ? "" : U[1]) + (short ? "" : o + w(y) + c);
+    return one ? x(a, 1, 1) : x(a, 1, !same) + t + x(z, !same, 1); }
   function stageSync(){
     try { if (!JSTAGE) return; } catch(e) { return; }
     const L = T[lang], o = byId(state.origin), d = byId(state.dest);
     { const P = PLAN_T[lang] || PLAN_T.en; $("bar-go").textContent = JSTAGE === "form" ? L.barGoForm : `${P.k} · ${P.nb}`; $("bar-go").classList.toggle("bar-nx", JSTAGE !== "form"); } barOff();
-    $("ts-t").textContent = $("bar-route").textContent;
+    if (TRIP_GO) $("ts-t").innerHTML = `<b>${esc(L.name(o))} → ${esc(L.name(d))}</b><span>${esc(tripSpan())}</span><span>${esc(L.peopleN(state.people))}${lang === "zh" ? "，" : lang === "ja" ? "、" : ", "}${esc(state.mode === "car" && CAR_KIND !== "avg" ? L.carK[CAR_KIND] : L.mode[state.mode])}</span>`; else $("ts-t").textContent = $("bar-route").textContent;
     const h = heroOf(d); $("dg-ph").style.backgroundImage = h ? `url('${h.img}')` : "";
     $("dg-t").textContent = L.digQ(L.name(d)); $("dg-s").textContent = L.digSub;
     $("dig-open").hidden = true;   // v175: 아래 도착지 정보와 겹쳐서 뺌
@@ -6444,7 +6459,9 @@ if (typeof document !== "undefined") {
       /* 계산하기 버튼이 화면에 보이면 아래 고정 막대(같은 '결과 보기')는 숨겨 버튼이 두 개로 보이지 않게 */
       try { new IntersectionObserver(es => document.documentElement.classList.toggle("cg-vis", es[0].isIntersecting), {threshold: .3}).observe($("calc-go")); } catch(e) {} }
   }
-  $("ts-edit").addEventListener("click", () => { setStage("form"); try { if (stgPushed && history.state && history.state.stg) { stgPushed = false; history.back(); } else if (history.state && history.state.stg) history.replaceState(Object.assign({}, history.state, {stg: 0}), ""); } catch(e) {} window.scrollTo(0, 0); });
+  $("ts-edit").addEventListener("click", () => { setStage("form"); try { if (stgPushed && history.state && history.state.stg) { stgPushed = false; history.back(); } else if (history.state && history.state.stg) history.replaceState(Object.assign({}, history.state, {stg: 0}), ""); } catch(e) {}
+    const fit = () => { const c = document.querySelector("#top .search"); if (!c) { window.scrollTo(0, 0); return; } const hd = document.querySelector("header"), hh = hd && /sticky|fixed/.test(getComputedStyle(hd).position) ? hd.offsetHeight : 0; window.scrollTo({top: Math.max(0, c.getBoundingClientRect().top + scrollY - hh - 12), behavior: "instant"}); };
+    fit(); setTimeout(fit, 60); });
   window.addEventListener("popstate", () => {
     if (JSTAGE === "result" && PSUB === "plan" && !(history.state && history.state.plan) && ["rt", "hp", "rp", "ac", "rv", "map"].every(id => !$(id) || $(id).hidden)) { setSub("cost"); return; }
     if (JSTAGE === "result" && PSUB !== "plan" && history.state && history.state.plan) { setSub("plan"); return; }
@@ -7662,12 +7679,12 @@ if (typeof document !== "undefined") {
     (typeof FESTY !== "undefined" ? FESTY[pid] || [] : []).forEach(f => { [...new Set([a7.slice(0, 4), b7.slice(0, 4)])].map(Number).forEach(y => { if (y <= f[3]) return; const s1 = `${y}-${f[1]}`, e1 = `${f[2] < f[1] ? y + 1 : y}-${f[2]}`; add(f[0], s1, e1, f[4], f[5], f[3]); }); });
     return out.sort((x, y) => (y.inTrip - x.inTrip) || x.s.localeCompare(y.s)).slice(0, 6); }
   /* v177: 날짜는 달력 한 장에서 — 가는 날 누르고 오는 날 누르면 몇 박인지 자동, 다시 누르면 새로 시작 (항공권 앱처럼) */
-  const fmtD = (y, L) => { const d = new Date(y + "T00:00:00"); return L.calD(+y.slice(5, 7), +y.slice(8, 10), (L.calWdS || L.calWd)[d.getDay()]); };
+  const fmtD = (y, L) => { const d = new Date(y + "T00:00:00"); return L.calD(+y.slice(5, 7), +y.slice(8, 10), (lang === "en" ? L.calWdS : L.calWd)[d.getDay()]); };
   function dateSync(L){
     const go = $("d-go"); if (!go) return;
     /* v178: 날짜 칸 하나 — 날짜가 있으면 '12.4(금)~12.9(수)' + '5박 6일', 없으면 '1박 2일' + '날짜 고르기' */
     const sd = y => `${+y.slice(5, 7)}.${+y.slice(8, 10)}`;
-    $("d-go-v").textContent = TRIP_GO ? (state.nights ? `${sd(TRIP_GO)}~${sd(addDays(TRIP_GO, state.nights))}` : fmtD(TRIP_GO, L)) : L.calN(state.nights);
+    $("d-go-v").textContent = TRIP_GO ? (lang !== "ko" ? tripSpan(true) : state.nights ? `${sd(TRIP_GO)}~${sd(addDays(TRIP_GO, state.nights))}` : fmtD(TRIP_GO, L)) : L.calN(state.nights);
     go.setAttribute("aria-label", `${L.lDate}: ${TRIP_GO ? fmtD(TRIP_GO, L) + (state.nights ? " ~ " + fmtD(addDays(TRIP_GO, state.nights), L) : "") + ", " + L.calN(state.nights) : L.calN(state.nights) + ", " + L.calPick}`);
     $("d-n").textContent = TRIP_GO ? L.calN(state.nights) : L.calPick;
     go.classList.toggle("empty", !TRIP_GO);
@@ -7678,7 +7695,7 @@ if (typeof document !== "undefined") {
     const fb = $("d-fest"), fs = TRIP_GO && state.dest ? festsAround(state.dest, L) : [];
     fb.hidden = !TRIP_GO || !state.dest || !fs.length;   // v178: 축제가 있을 때만
     if (!fb.hidden) { const p = byId(state.dest);
-      fb.innerHTML = `<b>${esc(L.dFestT(p ? L.name(p) : "", md(TRIP_GO), md(addDays(TRIP_GO, state.nights))))}</b>` + (fs.length ? `<ul>${fs.map(f => `<li><span class="df-tag${f.inTrip ? " in" : ""}">${esc(f.inTrip ? L.dFestIn : L.dFestNear)}</span><b><a href="${esc(f.url || kSearch(f.t))}" target="_blank" rel="noopener noreferrer">${esc(f.t)}</a></b> <small class="num">${md(f.s)}${f.e !== f.s ? "~" + md(f.e) : ""}</small>${f.where ? ` <small>${esc(f.where)}</small>` : ""}${f.last ? ` <small class="df-last">${esc(L.dFestLast(f.last))}</small>` : ""}</li>`).join("")}</ul>` : `<small>${esc(L.dFestNone)}</small>`); }
+      fb.innerHTML = `<b>${esc(L.dFestT(p ? L.name(p) : "", mdF(TRIP_GO), mdF(addDays(TRIP_GO, state.nights))))}</b>` + (fs.length ? `<ul>${fs.map(f => `<li><span class="df-tag${f.inTrip ? " in" : ""}">${esc(f.inTrip ? L.dFestIn : L.dFestNear)}</span><b><a href="${esc(f.url || kSearch(f.t))}" target="_blank" rel="noopener noreferrer">${esc(f.t)}</a></b> <small class="num">${mdF(f.s)}${f.e !== f.s ? (lang === "en" ? "–" : lang === "ja" ? "〜" : lang === "zh" ? "～" : "~") + mdF(f.e) : ""}</small>${f.where ? ` <small>${esc(f.where)}</small>` : ""}${f.last ? ` <small class="df-last">${esc(L.dFestLast(f.last))}</small>` : ""}</li>`).join("")}</ul>` : `<small>${esc(L.dFestNone)}</small>`); }
   }
   let CAL = {a: null, b: null, back: null};
   function calOpen(which){
@@ -7781,7 +7798,7 @@ if (typeof document !== "undefined") {
     const CS = lang === "zh" ? "，" : lang === "ja" ? "、" : ", ";   /* v271: 중·일은 전각 쉼표 */
     $("t-meta").innerHTML = `<b class="pp">${esc(L.metaParty(state.people))}</b><span>${esc(L.metaPer)}${CS}${esc(L.nights(state.nights))}${CS}${esc(L.style[state.style])}</span>`;
     $("t-lines").innerHTML = "";
-    $("bar-route").textContent = L.name(o) + " → " + L.name(d) + CS + L.nights(state.nights) + CS + L.peopleN(state.people) + CS + (state.mode === "car" && CAR_KIND !== "avg" ? L.carK[CAR_KIND] : L.mode[state.mode]);
+    $("bar-route").textContent = TRIP_GO ? tripSpan(true) + CS + ({ko: "1인", en: "each", ja: "1人"}[lang] || "每人") : L.name(o) + " → " + L.name(d) + CS + L.nights(state.nights) + CS + L.peopleN(state.people) + CS + (state.mode === "car" && CAR_KIND !== "avg" ? L.carK[CAR_KIND] : L.mode[state.mode]);
     $("book").hidden = !ok;
     try { busTTSync(o, d); } catch(e) {}   // v225 버스 시간표
     if (!ok) { $("calc-go-sub").textContent = ""; stageSync(); $("t-total").textContent = "—"; $("bar-total").textContent = "—"; $("t-refund").hidden = true; $("t-party").textContent = ""; return; }
@@ -8873,7 +8890,7 @@ if (typeof document !== "undefined") {
       const wxa = String((typeof FUEL !== "undefined" && FUEL.date) || "").replace(/-/g, ""), wm = +wxa.slice(4, 6), wdd = +wxa.slice(6, 8);   // 요금 자료(기름값·통행료·버스)를 매일 아침 받은 날
       const asof = !wm ? "" : lang === "ko" ? `${wm}월 ${wdd}일` : lang === "en" ? new Date(2026, wm - 1, wdd).toLocaleDateString("en-US", {month: "short", day: "numeric"}) : `${wm}月${wdd}日`;
       const noAd = !ADS.length && !Object.values(AFF).some(v => v && Object.keys(v).length);
-      let QB = `<div class="sr-big">${srFace()}<p class="sr-big-r">${esc(L.name(o))} → ${esc(L.name(d))} <span>${esc(L.nights(state.nights).replace(/ /g, "\u00A0"))}</span></p><span>${L.srAllLabel(state.people)}</span><b class="num"${SR_POP && !reduce ? ` data-pop="${pt.all}"` : ""}>${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}${incL ? `<small class="sr-inc">${esc(incL)}</small>` : ""}${wkL ? `<small class="sr-wk">${esc(wkL)}</small>` : ""}${airL ? `<small class="sr-wk">${esc(airL)}</small>` : ""}${(() => { const BC = {trans: "#7FB2FF", lodge: "#B9A6FF", food: "#FFBE7A", local: "#5DD3C6", act: "#F5A3C7", misc: "#DCCB95"}, tot = rows.reduce((a, r) => a + r[1], 0); if (!tot || rows.length < 2) return "";
+      let QB = `<div class="sr-big">${srFace()}<p class="sr-big-r">${esc(L.name(o))} → ${esc(L.name(d))} <span>${esc(L.nights(state.nights).replace(/ /g, "\u00A0"))}</span>${TRIP_GO ? `<span class="sr-big-d">${esc(tripSpan())}</span>` : ""}</p><span>${L.srAllLabel(state.people)}</span><b class="num"${SR_POP && !reduce ? ` data-pop="${pt.all}"` : ""}>${L.easy(pt.all)}</b>${state.people > 1 ? `<em>${L.srPerLabel(L.easy(pt.per))}</em>` : ""}${incL ? `<small class="sr-inc">${esc(incL)}</small>` : ""}${wkL ? `<small class="sr-wk">${esc(wkL)}</small>` : ""}${airL ? `<small class="sr-wk">${esc(airL)}</small>` : ""}${(() => { const BC = {trans: "#7FB2FF", lodge: "#B9A6FF", food: "#FFBE7A", local: "#5DD3C6", act: "#F5A3C7", misc: "#DCCB95"}, tot = rows.reduce((a, r) => a + r[1], 0); if (!tot || rows.length < 2) return "";
         const rs = rows.slice().sort((a, b) => b[1] - a[1]);
         return `<div class="sr-bar" role="img" aria-label="${esc(rs.map(r => r[0] + " " + L.easy(r[1])).join(", "))}">${rs.map(r => `<i style="flex:${Math.max(2, Math.round(r[1] / tot * 100))};background:${BC[r[2]] || "#ccc"}"></i>`).join("")}</div>${L.srBarPer ? `<small class="sr-bar-h">${esc(L.srBarPer)}</small>` : ""}<ul class="sr-bar-l">${rs.slice(0, 6).map(r => `<li><i style="background:${BC[r[2]] || "#ccc"}"></i>${esc(r[0])} <b class="num">${L.easy(r[1])}</b></li>`).join("")}</ul>`; })()}${lang === "en" ? `<div class="qt-swap sr-cur"><span>Currency</span>${curSw()}</div>` : ""}</div>`
         + (asof && L.srTrust ? `<p class="sr-trust"><span>${esc(L.srTrust(asof, noAd))}</span><button type="button" class="sr-trust-go" data-opencalc>${esc(L.srTrustGo)}</button></p>` : "");
@@ -10789,7 +10806,7 @@ if (typeof document !== "undefined") {
     const airChips = Object.keys(QT_AIR).map(k => `<button type="button" class="qt-chip" data-qt-air="${k}" aria-pressed="${k === qt.air}">${esc(X.airs[k])}</button>`).join("");
     const cityChips = `<button type="button" class="qt-chip" data-qt-city="only" aria-pressed="${qt.city === "only"}">${esc(X.only(qtName(p.base)))}</button>` + A.second.map(k => `<button type="button" class="qt-chip" data-qt-city="${k}" aria-pressed="${k === p.city}">${esc(qtName(k))}</button>`).join("");
     return `<div class="qt-res">
-      <h2 class="qt-h" id="qt-title">${esc(X.titleX(qt.days, qtName(p.base), p.city ? qtName(p.city) : ""))}</h2>
+      <h2 class="qt-h" id="qt-title">${esc(X.titleX(qt.days, qtName(p.base), p.city ? qtName(p.city) : ""))}</h2>${qt.start ? `<p class="qt-dt">${esc(tripSpan(false, qt.start, qt.days - 1))}</p>` : ""}
       <div class="qt-sum"><small>${X.total} · ${X.perP}</small><b class="num">${L.won(c.total)}</b>
         <ul class="qt-parts"><li><span>${X.parts.stay}</span><b class="num">${L.won(c.stay)}</b></li><li><span>${X.parts.food}</span><b class="num">${L.won(c.food)}</b></li><li><span>${X.parts.move}</span><b class="num">${L.won(c.move)}</b></li>${c.fee && X.parts.fee ? `<li><span>${X.parts.fee}</span><b class="num">${L.won(c.fee)}</b></li>` : ""}</ul>${c.unk && c.unk.length && X.feeUnk ? `<p class="qt-note">${esc(X.feeUnk(c.unk.slice(0, 4).join(lang === "ja" || lang === "zh" ? "、" : ", ") + (c.unk.length > 4 ? " …" : "")))}</p>` : ""}
         <small class="qt-note">${X.notIncl}</small></div>
@@ -10960,7 +10977,10 @@ if (typeof document !== "undefined") {
   $("qt-go").addEventListener("click", () => qtOpen(1));
   $("qt-go2").addEventListener("click", () => qtOpen(1));
   /* 공유 링크 ?qt=일수.테마(+테마).예산.두번째도시.도착공항.출발일 → 결과 바로 열기 (예전 ?qt=5.food.standard.busan 도 됨) */
-  try { const v = new URLSearchParams(location.search).get("qt"); if (v && lang !== "ko") { const [dd, th, bg, ct, ar, st] = v.split(".");
+  try { const v = new URLSearchParams(location.search).get("qt"); if (v === "new" && lang !== "ko") {   // v289: 안내 쪽 버튼은 첫 질문을 바로 엶. 뒤로 가기는 읽던 안내 쪽으로(중간에 첫 화면이 끼지 않게 새 기록을 만들지 않음)
+      const g = new URLSearchParams(location.search).get("go") || ""; if (/^\d{4}-\d\d-\d\d$/.test(g) && g >= TODAY_KST) qt.start = g;
+      try { history.replaceState({qt: 1}, "", location.href); } catch(e) {} setTimeout(() => qtOpen(1), 0); }
+    else if (v && lang !== "ko") { const [dd, th, bg, ct, ar, st] = v.split(".");
     const themes = String(th || "").split(/[+ ]/).map(t => QT_OLD[t] || t).filter(t => QT_THEMES[t]).slice(0, 2);
     if (+dd >= 3 && +dd <= 7 && themes.length && ["budget", "standard", "comfort"].includes(bg)) {
       qt.days = +dd; qt.themes = themes; qt.budget = bg; qt.air = QT_AIR[ar] ? ar : "icn"; qt.city = QT_AIR[qt.air].second.includes(ct) ? ct : ct === "only" && QT_AIR[qt.air].second.length ? "only" : null;
