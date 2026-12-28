@@ -25,13 +25,18 @@ const OUT = process.argv[2], F = path.join(OUT, 'index.html');
       const o = await p2.evaluate(() => { const j = document.getElementById('junior'), top = document.getElementById('top'), h = document.querySelector('header.top');
         if (j.hidden || document.documentElement.dataset.ui !== 'junior') return null;
         for (const r of [h, top]) { r.querySelectorAll('select').forEach(e => [...e.options].forEach(q => q.toggleAttribute('selected', q.selected))); r.querySelectorAll('input').forEach(e => { if (/checkbox|radio/.test(e.type)) e.toggleAttribute('checked', e.checked); else e.setAttribute('value', e.value); }); }
-        const t = top.cloneNode(true), hh = h.cloneNode(true); hh.querySelectorAll('#ui-tip').forEach(e => { e.hidden = true; e.textContent = ''; }); t.querySelectorAll('#hz-day,.ac-list,details .mo-body').forEach(e => { if (e.id === 'hz-day') e.remove(); else e.innerHTML = ''; });
+        const t = top.cloneNode(true), hh = h.cloneNode(true); hh.querySelectorAll('#ui-tip').forEach(e => { e.hidden = true; e.textContent = ''; }); t.querySelectorAll('.ac-list,details .mo-body').forEach(e => { e.innerHTML = ''; }); const hd = t.querySelector('#hz-day'); if (hd) hd.outerHTML = '<i data-day></i>';   // 공휴일 인사 자리(보여 줄 글은 g에 날짜별로)
+       
         return {h: hh.outerHTML + '<div id="junior" data-stage="form" role="main">' + t.outerHTML + '</div>', l: document.documentElement.lang, t: document.title, n: null, x: t.innerText.replace(/\s+/g, ' ')}; });
       /* 맨 위 안내 줄(처리방침 등): 안내 기간이면 같이 담고, 보여 줄지는 그 사람 날짜로 정함 */
       await p2.goto(`http://127.0.0.1:${s.address().port}/?lang=${l}`); await p2.waitForTimeout(900);
       if (o) o.n = await p2.evaluate(() => { const e = document.getElementById('hz-notice'); return e && !e.hidden ? {a: NOTICE_WIN[0], b: NOTICE_WIN[1], k: NOTICE_WIN[2], h: e.outerHTML} : null; });
+      /* v290 공휴일 인사: 앞으로 10일 안에 있으면 날짜별로 담음 → 늦게 튀어나와 화면이 밀리지 않게 */
+      if (o) { const ds = await p2.evaluate(() => { const out = []; for (let i = 0; i < 10; i++) { const t = Date.parse(TODAY_KST + 'T00:00:00Z') + i * 864e5, y = new Date(t).getUTCFullYear();
+          if (DAYS.some(([k, art, a, b, w]) => [y - 1, y, y + 1].some(yy => { const d = DAY_L[w] ? DAY_L[w].find(x => +x.slice(0, 4) === yy) : `${yy}-${w}`; if (!d) return false; const f = Math.round((t - Date.parse(d + 'T00:00:00Z')) / 864e5); return f >= -a && f <= b; }))) out.push(new Date(t).toISOString().slice(0, 10)); } return out; });
+        for (const d of ds) { await p2.goto(`http://127.0.0.1:${s.address().port}/?lang=${l}&day=${d}`); await p2.waitForTimeout(700); const h = await p2.evaluate(() => { const e = document.getElementById('hz-day'); return e && !e.hidden ? e.outerHTML : ''; }); if (h) (o.g = o.g || {})[d] = h; } }
       if (er.length || !o || /[가-힣]/.test(o.x)) throw new Error('외국어 첫 화면 ' + k + ' ' + (er[0] || (o && o.x.slice(0, 120))));
-      const js = 'HZ_FIRST(' + JSON.stringify({h: o.h.replace(/>\s+</g, '> <').replace(/(<a class="ktm-go"[^>]*?)href="https:\/\/www\.hoolzzeok\.com\//, '$1href="/').replace(/<a class="ktm-go"[^>]*>/, m => m.replace(/ (target|rel)="[^"]*"/g, '')), l: o.l, t: o.t, n: o.n}).replace(/<\/script/g, '<\\/script') + ');\n', n = `first-${k}-${require('crypto').createHash('sha256').update(js).digest('hex').slice(0, 10)}.js`;
+      const js = 'HZ_FIRST(' + JSON.stringify({h: o.h.replace(/>\s+</g, '> <').replace(/(<a class="ktm-go"[^>]*?)href="https:\/\/www\.hoolzzeok\.com\//, '$1href="/').replace(/<a class="ktm-go"[^>]*>/, m => m.replace(/ (target|rel)="[^"]*"/g, '')), l: o.l, t: o.t, n: o.n, g: o.g}).replace(/<\/script/g, '<\\/script') + ');\n', n = `first-${k}-${require('crypto').createHash('sha256').update(js).digest('hex').slice(0, 10)}.js`;
       fs.writeFileSync(path.join(OUT, 'app', n), js); first.push(n); console.log(' ', n, js.length, o.x.slice(0, 60)); await c2.close();
     }
   } finally { await b.close(); s.close(); }
