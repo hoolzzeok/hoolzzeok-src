@@ -18,6 +18,9 @@ const OUT = process.argv[2], F = path.join(OUT, 'index.html');
     snap = await p.evaluate(() => { const h = document.querySelector('header.top').cloneNode(true), n = document.getElementById('senior').cloneNode(true);
       n.querySelectorAll('[data-ran]').forEach(e => e.removeAttribute('data-ran')); const t = h.querySelector('#ui-tip'); if (t) { t.hidden = true; t.textContent = ''; }
       return {h: h.outerHTML, s: n.outerHTML, txt: document.getElementById('senior').innerText.replace(/\s+/g, ' ')}; });
+    /* v291 한국어 안내 줄(처리방침 등): 오늘 떠 있으면 같은 자리에 미리 넣음 */
+    await p.goto(`http://127.0.0.1:${s.address().port}/?intro=1`); await p.waitForTimeout(900);
+    snap.n = await p.evaluate(() => { const e = document.getElementById('hz-notice'); return e && !e.hidden ? {w: NOTICE_WIN.slice(0, 3).join('|'), h: e.innerHTML} : null; });
     await c.close();
     for (const [k, loc, l] of [['en', 'en-US', 'en'], ['eu', 'en-IE', 'en'], ['ja', 'ja-JP', 'ja'], ['zt', 'zh-TW', 'zh-tw'], ['hk', 'zh-HK', 'zh-hk'], ['zh', 'zh-CN', 'zh']]) {
       const c2 = await b.newContext({viewport: {width: 390, height: 844}, locale: loc}), p2 = await c2.newPage(), er = []; p2.on('pageerror', e => er.push(e.message)); await p2.route(/^https:/, r => r.abort());
@@ -48,7 +51,8 @@ const OUT = process.argv[2], F = path.join(OUT, 'index.html');
   const one = (a, z) => { if (x.split(a).length !== 2) throw new Error('자리 ' + a); x = x.replace(a, () => z); };
   one('<div id="junior" data-stage="form" role="main">', '<div id="junior" data-stage="form" role="main" hidden>');
   x = x.replace(/<div class="bar" id="bar"(?![^>]*hidden)/, '$& hidden');
+  if (snap.n) one('<p class="hz-notice" id="hz-notice" role="status" hidden></p>', `<p class="hz-notice" id="hz-notice" role="status" hidden>${snap.n.h}</p>`);
   if (!/<html lang="ko"[^>]*>/.test(x)) throw new Error('html 줄 없음');
-  x = x.replace(/<html lang="ko"([^>]*)>/, `<html lang="ko" data-ui="senior"$1 data-first="${first.map(n => 'app/' + n).join(' ')}">`);
+  x = x.replace(/<html lang="ko"([^>]*)>/, `<html lang="ko" data-ui="senior"$1 data-first="${first.map(n => 'app/' + n).join(' ')}"${snap.n ? ` data-nt="${snap.n.w}"` : ''}>`);
   fs.writeFileSync(F, x); console.log('첫 화면 미리 그림:', snap.txt.slice(0, 80), '| HTML', Buffer.byteLength(x));
 })().catch(e => { console.log('미리 그리기 건너뜀:', e.message); });

@@ -44,9 +44,9 @@ const LANGS = {
     desc: (t, c, p) => `${t} for first-time visitors: ${/^land/.test(p) ? '' : 'arrive at Incheon, '}${p}. About ${c} per person, two sharing a room. Daily stops, meals and trains.`,
     path: {busan: 'then take the KTX to Busan', gyeongju: 'then take the KTX to Gyeongju', jeju: 'then fly to Jeju', cju: 'land at Jeju Airport', pus_jeju: 'land in Busan and fly to Jeju', pus_: 'land at Gimhae Airport and stay in Busan', pus_gyeongju: 'land in Busan, then go to Gyeongju', jeonju: 'then take the KTX to Jeonju', gangneung: 'then take the KTX to Gangneung', '': 'stay in Seoul'},
     intro: 'A ready-made plan for people who don\'t want to plan. No sign-up, no Korean phone number needed.',
-    cost: 'Cost per person', costNote: 'Two people sharing a room. Entrance fees are included where the Korea Tourism Organization or the Korea Heritage Service lists them. Flights and shopping are not included. Prices are estimates.',
+    cost: 'Cost per person', costNote: 'Two people sharing a room, at average prices for each area. Motels in Korea are private rooms with their own bathroom. Food is lunch and dinner; breakfast is not included. Entrance fees are included where the Korea Tourism Organization or the Korea Heritage Service lists them. Flights and shopping are not included. Prices are estimates.',
     level: 'Budget', total: 'Total', b: {budget: 'Budget', standard: 'Standard', comfort: 'Comfort'},
-    bNote: {budget: 'Guesthouses, simple meals', standard: 'Mid-range hotels', comfort: 'Nicer hotels and meals'},
+    bNote: {budget: 'Hostel dorm beds, simple meals', standard: 'Motel rooms, everyday restaurants', comfort: 'Hotels, nicer meals'},
     days: 'Day by day (standard budget)', cta: 'Change days, interests or budget',
     more: 'Other plans', all: 'All Korea itineraries', hubT: 'Korea itineraries with costs | Hoolzzeok', hubH: 'Korea itineraries with costs',
     hubP: 'Ready-made plans for Seoul, Busan, Gyeongju, Jeju, Jeonju and Gangneung. Costs are per person, two people sharing a room.',
@@ -60,9 +60,9 @@ const LANGS = {
     desc: (t, c, p) => `初めての韓国旅行向け${t}。${/空港|釜山に/.test(p) ? '' : '仁川に着いて'}${p}。2人1室で1人約${c}。日ごとの観光地・食事・列車・予約の順番まで。`,
     path: {busan: 'ソウルからKTXで釜山へ', gyeongju: 'ソウルからKTXで慶州へ', jeju: 'ソウルから飛行機で済州へ', cju: '済州空港に到着', pus_jeju: '釜山に着いて済州へ', pus_: '金海空港に着いて釜山に滞在', pus_gyeongju: '釜山に着いて慶州へ', jeonju: 'ソウルからKTXで全州へ', gangneung: 'ソウルからKTXで江陵へ', '': 'ソウルに滞在'},
     intro: '計画が面倒な人のための、そのまま使えるプランです。会員登録なし、韓国の電話番号も不要です。',
-    cost: '1人あたりの費用', costNote: '2人1室の場合。入場料は韓国観光公社・国家遺産庁に情報がある所だけ含みます。航空券・買い物は含みません。金額は目安です。',
+    cost: '1人あたりの費用', costNote: '2人1室の場合で、宿は地域の平均料金です。韓国のモーテルはバス・トイレ付きの個室の宿です。食事は昼食と夕食で、朝食は含みません。入場料は韓国観光公社・国家遺産庁に情報がある所だけ含みます。航空券・買い物は含みません。金額は目安です。',
     level: '予算', total: '合計', b: {budget: '節約', standard: '標準', comfort: 'ゆったり'},
-    bNote: {budget: 'ゲストハウス・シンプルな食事', standard: '中級ホテル', comfort: '良いホテルと食事'},
+    bNote: {budget: 'ゲストハウスの相部屋・手軽な食事', standard: 'モーテルの個室・一般の食堂', comfort: 'ホテル・良い食事'},
     days: '日ごとの予定（標準）', cta: '日数・好み・予算を変える',
     more: 'ほかのプラン', all: '韓国モデルコース一覧', hubT: '韓国旅行モデルコースと費用 | Hoolzzeok', hubH: '韓国旅行モデルコースと費用',
     hubP: 'ソウル・釜山・慶州・済州・全州・江陵のモデルコース。費用は2人1室の1人あたりです。',
@@ -76,9 +76,9 @@ const LANGS = {
     desc: (t, c, p) => `第一次去韓國的${t}：${/直接|到釜山|抵達/.test(p) ? '' : '抵達仁川，'}${p}。兩人一間房每人約${c}。每天的景點、餐廳、火車和預訂順序。`,
     path: {busan: '再搭KTX到釜山', gyeongju: '再搭KTX到慶州', jeju: '再飛到濟州', cju: '直接飛到濟州', pus_jeju: '到釜山再飛濟州', pus_: '抵達金海機場，住在釜山', pus_gyeongju: '到釜山再去慶州', jeonju: '再搭KTX到全州', gangneung: '再搭KTX到江陵', '': '住在首爾'},
     intro: '給懶得排行程的人，直接照著走就好。不用註冊，也不需要韓國手機號碼。',
-    cost: '每人費用', costNote: '兩人一間房。門票只計入韓國觀光公社、國家遺產廳有資訊的景點。不含機票和購物。金額為估算。',
+    cost: '每人費用', costNote: '兩人一間房，住宿以當地平均價計算。韓國的汽車旅館是有獨立衛浴的私人房間。餐費為午餐和晚餐，不含早餐。門票只計入韓國觀光公社、國家遺產廳有資訊的景點。不含機票和購物。金額為估算。',
     level: '預算', total: '合計', b: {budget: '經濟', standard: '標準', comfort: '舒適'},
-    bNote: {budget: '青年旅館、簡單餐點', standard: '中價位飯店', comfort: '更好的飯店和餐點'},
+    bNote: {budget: '青年旅館床位、簡單餐點', standard: '汽車旅館單間、一般餐廳', comfort: '飯店、更好的餐點'},
     days: '每日行程（標準預算）', cta: '改天數、喜好或預算',
     more: '其他行程', all: '全部韓國行程', hubT: '韓國自由行行程與費用 | Hoolzzeok', hubH: '韓國自由行行程與費用',
     hubP: '首爾、釜山、慶州、濟州、全州、江陵的現成行程。費用為兩人一間房的每人金額。',
@@ -105,7 +105,7 @@ const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW'};
 { let CN = null; try { CN = require('opencc-js').Converter({from: 'twp', to: 'cn'}); } catch (e) {}
   if (CN) { const src = LANGS['zh-tw'], conv = (v, k) => k === 'path' ? v : typeof v === 'string' ? CN(v) : typeof v === 'function' ? (...a) => CN(String(v(...a))) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, conv(x)])) : v;
     const d = {}; for (const [k, v] of Object.entries(src)) d[k] = conv(v, k);
-    Object.assign(d, {q: 'zh', html: 'zh-Hans', loc: 'zh-CN', og: 'zh_CN', upd: x => `${x}更新。汇率：首尔外汇经纪公司基准汇率。`});
+    Object.assign(d, {bNote: {budget: '青旅床位、简单餐食', standard: '汽车旅馆单间、普通餐厅', comfort: '酒店、更好的餐食'}, q: 'zh', html: 'zh-Hans', loc: 'zh-CN', og: 'zh_CN', upd: x => `${x}更新。汇率：首尔外汇经纪公司基准汇率。`});
     LANGS['zh-cn'] = d; HREFL['zh-cn'] = 'zh-Hans'; PASS['zh-cn'] = conv(PASS['zh-tw']); PASS['zh-cn'].l = PASS['zh-tw'].l.map(CN); PASS['zh-cn'].p = PASS['zh-tw'].p.map(CN); } }
 
 (async () => {
@@ -129,7 +129,7 @@ const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW'};
             const c = sec.cloneNode(true); const ap = c.querySelector('.qt-apt a'), apt = ap ? {h: ap.getAttribute('href').replace('https://www.hoolzzeok.com', ''), t: ap.textContent.trim()} : null; c.querySelectorAll('details, button, .qt-apt').forEach(x => x.remove());
             return {apt, move: sec.classList.contains('qt-move'), h: c.querySelector('h3').textContent.replace(/\s+/g, ' ').trim(),
               dn: (c.querySelector('.qt-dn') || {}).textContent || '', rest: (() => { const h = c.querySelector('h3').cloneNode(true); const d = h.querySelector('.qt-dn'); if (d) d.remove(); return h.textContent.replace(/\s+/g, ' ').trim(); })(),
-              brief: [...c.querySelectorAll('.qt-brief li')].map(li => ({t: (li.querySelector('b') || {}).textContent || '', x: li.textContent.replace((li.querySelector('b') || {}).textContent || '', '').replace(/\s+/g, ' ').trim(), meal: li.classList.contains('meal')})),
+              brief: [...c.querySelectorAll('.qt-brief li')].map(li => ({t: (li.querySelector('b') || {}).textContent || '', x: (e => { e.querySelectorAll('b.num, .qt-eat, .qt-kn').forEach(y => y.remove()); return e.textContent.replace(/\s+/g, ' ').trim(); })(li.cloneNode(true)), ko: (li.querySelector('.qt-eat [lang="ko"]') || {}).textContent || '', rom: ((li.querySelector('.qt-eat') || {}).textContent || '').replace((li.querySelector('.qt-eat [lang="ko"]') || {}).textContent || '', '').trim(), kn: (li.querySelector('.qt-kn') || {}).textContent || '', meal: li.classList.contains('meal')})),
               ps: [...c.querySelectorAll(':scope > p')].map(x => { const bb = x.querySelector('b'); const bt = bb ? bb.textContent.trim() : ''; return {b: bt, r: x.textContent.replace(bt, '').replace(/\s+/g, ' ').trim()}; }),
               tips: [...c.querySelectorAll('.qt-tips li')].map(x => x.textContent.trim())};
           });
@@ -157,7 +157,7 @@ main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-lef
 h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance}h2{font-size:21px;margin:36px 0 10px}h3{font-size:18px;margin:22px 0 6px}p{margin:0 0 12px;color:var(--body)}
 .wrap{overflow-x:auto;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--teal)}
 .big{font-size:34px;font-weight:800;color:var(--ink);margin:4px 0}.cta{display:inline-block;background:var(--teal);color:#fff!important;padding:14px 22px;border-radius:14px;text-decoration:none;font-weight:700;margin:10px 0}
-.day{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:18px 0}.day ol{list-style:none;margin:6px 0 8px;padding:0}.day li{margin:3px 0}.day b.t{display:inline-block;min-width:52px;color:var(--teal)}.meal{color:var(--body)}.dn{display:inline-block;background:var(--soft);color:var(--teal);border-radius:6px;padding:0 8px;margin-right:4px;font-size:15px}
+.day{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:18px 0}.day ol{list-style:none;margin:6px 0 8px;padding:0}.day li{margin:3px 0}.day ol li{position:relative;padding-left:56px}.day b.t{position:absolute;left:0;color:var(--teal)}.meal{color:var(--body)}.kn{font-size:14px;color:var(--body);white-space:nowrap}.eat{display:block;font-size:14px;line-height:1.45}.dn{display:inline-block;background:var(--soft);color:var(--teal);border-radius:6px;padding:0 8px;margin-right:4px;font-size:15px}
 ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:6px}.day li,figcaption{overflow-wrap:anywhere}.cards{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.cards li{margin:0}.cards a{display:block;text-decoration:none;color:var(--ink)}.cards img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--soft);margin-bottom:6px}.cards b{display:block;font-size:16px;line-height:1.4}.cards span{font-size:15px;color:var(--body);font-variant-numeric:tabular-nums}@media(min-width:640px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}.links a,main a{color:var(--teal)}p.links{display:flex;flex-wrap:wrap;gap:8px}p.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-size:16px;font-weight:600;line-height:1.35}small,.note{font-size:14px;color:#5D6672}
 .tips{list-style:none;padding:0;font-size:15px}.book li{margin-bottom:10px}
 footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
@@ -185,7 +185,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const hero = cs.length ? `<div class="hero${cs.length > 1 ? ' two' : ''}">${cs.map((k, i) => { const nm = HERO[k].nm[lg], c = x.hq.nm[k]; return `<figure>${pic(HERO[k].k, P.a(nm, c), cs.length > 1 ? '(max-width:760px) 50vw, 375px' : '(max-width:760px) 100vw, 728px', i === 0)}<figcaption>${esc(P.a(nm, c))}</figcaption></figure>`; }).join('')}</div>` : '';
       const phs = d => { if (!d.sp) return ''; const c = x.hq.nm[d.sp.pid] || ''; const pk = d.sp.s.filter(([ko]) => PHO[`${d.sp.pid}|${ko}`] && !used.has(`${d.sp.pid}|${ko}`)).slice(0, 3); pk.forEach(([ko]) => used.add(`${d.sp.pid}|${ko}`));
         return pk.length ? `<div class="ph${pk.length === 3 ? ' n3' : ''}">${pk.map(([ko, nm]) => `<figure>${pic(`${d.sp.pid}|${ko}`, c ? P.a(nm, c) : nm, '(max-width:639px) 46vw, 240px')}<figcaption>${esc(nm)}</figcaption></figure>`).join('')}</div>` : ''; };
-      const days = x.days.map(d => `<section class="day"><h3>${d.dn ? `<span class="dn">${esc(d.dn)}</span> ` : ''}${esc(d.dn ? d.rest : d.h)}</h3>${phs(d)}${d.brief.length ? `<ol>${d.brief.map(s => `<li${s.meal ? ' class="meal"' : ''}><b class="t">${esc(s.t)}</b> ${esc(s.x)}</li>`).join('')}</ol>` : ''}${d.ps.map(s => `<p>${s.b ? `<b>${esc(s.b)}</b><br>` : ''}${esc(s.r)}</p>`).join('')}${d.apt ? `<p><a href="${esc(d.apt.h)}">${esc(d.apt.t)}</a></p>` : ''}${d.tips.length ? `<ul class="tips">${d.tips.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</section>`).join('');
+      const days = x.days.map(d => `<section class="day"><h3>${d.dn ? `<span class="dn">${esc(d.dn)}</span> ` : ''}${esc(d.dn ? d.rest : d.h)}</h3>${phs(d)}${d.brief.length ? `<ol>${d.brief.map(s => `<li${s.meal ? ' class="meal"' : ''}><b class="t">${esc(s.t)}</b> ${esc(s.x)}${s.kn ? ` <small class="kn" lang="ko">${esc(s.kn)}</small>` : ''}${s.ko ? `<small class="eat"><span lang="ko">${esc(s.ko)}</span>${s.rom ? ' ' + esc(s.rom) : ''}</small>` : ''}</li>`).join('')}</ol>` : ''}${d.ps.map(s => `<p>${s.b ? `<b>${esc(s.b)}</b><br>` : ''}${esc(s.r)}</p>`).join('')}${d.apt ? `<p><a href="${esc(d.apt.h)}">${esc(d.apt.t)}</a></p>` : ''}${d.tips.length ? `<ul class="tips">${d.tips.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</section>`).join('');
       const qt = `/?qt=${x.nd}.${x.style}.standard.${x.city || ''}${x.air ? '.' + x.air : ''}&amp;lang=${L.q}`;
       const others = data[lg].filter(y => y.slug !== x.slug).map(y => `<a href="/${lg}/korea-itinerary/${y.slug}/">${esc(y.title)}</a>`).join(' · ');
       const faq = [[L.q1(t), L.a1(c, x.totals.budget, x.totals.comfort, fxDate)]];

@@ -13,7 +13,10 @@ const ls = (d, k) => fs.existsSync(path.join(W, d)) ? fs.readdirSync(path.join(W
     const tb = [...t.matchAll(/<table>[\s\S]*?<\/table>/g)].map(m => m[0]).filter(x => /입장료/.test(x)), sum = x => [...x.match(/<tr class="sum">[\s\S]*?<\/tr>/)[0].matchAll(/<td>([\d,]+)<\/td>/g)].map(m => num(m[1]));
     if (tb.length !== 2) { chk(false, d + ' 표가 둘이 아님'); continue; }
     const heads = [...tb[0].matchAll(/<th scope="col">([^<]*)<\/th>/g)].map(m => m[1]), key = num((t.match(/1인 약 (\d+)만/) || [])[1]);
-    for (const n of [1, 2]) { const q = un(t.match(new RegExp(`/(\\?from=[a-z-]+&amp;to=[a-z-]+&amp;nights=${n})"`))[1]), v = num((await open('ko-KR', q))[0]); chk(n === 1 ? sum(tb[0]).includes(v) && sum(tb[1]).length === 3 : sum(tb[1])[1] === v, `${d} ${n}박: 쪽 ${n === 1 ? sum(tb[0]) + ' ' + heads : sum(tb[1])[1]} / 계산기 ${v}`); } }
+    for (const n of [1, 2]) { const q = un(t.match(new RegExp(`/(\\?from=[a-z-]+&amp;to=[a-z-]+&amp;nights=${n})"`))[1]), v = num((await open('ko-KR', q))[0]); chk(n === 1 ? sum(tb[0]).includes(v) && sum(tb[1]).length === 3 : sum(tb[1])[1] === v, `${d} ${n}박: 쪽 ${n === 1 ? sum(tb[0]) + ' ' + heads : sum(tb[1])[1]} / 계산기 ${v}`); }
+    /* v291 당일치기 금액 = '당일치기로 계산하기'를 누른 결과(천 원 단위) */
+    const dm = t.match(/당일 경비는[^<]*?1인 약 (?:(\d+)만)?\s*(?:(\d+)천)?\s*원/), dq = t.match(/\/(\?from=[a-z-]+&amp;to=[a-z-]+&amp;nights=0)"/); chk(!!dm === !!dq, d + ' 당일치기 버튼과 금액 짝');
+    if (dm && dq) { const v = num((await open('ko-KR', un(dq[1])))[0]), w = (+dm[1] || 0) * 10000 + (+dm[2] || 0) * 1000; chk(Math.abs(v - w) <= 500, `${d} 당일: 쪽 ${w} / 계산기 ${v}`); } }
   /* 1-2 도착지별 쪽(v285): 출발지 표의 1박·2박 금액 = 그 출발지 버튼을 누른 결과, 현지 경비 = 합계 - 왕복 교통 */
   for (const [i, d] of GA.filter(x => !x.includes('-')).filter((_, i) => i % Math.max(3, Math.round(STEP / 2)) === 0).entries()) { const t = rd('gyeongbi/' + d); if (!t) continue;
     const rows = [...t.match(/<table class="org">[\s\S]*?<\/table>/)[0].matchAll(/<tr><th scope="row">([\s\S]*?)<\/th><td>([\d,]+)<\/td><td>([\d,]+)<\/td><td>([\d,]+)<\/td>/g)].map(m => [m[1], num(m[2]), num(m[3]), num(m[4])]), k = i % rows.length, R = rows[k];

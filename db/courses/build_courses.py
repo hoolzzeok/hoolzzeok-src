@@ -21,7 +21,7 @@ for r in csv.DictReader(open(f"{D}/../seed/goodprice_menus.csv", encoding="utf-8
 TAXI = {"seoul": (4800, 1.6, 131), "busan": (4800, 1.6, 131), "gyeongju": (4500, 1.7, 131),   # seed/taxi_fares.csv 시·도 기본요금
         "suwon": (4800, 1.6, 131), "jeju": (4500, 2.0, 131), "jeonju": (4000, 2.0, 132), "gangneung": (4000, 2.0, 132),
         "asan": (4000, 2.0, 132), "chungju": (4000, 2.0, 132), "daejeon": (4300, 1.8, 133)}   # v168 충남·충북·대전
-NOT_MEAL = re.compile(r"커피|음료|빵|떡|아이스|주스|라떼|아메리카노|사리|추가|공기밥|\d\s*g\b|\((?:소|중|대)\)|[중대]자\b")   # v136: 여럿이 나눠 먹는 크기 메뉴 제외
+NOT_MEAL = re.compile(r"커피|음료|빵|떡|아이스|주스|라떼|아메리카노|사리|추가|공기밥|\d\s*g\b|\((?:소|중|대)\)|[중대]자\b|\d\s*kg|점심|특선|예약|\d인\)")   # v136: 여럿이 나눠 먹는 크기 메뉴 제외
 
 def km(a, b):
     R, t = 6371, math.radians
