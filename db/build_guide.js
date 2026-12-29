@@ -69,6 +69,7 @@ const TERM = {
   '경주': {ko: '경주고속버스터미널', en: 'Gyeongju Express Bus Terminal', ja: '慶州高速バスターミナル', 'zh-tw': '慶州高速巴士客運站'},
   '전주': {ko: '전주고속버스터미널', en: 'Jeonju Express Bus Terminal', ja: '全州高速バスターミナル', 'zh-tw': '全州高速巴士客運站'},
   '강릉': {ko: '강릉고속버스터미널', en: 'Gangneung Express Bus Terminal', ja: '江陵高速バスターミナル', 'zh-tw': '江陵高速巴士客運站'},
+  '속초고속': {ko: '속초고속버스터미널', en: 'Sokcho Express Bus Terminal', ja: '束草高速バスターミナル', 'zh-tw': '束草高速巴士客運站'},
   '속초': {ko: '속초시외버스터미널', en: 'Sokcho Intercity Bus Terminal', ja: '束草市外バスターミナル', 'zh-tw': '束草市外巴士客運站'},
   '여수': {ko: '여수종합버스터미널', en: 'Yeosu Bus Terminal', ja: '麗水総合バスターミナル', 'zh-tw': '麗水綜合巴士客運站'},
   '안동': {ko: '안동터미널', en: 'Andong Bus Terminal', ja: '安東ターミナル', 'zh-tw': '安東客運站'}};
@@ -76,44 +77,53 @@ const BTX = {
   en: {x: 'Express Bus Terminal Station, subway lines 3, 7 and 9', g: 'Gangbyeon Station, subway line 2', n: 'Nopo Station, Busan metro line 1',
     h: 'Where the bus leaves and when', fl: 'First and last bus', nx: 'Next buses (Korea time {t})', l: 'in {m} min', w: 'leaving now', z: 'No more today. First one tomorrow {t}',
     on: 'Get on at', off: 'Get off at', all: n => `All ${n} departure times`, nt: n => `, ${n} of them overnight`, note: d => `Timetable for ${d}, Korea's transport ministry (TAGO). First and last leave out overnight buses. Times change by day, so check again when you buy.`,
-    also: c => `Buses between Seoul and ${c} also use Seoul Express Bus Terminal (Express Bus Terminal Station). Those are not in this table.`,
+    also: {h: 'Another option: Seoul Express Bus Terminal', p: (n, nt, f, l, m) => `${n} buses a day${nt ? `, ${nt} of them overnight` : ''}. First ${f}, last ${l} (overnight buses not counted), about ${m}.`, f: (u, p, g, k) => `One way: deluxe ${u}, premium ${p}${g ? `, and ${k} standard buses a day at ${g}` : ''}.`},
     buy: 'Official booking site', bn: 'The site has English, Japanese and Chinese. If your card is refused there, buy at the terminal with a card or cash.', sep: ' · '},
   ja: {x: '地下鉄3・7・9号線 高速ターミナル駅', g: '地下鉄2号線 江辺（カンビョン）駅', n: '釜山地下鉄1号線 老圃（ノポ）駅',
     h: 'バスの乗り場と時刻', fl: '始発と最終', nx: '次のバス（韓国時間 {t}）', l: 'あと{m}分', w: 'まもなく発車', z: '本日は終了。明日の始発 {t}',
     on: '乗る場所', off: '降りる場所', all: n => `全${n}便の時刻を見る`, nt: n => `（うち深夜${n}便）`, note: d => `${d}の時刻表（韓国国土交通部TAGO）。始発・最終は深夜便を除いた時刻です。曜日や日によって変わるので、購入時にもう一度ご確認ください。`,
-    also: c => `ソウルと${c}の間は、ソウル高速バスターミナル（高速ターミナル駅）発着のバスもあります。この表には入っていません。`,
+    also: {h: 'ソウル高速バスターミナル発着のバス', p: (n, nt, f, l, m) => `1日${n}便${nt ? `（うち深夜${nt}便）` : ''}。始発${f}、最終${l}（深夜便を除く）、所要約${m}。`, f: (u, p, g, k) => `片道：優等${u}、プレミアム${p}${g ? `、一般${g}（1日${k}便）` : ''}。`},
     buy: '公式予約サイト', bn: 'サイトは日本語・英語・中国語に対応。カードが使えないときは、ターミナルの窓口でカードか現金で買えます。', sep: '・'},
   es: {x: 'estación Express Bus Terminal, líneas 3, 7 y 9 de metro', g: 'estación Gangbyeon, línea 2 de metro', n: 'estación Nopo, línea 1 del metro de Busan',
     h: 'De dónde sale el autobús y a qué hora', fl: 'Primer y último autobús', nx: 'Próximos autobuses (hora de Corea {t})', l: 'en {m} min', w: 'sale ahora', z: 'Hoy ya no hay más. Mañana, el primero a las {t}',
     on: 'Subir en', off: 'Bajar en', all: n => `Ver los ${n} horarios de salida`, nt: n => `, ${n} nocturnos`, note: d => `Horario del ${d}, Ministerio de Transporte de Corea (TAGO). El primero y el último no incluyen los nocturnos. Los horarios cambian según el día: compruébalos al comprar.`,
-    also: c => `Entre Seúl y ${c} también hay autobuses en Seoul Express Bus Terminal (estación Express Bus Terminal). No están en esta tabla.`,
+    also: {h: 'Otra opción: Seoul Express Bus Terminal', p: (n, nt, f, l, m) => `${n} autobuses al día${nt ? `, ${nt} nocturnos` : ''}. Primero ${f}, último ${l} (sin contar los nocturnos), unas ${m}.`, f: (u, p, g, k) => `Solo ida: deluxe ${u}, premium ${p}${g ? ` y ${k} normales al día por ${g}` : ''}.`},
     buy: 'Web oficial de reservas', bn: 'La web está en inglés, japonés y chino. Si no acepta tu tarjeta, compra en la terminal con tarjeta o en efectivo.', sep: ' · '},
   fr: {x: 'station Express Bus Terminal, lignes 3, 7 et 9 du métro', g: 'station Gangbyeon, ligne 2 du métro', n: 'station Nopo, ligne 1 du métro de Busan',
     h: 'D’où part le bus et à quelle heure', fl: 'Premier et dernier bus', nx: 'Prochains bus (heure de Corée {t})', l: 'dans {m} min', w: 'départ maintenant', z: 'Plus de bus aujourd’hui. Demain, premier à {t}',
     on: 'Départ', off: 'Arrivée', all: n => `Voir les ${n} horaires de départ`, nt: n => `, dont ${n} de nuit`, note: d => `Horaires du ${d}, ministère coréen des Transports (TAGO). Le premier et le dernier ne comptent pas les bus de nuit. Les horaires changent selon le jour : vérifiez au moment d’acheter.`,
-    also: c => `Entre Séoul et ${c}, des bus passent aussi par Seoul Express Bus Terminal (station Express Bus Terminal). Ils ne sont pas dans ce tableau.`,
+    also: {h: 'Autre possibilité : Seoul Express Bus Terminal', p: (n, nt, f, l, m) => `${n} bus par jour${nt ? `, dont ${nt} de nuit` : ''}. Premier ${f}, dernier ${l} (hors bus de nuit), environ ${m}.`, f: (u, p, g, k) => `Aller simple : deluxe ${u}, premium ${p}${g ? ` et ${k} bus normaux par jour à ${g}` : ''}.`},
     buy: 'Site officiel de réservation', bn: 'Le site existe en anglais, japonais et chinois. Si votre carte est refusée, achetez au terminal, par carte ou en espèces.', sep: ' · '},
   de: {x: 'Station Express Bus Terminal, U-Bahn-Linien 3, 7 und 9', g: 'Station Gangbyeon, U-Bahn-Linie 2', n: 'Station Nopo, U-Bahn-Linie 1 in Busan',
     h: 'Wo und wann der Bus abfährt', fl: 'Erster und letzter Bus', nx: 'Nächste Busse (Uhrzeit in Korea {t})', l: 'in {m} Min.', w: 'fährt jetzt ab', z: 'Heute keiner mehr. Morgen der erste um {t}',
     on: 'Einsteigen', off: 'Aussteigen', all: n => `Alle ${n} Abfahrtszeiten`, nt: n => `, davon ${n} nachts`, note: d => `Fahrplan für den ${d}, koreanisches Verkehrsministerium (TAGO). Erster und letzter Bus ohne Nachtbusse. Die Zeiten ändern sich je nach Tag, bitte beim Kauf noch einmal prüfen.`,
-    also: c => `Zwischen Seoul und ${c} fahren auch Busse am Seoul Express Bus Terminal (Station Express Bus Terminal). Sie stehen nicht in dieser Tabelle.`,
+    also: {h: 'Andere Möglichkeit: Seoul Express Bus Terminal', p: (n, nt, f, l, m) => `${n} Busse am Tag${nt ? `, davon ${nt} nachts` : ''}. Erster ${f}, letzter ${l} (ohne Nachtbusse), ca. ${m.replace(/\.$/, '')}.`, f: (u, p, g, k) => `Einfach: Deluxe ${u}, Premium ${p}${g ? `, dazu ${k} Normalbusse am Tag für ${g}` : ''}.`},
     buy: 'Offizielle Buchungsseite', bn: 'Die Seite gibt es auf Englisch, Japanisch und Chinesisch. Wird Ihre Karte abgelehnt, kaufen Sie am Terminal mit Karte oder bar.', sep: ' · '},
   'zh-tw': {x: '地鐵3、7、9號線 高速巴士客運站', g: '地鐵2號線 江邊站', n: '釜山地鐵1號線 老圃站',
     h: '在哪裡搭車、幾點發車', fl: '首班車與末班車', nx: '接下來的班次（韓國時間 {t}）', l: '{m}分鐘後', w: '即將發車', z: '今天已收班，明天首班 {t}',
     on: '上車地點', off: '下車地點', all: n => `查看全部${n}班發車時間`, nt: n => `（含深夜${n}班）`, note: d => `${d}的時刻表（韓國國土交通部TAGO）。首末班不含深夜班次。班次每天可能不同，購票時請再確認。`,
-    also: c => `首爾和${c}之間，首爾高速巴士客運站（高速巴士客運站地鐵站）也有班次，這張表沒有列入。`,
+    also: {h: '也可以在首爾高速巴士客運站搭車', p: (n, nt, f, l, m) => `每天${n}班${nt ? `（含深夜${nt}班）` : ''}。首班${f}，末班${l}（不含深夜），約${m}。`, f: (u, p, g, k) => `單程：優等${u}，頭等${p}${g ? `，一般${g}（每天${k}班）` : ''}。`},
     buy: '官方訂票網站', bn: '網站有中文、英文和日文。如果信用卡刷不過，可以到客運站窗口刷卡或付現購票。', sep: '・'}};
-const ttFor = (lg, g, an, zn, city) => { const t = g.tt; if (!t || !t.times.length) return ''; const X = BTX[lg]; if (!X) return '';
+/* v295 서울고속버스터미널(경부선) ↔ 강릉·속초고속: 위 표(동서울)와 다른 터미널이라 따로 보여 줌. bus_tt.json 의 x(TAGO, fetch_bus_tt.py) */
+const BX = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'tago', 'bus_tt.json'), 'utf8')).x || {}; } catch (e) { return {}; } })();
+const bx2 = (lg, X, k, tm) => { const v = BX[k]; if (!v || !v.t.length) return ''; const A = X.also, day = v.t.filter(t => !/심야/.test(t[1])), one = g => (day.find(t => t[1] === g) || [])[2] || 0, H = Math.floor(v.min / 60), M = v.min % 60;
+  const dur = {en: `${H}h ${M}m`, ja: `${H}時間${M}分`, es: `${H} h ${M} min`, fr: `${H} h ${String(M).padStart(2, '0')}`, de: `${H} Std. ${M} Min.`, 'zh-tw': `${H}小時${M}分鐘`, 'zh-cn': `${H}小时${M}分钟`}[lg], nm = z => tm(z === '속초' ? '속초고속' : z), g = one('고속') || one('일반');
+  return `<h2>${esc(A.h)}</h2>
+<p>${esc(A.p(v.t.length, v.t.length - day.length, day[0][0], day[day.length - 1][0], dur))}${/^(ja|zh)/.test(lg) ? '' : ' '}${esc(A.f(W0(one('우등')), W0(one('프리미엄')), g ? W0(g) : '', day.filter(t => t[2] === g).length))}</p>
+<dl class="trm"><div><dt>${esc(X.on)}</dt><dd>${nm(v.dep)}</dd></div><div><dt>${esc(X.off)}</dt><dd>${nm(v.arr)}</dd></div></dl>
+<details class="tt"><summary>${esc(X.all(v.t.length))}</summary><div class="tm">${v.t.map(t => `<span>${t[0]}</span>`).join(' ')}</div></details>
+<p class="note">${esc(X.note(v.day))}</p>
+<p class="links"><a href="https://www.kobus.co.kr/" target="_blank" rel="noopener">${esc(X.buy)} (KOBUS)</a></p>`; };
+const ttFor = (lg, g, an, zn, key) => { const t = g.tt; if (!t || !t.times.length) return ''; const X = BTX[lg]; if (!X) return '';
   const tm = k => { const v = TERM[k]; if (!v) return esc(k); const nm = v[lg] || v.en; return `<b>${esc(nm)}</b><span lang="ko">${esc(v.ko)}</span>${v.st ? `<small>${esc(X[v.st])}</small>` : ''}`; };
   return `<h2>${esc(X.h)}</h2>
 <div class="nx" data-n="${esc(X.nx)}" data-l="${esc(X.l)}" data-w="${esc(X.w)}" data-z="${esc(X.z)}"><b>${esc(X.fl)}</b><dl><div><dt>${esc(an)} → ${esc(zn)}</dt><dd>${t.first} · ${t.last}</dd></div></dl></div>
 <dl class="trm"><div><dt>${esc(X.on)}</dt><dd>${tm(t.from)}</dd></div><div><dt>${esc(X.off)}</dt><dd>${tm(t.to)}</dd></div></dl>
-${[t.from, t.to].includes('동서울') ? `<p>${esc(X.also(city))}</p>` : ''}
 <details class="tt"><summary>${esc(X.all(t.n) + (t.night ? X.nt(t.night) : ''))}</summary><div class="tm">${t.times.map(v => `<span>${v}</span>`).join(' ')}</div></details>
 <p class="note">${esc(X.note(t.day))}</p>
 <p class="links"><a href="${t.exp ? 'https://www.kobus.co.kr/' : 'https://txbus.t-money.co.kr/'}" target="_blank" rel="noopener">${esc(X.buy)}${t.exp ? ' (KOBUS)' : ' (T-money)'}</a></p>
 <p class="note">${esc(X.bn)}</p>
-<script src="/gyeongbi/next.js?v=2" defer></script>`; };
+${bx2(lg, X, key, tm)}<script src="/gyeongbi/next.js?v=2" defer></script>`; };
 /* v293 울산·여수 비행기는 '싼 표' 값이라 설명을 따로(flightOne의 low) */
 const W0 = v => '₩' + Math.round(v).toLocaleString('en-US');
 const FLL = {
@@ -133,6 +143,8 @@ let ZTW = null; try { const c = require('opencc-js').Converter({from: 'cn', to: 
 // v252: IndexNow(빙·네이버·얀덱스에 새 페이지 바로 알리기) 확인 파일. 공개용 값(비밀 아님): 사이트에 그대로 걸려야 함
 const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
 
+/* v295 스페인어·프랑스어·독일어 첫 쪽의 일정 카드: 그 말로 된 3문항 결과에서 제목·금액을 읽음(버튼을 누르면 나오는 화면과 같은 값) */
+const QCARD = {'4-days-seoul': '4.food.standard.only', '5-days-seoul-busan': '5.food.standard.busan', '4-days-busan': '4.food.standard.only.pus', '5-days-seoul-gyeongju': '5.history.standard.gyeongju', '5-days-jeju': '5.nature.standard..cju', '7-days-seoul-busan': '7.food.standard.busan'}, QC = {};
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   await p.route(/fonts\.|cdn\.jsdelivr|unpkg|supabase/, r => r.fulfill({body: ''}));
@@ -150,7 +162,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       const fl = modeAvailable(o, d, 'flight') ? calcPlain(o, d, 1, 'flight', 'standard', false, null) : null;
       const tm = modeAvailable(o, d, 'transit') ? 'transit' : 'flight', std = HZ_CALC(o, d, 1, tm, 'standard'), bk = HZ_CALC(d, o, 1, tm, 'standard');   // v280: 버튼을 누르면 나오는 금액과 같게, 돌아오는 방향은 그 방향대로
       return {a, z, aen: o.en || o.ko, zen: d.en || d.ko, aja: (typeof placeNm === 'function' ? placeNm(a, o.ko, 'ja') : '') , km: roadKm(o, d), go: dir(o, d), back: dir(d, o),
-        flight: fl ? {rt: fl.transport, low: !!fl.airLow} : null, island: !modeAvailable(o, d, 'car'), ferry: modeAvailable(o, d, 'ferry'), trip: {total: std.total, back: bk.total, by: std.ktx ? 'ktx' : modeAvailable(o, d, 'transit') ? 'bus' : 'flight'}};
+        flight: fl ? {rt: fl.transport, low: !!(fl.airLow || fl.airSale)} : null, island: !modeAvailable(o, d, 'car'), ferry: modeAvailable(o, d, 'ferry'), trip: {total: std.total, back: bk.total, by: std.ktx ? 'ktx' : modeAvailable(o, d, 'transit') ? 'bus' : 'flight'}};
     }).filter(Boolean);
     const cities = CITIES.map(id => { const d = by(id), o = by(id === 'seoul' ? 'busan' : 'seoul'); const m = modeAvailable(o, d, 'transit') ? 'transit' : 'flight';
       const r = {}; for (const s of ['budget', 'standard', 'comfort']) { const c = calcPlain(o, d, 1, m, s, false, null); const c3 = calcPlain(o, d, 3, m, s, false, null), k = v => Math.round(v / 1000) * 1000, f = k(c.foodInfo.lunch + c.foodInfo.dinner + c.foodInfo.coffee), l = k(c.local / 2), g = k(c.lodging);   // v291: 하루 = 꽉 찬 하루(점심·저녁·커피). 전에는 1박 2일 식비 ÷ 2라 저녁이 반만 들어갔음
@@ -160,6 +172,12 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       return {id, en: d.en || d.ko, ko: d.ko, r, desc: inf ? inf.desc : null, spots: sp, musts: inf ? inf.musts.slice(0, 3).map(x => [x[1], x[0].replace(/\s*\(.*?\)/g, '')]) : [], note: inf && inf.note ? inf.note.en : ''}; });
     return {routes, cities, fx: {usd: FX.usd, eur: FX.eur, jpy100: FX.jpy100, cny: FX.cny, twd: typeof FX_TWD !== 'undefined' ? FX_TWD : null, date: FX.date}, trainDate: TRAIN.date, busDate: (typeof BUS_TT !== 'undefined' && BUS_TT.date) || ''};
   }, {ROUTES, CITIES});
+  for (const [lg, loc] of [['es', 'es-ES'], ['fr', 'fr-FR'], ['de', 'de-DE']]) { QC[lg] = {};
+    const c = await b.newContext({locale: loc}), q = await c.newPage(); await q.route(/fonts\.|cdn\.jsdelivr|unpkg|supabase/, r => r.fulfill({body: ''}));
+    for (const [k, v] of Object.entries(QCARD)) { await q.goto(`file://${SRC}?qt=${v}&lang=${lg}`); await q.waitForSelector('.qt-sum > b', {timeout: 20000});
+      QC[lg][k] = await q.evaluate(() => [document.getElementById('qt-title').textContent.trim(), document.querySelector('.qt-sum > b').textContent.trim()]); }
+    if (Object.values(QC[lg]).some(x => !/€/.test(x[1])) || / days in /.test(QC[lg]['4-days-seoul'][0])) throw new Error('일정 카드가 그 말로 안 나옴 ' + lg + ' ' + JSON.stringify(QC[lg]));
+    await c.close(); }
   await b.close();
 
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
@@ -226,7 +244,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       island: 'Jeju es una isla: se llega en avión (o en ferry).',
       tripH: 'Un viaje de 1 noche, por persona', tripP: (tot, by) => `Unos ${tot} por persona por 1 noche y 2 días con presupuesto estándar (dos personas en una habitación de motel): ${({ktx: 'KTX', bus: 'autobús', flight: 'avión'})[by]} de ida y vuelta, alojamiento, comidas, transporte local y las entradas de la ruta sugerida.`, bookF: 'Vuelos: en las webs de las aerolíneas o en un buscador de vuelos. Los fines de semana y festivos suben de precio: reserva con tiempo.',
       book: 'Billetes: el KTX en KORAIL; los autobuses exprés en la terminal o en las webs de las compañías. Reserva con tiempo para fines de semana y festivos.', bookB: 'Billetes: los autobuses exprés en la terminal o en las webs de las compañías. Reserva con tiempo para fines de semana y festivos.',
-      cta: 'Ver el coste completo (en inglés)', ctaS: 'Ver un plan de 3 días en Seúl con costes (en inglés)', more: 'Otras rutas', hub: 'Transporte en Corea: precios de tren y autobús entre ciudades', hubP: 'Tarifas de KTX y autobús, tiempos y coste del viaje en las rutas más populares. Datos oficiales de transporte de Corea, actualizados automáticamente.',
+      cta: 'Ver el coste completo (en inglés)', ctaS: 'Ver un plan de 3 días en Seúl con costes', cta5: c => `Ver un plan de 5 días en Seúl y ${c} con costes`, more: 'Otras rutas', hub: 'Transporte en Corea: precios de tren y autobús entre ciudades', hubP: 'Tarifas de KTX y autobús, tiempos y coste del viaje en las rutas más populares. Datos oficiales de transporte de Corea, actualizados automáticamente.',
       costH: '¿Cuánto cuesta un día en Corea?',
       costP: 'Por persona y día completo, dos personas en una habitación: alojamiento, comida, cena y transporte local. No incluye vuelos, entradas ni transporte entre ciudades.',
       lvl: {budget: 'Económico', standard: 'Estándar', comfort: 'Cómodo'}, city: 'Ciudad', note: 'Estimaciones con medias regionales (alojamiento de Yanolja Research, precios de comidas de la Agencia del Consumidor de Corea). El precio de tu día puede variar.',
@@ -239,7 +257,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       hT: 'Planificador de viajes a Corea: costes, transporte e itinerarios | Hoolzzeok', hH: 'Planifica un viaje a Corea: cuánto cuesta, cómo moverte y qué ver',
       hD: 'Cuánto cuesta un viaje a Corea por persona, precios de KTX y autobús e itinerarios día a día por Seúl, Busan y Jeju. Gratis, sin registro y en euros.',
       hP: 'Gratis, sin registro y sin número de teléfono coreano. Costes en euros y dólares, con datos públicos de transporte y turismo de Corea.',
-      hApp: 'Planificar mi viaje: 3 preguntas (en inglés)', hMonth: 'Este mes en Corea (en inglés)',
+      hApp: 'Planificar mi viaje: 3 preguntas', hPlan: 'Planes listos con el coste por persona', hAll: 'Más itinerarios (en inglés)', hMonth: 'Este mes en Corea (en inglés)',
       desc8: {seoul: 'La capital de Corea: palacios de la dinastía Joseon, callejones de casas hanok, mercados y vistas nocturnas en una sola ciudad.', busan: 'Una ciudad portuaria de playas, mercados de pescado y barrios en las laderas.', jeju: 'El centro del norte de Jeju, con el aeropuerto: aquí empiezan la mayoría de los viajes.', gyeongju: 'Capital del reino de Silla durante mil años. Toda la ciudad es un museo al aire libre.', jeonju: 'La ciudad principal de Jeonbuk, famosa por su barrio de casas hanok y su comida.', gangneung: 'Playas del mar del Este, una calle del café y el milenario festival Danoje.'}},
     fr: {sb: ['bus', 'avion'], nm: (id, en) => ({seoul: 'Séoul'})[id] || en, money: v => `${krw(v)} (environ ${Math.round(v / D.fx.eur).toLocaleString('fr-FR')} €)`, hm: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`,
       h1: (a, z) => `De ${a} à ${z} : comment y aller et combien ça coûte`,
@@ -251,7 +269,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       island: 'Jeju est une île : on y va en avion (ou en ferry).',
       tripH: 'Un séjour d’une nuit, par personne', tripP: (tot, by) => `Environ ${tot} par personne pour 1 nuit et 2 jours avec un budget standard (deux personnes par chambre de motel) : ${({ktx: 'KTX', bus: 'bus', flight: 'avion'})[by]} aller-retour, hébergement, repas, transports locaux et entrées de l’itinéraire proposé.`, bookF: 'Vols : sur les sites des compagnies ou un comparateur. Les week-ends et jours fériés sont plus chers : réservez tôt.',
       book: 'Billets : le KTX sur KORAIL, les bus express à la gare routière ou sur les sites des compagnies. Réservez tôt pour les week-ends et jours fériés.', bookB: 'Billets : les bus express à la gare routière ou sur les sites des compagnies. Réservez tôt pour les week-ends et jours fériés.',
-      cta: 'Voir le coût complet (en anglais)', ctaS: 'Voir un programme de 3 jours à Séoul avec les coûts (en anglais)', more: 'Autres trajets', hub: 'Transports en Corée : prix du train et du bus entre les villes', hubP: 'Tarifs KTX et bus, durées et coût du séjour pour les trajets les plus courants. Données officielles de transport coréennes, mises à jour automatiquement.',
+      cta: 'Voir le coût complet (en anglais)', ctaS: 'Voir un programme de 3 jours à Séoul avec les coûts', cta5: c => `Voir un programme de 5 jours à Séoul et ${c} avec les coûts`, more: 'Autres trajets', hub: 'Transports en Corée : prix du train et du bus entre les villes', hubP: 'Tarifs KTX et bus, durées et coût du séjour pour les trajets les plus courants. Données officielles de transport coréennes, mises à jour automatiquement.',
       costH: 'Combien coûte une journée en Corée ?',
       costP: 'Par personne pour une journée complète, deux personnes par chambre : hébergement, déjeuner, dîner et transports locaux. Vols, trajets entre villes et entrées des sites non compris.',
       lvl: {budget: 'Petit budget', standard: 'Standard', comfort: 'Confort'}, city: 'Ville', note: 'Estimations à partir de moyennes régionales (hébergement : Yanolja Research ; repas : Agence coréenne de la consommation). Le prix le jour J peut varier.',
@@ -264,7 +282,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       hT: 'Préparer un voyage en Corée : budget, transports et itinéraires | Hoolzzeok', hH: 'Préparer un voyage en Corée : combien ça coûte, comment se déplacer, quoi voir',
       hD: 'Le coût d’un voyage en Corée par personne, les prix du KTX et des bus, et des itinéraires jour par jour (Séoul, Busan, Jeju). Gratuit, sans inscription.',
       hP: 'Gratuit, sans inscription ni numéro de téléphone coréen. Coûts en euros, à partir des données publiques coréennes de transport et de tourisme.',
-      hApp: 'Préparer mon voyage : 3 questions (en anglais)', hMonth: 'Ce mois-ci en Corée (en anglais)',
+      hApp: 'Préparer mon voyage : 3 questions', hPlan: 'Programmes prêts, avec le coût par personne', hAll: 'Plus d’itinéraires (en anglais)', hMonth: 'Ce mois-ci en Corée (en anglais)',
       desc8: {seoul: 'La capitale de la Corée : palais de la dynastie Joseon, ruelles de maisons hanok, marchés et vues nocturnes réunis dans une seule ville.', busan: 'Une ville portuaire de plages, de marchés aux poissons et de villages à flanc de colline.', jeju: 'Le centre du nord de Jeju, avec l’aéroport : la plupart des séjours commencent ici.', gyeongju: 'Capitale du royaume de Silla pendant mille ans. Toute la ville est un musée à ciel ouvert.', jeonju: 'La grande ville du Jeonbuk, connue pour son village de maisons hanok et sa cuisine.', gangneung: 'Les plages de la mer de l’Est, une rue des cafés et le festival Danoje, vieux de mille ans.'}},
     de: {sb: ['Bus', 'Flug'], nm: (id, en) => en, money: v => `${krw(v)} (ca. ${Math.round(v / D.fx.eur).toLocaleString('de-DE')} €)`, hm: m => m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std.${m % 60 ? ` ${m % 60} Min.` : ''}`,
       h1: (a, z) => `Von ${a} nach ${z}: Anreise und Kosten`,
@@ -276,7 +294,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       island: 'Jeju ist eine Insel: Man fliegt hin (oder nimmt die Fähre).',
       tripH: 'Eine Reise mit 1 Übernachtung, pro Person', tripP: (tot, by) => `Ca. ${tot} pro Person für 1 Nacht und 2 Tage mit Standardbudget (zwei Personen im Motelzimmer): ${({ktx: 'KTX', bus: 'Bus', flight: 'Flug'})[by]} hin und zurück, Unterkunft, Essen, Nahverkehr und Eintritte der vorgeschlagenen Route.`, bookF: 'Flüge: auf den Seiten der Airlines oder in einer Flugsuche buchen. Wochenenden und Feiertage sind teurer – früh buchen.',
       book: 'Tickets: KTX bei KORAIL, Expressbusse am Busbahnhof oder auf den Seiten der Busunternehmen. Für Wochenenden und Feiertage früh buchen.', bookB: 'Tickets: Expressbusse am Busbahnhof oder auf den Seiten der Busunternehmen. Für Wochenenden und Feiertage früh buchen.',
-      cta: 'Gesamtkosten ansehen (auf Englisch)', ctaS: '3-Tage-Plan für Seoul mit Kosten ansehen (auf Englisch)', more: 'Weitere Strecken', hub: 'Verkehr in Korea: Zug- und Buspreise zwischen Städten', hubP: 'KTX- und Buspreise, Fahrzeiten und Reisekosten für beliebte Strecken. Aus offiziellen koreanischen Verkehrsdaten, automatisch aktualisiert.',
+      cta: 'Gesamtkosten ansehen (auf Englisch)', ctaS: '3-Tage-Plan für Seoul mit Kosten ansehen', cta5: c => `5-Tage-Plan für Seoul und ${c} mit Kosten ansehen`, more: 'Weitere Strecken', hub: 'Verkehr in Korea: Zug- und Buspreise zwischen Städten', hubP: 'KTX- und Buspreise, Fahrzeiten und Reisekosten für beliebte Strecken. Aus offiziellen koreanischen Verkehrsdaten, automatisch aktualisiert.',
       costH: 'Was kostet ein Tag in Korea?',
       costP: 'Pro Person für einen vollen Tag, zwei Personen im Zimmer: Unterkunft, Mittag- und Abendessen und Nahverkehr. Flüge, Fahrten zwischen Städten und Eintritte nicht enthalten.',
       lvl: {budget: 'Sparsam', standard: 'Standard', comfort: 'Komfort'}, city: 'Stadt', note: 'Schätzungen aus regionalen Durchschnittswerten (Unterkunft: Yanolja Research; Essen: koreanische Verbraucherbehörde). Am Reisetag können die Preise abweichen.',
@@ -289,7 +307,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       hT: 'Koreareise planen: Kosten, Verkehr und Reiserouten | Hoolzzeok', hH: 'Koreareise planen: was sie kostet, wie man reist, was man sieht',
       hD: 'Was eine Koreareise pro Person kostet, Preise für KTX und Bus und Tagespläne für Seoul, Busan und Jeju. Kostenlos, ohne Anmeldung, in Euro.',
       hP: 'Kostenlos, ohne Anmeldung und ohne koreanische Telefonnummer. Kosten in Euro, aus öffentlichen koreanischen Verkehrs- und Tourismusdaten.',
-      hApp: 'Reise planen: 3 Fragen (auf Englisch)', hMonth: 'Diesen Monat in Korea (auf Englisch)',
+      hApp: 'Reise planen: 3 Fragen', hPlan: 'Fertige Pläne mit Kosten pro Person', hAll: 'Mehr Reiserouten (auf Englisch)', hMonth: 'Diesen Monat in Korea (auf Englisch)',
       desc8: {seoul: 'Koreas Hauptstadt: Paläste der Joseon-Dynastie, Gassen mit Hanok-Häusern, Märkte und Nachtpanoramen in einer Stadt.', busan: 'Eine Hafenstadt mit Stränden, Fischmärkten und Hangdörfern.', jeju: 'Das Zentrum im Norden von Jeju mit dem Flughafen – hier beginnen die meisten Reisen.', gyeongju: 'Tausend Jahre lang Hauptstadt des Silla-Reichs. Die ganze Stadt ist ein Freilichtmuseum.', jeonju: 'Die größte Stadt von Jeonbuk, bekannt für ihr Hanok-Dorf und ihre Küche.', gangneung: 'Strände am Ostmeer, eine Kaffeestraße und das tausendjährige Danoje-Fest.'}},
     'zh-tw': {sb: ['巴士', '飛機'], nm: (id, en) => NM['zh-tw'][id] || en, money: v => `${krw(v)}（約NT$${Math.round(v / D.fx.twd).toLocaleString('en-US')}）`, hm: m => m < 60 ? `約${m}分鐘` : `約${Math.floor(m / 60)}小時${m % 60 ? m % 60 + '分' : ''}`,
       h1: (a, z) => `${a}到${z}怎麼去、要花多少`,
@@ -324,6 +342,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
       L['zh-cn'] = d; HREFL['zh-cn'] = 'zh-Hans';
       BTX['zh-cn'] = conv(BTX['zh-tw']); for (const v of Object.values(TERM)) v['zh-cn'] = conv(v['zh-tw']); } }
   const LQ = lg => lg === 'zh-cn' ? 'zh' : /^(es|fr|de)$/.test(lg) ? 'en' : lg;
+  const QQ = lg => lg === 'zh-cn' ? 'zh' : lg;   // v295: 3문항 일정(?qt=)은 스페인어·프랑스어·독일어도 됨(site/i18n). 계산기(?from=)는 아직 영어
   const IL = lg => /^(es|fr|de)$/.test(lg) ? 'en' : lg;   // v254: 일정 페이지는 앱이 이 언어를 몰라 영어로 연결
   const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","Noto Sans",system-ui,sans-serif}
@@ -342,7 +361,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url(lg, rest)}">${alts(rest)}
 <meta property="og:type" content="article"><meta property="og:image" content="${OGI(lg)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Hoolzzeok"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${css}</style></head>
-<body><header><a href="/?lang=${LQ(lg)}">Hoolzzeok</a></header><main>${body.replace(/<p class="links">[\s\S]*?<\/p>/g, m => m.replace(/<\/a> · <a/g, '</a><a'))}</main><footer>${esc(L[lg].foot)}</footer></body></html>`;
+<body><header><a href="${/^(es|fr|de)$/.test(lg) ? `/${lg}/` : `/?lang=${LQ(lg)}`}">Hoolzzeok</a></header><main>${body.replace(/<p class="links">[\s\S]*?<\/p>/g, m => m.replace(/<\/a> · <a/g, '</a><a'))}</main><footer>${esc(L[lg].foot)}</footer></body></html>`;
   const urls = [];
   /* v278 답 먼저: 걸리는 시간·요금(내 나라 돈도)·편수를 맨 위 칸으로 */
   const K = {en: {ow: 'one way', d: n => `${n} a day`, bus: 'Express bus', fly: 'Flight', rt: 'weekday round trip, fees included', rl: 'low fare round trip, fees included', tr: '1-night trip', pp: 'per person, stay and meals included'},
@@ -388,7 +407,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 <p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
 <ul>${lines.map(t => `<li>${esc(t)}</li>`).join('')}${r.island ? `<li>${esc(T.island)}</li>` : `<li>${esc(T.dist(r.km))}</li>`}</ul>
 <p>${esc(r.island ? T.bookF : (r.go && r.go.train) || !T.bookB ? T.book : T.bookB)}</p>${g.train && T.ktxCut ? `<p class="note">${esc(T.ktxCut)}</p>` : ''}
-${ttFor(lg, g, an, zn, x === 'seoul' ? zn : an)}
+${ttFor(lg, g, an, zn, `${x}>${y}`)}
 ${cityPhoto(lg, y, zn)}
 <h2>${esc(T.tripH)}</h2><p>${esc(T.tripP(tot, r.trip.by))}</p>
 ${(z => z.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${z.map(i => `<a href="/${IL(lg)}/korea-itinerary/${i}/">${esc(itT(i))}</a>`).join(' · ')}</p>` : '')(ITIN.filter(i => { const c = i.split('-').slice(2); return c.includes(y) && (y !== 'seoul' || c.includes(x) || x === 'sokcho' || x === 'yeosu' || x === 'andong'); }).slice(0, 4))}
@@ -403,7 +422,7 @@ ${(z => z.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${z.map(i => `<a hr
       fs.writeFileSync(path.join(base, it.slug, 'index.html'), shell(lg, it.title, it.desc, it.rest, it.body.replace('@@MORE@@', more), it.ld));
       urls.push(url(lg, it.rest));
     }
-    const hub = `<h1>${esc(T.hub)}</h1><p>${esc(T.hubP)}</p><p><a class="cta" href="/?lang=${LQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p><div class="wrap"><table><thead><tr><th style="font-weight:400;color:var(--body)">${esc(K[lg].ow)}</th>${['KTX', T.sb[0][0].toUpperCase() + T.sb[0].slice(1), T.sb[1][0].toUpperCase() + T.sb[1].slice(1)].map(h => `<th class="n">${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.map(o => `<tr><td><a href="/${lg}/korea-transport/${o.slug}/">${esc(o.an)} → ${esc(o.zn)}</a></td>${[o.kf, o.bf, o.ff].map((v, i) => `<td class="n">${v ? (i === 2 ? '~' : '') + krw(v) : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="links"><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>`;
+    const hub = `<h1>${esc(T.hub)}</h1><p>${esc(T.hubP)}</p><p><a class="cta" href="/?lang=${QQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p><div class="wrap"><table><thead><tr><th style="font-weight:400;color:var(--body)">${esc(K[lg].ow)}</th>${['KTX', T.sb[0][0].toUpperCase() + T.sb[0].slice(1), T.sb[1][0].toUpperCase() + T.sb[1].slice(1)].map(h => `<th class="n">${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.map(o => `<tr><td><a href="/${lg}/korea-transport/${o.slug}/">${esc(o.an)} → ${esc(o.zn)}</a></td>${[o.kf, o.bf, o.ff].map((v, i) => `<td class="n">${v ? (i === 2 ? '~' : '') + krw(v) : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="links"><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>`;
     fs.writeFileSync(path.join(base, 'index.html'), shell(lg, T.hub + ' | Hoolzzeok', T.hubP, 'korea-transport/', hub, null)); urls.push(url(lg, 'korea-transport/'));
     // 하루 경비
     const cdir = path.join(OUT, lg, 'korea-travel-cost'); fs.rmSync(cdir, {recursive: true, force: true}); fs.mkdirSync(cdir, {recursive: true});
@@ -415,7 +434,7 @@ ${(z => z.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${z.map(i => `<a hr
 <div class="wrap"><table><thead><tr><th>${esc(T.city)}</th>${['budget', 'standard', 'comfort'].map(k => `<th class="n">${esc(T.lvl[k])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
 <p class="note">${esc(T.note)}</p>
 ${incHtml(lg, T.lvl)}
-<p><a class="cta" href="/?lang=${LQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p>
+<p><a class="cta" href="/?lang=${QQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p>
 <p class="links"><a href="/${lg}/korea-transport/">${esc(T.hub)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;
     fs.writeFileSync(path.join(cdir, 'index.html'), shell(lg, hubT + ' | Hoolzzeok', hubD, 'korea-travel-cost/', cbody, faq)); urls.push(url(lg, 'korea-travel-cost/'));
@@ -431,7 +450,8 @@ ${incHtml(lg, T.lvl)}
       const kn = t => ` <small lang="ko" style="font-size:14px;white-space:nowrap">${esc(t)}</small>`;   // v291: 지도에 붙여 넣거나 보여 줄 한국어 이름
       const spots = c.spots.map(x => [(lg === 'en' || T.desc8) ? x.en : lg === 'ja' ? x.ja : twc(x.zh), x.ko]).filter(x => x[0]);
       const its = ITIN.filter(x => x.split('-').slice(2).includes(c.id)).slice(0, 4);
-      const qt = c.id === 'seoul' ? `/?qt=3.food.standard&lang=${LQ(lg)}` : `/?from=seoul&to=${c.id}&nights=1&people=2&ez=1&s=standard&th=p&lang=${LQ(lg)}`;   // v279: 서울 하루 경비를 보던 사람을 '부산→서울'로 보내던 것 → 서울 3일 일정
+      const qp = /^(es|fr|de)$/.test(lg) && {busan: 'food', jeju: 'nature', gyeongju: 'history', jeonju: 'history', gangneung: 'nature'}[c.id];   // v295: 이 도시들은 그 말로 된 5일 일정으로
+      const qt = c.id === 'seoul' ? `/?qt=3.food.standard&lang=${QQ(lg)}` : qp ? `/?qt=5.${qp}.standard.${c.id}&lang=${lg}` : `/?from=seoul&to=${c.id}&nights=1&people=2&ez=1&s=standard&th=p&lang=${LQ(lg)}`;   // v279: 서울 하루 경비를 보던 사람을 '부산→서울'로 보내던 것 → 서울 3일 일정
       /* v272: 부산처럼 확인한 실용 정보(패스·공항 교통·지하철·현금)가 있는 도시는 표 아래에 한 묶음 — guide/city_facts.json(출처·기준일 포함) */
       const CF = (CITY_FACTS[c.id] || {})[lg];
       /* v273·v291: 3박 4일 총액 = 계산기의 3박 4일 값(방 3밤, 점심 4번·저녁 3번, 시내 교통 4일). 번체는 참고 항공권(CF.air, 대만달러)까지 */
@@ -447,7 +467,7 @@ ${incHtml(lg, T.lvl)}
 ${incHtml(lg, T.lvl)}
 ${cityPhoto(lg, c.id, cn)}
 ${cfH}
-<p><a class="cta" href="${esc(qt)}">${esc(c.id === 'seoul' ? T.ctaS : T.cta)}</a></p>
+<p><a class="cta" href="${esc(qt)}">${esc(c.id === 'seoul' ? T.ctaS : qp ? T.cta5(T.nm(c.id, c.en)) : T.cta)}</a></p>
 ${rts.length ? `<h2>${esc(T.cGo)}</h2><p class="links">${rts.join(' · ')}</p>` : ''}
 ${spots.length ? `<h2>${esc(T.cSee)}</h2><ul>${spots.map(x => `<li>${esc(x[0])}${kn(x[1])}</li>`).join('')}</ul>` : ''}
 ${lg === 'en' && c.musts.length ? `<h2>${esc(T.cEat)}</h2><ul>${c.musts.map(x => `<li>${esc(x[0])}${kn(x[1])}</li>`).join('')}</ul>` : ''}
@@ -466,10 +486,11 @@ ${its.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${its.map(x => `<a href
     const top = D.routes.slice(0, 6).map(r => `<a href="/${lg}/korea-transport/${r.a}-to-${r.z}/">${esc(T.nm(r.a, r.aen))} → ${esc(T.nm(r.z, r.zen))}</a>`).join(' · ');
     const inPar = t => (t.match(/[(（]([^)）]+)[)）]/) || [0, t])[1];   // '₩104,000 (about $72)' → 'about $72' (일정 카드처럼 자기 돈으로)
     const itHub = path.join(OUT, IL(lg), 'korea-itinerary', 'index.html'), itSrc = fs.existsSync(itHub) ? fs.readFileSync(itHub, 'utf8') : '';
-    const itCards = ['4-days-seoul', '5-days-seoul-busan', '4-days-busan', '5-days-seoul-gyeongju', '5-days-jeju', '7-days-seoul-busan'].map(x => (itSrc.match(new RegExp(`<li><a href="/${IL(lg)}/korea-itinerary/${x}/">.*?</li>`)) || [''])[0]).filter(Boolean);
+    const itCards = Object.keys(QCARD).map(x => { const m = (itSrc.match(new RegExp(`<li><a href="/${IL(lg)}/korea-itinerary/${x}/">.*?</li>`)) || [''])[0], q = QC[lg] && QC[lg][x];
+      return m && q ? m.replace(/<a href="[^"]*">/, `<a href="/?qt=${QCARD[x]}&amp;lang=${lg}">`).replace(/<b>.*?<\/b><span>.*?<\/span>/, `<b>${esc(q[0])}</b><span>${esc(q[1])}</span>`) : m; }).filter(Boolean);
     if (itSrc && itCards.length < 6) throw new Error(`언어 첫 화면 일정 카드가 모자람: ${lg} ${itCards.length}`);
-    const hbody = `<h1>${esc(T.hH)}</h1><p>${esc(T.hP)}</p><p><a class="cta" href="/?lang=${LQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p>
-<h2><a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></h2>${itCards.length ? `<ul class="cards c3">${itCards.join('')}</ul>` : ''}
+    const hbody = `<h1>${esc(T.hH)}</h1><p>${esc(T.hP)}</p><p><a class="cta" href="/?lang=${QQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p>
+<h2>${QC[lg] ? esc(T.hPlan) : `<a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a>`}</h2>${itCards.length ? `<ul class="cards c3">${itCards.join('')}</ul>` : ''}${QC[lg] ? `<p class="links"><a href="/${IL(lg)}/korea-itinerary/">${esc(T.hAll)}</a></p>` : ''}
 <h2><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a></h2><ul class="cards">${D.cities.map(o => cityCard(lg, o.id, T.nm(o.id, o.en), inPar(T.money(o.r.standard.day)))).join('')}</ul>
 <p class="note">${esc(HN[lg])}${/^(ja|zh)/.test(lg) ? '' : ' '}${esc(PHC[lg])}</p>
 <h2><a href="/${lg}/korea-transport/">${esc(T.hub)}</a></h2><p class="links">${top}</p>

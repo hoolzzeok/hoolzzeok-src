@@ -105,7 +105,16 @@ if os.environ.get('OUT_DIR'):
     os.makedirs(os.environ['OUT_DIR'], exist_ok=True); json.dump(info, open(os.path.join(os.environ['OUT_DIR'], 'bus_tt_info.json'), 'w'), ensure_ascii=False, indent=1)
 if len(errs) > len(jobs) * 0.2 or len(res) < 300:
     print('실패: 버스 시간표가 모자람', {k: info[k] for k in ('jobs', 'got', 'nerr')}, errs[:2]); sys.exit(1)
-out = {'date': now.strftime('%Y-%m-%d'), 'd1': str(sat), 'd2': str(sun), 'g': grades, 'r': r, 'cheap': cheap, 'up': up}
+# v295: 표에 쓰는 터미널 말고 다른 터미널에서도 많이 다니는 구간(서울고속버스터미널 경부선 ↔ 강릉·속초고속). 안내 쪽에 따로 보여 줌. 못 받으면 전에 받은 것을 그대로 둠
+X2 = [('seoul', 'gangneung', 'NAEK010', 'NAEK200'), ('seoul', 'sokcho', 'NAEK010', 'NAEK230')]; x2 = {}
+try: x2 = json.load(open(os.path.join(HERE, 'bus_tt.json'), encoding='utf-8')).get('x', {})
+except Exception: pass
+for a, b, da, db in X2:
+    for k, dep, arr in ((f'{a}>{b}', da, db), (f'{b}>{a}', db, da)):
+        try: t = trips(call('exp', dep, arr, sat))
+        except Exception as e: print('다른 터미널', k, '받기 실패 → 이전 값', str(e)[:80]); continue
+        if t: x2[k] = {'day': str(sat), 'dep': names.get(dep, ''), 'arr': names.get(arr, ''), 'min': int(statistics.median([v[1] for v in t if v[1]] or [0])), 't': [[v[0][:2] + ':' + v[0][2:], v[3], v[2]] for v in t]}
+out = {'date': now.strftime('%Y-%m-%d'), 'd1': str(sat), 'd2': str(sun), 'g': grades, 'r': r, 'cheap': cheap, 'up': up, 'x': x2}
 json.dump(out, open(os.path.join(HERE, 'bus_tt.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if os.environ.get('OUT_DIR'): json.dump(out, open(os.path.join(os.environ['OUT_DIR'], 'bus_tt.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('버스 시간표', out['date'], f'{sat}·{sun}', '구간', len(r), '/', len(jobs), '편', info['deps'], '요금 바뀜', len(changes), '오류', len(errs))

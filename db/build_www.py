@@ -123,11 +123,15 @@ open(f'{OUT}/s/en/index.html', 'w', encoding='utf-8').write(se + body.replace('s
 # v272: 일본어·번체·간체로 보낸 링크도 그 말로 된 미리보기 카드(그림 og-ja/zt/zh)
 for _k, _loc, _t, _d, _a in [('ja', 'ja_JP', 'Hoolzzeok | 韓国旅行の費用、ひと目で', '出発地と行き先を選ぶだけで、交通・宿・食事をまとめて計算。無料・登録不要。', 'Hoolzzeok：韓国旅行の費用をひと目で'),
                              ('zt', 'zh_TW', 'Hoolzzeok | 韓國旅行花費，一眼看懂', '選好出發地和目的地，交通、住宿、餐費一次算好。免費、免註冊。', 'Hoolzzeok：韓國旅行花費一眼看懂'),
-                             ('zh', 'zh_CN', 'Hoolzzeok | 韩国旅行花费，一目了然', '选好出发地和目的地，交通、住宿、餐费一次算好。免费、无需注册。', 'Hoolzzeok：韩国旅行花费一目了然')]:
+                             ('zh', 'zh_CN', 'Hoolzzeok | 韩国旅行花费，一目了然', '选好出发地和目的地，交通、住宿、餐费一次算好。免费、无需注册。', 'Hoolzzeok：韩国旅行花费一目了然'),
+                             # v295
+                             ('es', 'es_ES', 'Hoolzzeok | Tu viaje a Corea, día a día y con costes', 'Tres preguntas y tienes el plan día a día con el coste por persona. Gratis y sin registro.', 'Hoolzzeok: cuánto cuesta un viaje a Corea'),
+                             ('fr', 'fr_FR', 'Hoolzzeok | Votre voyage en Corée, jour par jour et chiffré', 'Trois questions, et voici le programme jour par jour avec le coût par personne. Gratuit, sans inscription.', 'Hoolzzeok : combien coûte un voyage en Corée'),
+                             ('de', 'de_DE', 'Hoolzzeok | Deine Koreareise, Tag für Tag mit Kosten', 'Drei Fragen, dann steht der Plan Tag für Tag mit Kosten pro Person. Kostenlos, ohne Anmeldung.', 'Hoolzzeok: Was kostet eine Koreareise')]:
     sx = _re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{_t}">', se)
     sx = _re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{_d}">', sx)
     sx = _re.sub(r'<meta property="og:image:alt" content="[^"]*">', f'<meta property="og:image:alt" content="{_a}">', sx)
-    sx = sx.replace('og-en.png', f'og-{_k}.png').replace('<meta property="og:locale" content="en_US">', f'<meta property="og:locale" content="{_loc}">')
+    sx = sx.replace('og-en.png', f'og-{_k}.png' if _k in ('ja', 'zt', 'zh') else 'og-en.png').replace('<meta property="og:locale" content="en_US">', f'<meta property="og:locale" content="{_loc}">')
     os.makedirs(f'{OUT}/s/{_k}', exist_ok=True)
     open(f'{OUT}/s/{_k}/index.html', 'w', encoding='utf-8').write(sx + body.replace('src="img/', 'src="/img/').replace('"img/', '"/img/') + APPJS('/', True) + '</body>\n</html>\n')
 open(f'{OUT}/llms.txt', 'w', encoding='utf-8').write(f'''# 훌쩍 (Hoolzzeok)
@@ -156,8 +160,11 @@ Free Korea trip cost planner. No sign-up, no Korean phone number. Costs shown in
 - [Cherry blossom in Korea 2027]({SITE}/en/korea-cherry-blossom/): first bloom and full bloom dates in Seoul for 2015-2026 (Korea Meteorological Administration), usual dates by city, which week to visit where, trip cost per person
 - [Lunar New Year (Seollal) in Korea]({SITE}/en/korea-lunar-new-year/): 2027 dates (7 February in Korea, one day after China and Taiwan), what is open, holiday train tickets, day by day
 - [日本語]({SITE}/ja/) · [繁體中文]({SITE}/zh-tw/) · [简体中文]({SITE}/zh-cn/) · [Español]({SITE}/es/) · [Français]({SITE}/fr/) · [Deutsch]({SITE}/de/)
-- In-app: {SITE}/?lang=en (also ja, zh, zh-tw)
+- In-app: {SITE}/?lang=en (also ja, zh, zh-tw). The 3-question planner also works in Spanish, French and German: {SITE}/?lang=es&qt=new (or fr, de)
 ''')
+# v295 스페인어·프랑스어·독일어 글 꾸러미(그 말을 고른 사람만 받음). 캐시는 기본(바뀌었는지 매번 확인)
+if os.path.isdir(f'{OUT}/i18n'): shutil.rmtree(f'{OUT}/i18n')
+shutil.copytree(f'{SRC}/i18n', f'{OUT}/i18n')
 if os.path.isdir(f'{OUT}/img'): shutil.rmtree(f'{OUT}/img')
 shutil.copytree(f'{SRC}/img', f'{OUT}/img')
 m = re.search(r'<svg class="logo-mark"[^>]*>(.*?)</svg>', body, re.S)

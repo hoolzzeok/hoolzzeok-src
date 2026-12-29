@@ -6,7 +6,7 @@
 
 - 쉽게: 큰 글씨, 한 번에 한 가지씩. 부모님 세대도 끝까지 쓸 수 있게
 - 직접: 조건을 바꾸며 바로 비교
-- 외국인: 영어·일본어·중국어(번체·간체)로 3번만 고르면 일정과 경비
+- 외국인: 영어·일본어·중국어(번체·간체)·스페인어·프랑스어·독일어로 3번만 고르면 일정과 경비
 
 **Free Korea trip planner.** Three questions, then a day-by-day plan with costs in your currency. No sign-up, no ads, no commission. [English](https://www.hoolzzeok.com/en/) · [日本語](https://www.hoolzzeok.com/ja/) · [繁體中文](https://www.hoolzzeok.com/zh-tw/) · [简体中文](https://www.hoolzzeok.com/zh-cn/) · [Español](https://www.hoolzzeok.com/es/) · [Français](https://www.hoolzzeok.com/fr/) · [Deutsch](https://www.hoolzzeok.com/de/)
 
@@ -15,6 +15,7 @@
 
 ## 저장소 구성
 - `site/index.html`: 사이트 본문(한 파일). 공공데이터는 만들 때 이 안에 들어감
+- `site/i18n/`: 스페인어·프랑스어·독일어 글(그 말을 고른 사람만 내려받음)
 - `db/`: 자료 받기·정리·만들기(`db/build_all.sh`가 전체)
 - `tests/`: 점검(외국인 일정 1,140가지, 화면, 금액, 접근성, 보안 헤더)
 - `refresh.sh daily|weekly [--dry]`: 자동 갱신

@@ -108,7 +108,7 @@ const T = {
       help: ['Si necesitas ayuda', [
         'Policía 112. Bomberos y ambulancia 119.',
         'Línea de ayuda al viajero 1330 (Organización de Turismo de Corea): ayuda gratuita en inglés, japonés, chino y otros idiomas. Desde un teléfono extranjero: +82-2-1330.']]},
-    src: 'Fuentes', chk: d => `Revisado el ${d}. Las normas pueden cambiar: lo que dicen las webs oficiales es lo que vale.`, cta: 'Planifica el viaje y mira el coste (en inglés, 3 preguntas)',
+    src: 'Fuentes', chk: d => `Revisado el ${d}. Las normas pueden cambiar: lo que dicen las webs oficiales es lo que vale.`, cta: 'Planifica el viaje y mira el coste: 3 preguntas',
     rel: 'Más para tu viaje', itin: 'Itinerarios por Corea (en inglés)', tr: 'Precios de tren y autobús entre ciudades', cost: 'Coste diario por ciudad',
     foot: 'Hoolzzeok: calculadora del coste de un viaje a Corea. Esta página no tiene anuncios ni enlaces con comisión.'},
   fr: {title: 'Premier voyage en Corée : K-ETA, T-money, SIM, argent | Hoolzzeok',
@@ -139,7 +139,7 @@ const T = {
       help: ['En cas de besoin', [
         'Police 112. Pompiers et ambulance 119.',
         'Ligne d’aide aux voyageurs 1330 (Office national du tourisme coréen) : aide gratuite en anglais, japonais, chinois et d’autres langues. Depuis un téléphone étranger : +82-2-1330.']]},
-    src: 'Sources', chk: d => `Vérifié le ${d}. Les règles peuvent changer : les sites officiels font foi.`, cta: 'Préparer le voyage et voir le coût (en anglais, 3 questions)',
+    src: 'Sources', chk: d => `Vérifié le ${d}. Les règles peuvent changer : les sites officiels font foi.`, cta: 'Préparer le voyage et voir le coût : 3 questions',
     rel: 'Pour aller plus loin', itin: 'Itinéraires en Corée (en anglais)', tr: 'Prix du train et du bus entre les villes', cost: 'Coût par jour selon la ville',
     foot: 'Hoolzzeok : calculateur du coût d’un voyage en Corée. Cette page ne contient ni publicité ni lien commissionné.'},
   de: {title: 'Erste Koreareise: K-ETA, T-money, Karten-Apps, SIM, Geld | Hoolzzeok',
@@ -170,7 +170,7 @@ const T = {
       help: ['Wenn du Hilfe brauchst', [
         'Polizei 112. Feuerwehr und Rettungsdienst 119.',
         'Reise-Hotline 1330 (Korea Tourism Organization): kostenlose Hilfe auf Englisch, Japanisch, Chinesisch und weiteren Sprachen. Von einem ausländischen Telefon: +82-2-1330.']]},
-    src: 'Quellen', chk: d => `Geprüft am ${d}. Regeln können sich ändern – maßgeblich sind die offiziellen Seiten.`, cta: 'Reise planen und Kosten sehen (auf Englisch, 3 Fragen)',
+    src: 'Quellen', chk: d => `Geprüft am ${d}. Regeln können sich ändern – maßgeblich sind die offiziellen Seiten.`, cta: 'Reise planen und Kosten sehen: 3 Fragen',
     rel: 'Mehr für deine Reise', itin: 'Reiserouten für Korea (auf Englisch)', tr: 'Zug- und Buspreise zwischen Städten', cost: 'Tageskosten nach Stadt',
     foot: 'Hoolzzeok: Reisekostenrechner für Korea. Diese Seite enthält keine Werbung und keine Provisionslinks.'},
   'zh-tw': {title: '第一次去韓國：入境、交通卡、地圖、SIM卡、換錢 | Hoolzzeok',
@@ -229,7 +229,7 @@ for (const [lg, L] of Object.entries(T)) {
   const body = `<h1>${esc(L.h1)}</h1><p>${esc(L.lede)}</p>
 <p class="src">${link('https://www.k-eta.go.kr', 'k-eta.go.kr')} · ${link('https://www.e-arrivalcard.go.kr', 'e-arrivalcard.go.kr')} · ${link('https://www.korail.com', 'KORAIL')} · ${link('https://english.visitkorea.or.kr', 'VISITKOREA')}</p>
 ${secs}
-<p><a class="cta" href="/?lang=${LQ(lg)}&amp;qt=new">${esc(L.cta)}</a></p>
+<p><a class="cta" href="/?lang=${lg === 'zh-cn' ? 'zh' : lg}&amp;qt=new">${esc(L.cta)}</a></p>
 <h2>${esc(L.rel)}</h2><p><a href="/${IL(lg)}/korea-itinerary/">${esc(L.itin)}</a> · <a href="/${lg}/korea-transport/">${esc(L.tr)}</a> · <a href="/${lg}/korea-travel-cost/">${esc(L.cost)}</a></p>
 <p class="note">${esc(L.chk(ASOF))}</p>`;
   const alts = Object.keys(T).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en')}">`;

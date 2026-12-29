@@ -21,5 +21,9 @@ NEW = {
  'seoul-yeosu': e(18, '05:08', '21:48', 186, 45400, sts={'yongsan': 18, 'seoul': 5}, **Y), 'yeosu-seoul': e(17, '05:05', '21:54', 187, 45400, sts={'yongsan': 17, 'seoul': 9}, **Y),
  'seoul-andong': e(10, '05:40', '21:52', 115, 27700, st='cheongnyangni', sts={'cheongnyangni': 10, 'seoul': 6}), 'andong-seoul': e(10, '06:01', '21:07', 121, 27700, st='cheongnyangni', sts={'cheongnyangni': 10, 'seoul': 6})}
 d = json.load(open(P, encoding='utf-8')); d['r'].update(NEW)
+# v295: TAGO로 받아 둔 구간도 중련(같은 시각에 이어 달리는 두 대)을 한 번으로. 코레일 평일 시간표(수)와 하나하나 맞춰 봄: 서울-부산 55 → 53, 부산-서울 55 → 53, 서울-경주 29 → 28, 경주-서울 25 → 24, 부산-경주 35 → 34, 경주-부산 41 → 40.
+#   서울-강릉 14·14, 용산-전주 19·18은 겹치는 열차가 없어 그대로(다음 자동 갱신부터는 fetch_train.py uniq()가 같은 방식으로 셈)
+for k, raw, n in [('seoul-busan', 55, 53), ('busan-seoul', 55, 53), ('seoul-gyeongju', 29, 28), ('gyeongju-seoul', 25, 24), ('busan-gyeongju', 35, 34), ('gyeongju-busan', 41, 40)]:
+    if d['r'][k]['n'] == raw: d['r'][k]['n'] = n
 for k in ('yongsan-jeonju', 'jeonju-yongsan'): d['r'][k].update(st='yongsan', sts={'yongsan': d['r'][k]['n']})
 json.dump(d, open(P, 'w', encoding='utf-8'), ensure_ascii=False); print('KTX 구간', len(d['r']))
