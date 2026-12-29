@@ -56,7 +56,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
         const rows = {};
         for (const m of modes) {
           rows[m] = {};
-          for (const s of STYLES) { const r = HZ_CALC(o, d, 1, m, s); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, act: r.act, fees: (r.planFees || []).filter(f => f[1] > 0), total: r.total, est: r.est, via: r.via, busIsReal: r.busIsReal, busUp: r.busUp || 0, ktx: !!r.ktx, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
+          for (const s of STYLES) { const r = HZ_CALC(o, d, 1, m, s); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, act: r.act, fees: (r.planFees || []).filter(f => f[1] > 0), total: r.total, est: r.est, airLow: r.airLow, via: r.via, busIsReal: r.busIsReal, busUp: r.busUp || 0, ktx: !!r.ktx, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
         }
         const n2 = {}; for (const m of modes) { n2[m] = {}; for (const s of STYLES) { const r = HZ_CALC(o, d, 2, m, s); n2[m][s] = {total: r.total, lodging: r.lodging, food: r.food, local: r.local, act: r.act, transport: r.transport}; } }   // v254: 2박 3일 · v280: HZ_CALC = 계산기에서 열면 나오는 금액(추천 일정의 동선·입장료 포함). 전에는 빼고 계산해 최대 4만 5천 원 달랐음(서울→원주)
         const d0 = {}; for (const m of modes) { const r = HZ_CALC(o, d, 0, m, 'standard'); d0[m] = {total: r.total, transport: r.transport, food: r.food, local: r.local, act: r.act}; }   // v291 당일치기
@@ -138,7 +138,7 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
   for (const x of data) {
     const prim = primOf(x);
     const std = x.rows[prim].standard;
-    const mNote = m => { const r = x.rows[m].standard; if (m !== 'transit') return MODE_NOTE[m] + (m === 'flight' && r.via ? '. 가까운 공항까지 버스비 포함' : ''); if (r.ktx) return 'KTX 기본 운임 기준';
+    const mNote = m => { const r = x.rows[m].standard; if (m !== 'transit') return (m === 'flight' && r.airLow ? '예매 사이트의 싼 표 값(유류할증료·공항이용료 포함). 날짜에 따라 두 배 넘게 비쌀 수 있습니다' : MODE_NOTE[m]) + (m === 'flight' && r.via ? '. 가까운 공항까지 버스비 포함' : ''); if (r.ktx) return 'KTX 기본 운임 기준';
       if (r.busUp > 0) return `대부분 다니는 우등 버스 요금 기준(가장 싼 일반은 하루 ${r.busUp}편뿐, 최근 운행표로 확인)`; if (r.busUp < 0) return `우등 버스 어림값 기준(가장 싼 일반은 하루 ${-r.busUp}편뿐이라, 실제 8개 구간의 비율로 계산)`; return MODE_NOTE[m]; };
     /* 2026-12-07: 실제 검색어가 "부산에서 여수(까지) 거리", "대구에서 부산"처럼 '거리·가는 법' 위주(서치콘솔 28일, 클릭 0) → 제목·설명·첫 칸을 거리·가는 법 먼저 */
     const km = std.km, carH = km / 80, hmX = m => { const H = Math.floor(m / 60), M = m % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); }, hm = h => { const t = Math.round(h * 60 / 10) * 10, H = Math.floor(t / 60), M = t % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); };
@@ -169,12 +169,12 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
 ${[go && [`${x.dko} 가는 편`, go], back && [`${x.oko} 오는 편`, back]].filter(Boolean).map(([n, t]) => `<details class="tt"><summary>${n} 시간 모두 보기 (${t.n}편)</summary>${byHour(t)}</details>`).join('')}
 <p class="note">국토교통부 버스 운행정보(TAGO) 기준이고, 요금은 가장 싼 등급 어른 값입니다. 첫차·막차는 심야를 뺀 시간입니다. 요일과 날짜에 따라 달라지니 예매 화면에서 한 번 더 확인하세요.</p>
 <p class="links"><a href="${tt.exp ? 'https://www.kobus.co.kr/' : 'https://txbus.t-money.co.kr/'}" target="_blank" rel="noopener">${tt.exp ? '고속버스 통합예매' : '시외버스 통합예매'}(공식)에서 표 확인</a></p>
-<script src="/gyeongbi/next.js?v=1" defer></script>` : '';
+<script src="/gyeongbi/next.js?v=2" defer></script>` : '';
     const sameOrigin = data.filter(y => y.o === x.o && y.d !== x.d).map(y => `<a href="/gyeongbi/${y.o}-${y.d}/">${y.oko}에서 ${y.dko}</a>`).join(' · ');
     const sameDest = data.filter(y => y.d === x.d && y.o !== x.o).map(y => `<a href="/gyeongbi/${y.o}-${y.d}/">${y.oko}에서 ${y.dko}</a>`).join(' · ');
 
     const busNote = x.modes.includes('transit') ? (x.rows.transit.standard.busIsReal ? '버스 요금은 실제 요금표 값입니다.' : '이 구간의 버스 요금은 거리로 추정한 값이라 실제와 20% 안팎 차이가 날 수 있습니다.') : '';
-    const flightNote = x.modes.includes('flight') ? (x.rows.flight.standard.est ? '항공 요금은 같은 노선 자료가 없어 비슷한 노선 값으로 추정했습니다.' : '항공 요금은 평일 운임에 유류할증료와 공항이용료를 더한 값입니다. 특가표는 더 싸고 주말·연휴는 더 비쌉니다.') : '';
+    const flightNote = x.modes.includes('flight') ? (x.rows.flight.standard.est ? '항공 요금은 같은 노선 자료가 없어 비슷한 노선 값으로 추정했습니다.' : x.rows.flight.standard.airLow ? '항공 요금은 예매 사이트의 싼 표 값입니다(유류할증료·공항이용료 포함). 날짜와 시간에 따라 두 배 넘게 비쌀 수 있습니다.' : '항공 요금은 평일 운임에 유류할증료와 공항이용료를 더한 값입니다. 특가표는 더 싸고 주말·연휴는 더 비쌉니다.') : '';
     const lk = std.lodgeKind;
     /* v291 이 구간에서만 나오는 답 두 가지: 몇 명이면 차가 더 싼지, 당일치기가 되는지 */
     const carTot = road ? x.rows.car.standard.transport * 2 : 0, busOne = x.modes.includes('transit') ? x.rows.transit.standard.transport : 0, k1 = v => Math.round(v / 1000) * 1000;

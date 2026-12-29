@@ -11,12 +11,12 @@
 **Free Korea trip planner.** Three questions, then a day-by-day plan with costs in your currency. No sign-up, no ads, no commission. [English](https://www.hoolzzeok.com/en/) · [日本語](https://www.hoolzzeok.com/ja/) · [繁體中文](https://www.hoolzzeok.com/zh-tw/) · [简体中文](https://www.hoolzzeok.com/zh-cn/) · [Español](https://www.hoolzzeok.com/es/) · [Français](https://www.hoolzzeok.com/fr/) · [Deutsch](https://www.hoolzzeok.com/de/)
 
 ## 숫자는 어디서 오나
-국토교통부(버스·열차 운행정보 TAGO), 한국공항공사, 한국해양교통안전공단, 한국관광공사 TourAPI, 기상청, 한국석유공사 오피넷, 한국도로공사, 한국소비자원 참가격. 손으로 쓴 요금은 넣지 않고, 화면마다 기준일을 적어요.
+국토교통부(버스·열차 운행정보 TAGO), 한국공항공사, 한국해양교통안전공단, 한국관광공사 TourAPI, 기상청, 한국석유공사 오피넷, 한국도로공사, 한국소비자원 참가격. 공공데이터에 없는 요금(항공권, 공항버스, 입장료 등)은 공식 안내를 보고 직접 적고, 출처와 확인한 날을 함께 남겨요. 화면마다 기준일이 있어요.
 
 ## 저장소 구성
 - `site/index.html`: 사이트 본문(한 파일). 공공데이터는 만들 때 이 안에 들어감
 - `db/`: 자료 받기·정리·만들기(`db/build_all.sh`가 전체)
-- `tests/`: 점검(외국인 일정 950가지, 화면, 금액, 접근성, 보안 헤더)
+- `tests/`: 점검(외국인 일정 1,140가지, 화면, 금액, 접근성, 보안 헤더)
 - `refresh.sh daily|weekly [--dry]`: 자동 갱신
 
 ## 규칙
