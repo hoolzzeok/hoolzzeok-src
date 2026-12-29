@@ -60,7 +60,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
         }
         const n2 = {}; for (const m of modes) { n2[m] = {}; for (const s of STYLES) { const r = HZ_CALC(o, d, 2, m, s); n2[m][s] = {total: r.total, lodging: r.lodging, food: r.food, local: r.local, act: r.act, transport: r.transport}; } }   // v254: 2박 3일 · v280: HZ_CALC = 계산기에서 열면 나오는 금액(추천 일정의 동선·입장료 포함). 전에는 빼고 계산해 최대 4만 5천 원 달랐음(서울→원주)
         const d0 = {}; for (const m of modes) { const r = HZ_CALC(o, d, 0, m, 'standard'); d0[m] = {total: r.total, transport: r.transport, food: r.food, local: r.local, act: r.act}; }   // v291 당일치기
-        out.push({d0, see: seeOf(did), o: oid, oko: o.ko, d: did, dko: d.ko, prov: d.prov, modes, rows, n2, half: HALF.has(did), month, train: (typeof TRAIN !== 'undefined' && TRAIN.r && TRAIN.r[oid + '-' + did]) || null, trainDate: (typeof TRAIN !== 'undefined' && TRAIN.date) || '',
+        out.push({d0, see: seeOf(did), o: oid, oko: o.ko, d: did, dko: d.ko, prov: d.prov, modes, rows, n2, half: HALF.has(did), month, train: ktxRoute(o, d), trainB: ktxRoute(d, o), trainDate: (typeof TRAIN !== 'undefined' && TRAIN.date) || '',
           tt: modes.includes('transit') ? [[o, d], [d, o]].map(([a, z]) => { const t = busTT(a.id, z.id); if (!t) return null; const f = busReal(a, z) ?? busReal(z, a), bt = f != null ? busTyp(a, z, f) : null; const day = t.trips.filter(v => !v.g.includes('심야')); if (!day.length) return null;
             return {from: t.from, to: t.to, exp: t.exp, n: t.n, night: t.night, first: t.first, last: t.last, min: t.min, day: t.day, fare: f, fareUp: bt && bt.up ? bt.fare : 0, grades: [...new Set(day.map(v => v.g).filter(Boolean))], times: t.trips.map(v => v.t)}; }) : [null, null]});
         n++;
@@ -93,6 +93,8 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
   const dateKo = `${today.getUTCFullYear()}년 ${today.getUTCMonth() + 1}월 ${today.getUTCDate()}일`;
   const dateIso = today.toISOString().slice(0, 10);
 
+  /* v294: 시간표가 없는 구간 쪽은 구글에만 색인을 빼고 사이트맵에서도 뺌(guide/google_low.json). 네이버는 그대로 */
+  const LOW = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'guide/google_low.json'), 'utf8')).low);
   const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260;--fur:#F3EDDC}
 *{box-sizing:border-box}body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 header{border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
@@ -107,7 +109,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 
   const shell = (title, desc, url, body, ld) => `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${LOW.has(url.split('/').at(-2)) ? '<meta name="googlebot" content="noindex">' : ''}<link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:image" content="https://www.hoolzzeok.com/img/og-ko.png?v=3"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="훌쩍"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="ko_KR">
 <meta name="theme-color" content="#F7F8FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}<style>${css}</style></head>
 <body><header><a href="/">훌쩍</a></header><main>${body.replace(/<p class="links">[\s\S]*?<\/p>/g, m => m.replace(/<\/a> · <a/g, '</a><a'))}</main><footer>훌쩍, 얼마 들까? 여행 경비 계산기. 이 페이지에는 광고와 제휴 링크가 없습니다. 금액은 예상치이고 실제와 다를 수 있습니다.</footer></body></html>`;
@@ -118,6 +120,8 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 
   /* v281: KTX가 다니지만 아직 시간표 자료를 못 받은 구간(train/fetch_train.py EXTRA). 자료가 들어오면 이 줄 대신 시간표가 나옴 */
   const KTX_ALSO = new Set([...fs.readFileSync(path.join(__dirname, 'train', 'fetch_train.py'), 'utf8').matchAll(/\('(seoul|busan)', '([a-z]+)', \[/g)].map(m => [m[1], m[2]].sort().join('-')));
+  const KO_ST = {seoul: '서울역', yongsan: '용산역', cheongnyangni: '청량리역', daejeon: '대전역', daegu: '동대구역', ulsan: '울산역', gwangju: '광주송정역', mokpo: '목포역', suncheon: '순천역', pohang: '포항역', busan: '부산역', yeosu: '여수엑스포역', andong: '안동역', gyeongju: '경주역', jeonju: '전주역', gangneung: '강릉역'};
+  const SUSEO = new Set(['daejeon', 'daegu', 'ulsan', 'busan', 'gyeongju', 'gwangju', 'mokpo', 'suncheon', 'yeosu', 'jeonju', 'pohang']);   // 수서역에서도 KTX(옛 SRT)가 다니는 곳
   const DST = new Set(dst.map(x => x.d)), rt = new Set(data.map(x => x.o + '-' + x.d));
   const seeHtml = x => { const S = x.see; if (!S || !(S.rows.length || S.more.length)) return '';
     const fee = f => f === 0 ? '입장료 없음' : f > 0 ? `입장료 ${won(f)}` : '';
@@ -142,15 +146,14 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
       if (r.busUp > 0) return `대부분 다니는 우등 버스 요금 기준(가장 싼 일반은 하루 ${r.busUp}편뿐, 최근 운행표로 확인)`; if (r.busUp < 0) return `우등 버스 어림값 기준(가장 싼 일반은 하루 ${-r.busUp}편뿐이라, 실제 8개 구간의 비율로 계산)`; return MODE_NOTE[m]; };
     /* 2026-12-07: 실제 검색어가 "부산에서 여수(까지) 거리", "대구에서 부산"처럼 '거리·가는 법' 위주(서치콘솔 28일, 클릭 0) → 제목·설명·첫 칸을 거리·가는 법 먼저 */
     const km = std.km, carH = km / 80, hmX = m => { const H = Math.floor(m / 60), M = m % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); }, hm = h => { const t = Math.round(h * 60 / 10) * 10, H = Math.floor(t / 60), M = t % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); };
-    const road = x.modes.includes('car'), tr = x.train, trBody = tr ? `하루 ${tr.n}편(첫차 ${tr.first}, 막차 ${tr.last}), 보통 ${hm(tr.min / 60)}, 어른 편도 ${won(tr.fare)}` : '', trTxt = tr ? 'KTX ' + trBody : '';
-    const trDay = x.trainDate ? `${+x.trainDate.slice(4, 6)}월 ${+x.trainDate.slice(6, 8)}일` : '';
+    const road = x.modes.includes('car'), tr = x.train, trB = x.trainB, trSrc = tr && tr.src === 'korail' ? '코레일 평일 시간표(2026년 11월 1일부터)와 운임표(9월 1일부터)' : `${x.trainDate ? `${+x.trainDate.slice(4, 6)}월 ${+x.trainDate.slice(6, 8)}일` : ''} 운행표, 국토교통부 열차정보`, stn = (id, t) => id === 'seoul' && t && t.st ? KO_ST[t.st] : KO_ST[id] || '';
     const [go, back] = x.tt, tt = go || back, mdKo = v => { const m = String(v || '').match(/(\d{4})-(\d\d)-(\d\d)/); return m ? `${+m[2]}월 ${+m[3]}일` : ''; };
     const m10 = v => `${Math.round(v / 10000)}만 원`;   // v292: 제목은 휴대폰에서 두 줄(한글 30자쯤)까지만 보여서 짧게
     const title = go ? `${x.oko}에서 ${x.dko} ${tr ? 'KTX·' : ''}버스 시간표·요금${road && !tr ? `, 거리 ${km}km` : ''}, 1박 2일 경비 | 훌쩍` : road ? `${x.oko}에서 ${x.dko} 거리 ${km}km, 가는 법과 1박 2일 경비 ${m10(std.total)} | 훌쩍` : `${x.oko}에서 ${x.dko} 가는 법(${x.modes.map(m => MODE_KO[m]).join('·')}), 1박 2일 경비 ${m10(std.total)} | 훌쩍`;   // 섬(제주 등)은 도로 거리가 없어서 빼기
     // v267: 검색 결과 설명은 휴대폰에서 한글 80~100자 정도만 보여서 핵심만(첫차·막차·이동별 왕복은 본문에). 예전 185~210자
     const desc = `${x.oko}에서 ${x.dko}까지 ${[tr && `KTX 약 ${hm(tr.min / 60)}·편도 ${won(tr.fare)}`, go && `버스 하루 ${go.n}편(첫차 ${go.first}, 막차 ${go.last})${go.fare != null ? `·편도 ${won(go.fare)}부터` : ''}`, !tr && !go && !road && x.modes.map(m => MODE_KO[m]).join('·') + '로 갑니다', road && !tr && `거리 약 ${km}km, 차로 약 ${hm(carH)}`].filter(Boolean).join('. ')}. 1박 2일 1인 약 ${man(std.total)}, 2박 3일 약 ${man(x.n2[prim].standard.total)}.`;
     const howRows = [...(road ? [`<li><b>거리</b>: 약 ${km}km (지도상 직선 거리에 1.2를 곱한 추정. 실제 길은 경로에 따라 다름)</li>`] : []),
-      ...(tr ? [`<li><b>KTX</b>: ${trBody} (${trDay} 운행표 기준, 국토교통부 열차정보)</li>`] : KTX_ALSO.has([x.o, x.d].sort().join('-')) ? [`<li><b>KTX</b>: 이 구간에는 KTX도 다닙니다. 시간과 요금은 <a href="https://www.korail.com/" target="_blank" rel="noopener">코레일</a>에서 확인하세요.</li>`] : []),
+      ...(tr ? [] : KTX_ALSO.has([x.o, x.d].sort().join('-')) ? [`<li><b>KTX</b>: 이 구간에는 KTX도 다닙니다. 시간과 요금은 <a href="https://www.korail.com/" target="_blank" rel="noopener">코레일</a>에서 확인하세요.</li>`] : []),
       ...x.modes.map(m => { const r = x.rows[m].standard; return `<li><b>${MODE_KO[m]}</b>: 왕복 1인 ${won(r.transport)}${m === 'car' ? `, 막히지 않으면 편도 약 ${hm(carH)}` : ''}. ${mNote(m)}</li>`; })];
 
     const T = (cols, rows) => `<div class="wrap"><table><thead><tr><th scope="col"><span class="note">1인, 원</span></th>${cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(([h, v, sum]) => `<tr${sum ? ' class="sum"' : ''}><th scope="row">${h}</th>${v.map(y => `<td>${typeof y === 'number' ? y.toLocaleString('ko-KR') : y}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -202,7 +205,8 @@ ${rt2 <= 6 ? dayCost : ''}`; })();
     const cheap = x.modes.map(m => ({m, v: x.rows[m].budget.total})).sort((a, b) => a.v - b.v)[0];
     const faq = [
       [`${x.oko}에서 ${x.dko} 1박 2일 여행 경비는 1인 얼마인가요?`, `${MODE_KO[prim]}로 가는 보통 여행 기준 1인 약 ${man(std.total)}입니다(왕복 교통 ${won(std.transport)}, 숙박 ${won(std.lodging)}, 식비 ${won(std.food)}, 현지 교통 ${won(std.local)}${std.act ? `, 추천 일정의 입장료 ${won(std.act)}` : ''}). 2박 3일이면 약 ${man(x.n2[prim].standard.total)}입니다. ${dateKo} 기준 훌쩍 계산값이며 기념품은 빠져 있습니다.`],
-      ...(go ? [[`${x.oko}에서 ${x.dko} 가는 버스 첫차와 막차는 몇 시인가요?`, `${mdKo(go.day)} 운행표로 첫차 ${go.first}, 막차 ${go.last}입니다(${go.from}에서 출발, 하루 ${go.n}편${go.night ? `, 심야 ${go.night}편 포함` : ''}). ${go.fare != null ? `편도 요금은 가장 싼 등급이 ${won(go.fare)}입니다. ` : ''}날짜에 따라 달라지니 예매 전에 확인하세요.`]] : road ? [[`${x.oko}에서 ${x.dko}까지 거리는 얼마인가요?`, `도로 거리는 약 ${km}km로 봅니다(지도상 직선 거리 × 1.2 추정). 차로 막히지 않으면 편도 약 ${hm(carH)} 걸립니다(평균 시속 80km로 잡은 예상).${tr ? ` KTX는 보통 ${hm(tr.min / 60)} 걸립니다(${trDay} 운행표 기준).` : ''}`]] : []),
+      ...(tr ? [[`${x.oko}에서 ${x.dko}까지 KTX는 얼마이고 얼마나 걸리나요?`, `어른 일반실 편도 ${won(tr.fare)}이고 보통 ${hmX(tr.min)} 걸립니다. ${stn(x.o, tr)}에서 평일 하루 ${tr.n}편이 떠나고 첫차는 ${tr.first}, 막차는 ${tr.last < '03:00' ? '다음 날 ' : ''}${tr.last}입니다.`]] : []),
+      ...(go ? [[`${x.oko}에서 ${x.dko} 가는 버스 첫차와 막차는 몇 시인가요?`, `${mdKo(go.day)} 운행표로 첫차 ${go.first}, 막차 ${go.last}입니다(${go.from}에서 출발, 하루 ${go.n}편${go.night ? `, 심야 ${go.night}편 포함` : ''}). ${go.fare != null ? `편도 요금은 가장 싼 등급이 ${won(go.fare)}입니다. ` : ''}날짜에 따라 달라지니 예매 전에 확인하세요.`]] : road ? [[`${x.oko}에서 ${x.dko}까지 거리는 얼마인가요?`, `도로 거리는 약 ${km}km로 봅니다(지도상 직선 거리 × 1.2 추정). 차로 막히지 않으면 편도 약 ${hm(carH)} 걸립니다(평균 시속 80km로 잡은 예상).${tr ? ` KTX는 보통 ${hm(tr.min / 60)} 걸립니다.` : ''}`]] : []),
       [`${x.oko}에서 ${x.dko}까지 가장 싸게 가면 얼마인가요?`, `${MODE_KO[cheap.m]}로 가고 게스트하우스 도미토리에 묵으며 아껴 쓰면 1박 2일에 1인 약 ${man(cheap.v)}입니다(${dateKo} 기준 예상치).`]
     ];
     const faqHtml = `<h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<h3 style="font-size:17px;margin:18px 0 6px">${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`;
@@ -211,6 +215,16 @@ ${rt2 <= 6 ? dayCost : ''}`; })();
       {"@type": "WebPage", "name": `${x.oko}에서 ${x.dko} 1박 2일·2박 3일 경비`, "url": pageUrl(x), "dateModified": dateIso, "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "훌쩍", "url": SITE + "/"}}
     ]};
     const stdLodge = x.rows[prim].standard;
+    /* v294 KTX 시간표와 버스 견주기: 검색으로 가장 많이 들어오는 '대전에서 서울' 쪽에 KTX가 빠져 있었음 */
+    const ktxHtml = tr ? (() => { const cs = [[`${x.dko} 가는 편`, tr, x.o, x.d], ...(trB ? [[`${x.oko} 오는 편`, trB, x.d, x.o]] : [])], row = (h, f) => `<tr><th scope="row">${h}</th>${cs.map(c => `<td>${f(c)}</td>`).join('')}</tr>`;
+      const bm = go && go.min, bf = go && go.fare != null ? go.fare : null, dm = bm ? bm - tr.min : 0, df = bf != null ? tr.fare - bf : 0, sru = [x.o, x.d].includes('seoul') && SUSEO.has(x.o === 'seoul' ? x.d : x.o);
+      return `<h2>KTX 시간과 요금</h2>
+${dm > 0 && df > 0 ? `<p>KTX가 버스보다 약 ${hm(dm / 60)} 빠르고, 편도 ${won(df)} 더 비쌉니다(버스는 가장 싼 등급).</p>` : ''}
+<div class="wrap"><table><thead><tr><th scope="col"><span class="note">어른 일반실</span></th>${cs.map(c => `<th scope="col">${c[0]}</th>`).join('')}</tr></thead><tbody>
+${row('타는 곳', c => stn(c[2], c[1]))}${row('내리는 곳', c => stn(c[3], c[1]))}${row('하루 편수', c => c[1].n + '편')}${row('첫차', c => c[1].first)}${row('막차', c => (c[1].last < '03:00' ? '다음 날 ' : '') + c[1].last)}${row('걸리는 시간', c => '보통 ' + hmX(c[1].min))}${row('편도 요금', c => won(c[1].fare))}</tbody></table></div>
+<p class="note">${trSrc} 기준입니다. 평일(수요일) 편수라 주말과는 다릅니다. 요금은 가장 많은 열차의 값이고, 지나가는 길에 따라 조금 싼 열차도 있습니다.${sru ? ' 수서역에서 타고 내리는 KTX도 있는데 위 편수에는 넣지 않았습니다.' : ''}</p>
+<p class="links"><a href="https://www.korail.com/" target="_blank" rel="noopener">코레일(공식)에서 표 확인</a></p>
+`; })() : '';
     const localTxt = L => L.kind === 'car' ? `도착한 뒤 차로 돌아다니는 기름값${L.routed ? `(추천 일정 동선 약 ${L.km}km)` : ''}` : L.routed ? `추천 일정 동선 약 ${L.km}km. ${[L.bus && `버스 ${L.bus}번`, L.taxi && `택시 ${L.taxi}번(둘이 나눔)`, L.walk && `가까운 ${L.walk}구간은 걷기`].filter(Boolean).join(', ')}` : `하루 버스 ${L.bus}번, 택시 ${L.taxi}번을 2일 치로 계산`;
     const fl = x.modes.includes('flight') && x.rows.flight.standard;
     const keys = [[`1박 2일 경비 (${MODE_KO[prim]})`, `1인 ${man(std.total)}`, std.act ? '교통·숙박·식비·입장료 합계' : '교통·숙박·식비 합계'],
@@ -222,7 +236,7 @@ ${rt2 <= 6 ? dayCost : ''}`; })();
 <h1>${x.oko}에서 ${x.dko} <span class="nb">가는 법과</span> <span class="nb">1박 2일 경비</span></h1>
 <ul class="key">${keys.map(([a, b, c]) => `<li><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ''}</li>`).join('')}</ul>
 <p><a class="cta" href="/?from=${x.o}&amp;to=${x.d}&amp;nights=1">내 조건으로 계산하기</a></p>
-${ttHtml}
+${ktxHtml}${ttHtml}
 <h2>거리와 가는 법</h2>
 <ul>${howRows.join('')}</ul>
 ${road ? '<p class="note">차 시간은 위 거리를 평균 시속 80km로 나눈 예상값이라 길이 막히면 더 걸립니다.</p>' : ''}
@@ -313,7 +327,7 @@ ${x.half ? `<p>${x.dko}은 인구감소지역 반값여행(지역사랑 휴가�
     `<h1>국내 여행 1박 2일 경비</h1><p>가고 싶은 곳을 누르면 출발지별 경비와 추천 일정이 나옵니다. 교통, 숙박, 식비, 현지 교통, 입장료를 더한 1인 금액입니다.</p><p><a class="cta" href="/">내 조건으로 계산하기</a></p>${hub}`));
 
   /* 사이트맵 */
-  const urls = [SITE + '/', SITE + '/gyeongbi/', ...dst.map(x => `${SITE}/gyeongbi/${x.d}/`), ...data.map(pageUrl)];
+  const urls = [SITE + '/', SITE + '/gyeongbi/', ...dst.map(x => `${SITE}/gyeongbi/${x.d}/`), ...data.filter(x => !LOW.has(`${x.o}-${x.d}`)).map(pageUrl)];
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc><lastmod>${dateIso}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   console.log('pages', data.length, '도착지', dst.length, 'urls', urls.length);
 })();

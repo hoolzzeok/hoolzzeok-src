@@ -124,6 +124,10 @@ const FLL = {
   de: v => `Flug: ca. ${W0(v)} hin und zurück pro Person zu günstigen Tarifen auf Buchungsseiten, inklusive Treibstoffzuschlag und Flughafengebühren. An anderen Tagen und Uhrzeiten kann es mehr als das Doppelte kosten. Die Fahrt zum Flughafen kommt dazu.`,
   'zh-tw': v => `飛機：以訂票網站上的低價票計算，來回每人約${W0(v)}（含燃油附加費與機場使用費）。其他日期和時段可能貴一倍以上。往返機場的交通費另計。`,
   'zh-cn': v => `飞机：按订票网站上的低价票计算，往返每人约${W0(v)}（含燃油附加费与机场使用费）。其他日期和时段可能贵一倍以上。往返机场的交通费另计。`};
+/* v294 코레일 시간표로 채운 구간의 기준일 문장, 수서역 안내 */
+const SUSEO = new Set(['busan', 'gyeongju', 'jeonju', 'yeosu']);
+const KRT = {en: ' KORAIL weekday timetable, in effect since 1 Nov 2026.', ja: 'KORAILの平日ダイヤ（2026年11月1日から）。', es: ' Horario de días laborables de KORAIL, en vigor desde el 1 de noviembre de 2026.', fr: ' Horaires de semaine de KORAIL, en vigueur depuis le 1er novembre 2026.', de: ' KORAIL-Fahrplan für Werktage, gültig seit November 2026.', 'zh-tw': 'KORAIL平日時刻表（2026年11月1日起）。', 'zh-cn': 'KORAIL平日时刻表（2026年11月1日起）。'};
+const SRT = {en: 'KTX trains also run from Suseo Station in southeast Seoul (the former SRT). They are not in the count above.', ja: 'ソウル南東部の水西（スソ）駅を発着するKTX（旧SRT）もあります。上の本数には入っていません。', es: 'También hay KTX desde la estación Suseo, en el sureste de Seúl (los antiguos SRT). No están en el total de arriba.', fr: 'Des KTX partent aussi de la gare de Suseo, au sud-est de Séoul (les anciens SRT). Ils ne sont pas comptés ci-dessus.', de: 'KTX-Züge fahren auch ab Bahnhof Suseo im Südosten Seouls (früher SRT). Sie sind oben nicht mitgezählt.', 'zh-tw': '首爾東南部的水西站也有KTX（原SRT），未計入上面的班次。', 'zh-cn': '首尔东南部的水西站也有KTX（原SRT），未计入上面的班次。'};
 const HREFL = {en: 'en', ja: 'ja', es: 'es', fr: 'fr', de: 'de', 'zh-tw': 'zh-Hant-TW'};
 let ZTW = null; try { const c = require('opencc-js').Converter({from: 'cn', to: 'tw'}); ZTW = t => c(t).replace(/裡(?=海|村|港|洞|市場)/g, '里'); } catch (e) {}   // v270: 지명 '里' 유지
 // v252: IndexNow(빙·네이버·얀덱스에 새 페이지 바로 알리기) 확인 파일. 공개용 값(비밀 아님): 사이트에 그대로 걸려야 함
@@ -140,7 +144,7 @@ const INDEXNOW_KEY = 'b3f1c7a9e24d4c6e8a0f5d2b9c7e1a46';
     const airInfo = (a, b) => { if (typeof AIR_TT === 'undefined' || !AIR_TT.r) return null; const ks = Object.keys(AIR_TT.r).filter(k => { const [x, y] = k.split('>'); return x === a && y === b; }); if (!ks.length) return null; const r = AIR_TT.r[ks[0]], t = String(r[3] || ''), hh = x => x.slice(0, 2) + ':' + x.slice(2); let n = 0, mn = 1e9, a0 = '9999', b0 = '0000'; for (let i = 0; i + 7 <= t.length; i += 7) { const h = t.slice(i, i + 4); n++; mn = Math.min(mn, parseInt(t.slice(i + 5, i + 7), 36)); if (h < a0) a0 = h; if (h > b0) b0 = h; } return n && mn > 20 && mn < 180 ? {n, min: mn, first: hh(a0), last: hh(b0)} : null; };
     const routes = ROUTES.map(([a, z]) => {
       const o = by(a), d = by(z); if (!o || !d) return null;
-      const dir = (x, y) => { const tr = (TRAIN.r || {})[x.id + '-' + y.id] || null, br = busReal(x, y), bt = br != null ? busTyp(x, y, br) : null;
+      const dir = (x, y) => { const tr = ktxRoute(x, y), br = busReal(x, y), bt = br != null ? busTyp(x, y, br) : null;
         const tv = typeof BUS_TT !== 'undefined' ? ttOf(BUS_TT, x.id, y.id) : null;   // v293: 타는 곳·시간표
         return {tt: tv && {from: tv.from, to: tv.to, exp: tv.exp, n: tv.n, night: tv.night, first: tv.first, last: tv.last, day: tv.day, times: tv.trips.map(v => v.t).sort()}, train: tr, air: airInfo(x.id, y.id), bus: br != null ? {cheap: br, fare: bt.fare, up: bt.up, ok: !!bt.ok, info: busInfo(x.id, y.id)} : null}; };
       const fl = modeAvailable(o, d, 'flight') ? calcPlain(o, d, 1, 'flight', 'standard', false, null) : null;
@@ -358,7 +362,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
     for (const r of D.routes) for (const [x, y, g] of [[r.a, r.z, r.go], [r.z, r.a, r.back]]) {
       const an = T.nm(x, x === r.a ? r.aen : r.zen), zn = T.nm(y, y === r.a ? r.aen : r.zen), slug = `${x}-to-${y}`, rest = `korea-transport/${slug}/`;
       const lines = [];
-      if (g.train) { lines.push(T.ktx(g.train, td)); }
+      if (g.train) { lines.push(g.train.src === 'korail' ? T.ktx(g.train, '@@').replace(/[^.。]*@@[^.。]*[.。]/, KRT[lg]) : T.ktx(g.train, td)); if (SUSEO.has(x === 'seoul' ? y : x) && [x, y].includes('seoul')) lines.push(SRT[lg]); }
       if (g.bus) { lines.push(T.bus(g.bus)); }
       if (r.flight) { lines.push((r.flight.low ? FLL[lg](r.flight.rt) : T.fl(r.flight.rt)) + (g.air ? T.flI(g.air) : '')); }
       if (!lines.length) continue;

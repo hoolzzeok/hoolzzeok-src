@@ -41,14 +41,22 @@ def sttn(names):   # 역 이름 → TAGO 역 번호 (캐시 stations.json)
         if all(x in cache for x in names): break
     json.dump(cache, open('stations.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return cache
+def uniq(it):   # v294: 같은 역에서 같은 시각에 떠나는 두 열차 = 두 대를 이어 달리는 것(중련) → 한 번으로 셈
+    u = {}
+    for i in it: u.setdefault(str(i['depplandtime']), i)
+    return list(u.values())
+def join(per, top, far):   # 서울역·용산역에 모두 서는 열차를 두 번 세지 않음: 열차가 가장 많은 역(top)을 기준으로, 거기 안 서는 열차만 더함
+    base = uniq(per[top]); no = {str(i.get('trainno')) for i in per[top]}; tm = {str(i[far]) for i in per[top]}
+    for x in per:
+        if x != top: base += [i for i in uniq(per[x]) if str(i.get('trainno')) not in no and str(i[far]) not in tm]
+    return base
 def summ(it):
-    bad = [i for i in it if ts(i['depplandtime']) is None or ts(i['arrplandtime']) is None]
-    it = [i for i in it if i not in bad]
+    it = [i for i in it if ts(i['depplandtime']) is not None and ts(i['arrplandtime']) is not None]
     if not it: return None
     mins = [(ts(i['arrplandtime']) - ts(i['depplandtime'])).seconds // 60 for i in it]
     fare = Counter(int(i['adultcharge']) for i in it if int(i['adultcharge']) > 0).most_common(1)[0][0]
-    t = sorted(str(i['depplandtime'])[8:12] for i in it)
-    return {'n': len(it), 'first': t[0][:2] + ':' + t[0][2:], 'last': t[-1][:2] + ':' + t[-1][2:], 'min': int(statistics.median(mins)), 'fare': fare}
+    t = sorted(ts(i['depplandtime']) for i in it)   # 자정 넘어 떠나는 막차가 첫차로 잡히지 않게 날짜까지 보고 정렬
+    return {'n': len(it), 'first': t[0].strftime('%H:%M'), 'last': t[-1].strftime('%H:%M'), 'min': int(statistics.median(mins)), 'fare': fare}
 today = datetime.date.today(); dt = today + datetime.timedelta(days=(2 - today.weekday()) % 7 + 7)   # 다음다음 수요일(평일 기준)
 out = {'date': dt.strftime('%Y%m%d'), 'r': {}}
 for a, b in ROUTES:
@@ -58,10 +66,10 @@ for a, b in ROUTES:
         if bad: print(x, y, '시각 이상 빼고 계산', len(bad), [(i['depplandtime'], i['arrplandtime']) for i in bad[:2]])
         it = [i for i in it if i not in bad]
         if not it: print(x, y, 'none'); continue
-        mins = [(ts(i['arrplandtime']) - ts(i['depplandtime'])).seconds // 60 for i in it]
-        fare = Counter(int(i['adultcharge']) for i in it if int(i['adultcharge']) > 0).most_common(1)[0][0]
-        t = sorted(str(i['depplandtime'])[8:12] for i in it)
-        out['r'][f'{x}-{y}'] = {'n': len(it), 'first': t[0][:2] + ':' + t[0][2:], 'last': t[-1][:2] + ':' + t[-1][2:], 'min': int(statistics.median(mins)), 'fare': fare}
+        r = summ(uniq(it))
+        if not r: print(x, y, 'none'); continue
+        if 'yongsan' in (x, y): r.update(st='yongsan', sts={'yongsan': r['n']})
+        out['r'][f'{x}-{y}'] = r
         print(x, y, out['r'][f'{x}-{y}'], Counter(int(i['adultcharge']) for i in it).most_common(3))
 try:
     names = sorted({x for e in EXTRA for x in e[2]} | {e[3] for e in EXTRA}); sid = sttn(names); print('못 찾은 역', [x for x in names if x not in sid])
@@ -74,11 +82,17 @@ try:
                 q = dict(depPlaceId=sid[st], arrPlaceId=sid[far]) if go else dict(depPlaceId=sid[far], arrPlaceId=sid[st])
                 try: per[st] = [i for i in get(depPlandTime=out['date'], **q) if str(i.get('traingradename', '')).startswith('KTX')]
                 except Exception as e: print(pa, pb, st, '받기 실패', type(e).__name__)
-            allit = [i for v in per.values() for i in v]
-            r = summ(allit)
+            top0 = max(per, key=lambda x: len(per[x])) if per else None   # 열차가 가장 많은 서울 쪽 역을 기준으로(그 역에 안 서는 열차만 다른 역에서 더함)
+            r = summ(join(per, top0, 'arrplandtime' if go else 'depplandtime')) if top0 else None
             k = f'{pa}-{pb}' if go else f'{pb}-{pa}'
             if not r: print(k, 'none'); continue
-            top = max(per, key=lambda x: len(per[x])); r['st'] = ST_EN.get(top, top); r['sts'] = {ST_EN.get(x, x): len(v) for x, v in per.items() if v}
+            top = top0; r['st'] = ST_EN.get(top, top); r['sts'] = {ST_EN.get(x, x): len(uniq(v)) for x, v in per.items() if v}
             out['r'][k] = r; print(k, r)
 except Exception as e: print('추가 노선(안동·여수) 실패, 기존 노선만 저장:', type(e).__name__, str(e)[:200])
+try:   # v294: 이번에 못 받은 구간은 전에 받은 값을 이어 씀(60일까지)
+    prev = json.load(open('train.json', encoding='utf-8')); age = (datetime.datetime.strptime(out['date'], '%Y%m%d') - datetime.datetime.strptime(prev['date'], '%Y%m%d')).days
+    if age <= 60:
+        for k, v in prev['r'].items():
+            if k not in out['r']: out['r'][k] = {'asof': f"{prev['date'][:4]}-{prev['date'][4:6]}-{prev['date'][6:]}", **v}; print('이전 값 유지', k)
+except Exception as e: print('이전 값 없음', type(e).__name__)
 json.dump(out, open('train.json', 'w'), ensure_ascii=False)
