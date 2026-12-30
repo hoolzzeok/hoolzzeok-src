@@ -12,6 +12,7 @@ const SITE = 'https://www.hoolzzeok.com';
 /* v272: 안동·여수처럼 서울 쪽 역이 여럿이면 역 이름을 덧붙임(열차 많은 순) */
 const STN = {en: {seoul: 'Seoul', cheongnyangni: 'Cheongnyangni', yongsan: 'Yongsan'}, ja: {seoul: 'ソウル駅', cheongnyangni: '清凉里駅', yongsan: '龍山駅'}, zt: {seoul: '首爾站', cheongnyangni: '清涼里站', yongsan: '龍山站'}};
 const stList = (t, lg) => { if (!t || !t.sts) return ''; const ks = Object.keys(t.sts).sort((a, b) => t.sts[b] - t.sts[a]); if (ks.length === 1 && ks[0] === 'seoul') return ''; const m = STN[lg] || STN.en; return ks.map(k => m[k] || k).join(lg === 'ja' ? '・' : lg === 'zt' ? '、' : ', '); };
+const ROUTE_EXTRA = require('./guide/route_extra.js'), CHK = JSON.parse(fs.readFileSync(path.join(__dirname, 'tago', 'fares_checked.json'), 'utf8'));   // v303 제주·경주 가는 법 보강, 확인한 버스 요금
 const HUB_EXTRA = require('./guide/hub_extra.js');   // v302 목록 쪽(교통·하루 비용·일정)과 도시 쪽 보강
 const CITY_EXTRA = require('./guide/city_extra.js');   // v297 입장료·음식값·방값 묶음
 const CITY_FACTS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'city_facts.json'), 'utf8')); } catch (e) { return {}; } })();
@@ -69,6 +70,7 @@ const TERM = {
   '동서울': {ko: '동서울종합터미널', st: 'g', en: 'Dong Seoul Bus Terminal', ja: '東ソウル総合ターミナル', es: 'Dong Seoul Bus Terminal', fr: 'Dong Seoul Bus Terminal', de: 'Dong Seoul Bus Terminal', 'zh-tw': '東首爾綜合客運站'},
   '부산': {ko: '부산종합버스터미널', st: 'n', en: 'Busan Central Bus Terminal', ja: '釜山総合バスターミナル', es: 'Busan Central Bus Terminal', fr: 'Busan Central Bus Terminal', de: 'Busan Central Bus Terminal', 'zh-tw': '釜山綜合巴士客運站'},
   '경주': {ko: '경주고속버스터미널', en: 'Gyeongju Express Bus Terminal', ja: '慶州高速バスターミナル', 'zh-tw': '慶州高速巴士客運站'},
+  '경주시외': {ko: '경주시외버스터미널', en: 'Gyeongju Intercity Bus Terminal', ja: '慶州市外バスターミナル', 'zh-tw': '慶州市外巴士客運站'},
   '전주': {ko: '전주고속버스터미널', en: 'Jeonju Express Bus Terminal', ja: '全州高速バスターミナル', 'zh-tw': '全州高速巴士客運站'},
   '강릉': {ko: '강릉고속버스터미널', en: 'Gangneung Express Bus Terminal', ja: '江陵高速バスターミナル', 'zh-tw': '江陵高速巴士客運站'},
   '속초고속': {ko: '속초고속버스터미널', en: 'Sokcho Express Bus Terminal', ja: '束草高速バスターミナル', 'zh-tw': '束草高速巴士客運站'},
@@ -176,7 +178,8 @@ const QCARD = {'4-days-seoul': '4.food.standard.only', '5-days-seoul-busan': '5.
       const so = by('seoul'), tripOf = n => Object.fromEntries(['budget', 'standard', 'comfort'].map(s => { const q = HZ_CALC(so, d, n, m, s); return [s, q.total]; })), sk = id !== 'seoul' && ['budget', 'standard', 'comfort'].map(s => HZ_CALC(so, d, 1, m, s)).map(q => q.ktx ? 'ktx' : m === 'transit' ? 'bus' : 'flight');   // v302: 서울에서 1박·2박
       const trip = id === 'seoul' ? null : {0: tripOf(1), 1: tripOf(2), by: sk[1], all: sk};
       return {id, x, trip, en: d.en || d.ko, ko: d.ko, r, desc: inf ? inf.desc : null, spots: sp, musts: inf ? inf.musts.slice(0, 3).map(x => [x[1], x[0].replace(/\s*\(.*?\)/g, '')]) : [], note: inf && inf.note ? inf.note.en : ''}; });
-    return {routes, cities, fx: {usd: FX.usd, eur: FX.eur, jpy100: FX.jpy100, cny: FX.cny, twd: typeof FX_TWD !== 'undefined' ? FX_TWD : null, date: FX.date}, trainDate: TRAIN.date, busDate: (typeof BUS_TT !== 'undefined' && BUS_TT.date) || ''};
+    const cnt = k => { const r = typeof AIR_TT !== 'undefined' && AIR_TT.r[k]; return r ? Math.floor(String(r[3] || '').length / 7) : 0; };
+    return {icn: {to: cnt('incheon>jeju'), from: cnt('jeju>incheon')}, sale: airSaleOf(by('seoul'), by('jeju')), routes, cities, fx: {usd: FX.usd, eur: FX.eur, jpy100: FX.jpy100, cny: FX.cny, twd: typeof FX_TWD !== 'undefined' ? FX_TWD : null, date: FX.date}, trainDate: TRAIN.date, busDate: (typeof BUS_TT !== 'undefined' && BUS_TT.date) || ''};
   }, {ROUTES, CITIES});
   for (const [lg, loc] of [['es', 'es-ES'], ['fr', 'fr-FR'], ['de', 'de-DE']]) { QC[lg] = {};
     const c = await b.newContext({locale: loc}), q = await c.newPage(); await q.route(/fonts\.|cdn\.jsdelivr|unpkg|supabase/, r => r.fulfill({body: ''}));
@@ -379,7 +382,8 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
     'zh-cn': {ow: '单程', d: n => `每天${n}班`, bus: '高速巴士', fly: '飞机', rt: '平日往返，含燃油与机场费', rl: '低价票往返，含燃油与机场费', tr: '两天一夜花费', pp: '每人，含住宿和餐费'}};
   const card3 = (a, b, c) => `<li><span>${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></li>`;
   const two = t => { const m = String(t).match(/^(.*?)\s*[（(](.*)[）)]$/); return m ? [m[1], m[2]] : [t, '']; };
-  const RT = (a, z) => { const r = D.routes.find(r => r.a === a && r.z === z); return r ? {...r.go, fl: r.flight ? r.flight.rt / 2 : 0} : null; }, APF = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'airport_facts.json'), 'utf8')).icn;
+  for (const r of D.routes) for (const [x, y, g] of [[r.a, r.z, r.go], [r.z, r.a, r.back]]) { const c = CHK.r[[x, y].sort().join('|')]; if (c && g.bus && !g.bus.info) { g.bus.info = {n: c.n, min: c.min}; g.chk = c; } }   // v303
+  const RT = (a, z) => { const r = D.routes.find(r => r.a === a && r.z === z); return r ? {...r.go, fl: r.flight ? r.flight.rt / 2 : 0} : null; }, APF = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'airport_facts.json'), 'utf8')).icn, APA = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'airport_facts.json'), 'utf8')), termH = (lg, k) => { const v = TERM[k]; if (!v) throw new Error('터미널 이름 없음 ' + k); return `<b>${esc(v[lg] || v.en)}</b><span lang="ko">${esc(v.ko)}</span>${v.st ? `<small>${esc(BTX[lg][v.st])}</small>` : ''}`; };
   for (const c of D.cities) if (c.trip && new Set(c.trip.all).size > 1) throw new Error('수준마다 타는 것이 다름: ' + c.id + ' ' + c.trip.all);
   for (const [lg, T] of Object.entries(L)) {
     const CX = CITY_EXTRA.X[lg], HX = HUB_EXTRA({lg, esc, won: krw, money: T.money, mcell, nm: T.nm, city: id => D.cities.find(c => c.id === id), route: RT, air: APF, seol: `/${IL(lg)}/korea-lunar-new-year/`, L7: Object.assign(d => d, {mo: CX.mo, pal: CX.n.pal, mus: (m => m[lg] || (ZTW ? ZTW(m['zh-cn']).replace(/臺/g, '台') : ''))(D.cities.find(c => c.id === 'seoul').x.notes.mus)})}), faqLd = a => ({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: a.map(([q, x]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: x}}))});
@@ -404,6 +408,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const title = WID(tt(2)) <= 64 ? tt(2) : tt(1);
       const stop = Q.sp ? '.' : '。', dl = Q.low(an, zn) + seg.map((x, i) => (i ? cap(x[0]) : x[0]) + ' ' + [x[1] ? hmL(x[1]) : '', x[3]].filter(Boolean).join(Q.sep)).join(stop + Q.sp) + stop, dt = dl + Q.tail(two(tot)[1].split(' / ')[0]);
       const desc = WID(dt) <= 160 ? dt : dl;
+      const RX = ROUTE_EXTRA({lg, x, y, an, zn, esc, won: krw, dur: HX.dur, A: APA, icnN: y === 'jeju' ? D.icn.to : 0, sale: D.sale, ktx: g.train, chk: g.chk && g.chk.term ? g.chk : null, chkAsof: CHK.asof, term: k => termH(lg, k), apUrl: `/${lg}/korea-airport-transfer/`});
       const qt = `/?from=${x}&to=${y}&nights=1&people=2&ez=1&m=${r.island ? 'flight' : 'transit'}&s=standard&th=p&lang=${LQ(lg)}`;
       const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: T.h1(an, zn), url: url(lg, rest), dateModified: today, inLanguage: HREFL[lg]};
       list.push({slug, an, zn, kf: g.train ? g.train.fare : 0, bf: g.bus ? (g.bus.up ? g.bus.fare : g.bus.cheap) : 0, ff: r.flight ? r.flight.rt / 2 : 0, kt: g.train ? g.train.min : 0, bt: g.bus && g.bus.info && g.bus.info.min < 1e8 ? g.bus.info.min : 0, ft: g.air ? g.air.min : 0});
@@ -416,8 +421,9 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const body = `<h1>${esc(T.h1(an, zn))}</h1>
 <ul class="key">${cards.join('')}</ul>
 <p><a class="cta" href="${esc(qt)}">${esc(T.cta)}</a></p>
-<ul>${lines.map(t => `<li>${esc(t)}</li>`).join('')}${r.island ? `<li>${esc(T.island)}</li>` : `<li>${esc(T.dist(r.km))}</li>`}</ul>
+<ul>${lines.map(t => `<li>${esc(t)}</li>`).join('')}${r.island ? `<li>${esc(RX.ferry || T.island)}</li>` : `<li>${esc(T.dist(r.km))}</li>`}</ul>
 <p>${esc(r.island ? T.bookF : (r.go && r.go.train) || !T.bookB ? T.book : T.bookB)}</p>${g.train && T.ktxCut ? `<p class="note">${esc(T.ktxCut)}</p>` : ''}
+${RX.mid}
 ${ttFor(lg, g, an, zn, `${x}>${y}`)}
 ${cityPhoto(lg, y, zn)}
 <h2>${esc(T.tripH)}</h2><p>${esc(T.tripP(tot, r.trip.by))}</p>

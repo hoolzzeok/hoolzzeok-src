@@ -53,6 +53,10 @@ for key, v in fares.items():
     if not v: continue
     hub, pid = key.split('-', 1); fare, kind, dep, arr = v
     jobs += [(hub, pid, kind, dep, arr, sat), (pid, hub, kind, arr, dep, sun)]
+try:   # v303: 확인한 요금만 있는 구간도 터미널을 알면 매일 받아 봄(받아지면 그 값이 먼저)
+    for key, v in json.load(open(os.path.join(HERE, 'fares_checked.json'), encoding='utf-8'))['r'].items():
+        if v.get('ids'): (a, b), (da, db) = key.split('|'), v['ids']; jobs += [(a, b, 'sub', da, db, sat), (b, a, 'sub', db, da, sun)]
+except Exception as e: print('확인한 요금 파일 건너뜀', str(e)[:80])
 res = {}; errs = []
 def one(j):
     a, b, kind, dep, arr, day = j

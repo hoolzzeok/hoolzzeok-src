@@ -1,0 +1,12 @@
+{
+ "asof": "2026-12-30",
+ "note": "정부 자료(TAGO)에 없는 시외버스 구간의 실제 요금. 시간표 사이트 두 곳 이상, 또는 10월 1일 9% 인상 전 값 두 곳 + 인상 뒤 값으로 확인한 것만. apply_checked.py가 BUS_REAL에 'c'로 넣음. TAGO에서 받아지면(ids로 매일 시도) 그 값이 먼저. 요금: 낮 우등·일반 가운데 가장 흔한 값(어른)",
+ "r": {
+  "busan|gyeongju": {"fare": 8400, "min": 50, "n": 50, "first": {"busan": "06:20", "gyeongju": "07:00"}, "last": {"busan": "22:00", "gyeongju": "22:40"}, "term": {"busan": "부산", "gyeongju": "경주시외"}, "ids": ["NAI4620401", "NAI3815701"], "src": ["asamaru.net 2026-12-29 8,400원", "bus.wiseroute100.com 2026-11-02 8,400원"]},
+  "busan|geoje": {"fare": 9900, "min": 76, "n": 40, "ids": ["NAI4696901", "NAI5325101"], "src": ["asamaru.net 2026-12-24 9,900원", "인상 전 9,000원(asamaru 7월, bustime)"]},
+  "geoje|seoul": {"fare": 44400, "min": 280, "n": 20, "src": ["asamaru.net 2026-12-24 우등 44,400원", "나무위키 서울남부터미널 노선표 44,400원"]},
+  "daegu|gyeongju": {"fare": 8800, "min": 56, "n": 42, "src": ["asamaru.net 2026-12-29 8,800원", "인상 전 8,000원(asamaru, bustime 7월)"]},
+  "andong|daegu": {"fare": 13300, "min": 87, "n": 30, "src": ["asamaru.net 2026-12-15 13,300원", "인상 전 12,200원(asamaru, bustime 7월)"]},
+  "gyeongju|ulsan": {"fare": 8000, "min": 55, "n": 15, "src": ["asamaru.net 울산 쪽 2026-11-21, 경주 쪽 2026-12-29 8,000원", "인상 전 7,400원"]}
+ }
+}
