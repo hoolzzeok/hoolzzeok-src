@@ -12,6 +12,7 @@ const SITE = 'https://www.hoolzzeok.com';
 /* v272: 안동·여수처럼 서울 쪽 역이 여럿이면 역 이름을 덧붙임(열차 많은 순) */
 const STN = {en: {seoul: 'Seoul', cheongnyangni: 'Cheongnyangni', yongsan: 'Yongsan'}, ja: {seoul: 'ソウル駅', cheongnyangni: '清凉里駅', yongsan: '龍山駅'}, zt: {seoul: '首爾站', cheongnyangni: '清涼里站', yongsan: '龍山站'}};
 const stList = (t, lg) => { if (!t || !t.sts) return ''; const ks = Object.keys(t.sts).sort((a, b) => t.sts[b] - t.sts[a]); if (ks.length === 1 && ks[0] === 'seoul') return ''; const m = STN[lg] || STN.en; return ks.map(k => m[k] || k).join(lg === 'ja' ? '・' : lg === 'zt' ? '、' : ', '); };
+const CITY_EXTRA = require('./guide/city_extra.js');   // v297 입장료·음식값·방값 묶음
 const CITY_FACTS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'city_facts.json'), 'utf8')); } catch (e) { return {}; } })();
 const ROUTES = [['seoul', 'busan'], ['seoul', 'gyeongju'], ['seoul', 'jeonju'], ['seoul', 'gangneung'], ['busan', 'gyeongju'], ['seoul', 'jeju'], ['busan', 'jeju'], ['seoul', 'sokcho'], ['seoul', 'yeosu'], ['seoul', 'andong']];
 const CITIES = ['seoul', 'busan', 'jeju', 'gyeongju', 'jeonju', 'gangneung', 'sokcho', 'yeosu'];
@@ -169,7 +170,9 @@ const QCARD = {'4-days-seoul': '4.food.standard.only', '5-days-seoul-busan': '5.
         r[s] = {lodging: g, food: f, local: l, day: g + f + l, t4: c3.lodging + c3.food + c3.local, kind: c.lodge.kind}; }
       const inf = (typeof INFO !== 'undefined' && INFO[id]) || null;
       const sp = inf ? inf.spots.slice(0, 6).map(x => ({ko: x[0].replace(/\s*\(.*?\)/g, ''), en: x[1], ja: placeNm(id, x[0], 'ja'), zh: placeNm(id, x[0], 'zh')})) : [];
-      return {id, en: d.en || d.ko, ko: d.ko, r, desc: inf ? inf.desc : null, spots: sp, musts: inf ? inf.musts.slice(0, 3).map(x => [x[1], x[0].replace(/\s*\(.*?\)/g, '')]) : [], note: inf && inf.note ? inf.note.en : ''}; });
+      const lreg = LODGE_REGION[d.prov], nt = k => { const o = {}; for (const [a, b] of [['en', 'en'], ['ja', 'ja'], ['zh-cn', 'zh'], ['es', 'es'], ['fr', 'fr'], ['de', 'de']]) o[a] = FEE_NOTE[k][b](); return o; };   // v297
+      const x = {fee: SPOT_FEE[id] || {}, food: FOOD_PRICE[d.prov], prov: d.prov, lreg, motel: LODGE.motel[lreg], hotel: LODGE.hotel[lreg], notes: {wed: nt('wed'), mus: nt('museum')}};
+      return {id, x, en: d.en || d.ko, ko: d.ko, r, desc: inf ? inf.desc : null, spots: sp, musts: inf ? inf.musts.slice(0, 3).map(x => [x[1], x[0].replace(/\s*\(.*?\)/g, '')]) : [], note: inf && inf.note ? inf.note.en : ''}; });
     return {routes, cities, fx: {usd: FX.usd, eur: FX.eur, jpy100: FX.jpy100, cny: FX.cny, twd: typeof FX_TWD !== 'undefined' ? FX_TWD : null, date: FX.date}, trainDate: TRAIN.date, busDate: (typeof BUS_TT !== 'undefined' && BUS_TT.date) || ''};
   }, {ROUTES, CITIES});
   for (const [lg, loc] of [['es', 'es-ES'], ['fr', 'fr-FR'], ['de', 'de-DE']]) { QC[lg] = {};
@@ -348,7 +351,7 @@ const QCARD = {'4-days-seoul': '4.food.standard.only', '5-days-seoul-busan': '5.
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","Noto Sans",system-ui,sans-serif}
 header{border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance}h2{font-size:21px;margin:32px 0 10px}p{margin:0 0 12px;color:var(--body)}
-ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.wrap{overflow-x:auto;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}@media(max-width:420px){table{font-size:14.5px}th,td{padding:8px 5px}.n small.lc{white-space:normal;text-wrap:balance}}td.n,th.n{white-space:nowrap}.n small.lc{display:block;font-size:13px;color:var(--body);font-weight:400}th:first-child,td:first-child{padding-left:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--teal)}
+td small[lang=ko]{display:block;margin-top:2px;font-size:14px;color:var(--body);word-break:keep-all}ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.wrap{overflow-x:auto;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}@media(max-width:420px){table{font-size:14.5px}th,td{padding:8px 5px}.n small.lc{white-space:normal;text-wrap:balance}}td.n,th.n{white-space:nowrap}.n small.lc{display:block;font-size:13px;color:var(--body);font-weight:400}th:first-child,td:first-child{padding-left:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}th{color:var(--teal)}
 .key{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 8px;padding:0;list-style:none}.key li{margin:0;background:#fff;border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 4px 14px rgba(25,31,40,.05)}.key li:last-child:nth-child(odd){grid-column:1/-1}.key span{display:block;font-size:14px;color:#5D6672}.key b{display:block;font-size:19px;line-height:1.35;color:var(--ink)}.key small{display:block;font-size:13.5px;line-height:1.45}
 .cta{display:inline-block;background:var(--teal);color:#fff!important;padding:14px 22px;border-radius:14px;text-decoration:none;font-weight:700;margin:10px 0}.links a,main a{color:var(--teal)}
 p.links{display:flex;flex-wrap:wrap;gap:8px}p.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(25,31,40,.05),0 3px 10px rgba(25,31,40,.05);text-decoration:none;font-size:16px;font-weight:600;line-height:1.35}h2 a{text-decoration:none}.cards{list-style:none;padding:0;margin:4px 0 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.cards li{margin:0}.cards a{display:block;text-decoration:none;color:var(--ink)}.cards img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--line);margin-bottom:6px}.cards b{display:block;font-size:16px;line-height:1.4}.cards span{font-size:15px;color:var(--body);font-variant-numeric:tabular-nums}@media(min-width:640px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}h1{word-break:keep-all;overflow-wrap:anywhere}.note{font-size:14px;color:#5D6672}
@@ -463,11 +466,16 @@ ${incHtml(lg, T.lvl)}
         en: () => `Total for 4 days, 3 nights (per person, two sharing a room, no flights): ${lv3.map(x => `${T.lvl[x].toLowerCase()} ${T.money(gnd(x))}`).join(', ')}. Shopping, admissions and the airport transfer are extra.`,
         ja: () => `3泊4日の合計（1人分、2人1室、航空券は別）：${lv3.map(x => `${T.lvl[x]} ${T.money(gnd(x))}`).join('、')}。買い物・入場料・空港からの移動は別です。`};
       const cfH = CF ? `<h2>${esc(CF.h)}</h2><ul>${[...(TOT[lg] ? [TOT[lg]()] : []), ...CF.li].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${esc(CF.src)}</p>` : '';
+      const tw = t => (ZTW ? ZTW(t) : t).replace(/臺/g, '台').replace(/后苑/g, '後苑');
+      const EX = CITY_EXTRA({lg, id: c.id, cn, money: T.money, mcell, esc, tw, v: {...c.x, notes: Object.fromEntries(Object.entries(c.x.notes).map(([k, o]) => [k, {...o, 'zh-tw': tw(o['zh-cn'])}]))}});   // v297
       const body = `<h1>${esc(T.cH(cn))}</h1>${desc ? `<p>${esc(twc(desc))}</p>` : ''}<p>${esc(T.cP(cn))}</p>${tbl}<p class="note">${esc(T.note)}</p>
 ${incHtml(lg, T.lvl)}
 ${cityPhoto(lg, c.id, cn)}
-${cfH}
 <p><a class="cta" href="${esc(qt)}">${esc(c.id === 'seoul' ? T.ctaS : qp ? T.cta5(T.nm(c.id, c.en)) : T.cta)}</a></p>
+${EX.fees}
+${EX.food}
+${EX.rooms}
+${cfH}
 ${rts.length ? `<h2>${esc(T.cGo)}</h2><p class="links">${rts.join(' · ')}</p>` : ''}
 ${spots.length ? `<h2>${esc(T.cSee)}</h2><ul>${spots.map(x => `<li>${esc(x[0])}${kn(x[1])}</li>`).join('')}</ul>` : ''}
 ${lg === 'en' && c.musts.length ? `<h2>${esc(T.cEat)}</h2><ul>${c.musts.map(x => `<li>${esc(x[0])}${kn(x[1])}</li>`).join('')}</ul>` : ''}

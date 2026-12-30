@@ -20,6 +20,10 @@
 - `tests/`: 점검(외국인 일정 1,140가지, 화면, 금액, 접근성, 보안 헤더)
 - `refresh.sh daily|weekly [--dry]`: 자동 갱신
 
+## 입장료
+- 계산기 표(SPOT_FEE): db/tourapi/apply_fee.py 의 MORE·FIX. 요일·계절·사람 수로 달라지는 값은 site/index.html 의 feeAdj(궁궐 수요일 무료는 WED_FREE), 한 줄 안내는 FEE_NOTE
+- 외국어 도시별 비용 쪽의 입장료·음식값·방값: db/guide/city_fees.json + db/guide/city_extra.js. 값이 없거나 무료가 아니면 빌드가 멈춤
+
 ## 규칙
 - 인증키는 파일에 쓰지 않음(환경변수로만)
 - 점검을 통과해야만 배포

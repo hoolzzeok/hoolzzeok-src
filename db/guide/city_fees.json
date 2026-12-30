@@ -1,0 +1,127 @@
+{
+ "asof": "2026-12-30",
+ "_": "도시별 하루 경비 쪽(외국어)에 보이는 입장료. fee가 null이면 사이트 SPOT_FEE 값을 씀(계산기와 같은 값). 숫자는 SPOT_FEE에 없는 곳: 2026-12-29~30에 출처 2곳 이상 확인 — 서울스카이 33,000(2026-04 조정, 공식 10/21 확인 글·야놀자), 롯데월드 1일권 67,000(공식 누리집, 2026-12 인상), 창덕궁 후원 5,000(궁 표와 따로), 롯데월드 부산 49,000(공식 요금표), 만장굴 4,000(2026-05-30 다시 엶), 비자림 3,000, 설악산 케이블카 16,000(공식). 이름: 한국어, 영어, 일본어, 중국어 간체",
+ "cities": {
+  "seoul": {
+   "paid": [
+    ["경복궁", "Gyeongbokgung Palace", "景福宮", "景福宫", null],
+    ["창덕궁", "Changdeokgung Palace", "昌徳宮", "昌德宫", null],
+    ["창덕궁 후원", "Changdeokgung Secret Garden (plus the palace ticket)", "昌徳宮 後苑（宮殿の入場券は別）", "昌德宫后苑（另需宫殿门票）", 5000],
+    ["창경궁", "Changgyeonggung Palace", "昌慶宮", "昌庆宫", null],
+    ["덕수궁", "Deoksugung Palace", "徳寿宮", "德寿宫", null],
+    ["종묘", "Jongmyo Shrine", "宗廟", "宗庙", null],
+    ["N서울타워 전망대", "N Seoul Tower observatory", "Nソウルタワー展望台", "N首尔塔观景台", 29000],
+    ["서울스카이", "Seoul Sky, Lotte World Tower", "ソウルスカイ（ロッテワールドタワー）", "Seoul Sky观景台（乐天世界塔）", 33000],
+    ["롯데월드 어드벤처", "Lotte World Adventure, 1-day pass", "ロッテワールド 1日券", "乐天世界一日通票", 67000],
+    ["스파렉스 동대문", "Sparex Dongdaemun jjimjilbang, daytime", "スパレックス東大門チムジルバン（昼）", "SPAREX东大门汗蒸幕（日间）", null]
+   ],
+   "free": [
+    ["국립중앙박물관", "National Museum of Korea", "国立中央博物館", "国立中央博物馆"],
+    ["전쟁기념관", "War Memorial of Korea", "戦争記念館", "战争纪念馆"],
+    ["북촌한옥마을", "Bukchon Hanok Village", "北村韓屋村", "北村韩屋村"],
+    ["봉은사", "Bongeunsa Temple", "奉恩寺", "奉恩寺"],
+    ["동대문디자인플라자", "Dongdaemun Design Plaza", "東大門デザインプラザ", "东大门设计广场"],
+    ["서울숲", "Seoul Forest", "ソウルの森", "首尔林"],
+    ["별마당도서관", "Starfield Library", "ピョルマダン図書館", "星空图书馆"]
+   ],
+   "notes": ["wed", "pal", "mus"]
+  },
+  "busan": {
+   "paid": [
+    ["해운대블루라인파크", "Haeundae Beach Train, one ride", "海雲台ビーチトレイン（1回）", "海云台海岸列车（单次）", null],
+    ["부산엑스더스카이", "BUSAN X the SKY observatory", "BUSAN X the SKY展望台", "BUSAN X the SKY观景台", 29000],
+    ["롯데월드 어드벤처 부산", "Lotte World Adventure Busan, 1-day pass", "ロッテワールド釜山 1日券", "釜山乐天世界一日通票", 49000],
+    ["스카이라인루지 부산", "Skyline Luge Busan, 2 rides", "スカイラインルージュ釜山（2回）", "釜山斜坡滑车（2次）", 34000],
+    ["송도해상케이블카", "Songdo Marine Cable Car, round trip", "松島海上ケーブルカー（往復）", "松岛海上缆车（往返）", null],
+    ["센텀 스파랜드", "Spa Land Centum City", "スパランド・センタムシティ", "Spa Land汗蒸幕（新世界Centum City）", null],
+    ["허심청", "Hurshimchung hot spring, weekday", "虚心庁・東萊温泉（平日）", "虚心厅东莱温泉（平日）", null]
+   ],
+   "free": [
+    ["해동용궁사", "Haedong Yonggungsa Temple", "海東龍宮寺", "海东龙宫寺"],
+    ["해운대해수욕장", "Haeundae Beach", "海雲台ビーチ", "海云台海水浴场"],
+    ["동백섬", "Dongbaekseom Island", "冬柏島", "冬柏岛"],
+    ["태종대", "Taejongdae", "太宗台", "太宗台"],
+    ["국립해양박물관", "Korea National Maritime Museum", "国立海洋博物館", "国立海洋博物馆"]
+   ],
+   "notes": []
+  },
+  "jeju": {
+   "paid": [
+    ["성산일출봉", "Seongsan Ilchulbong (Sunrise Peak)", "城山日出峰", "城山日出峰", null],
+    ["만장굴", "Manjanggul Lava Tube", "万丈窟", "万丈窟", null],
+    ["비자림", "Bijarim Forest", "榧子林", "榧子林", null],
+    ["천지연폭포", "Cheonjiyeon Waterfall", "天地淵瀑布", "天地渊瀑布", null],
+    ["주상절리대", "Jusangjeolli Cliff", "柱状節理帯", "柱状节理带", null],
+    ["카멜리아힐", "Camellia Hill", "カメリアヒル", "Camellia Hill山茶花园", null]
+   ],
+   "free": [
+    ["한라산 (성판악·관음사 코스)", "Hallasan (Seongpanak and Gwaneumsa trails)", "漢拏山（城板岳・観音寺コース）", "汉拿山（城板岳、观音寺路线）"],
+    ["협재해수욕장", "Hyeopjae Beach", "挟才ビーチ", "挟才海水浴场"],
+    ["용두암", "Yongduam Rock", "龍頭岩", "龙头岩"],
+    ["오설록티뮤지엄", "Osulloc Tea Museum", "オソルロクティーミュージアム", "Osulloc茶博物馆"]
+   ],
+   "notes": ["jeju"]
+  },
+  "gyeongju": {
+   "paid": [
+    ["동궁과 월지 (야경)", "Donggung Palace and Wolji Pond", "東宮と月池", "东宫与月池", null]
+   ],
+   "free": [
+    ["불국사", "Bulguksa Temple", "仏国寺", "佛国寺"],
+    ["석굴암", "Seokguram Grotto", "石窟庵", "石窟庵"],
+    ["국립경주박물관", "Gyeongju National Museum", "国立慶州博物館", "国立庆州博物馆"],
+    ["대릉원", "Daereungwon Tomb Complex", "大陵苑", "大陵苑"],
+    ["첨성대", "Cheomseongdae Observatory", "瞻星台", "瞻星台"],
+    ["월정교", "Woljeonggyo Bridge", "月精橋", "月精桥"]
+   ],
+   "notes": []
+  },
+  "jeonju": {
+   "paid": [
+    ["경기전", "Gyeonggijeon Shrine", "慶基殿", "庆基殿", null],
+    ["전주동물원", "Jeonju Zoo", "全州動物園", "全州动物园", null]
+   ],
+   "free": [
+    ["전동성당", "Jeondong Catholic Church", "殿洞聖堂", "殿洞圣堂"],
+    ["오목대", "Omokdae Pavilion", "梧木台", "梧木台"],
+    ["국립전주박물관", "Jeonju National Museum", "国立全州博物館", "国立全州博物馆"],
+    ["한국도로공사/전주수목원", "Jeonju Arboretum", "全州樹木園", "全州树木园"]
+   ],
+   "notes": []
+  },
+  "gangneung": {
+   "paid": [
+    ["오죽헌", "Ojukheon House", "烏竹軒", "乌竹轩", null]
+   ],
+   "free": [
+    ["경포대", "Gyeongpodae Pavilion", "鏡浦台", "镜浦台"],
+    ["경포대 · 경포해변", "Gyeongpo Beach", "鏡浦ビーチ", "镜浦海边"],
+    ["안목해변 커피거리", "Anmok Beach Coffee Street", "安木ビーチのコーヒー通り", "安木海边咖啡街"]
+   ],
+   "notes": []
+  },
+  "sokcho": {
+   "paid": [
+    ["설악산 케이블카", "Seoraksan Cable Car, round trip", "雪岳山ケーブルカー（往復）", "雪岳山缆车（往返）", 16000]
+   ],
+   "free": [
+    ["설악산 국립공원", "Seoraksan National Park", "雪岳山国立公園", "雪岳山国立公园"],
+    ["아바이마을", "Abai Village", "アバイ村", "阿爸村"],
+    ["영금정", "Yeonggeumjeong Pavilion", "霊琴亭", "灵琴亭"]
+   ],
+   "notes": []
+  },
+  "yeosu": {
+   "paid": [
+    ["여수해상케이블카", "Yeosu Maritime Cable Car, round trip", "麗水海上ケーブルカー（往復）", "丽水海上缆车（往返）", null],
+    ["아쿠아플라넷/여수", "Aqua Planet Yeosu", "アクアプラネット麗水", "丽水Aqua Planet水族馆", null],
+    ["여수예술랜드", "Yeosu Art Land", "麗水アートランド", "丽水艺术乐园", null]
+   ],
+   "free": [
+    ["향일암", "Hyangiram Hermitage", "向日庵", "向日庵"],
+    ["이순신광장", "Yi Sun-sin Square", "李舜臣広場", "李舜臣广场"]
+   ],
+   "notes": []
+  }
+ }
+}

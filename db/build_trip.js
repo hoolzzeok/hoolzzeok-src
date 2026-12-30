@@ -135,7 +135,7 @@ const HREFL = {en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant-TW'};
           });
           const book = [...document.querySelectorAll('#qt-body .qt-book li')].map(li => ({b: (li.querySelector('b') || {}).textContent || '', s: (li.querySelector('small') || {}).textContent || '', a: li.querySelector('a') ? {h: li.querySelector('a').href, t: li.querySelector('a').textContent} : null}));
           days.forEach((d, i) => { d.sp = hq.days[i] || null; });
-          return {hq: {base: hq.base, city: hq.city, nm: hq.nm}, title: T('#qt-title'), total: T('.qt-sum > b'), parts: [...document.querySelectorAll('.qt-parts li')].map(li => [li.querySelector('span').textContent, li.querySelector('b').textContent]),
+          return {fn: [...document.querySelectorAll('.qt-sum p.qt-note')].map(e => e.textContent.trim()).filter(Boolean), hq: {base: hq.base, city: hq.city, nm: hq.nm}, title: T('#qt-title'), total: T('.qt-sum > b'), parts: [...document.querySelectorAll('.qt-parts li')].map(li => [li.querySelector('span').textContent, li.querySelector('b').textContent]),
             sumNote: T('.qt-sum .qt-note'), bookH: T('.qt-book h3'), book, bookNote: T('.qt-book .qt-note'), days};
         });
         one[bud] = r;
@@ -197,7 +197,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
 ${hero}<h2>${esc(L.cost)}</h2>
 <p class="big">${esc(c)}</p><ul>${parts}</ul>
 <div class="wrap"><table><thead><tr><th>${esc(L.level)}</th><th></th><th class="n">${esc(L.total)}</th></tr></thead><tbody>${costRows}</tbody></table></div>
-<p class="note">${esc(L.costNote)}</p>
+<p class="note">${esc(L.costNote)}</p>${(x.fn || []).length ? `<ul>${x.fn.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
 <p><a class="cta" href="${qt}">${esc(L.cta)}</a></p>
 ${book}
 <h2>${esc(L.days)}</h2>${days}${used.size ? `<p class="note">${esc(P.c)}</p>` : ''}
