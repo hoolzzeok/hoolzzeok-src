@@ -21,7 +21,7 @@
 - `refresh.sh daily|weekly [--dry]`: 자동 갱신
 
 ## 입장료
-- 계산기 표(SPOT_FEE): db/tourapi/apply_fee.py 의 MORE·FIX. 요일·계절·사람 수로 달라지는 값은 site/index.html 의 feeAdj(궁궐 수요일 무료는 WED_FREE), 한 줄 안내는 FEE_NOTE, 이름은 둘인데 표가 하나인 곳(퍼플교·퍼플섬 등)은 FEE_SAME
+- 계산기 표(SPOT_FEE): db/tourapi/apply_fee.py 의 MORE·FIX. 요일·계절·사람 수로 달라지는 값은 site/index.html 의 feeAdj(매주 수요일 무료는 WED_FREE, 마지막 수요일만은 LAST_WED_FREE, null을 돌려주면 "요금 정보가 없는 곳"), 한 줄 안내는 FEE_NOTE, 이름은 둘인데 표가 하나인 곳(퍼플교·퍼플섬 등)은 FEE_SAME
 - 외국어 도시별 비용 쪽의 입장료·음식값·방값: db/guide/city_fees.json + db/guide/city_extra.js. 값이 없거나 무료가 아니면 빌드가 멈춤
 
 ## 규칙
