@@ -26,6 +26,11 @@ const ls = (d, k) => fs.existsSync(path.join(W, d)) ? fs.readdirSync(path.join(W
   for (const [lg, loc, st] of [['en', 'en-US', 5], ['ja', 'ja-JP', 11], ['zh-tw', 'zh-TW', 11], ['zh-cn', 'zh-CN', 13], ['de', 'de-DE', 13], ['es', 'es-ES', 17], ['fr', 'fr-FR', 19]]) for (const d of ls(lg + '/korea-transport', st)) { const t = rd(`${lg}/korea-transport/${d}`); if (!t) continue;
     const li = [...t.match(/<ul class="key">[\s\S]*?<\/ul>/)[0].matchAll(/<li>[\s\S]*?<\/li>/g)].map(m => m[0]).pop(), a = num((li.match(/[\d.,\u202f\u00a0]+\s?€|\$[\d,]+|[\d,]+\s?[円元]/) || [''])[0]), q = un(t.match(/class="cta" href="\/(\?from=[^"]+)"/)[1]);
     const x = (await open(loc, q))[1].replace(/\s+/g, ' '), usd = [...x.matchAll(/(?:NT\$|\$|€)\s?[\d,]+|[\d,]+\s?[円元]/g)].map(m => num(m[0])); chk(a > 0 && usd.slice(0, 12).includes(a), `${lg} ${d}: 쪽 ${a} / 계산기 ${usd.slice(0, 6)}`); }
+  /* 2-2 도시 쪽 '서울에서 다녀오는 값'(v302): 1박·2박 보통 금액 = 계산기 결과 */
+  for (const [lg, loc] of [['en', 'en-US'], ['zh-tw', 'zh-TW']]) for (const d of ls(lg + '/korea-travel-cost', lg === 'en' ? 2 : 4)) { const t = rd(`${lg}/korea-travel-cost/${d}`), q = t && (t.match(/class="cta" href="\/(\?from=seoul[^"]+)"/) || [])[1]; if (!q) continue;
+    const tb = [...t.matchAll(/<table>[\s\S]*?<\/table>/g)].map(m => m[0]).find(x => />1 night, 2.days<|>2天1夜</.test(x)); if (!tb) { chk(false, `${lg} ${d}: 서울에서 다녀오는 표 없음`); continue; }
+    const R = [...tb.matchAll(/<tr><td>[\s\S]*?<\/tr>/g)].map(m => num(([...m[0].matchAll(/<small class="lc">([^<]*)<\/small>/g)][1] || [0, ''])[1]));
+    for (const n of [1, 2]) { const x = (await open(loc, un(q).replace(/nights=\d/, 'nights=' + n)))[1], usd = [...x.matchAll(/(?:NT\$|\$)\s?[\d,]+/g)].map(m => num(m[0])); chk(R[n - 1] > 0 && usd.slice(0, 12).some(v => Math.abs(v - R[n - 1]) <= 1), `${lg} ${d} ${n}박: 쪽 ${R[n - 1]} / 계산기 ${usd.slice(0, 6)}`); } }
   /* 3 이달의 한국 */
   for (const [lg, loc] of [['en', 'en-US'], ['zh-tw', 'zh-TW']]) { const ym = ls(lg + '/korea-this-month', 1).pop(), t = ym && rd(`${lg}/korea-this-month/${ym}`); if (!t) continue;
     for (const m of t.matchAll(/→[^<]*?\$([\d,]+)[^<]*<\/p>[\s\S]{0,200}?href="\/(\?[^"]*to=[^"]+)"/g)) { const v = num((await open(loc, un(m[2])))[0]); chk(num(m[1]) === v, `이달의 한국 ${lg} ${m[2]}: 쪽 ${m[1]} / 계산기 ${v}`); } }

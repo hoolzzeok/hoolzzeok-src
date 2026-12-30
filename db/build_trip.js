@@ -48,7 +48,7 @@ const LANGS = {
     level: 'Budget', total: 'Total', b: {budget: 'Budget', standard: 'Standard', comfort: 'Comfort'},
     bNote: {budget: 'Hostel dorm beds, simple meals', standard: 'Motel rooms, everyday restaurants', comfort: 'Hotels, nicer meals'},
     days: 'Day by day (standard budget)', cta: 'Change days, interests or budget',
-    more: 'Other plans', all: 'All Korea itineraries', hubT: 'Korea itineraries with costs | Hoolzzeok', hubH: 'Korea itineraries with costs',
+    more: 'Other plans', all: 'All Korea itineraries', hubT: 'Korea itinerary for 3, 4, 5 or 7 days, with costs | Hoolzzeok', hubD: 'Day-by-day plans for Seoul, Busan, Jeju, Gyeongju, Jeonju and Gangneung with the cost per person. How many days you need and which second city to pick.', hubH: 'Korea itineraries with costs',
     hubP: 'Ready-made plans for Seoul, Busan, Gyeongju, Jeju, Jeonju and Gangneung. Costs are per person, two people sharing a room.',
     q1: (t, c) => `How much does ${t.replace(/^(\d+) days in/, 'a $1-day trip to')} cost?`,
     a1: (c, b, k, d) => `About ${c} per person on a standard budget (two people sharing a room), from ${b} on a budget to ${k} for comfort. Flights are not included; listed entrance fees are. Estimate as of ${d}.`,
@@ -64,7 +64,7 @@ const LANGS = {
     level: '予算', total: '合計', b: {budget: '節約', standard: '標準', comfort: 'ゆったり'},
     bNote: {budget: 'ゲストハウスの相部屋・手軽な食事', standard: 'モーテルの個室・一般の食堂', comfort: 'ホテル・良い食事'},
     days: '日ごとの予定（標準）', cta: '日数・好み・予算を変える',
-    more: 'ほかのプラン', all: '韓国モデルコース一覧', hubT: '韓国旅行モデルコースと費用 | Hoolzzeok', hubH: '韓国旅行モデルコースと費用',
+    more: 'ほかのプラン', all: '韓国モデルコース一覧', hubT: '韓国旅行モデルコース：3・4・5・7日間の費用 | Hoolzzeok', hubD: 'ソウル・釜山・済州・慶州・全州・江陵の日ごとの日程と1人あたりの費用。何日あればいいか、2つ目の都市の選び方もまとめました。', hubH: '韓国旅行モデルコースと費用',
     hubP: 'ソウル・釜山・慶州・済州・全州・江陵のモデルコース。費用は2人1室の1人あたりです。',
     q1: t => `${t}の費用はいくら？`,
     a1: (c, b, k, d) => `標準の予算で1人約${c}（2人1室）。節約なら${b}、ゆったりなら${k}。航空券は含みません（入場料は情報がある所のみ含む）。${d}時点の見積もりです。`,
@@ -80,7 +80,7 @@ const LANGS = {
     level: '預算', total: '合計', b: {budget: '經濟', standard: '標準', comfort: '舒適'},
     bNote: {budget: '青年旅館床位、簡單餐點', standard: '汽車旅館單間、一般餐廳', comfort: '飯店、更好的餐點'},
     days: '每日行程（標準預算）', cta: '改天數、喜好或預算',
-    more: '其他行程', all: '全部韓國行程', hubT: '韓國自由行行程與費用 | Hoolzzeok', hubH: '韓國自由行行程與費用',
+    more: '其他行程', all: '全部韓國行程', hubT: '韓國自由行行程：3、4、5、7天怎麼排、多少錢 | Hoolzzeok', hubD: '首爾、釜山、濟州、慶州、全州、江陵的每日行程與每人花費。要安排幾天、第二座城市選哪裡，一次看。', hubH: '韓國自由行行程與費用',
     hubP: '首爾、釜山、慶州、濟州、全州、江陵的現成行程。費用為兩人一間房的每人金額。',
     q1: t => `${t}要花多少錢？`,
     a1: (c, b, k, d) => `標準預算每人約${c}（兩人一間房）；經濟約${b}，舒適約${k}。不含機票（有資訊的門票已計入）。${d}的估算。`,
@@ -211,7 +211,7 @@ ${x.air === 'pus' && x.city !== 'jeju' ? passHtml(PASS[lg]) : ''}<h2>${esc(faq[0
     }
     const nth = {}, hubK = y => { const c = y.hq.city || y.hq.base, P = (HERO[c] || {}).pool; if (!P) return null; nth[c] = (nth[c] ?? -1) + 1; return P[nth[c] % P.length]; };   // 모음 쪽: 같은 도시라도 다른 사진
     const hub = `<h1>${esc(L.hubH)}</h1><p>${esc(L.hubP)}</p><ul class="cards">${data[lg].map((y, i) => { const k = hubK(y); return `<li><a href="/${lg}/korea-itinerary/${y.slug}/">${k ? pic(k, '', '(max-width:639px) 46vw, 240px', i < 2).replace(' fetchpriority="high"', '') : ''}<b>${esc(y.title)}</b><span>${esc(y.totals.standard)}</span></a></li>`; }).join('')}</ul><p class="note">${esc(PHT[lg].c)}</p><p class="links"><a href="/${lg}/korea-transport/">${esc(({en: 'Train & bus fares between cities', ja: '都市間の列車・バス料金', 'zh-tw': '城市間火車・巴士票價', 'zh-cn': '城市间火车・巴士票价'})[lg])}</a> · <a href="/${lg}/korea-travel-cost/">${esc(({en: 'How much a day in Korea costs', ja: '韓国旅行は1日いくら？', 'zh-tw': '韓國旅行一天要花多少？', 'zh-cn': '韩国旅行一天要花多少？'})[lg])}</a></p><p><a class="cta" href="/?lang=${L.q}">${esc(L.cta)}</a></p>`;
-    fs.writeFileSync(path.join(dir0, 'index.html'), shell(L, L.hubT, L.hubP, url(lg, ''), '', hub, null));
+    fs.writeFileSync(path.join(dir0, 'index.html'), shell(L, L.hubT, L.hubD || L.hubP, url(lg, ''), '', hub, null));
     urls.push(url(lg, ''));
   }
   // 사이트맵에 덧붙임

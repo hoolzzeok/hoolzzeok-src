@@ -1,0 +1,18 @@
+{
+ "asof": "2026-12-30",
+ "note": "외국인 교통 목록 쪽(build_guide.js + hub_extra.js)의 KTX 표 사는 법·취소 수수료·KORAIL PASS. 요금·시간은 여기 말고 사이트 자료(TRAIN·BUS_TT)에서 읽음. 패스에 수서역 열차가 들어가는지는 코레일 안내에 없어 '물어보라'고만 적음",
+ "pass": {"days": [2, 3, 4, 5], "adult": [131000, 186000, 234000, 275000], "child": [66000, 93000, 117000, 138000], "window": 10},
+ "refund": {
+  "min": 400,
+  "weekday": {"d2": 0, "d1": 0, "h3": 0, "last": 5, "after": [15, 70]},
+  "weekend": {"d2": 400, "d1": 5, "h3": 10, "last": 20, "after": [30, 70]},
+  "seollal": [20, 40]
+ },
+ "sources": [
+  ["Guide Korea, 10 Nov 2026", "https://guide-korea.com/essentials/trains/"],
+  ["KoreaKeys, 24 Nov 2026", "https://koreakeys.com/how-to-book-ktx/"],
+  ["Time2Ready, Nov 2026", "https://ready.minsinfo.com/2026/11/ktx-guide.html"],
+  ["Korean Local, Dec 2026", "https://koreanlocal.com/how-to-book-ktx-tickets-foreigner/"],
+  ["Klook help (child tickets)", "https://www.klook.com/faq/category-42-question-18535"]
+ ]
+}

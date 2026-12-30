@@ -12,6 +12,7 @@ const SITE = 'https://www.hoolzzeok.com';
 /* v272: 안동·여수처럼 서울 쪽 역이 여럿이면 역 이름을 덧붙임(열차 많은 순) */
 const STN = {en: {seoul: 'Seoul', cheongnyangni: 'Cheongnyangni', yongsan: 'Yongsan'}, ja: {seoul: 'ソウル駅', cheongnyangni: '清凉里駅', yongsan: '龍山駅'}, zt: {seoul: '首爾站', cheongnyangni: '清涼里站', yongsan: '龍山站'}};
 const stList = (t, lg) => { if (!t || !t.sts) return ''; const ks = Object.keys(t.sts).sort((a, b) => t.sts[b] - t.sts[a]); if (ks.length === 1 && ks[0] === 'seoul') return ''; const m = STN[lg] || STN.en; return ks.map(k => m[k] || k).join(lg === 'ja' ? '・' : lg === 'zt' ? '、' : ', '); };
+const HUB_EXTRA = require('./guide/hub_extra.js');   // v302 목록 쪽(교통·하루 비용·일정)과 도시 쪽 보강
 const CITY_EXTRA = require('./guide/city_extra.js');   // v297 입장료·음식값·방값 묶음
 const CITY_FACTS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'city_facts.json'), 'utf8')); } catch (e) { return {}; } })();
 const ROUTES = [['seoul', 'busan'], ['seoul', 'gyeongju'], ['seoul', 'jeonju'], ['seoul', 'gangneung'], ['busan', 'gyeongju'], ['seoul', 'jeju'], ['busan', 'jeju'], ['seoul', 'sokcho'], ['seoul', 'yeosu'], ['seoul', 'andong']];
@@ -172,7 +173,9 @@ const QCARD = {'4-days-seoul': '4.food.standard.only', '5-days-seoul-busan': '5.
       const sp = inf ? inf.spots.slice(0, 6).map(x => ({ko: x[0].replace(/\s*\(.*?\)/g, ''), en: x[1], ja: placeNm(id, x[0], 'ja'), zh: placeNm(id, x[0], 'zh')})) : [];
       const lreg = LODGE_REGION[d.prov], nt = k => { const o = {}; for (const [a, b] of [['en', 'en'], ['ja', 'ja'], ['zh-cn', 'zh'], ['es', 'es'], ['fr', 'fr'], ['de', 'de']]) o[a] = FEE_NOTE[k][b](); return o; };   // v297
       const x = {fee: SPOT_FEE[id] || {}, food: FOOD_PRICE[d.prov], prov: d.prov, lreg, motel: LODGE.motel[lreg], hotel: LODGE.hotel[lreg], notes: {wed: nt('wed'), mus: nt('museum')}};
-      return {id, x, en: d.en || d.ko, ko: d.ko, r, desc: inf ? inf.desc : null, spots: sp, musts: inf ? inf.musts.slice(0, 3).map(x => [x[1], x[0].replace(/\s*\(.*?\)/g, '')]) : [], note: inf && inf.note ? inf.note.en : ''}; });
+      const so = by('seoul'), tripOf = n => Object.fromEntries(['budget', 'standard', 'comfort'].map(s => { const q = HZ_CALC(so, d, n, m, s); return [s, q.total]; })), sk = id !== 'seoul' && ['budget', 'standard', 'comfort'].map(s => HZ_CALC(so, d, 1, m, s)).map(q => q.ktx ? 'ktx' : m === 'transit' ? 'bus' : 'flight');   // v302: 서울에서 1박·2박
+      const trip = id === 'seoul' ? null : {0: tripOf(1), 1: tripOf(2), by: sk[1], all: sk};
+      return {id, x, trip, en: d.en || d.ko, ko: d.ko, r, desc: inf ? inf.desc : null, spots: sp, musts: inf ? inf.musts.slice(0, 3).map(x => [x[1], x[0].replace(/\s*\(.*?\)/g, '')]) : [], note: inf && inf.note ? inf.note.en : ''}; });
     return {routes, cities, fx: {usd: FX.usd, eur: FX.eur, jpy100: FX.jpy100, cny: FX.cny, twd: typeof FX_TWD !== 'undefined' ? FX_TWD : null, date: FX.date}, trainDate: TRAIN.date, busDate: (typeof BUS_TT !== 'undefined' && BUS_TT.date) || ''};
   }, {ROUTES, CITIES});
   for (const [lg, loc] of [['es', 'es-ES'], ['fr', 'fr-FR'], ['de', 'de-DE']]) { QC[lg] = {};
@@ -376,7 +379,12 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
     'zh-cn': {ow: '单程', d: n => `每天${n}班`, bus: '高速巴士', fly: '飞机', rt: '平日往返，含燃油与机场费', rl: '低价票往返，含燃油与机场费', tr: '两天一夜花费', pp: '每人，含住宿和餐费'}};
   const card3 = (a, b, c) => `<li><span>${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></li>`;
   const two = t => { const m = String(t).match(/^(.*?)\s*[（(](.*)[）)]$/); return m ? [m[1], m[2]] : [t, '']; };
+  const RT = (a, z) => { const r = D.routes.find(r => r.a === a && r.z === z); return r ? {...r.go, fl: r.flight ? r.flight.rt / 2 : 0} : null; }, APF = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'airport_facts.json'), 'utf8')).icn;
+  for (const c of D.cities) if (c.trip && new Set(c.trip.all).size > 1) throw new Error('수준마다 타는 것이 다름: ' + c.id + ' ' + c.trip.all);
   for (const [lg, T] of Object.entries(L)) {
+    const CX = CITY_EXTRA.X[lg], HX = HUB_EXTRA({lg, esc, won: krw, money: T.money, mcell, nm: T.nm, city: id => D.cities.find(c => c.id === id), route: RT, air: APF, seol: `/${IL(lg)}/korea-lunar-new-year/`, L7: Object.assign(d => d, {mo: CX.mo, pal: CX.n.pal, mus: (m => m[lg] || (ZTW ? ZTW(m['zh-cn']).replace(/臺/g, '台') : ''))(D.cities.find(c => c.id === 'seoul').x.notes.mus)})}), faqLd = a => ({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: a.map(([q, x]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: x}}))});
+    const itF = path.join(OUT, IL(lg), 'korea-itinerary', 'index.html'), itH = fs.existsSync(itF) ? fs.readFileSync(itF, 'utf8') : '';
+    const trips = Object.keys(QCARD).filter(k => /^(4-days-seoul|5-days-seoul-busan|5-days-jeju|7-days-seoul-busan)$/.test(k)).map(k => { if (QC[lg]) return [...QC[lg][k], `/?qt=${QCARD[k]}&amp;lang=${lg}`]; const m = itH.match(new RegExp(`<li><a href="(/${lg}/korea-itinerary/${k}/)">.*?<b>(.*?)</b><span>(.*?)</span>`)); if (!m) throw new Error('일정 카드 없음 ' + lg + ' ' + k); return [m[2].replace(/&amp;/g, '&'), m[3], m[1]]; });
     const base = path.join(OUT, lg, 'korea-transport'); fs.rmSync(base, {recursive: true, force: true}); fs.mkdirSync(base, {recursive: true});
     const list = [];
     const ITIN = fs.existsSync(path.join(OUT, IL(lg), 'korea-itinerary')) ? fs.readdirSync(path.join(OUT, IL(lg), 'korea-itinerary')).filter(x => /^\d+-days-/.test(x) && !/noindex/.test(fs.readFileSync(path.join(OUT, IL(lg), 'korea-itinerary', x, 'index.html'), 'utf8'))) : [];
@@ -398,7 +406,7 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
       const desc = WID(dt) <= 160 ? dt : dl;
       const qt = `/?from=${x}&to=${y}&nights=1&people=2&ez=1&m=${r.island ? 'flight' : 'transit'}&s=standard&th=p&lang=${LQ(lg)}`;
       const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: T.h1(an, zn), url: url(lg, rest), dateModified: today, inLanguage: HREFL[lg]};
-      list.push({slug, an, zn, kf: g.train ? g.train.fare : 0, bf: g.bus ? (g.bus.up ? g.bus.fare : g.bus.cheap) : 0, ff: r.flight ? r.flight.rt / 2 : 0});
+      list.push({slug, an, zn, kf: g.train ? g.train.fare : 0, bf: g.bus ? (g.bus.up ? g.bus.fare : g.bus.cheap) : 0, ff: r.flight ? r.flight.rt / 2 : 0, kt: g.train ? g.train.min : 0, bt: g.bus && g.bus.info && g.bus.info.min < 1e8 ? g.bus.info.min : 0, ft: g.air ? g.air.min : 0});
       const k = K[lg], sep = /ja|zh/.test(lg) ? '、' : ', ', cards = [];
       if (g.train) cards.push(card3('KTX', (T.hm || hm)(g.train.min), `${k.ow} ${T.money(g.train.fare)}${sep}${k.d(g.train.n)}`));
       if (g.bus) cards.push(card3(k.bus, g.bus.info && g.bus.info.min < 1e8 && g.bus.info.min > 0 ? (T.hm || hm)(g.bus.info.min) : krw(g.bus.up ? g.bus.fare : g.bus.cheap), `${k.ow} ${T.money(g.bus.up ? g.bus.fare : g.bus.cheap)}${g.bus.info ? sep + k.d(g.bus.info.n) : ''}`));
@@ -415,7 +423,7 @@ ${cityPhoto(lg, y, zn)}
 <h2>${esc(T.tripH)}</h2><p>${esc(T.tripP(tot, r.trip.by))}</p>
 ${(z => z.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${z.map(i => `<a href="/${IL(lg)}/korea-itinerary/${i}/">${esc(itT(i))}</a>`).join(' · ')}</p>` : '')(ITIN.filter(i => { const c = i.split('-').slice(2); return c.includes(y) && (y !== 'seoul' || c.includes(x) || x === 'sokcho' || x === 'yeosu' || x === 'andong'); }).slice(0, 4))}
 <h2>${esc(T.more)}</h2><p class="links">@@MORE@@</p>
-<p class="links"><a href="/${lg}/korea-transport/">${esc(T.all)}</a> · <a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>
+<p class="links"><a href="/${lg}/korea-transport/">${esc(T.all)}</a> · <a href="/${lg}/korea-travel-cost/${CITIES.includes(y) ? y + '/' : ''}">${esc(CITIES.includes(y) ? HX.cl(zn) : T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;
       list[list.length - 1].body = body; list[list.length - 1].title = title; list[list.length - 1].desc = desc; list[list.length - 1].ld = ld; list[list.length - 1].rest = rest;
     }
@@ -425,12 +433,17 @@ ${(z => z.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${z.map(i => `<a hr
       fs.writeFileSync(path.join(base, it.slug, 'index.html'), shell(lg, it.title, it.desc, it.rest, it.body.replace('@@MORE@@', more), it.ld));
       urls.push(url(lg, it.rest));
     }
-    const hub = `<h1>${esc(T.hub)}</h1><p>${esc(T.hubP)}</p><p><a class="cta" href="/?lang=${QQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p><div class="wrap"><table><thead><tr><th style="font-weight:400;color:var(--body)">${esc(K[lg].ow)}</th>${['KTX', T.sb[0][0].toUpperCase() + T.sb[0].slice(1), T.sb[1][0].toUpperCase() + T.sb[1].slice(1)].map(h => `<th class="n">${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.map(o => `<tr><td><a href="/${lg}/korea-transport/${o.slug}/">${esc(o.an)} → ${esc(o.zn)}</a></td>${[o.kf, o.bf, o.ff].map((v, i) => `<td class="n">${v ? (i === 2 ? '~' : '') + krw(v) : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="links"><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>`;
-    fs.writeFileSync(path.join(base, 'index.html'), shell(lg, T.hub + ' | Hoolzzeok', T.hubP, 'korea-transport/', hub, null)); urls.push(url(lg, 'korea-transport/'));
+    const TH = HX.transport(), [hT, hDe] = HX.title();
+    const hub = `<h1>${esc(T.hub)}</h1><p>${esc(T.hubP)}</p><p><a class="cta" href="/?lang=${QQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p><div class="wrap"><table><thead><tr><th style="font-weight:400;color:var(--body)">${esc(K[lg].ow)}</th>${['KTX', T.sb[0][0].toUpperCase() + T.sb[0].slice(1), T.sb[1][0].toUpperCase() + T.sb[1].slice(1)].map(h => `<th class="n">${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.map(o => `<tr><td><a href="/${lg}/korea-transport/${o.slug}/">${esc(o.an)} → ${esc(o.zn)}</a></td>${[[o.kf, o.kt], [o.bf, o.bt], [o.ff, o.ft]].map(([v, t], i) => `<td class="n">${v ? (i === 2 ? '~' : '') + krw(v) : '–'}${v && t ? `<small class="lc">${esc(HX.dur(t))}</small>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${T.ktxCut ? `<p class="note">${esc(T.ktxCut)}</p>` : ''}
+${TH.html}
+<p class="links"><a href="/${lg}/korea-travel-cost/">${esc(T.costH)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>
+${TH.src}<p class="note">${esc(T.upd(today))}</p>`;
+    fs.writeFileSync(path.join(base, 'index.html'), shell(lg, hT, hDe, 'korea-transport/', hub, faqLd(TH.faq))); urls.push(url(lg, 'korea-transport/'));
     // 하루 경비
     const cdir = path.join(OUT, lg, 'korea-travel-cost'); fs.rmSync(cdir, {recursive: true, force: true}); fs.mkdirSync(cdir, {recursive: true});
     const rows = D.cities.map(c => `<tr><td>${esc(T.nm(c.id, c.en))}</td>${['budget', 'standard', 'comfort'].map(k => mcell(T.money(c.r[k].day))).join('')}</tr>`).join('');
     const faq = {'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{'@type': 'Question', name: T.costH, acceptedAnswer: {'@type': 'Answer', text: `${T.costP} ${D.cities.map(c => `${T.nm(c.id, c.en)}: ${T.money(c.r.standard.day)}`).join(', ')}.`}}]};
+    const CO = HX.cost(trips); faq.mainEntity.push(...faqLd(CO.faq).mainEntity);
     const Q0 = SN[lg], days = D.cities.map(c => c.r.standard.day), cv = (v, f) => (f(v / (Q0.cur === 'jpy' ? D.fx.jpy100 / 100 : D.fx[Q0.cur]) / Q0.st) * Q0.st).toLocaleString('en-US');
     const hubT = Q0.ht(Q0.rg(cv(Math.min(...days), Math.floor), cv(Math.max(...days), Math.ceil))), hubD = Q0.hd(['seoul', 'busan', 'jeju', 'gyeongju'].map(id => D.cities.find(c => c.id === id)).filter(Boolean).map(c => `${T.nm(c.id, c.en)} ${krw(c.r.standard.day)}`).join(Q0.sep));
     const cbody = `<h1>${esc(T.costH)}</h1><p>${esc(T.costP)}</p>
@@ -438,6 +451,7 @@ ${(z => z.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${z.map(i => `<a hr
 <p class="note">${esc(T.note)}</p>
 ${incHtml(lg, T.lvl)}
 <p><a class="cta" href="/?lang=${QQ(lg)}&amp;qt=new">${esc(T.hApp)}</a></p>
+${CO.html}
 <p class="links"><a href="/${lg}/korea-transport/">${esc(T.hub)}</a> · <a href="/${IL(lg)}/korea-itinerary/">${esc(T.itin)}</a></p>
 <p class="note">${esc(T.fx(D.fx.date))} ${esc(T.upd(today))}</p>`;
     fs.writeFileSync(path.join(cdir, 'index.html'), shell(lg, hubT + ' | Hoolzzeok', hubD, 'korea-travel-cost/', cbody, faq)); urls.push(url(lg, 'korea-travel-cost/'));
@@ -448,8 +462,8 @@ ${incHtml(lg, T.lvl)}
       const cn = T.nm(c.id, c.en), rest = `korea-travel-cost/${c.id}/`;
       const row = (k, f) => `<tr><td>${esc(T.rows[k])}</td>${['budget', 'standard', 'comfort'].map(x => mcell(T.money(f(c.r[x])))).join('')}</tr>`;
       const tbl = `<div class="wrap"><table><thead><tr><th></th>${['budget', 'standard', 'comfort'].map(k => `<th class="n">${esc(T.lvl[k])}</th>`).join('')}</tr></thead><tbody>${row('stay', x => r1k(x.lodging))}${row('food', x => x.food)}${row('local', x => x.local)}<tr><th>${esc(T.rows.day)}</th>${['budget', 'standard', 'comfort'].map(x => mcell(T.money(c.r[x].day), 'th')).join('')}</tr></tbody></table></div>`;
-      const rts = D.routes.filter(r => r.z === c.id || r.a === c.id).slice(0, 3).map(r => { const [x, y] = r.z === c.id ? [r.a, r.z] : [r.z, r.a]; return `<a href="/${lg}/korea-transport/${x}-to-${y}/">${esc(T.nm(x, x === r.a ? r.aen : r.zen))} → ${esc(cn)}</a>`; });
-      const desc = T.desc8 ? T.desc8[c.id] : c.desc && (lg === 'en' ? c.desc.en : lg === 'ja' ? c.desc.ja : c.desc.zh);
+      const rts = D.routes.filter(r => r.z === c.id || r.a === c.id).slice(0, 3).map(r => { const [x, y] = r.z === c.id ? [r.a, r.z] : [r.z, r.a]; const g = r.z === c.id ? r.go : r.back; return `<li><a href="/${lg}/korea-transport/${x}-to-${y}/">${esc(T.nm(x, x === r.a ? r.aen : r.zen))} → ${esc(cn)}</a>${/^(ja|zh)/.test(lg) ? '：' : lg === 'fr' ? '\u00a0: ' : ': '}${esc(HX.go({...g, fl: r.flight ? r.flight.rt / 2 : 0}))}</li>`; });
+      const desc = T.desc8 ? T.desc8[c.id] : (c.desc && (lg === 'en' ? c.desc.en : lg === 'ja' ? c.desc.ja : c.desc.zh)) || HX.ds(c.id);
       const kn = t => ` <small lang="ko" style="font-size:14px;white-space:nowrap">${esc(t)}</small>`;   // v291: 지도에 붙여 넣거나 보여 줄 한국어 이름
       const spots = c.spots.map(x => [(lg === 'en' || T.desc8) ? x.en : lg === 'ja' ? x.ja : twc(x.zh), x.ko]).filter(x => x[0]);
       const its = ITIN.filter(x => x.split('-').slice(2).includes(c.id)).slice(0, 4);
@@ -476,7 +490,8 @@ ${EX.fees}
 ${EX.food}
 ${EX.rooms}
 ${cfH}
-${rts.length ? `<h2>${esc(T.cGo)}</h2><p class="links">${rts.join(' · ')}</p>` : ''}
+${HX.trip(c, T.lvl)}
+${rts.length ? `<h2>${esc(T.cGo)}</h2><ul>${rts.join('')}</ul>` : ''}
 ${spots.length ? `<h2>${esc(T.cSee)}</h2><ul>${spots.map(x => `<li>${esc(x[0])}${kn(x[1])}</li>`).join('')}</ul>` : ''}
 ${lg === 'en' && c.musts.length ? `<h2>${esc(T.cEat)}</h2><ul>${c.musts.map(x => `<li>${esc(x[0])}${kn(x[1])}</li>`).join('')}</ul>` : ''}
 ${lg === 'en' && c.note ? `<h2>${esc(T.cNote)}</h2><p>${esc(c.note)}</p>` : ''}
@@ -489,6 +504,13 @@ ${its.length ? `<h2>${esc(T.cItin)}</h2><p class="links">${its.map(x => `<a href
     }
     // 도시 링크를 하루 경비 표에 연결
     { const f = path.join(cdir, 'index.html'); let h = fs.readFileSync(f, 'utf8'); for (const c of D.cities) h = h.replace(`<tr><td>${esc(T.nm(c.id, c.en))}</td>`, `<tr><td><a href="/${lg}/korea-travel-cost/${c.id}/">${esc(T.nm(c.id, c.en))}</a></td>`); fs.writeFileSync(f, h); }
+    /* v302: 일정 목록 쪽(build_trip이 만든 카드)을 날수로 묶고, 며칠이 필요한지·두 번째 도시 고르기를 붙임 */
+    if (IL(lg) === lg && itH && !itH.includes('"ItemList"')) { const IT = HX.itin(), m = itH.match(/<ul class="cards">([\s\S]*?)<\/ul>/); if (!m) throw new Error('일정 목록 쪽 카드 없음 ' + lg);
+      const li = m[1].match(/<li>[\s\S]*?<\/li>/g), by = {}; for (const x of li) { const n = +x.match(/korea-itinerary\/(\d+)-days/)[1]; (by[n] = by[n] || []).push(x); }
+      const ld = {'@context': 'https://schema.org', '@graph': [{'@type': 'ItemList', itemListElement: li.map((x, i) => ({'@type': 'ListItem', position: i + 1, url: SITE + x.match(/href="([^"]+)"/)[1], name: x.match(/<b>(.*?)<\/b>/)[1].replace(/&amp;/g, '&')}))}, {'@type': 'FAQPage', mainEntity: faqLd(IT.faq).mainEntity}]};
+      const grp = Object.keys(by).sort((a, z) => a - z).map(n => `<h2>${esc(IT.dh(n))}</h2><ul class="cards">${by[n].join('')}</ul>`).join('\n');
+      let h = itH.replace(m[0], () => `${IT.need}\n${grp}\n${IT.second}`); h = h.replace('<style>', () => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>`);
+      fs.writeFileSync(itF, h); }
     // v252: 언어 첫 화면 /en/ /ja/ /zh-tw/ (전에는 404)
     const hasMonth = fs.existsSync(path.join(OUT, IL(lg), 'korea-this-month'));
     const top = D.routes.slice(0, 6).map(r => `<a href="/${lg}/korea-transport/${r.a}-to-${r.z}/">${esc(T.nm(r.a, r.aen))} → ${esc(T.nm(r.z, r.zen))}</a>`).join(' · ');

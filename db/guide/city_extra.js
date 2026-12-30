@@ -58,3 +58,4 @@ module.exports = ({lg, id, cn, v, money, mcell, esc, tw}) => {
     food: `<h2>${esc(L.m(cn))}</h2><div class="wrap"><table><tbody>${DISH.map(([i, ko], k) => `<tr><td>${esc(L.d[k])} <small lang="ko" class="lc">${esc(ko)}</small></td>${mcell(money(r100(v.food[i])))}</tr>`).join('')}</tbody></table></div><p class="note">${esc(L.mp(rg(v.prov)))}</p>`,
     rooms: `<h2>${esc(L.r)}</h2><div class="wrap"><table><thead><tr><th></th><th class="n">${esc(L.rl)}</th><th class="n">${esc(L.rx)}</th></tr></thead><tbody>${rl}</tbody></table></div><p class="note">${esc(L.rp(rg(v.lreg)) + (id === 'jeju' ? '' : L.wk))}</p>`};
 };
+module.exports.X = X;   // v302: 목록 쪽(hub_extra.js)이 달 이름·궁 안내를 같이 씀
