@@ -39,7 +39,8 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
     const month = (TRAVEL_MONTH ?? KST_MONTH) + 1;
     /* v284: 도착지에서 볼 곳 — 사진(관광공사 공공누리 1유형) 있는 대표 명소 최대 4곳 + 많이 찾는 곳 이름 + 꼭 먹어 볼 것. 입장료는 관광공사 자료(SPOT_FEE)에 있는 것만 */
     const nz = t => String(t).replace(/\(.*?\)|[·,\/\s]/g, '');
-    const seeOf = id => { const rows = Object.entries((typeof TOUR !== 'undefined' && TOUR[id]) || {}).filter(([, v]) => v[3]).slice(0, 4).map(([n, v]) => ({n, t: n === '광장시장' ? '빈대떡과 육회 같은 먹거리로 이름난 전통시장이다.' : v[2], img: v[3], fee: ((typeof SPOT_FEE !== 'undefined' && SPOT_FEE[id]) || {})[n]}));
+    const nowFee = (id, n, v) => v == null ? v : feeAdj(id, n, v, null, TRAVEL_MONTH ?? KST_MONTH);   // v298: 달마다 다른 곳은 일정 표와 같은 달 값
+    const seeOf = id => { const rows = Object.entries((typeof TOUR !== 'undefined' && TOUR[id]) || {}).filter(([, v]) => v[3]).slice(0, 4).map(([n, v]) => ({n, t: n === '광장시장' ? '빈대떡과 육회 같은 먹거리로 이름난 전통시장이다.' : v[2], img: v[3], fee: nowFee(id, n, ((typeof SPOT_FEE !== 'undefined' && SPOT_FEE[id]) || {})[n])}));
       for (const e of SEE_X[id] || []) if (rows.length < 4 && !rows.some(r => nz(r.n).includes(nz(e.n)))) rows.push({...e, fee: (Object.entries({...((typeof SPOT_FEE !== 'undefined' && id === 'jeju' && SPOT_FEE.seogwipo) || {}), ...((typeof SPOT_FEE !== 'undefined' && SPOT_FEE[id]) || {})}).find(([k]) => nz(k) === nz(e.n)) || [])[1]});
       const all = [...Object.entries((typeof TOUR !== 'undefined' && TOUR[id]) || {}).filter(([, v]) => !v[3]).map(([n]) => n), ...((typeof COURSES !== 'undefined' && COURSES[id]) || []).flatMap(c => c.stops.filter(s => s.k === 'spot').map(s => s.ko)), ...(((typeof HUB !== 'undefined' && HUB[id]) || [])[0] || (typeof HUB_ALT !== 'undefined' && HUB_ALT[id]) || []).map(h => h[0])]
         .filter(n => !/시네마|CGV|메가박스|경기장|야구장|체육관|영화관|아레나|공사중|휴관|폐관|개관예정|축제|페스티벌|박람회|엑스포|도매시장|호텔|리조트/.test(n)).map(n => n.replace(/^한국도로공사\//, '').replace(/\/.*$/, '').trim());
@@ -131,13 +132,13 @@ ${S.rows.length ? `<ul class="cards">${S.rows.map(r => `<li><img src="/${r.img}"
 ${S.more.length ? `<p>${S.rows.length ? '이 밖에' : '가 볼 곳'}: ${S.more.slice(0, 5).map(esc).join(', ')}</p>` : ''}${S.eat.length ? `
 <p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
 <p class="links"><a href="/gyeongbi/${x.d}/">${x.dko} 날짜별 일정과 명소 소개</a></p>
-<p class="note">${S.rows.length ? '사진·' : ''}${S.rows.some(r => fee(r.fee)) ? '입장료·' : ''}명소 자료: 한국관광공사${S.rows.length ? '(사진은 공공누리 1유형, 다른 계절일 수 있음)' : ''}. 여는 날과 요금은 가기 전에 확인하세요.</p>
+<p class="note">${S.rows.length ? '사진·' : ''}명소 자료: 한국관광공사${S.rows.length ? '(사진은 공공누리 1유형, 다른 계절일 수 있음)' : ''}.${S.rows.some(r => fee(r.fee)) ? ' 입장료: 한국관광공사·국가유산청·명소 안내.' : ''} 여는 날과 요금은 가기 전에 확인하세요.</p>
 `;
     return `<h2>${x.dko}에서 볼 곳</h2>
 ${S.rows.length ? `<ul class="see">${S.rows.map(r => `<li><img src="/${r.img}" alt="${esc(x.dko + ' ' + r.n.replace(/\s*\(.*?\)/g, ''))}" width="400" height="300" loading="lazy" decoding="async"><div><b>${esc(r.n.replace(/\s*\((유네스코|야경)[^)]*\)/g, ''))}</b>${fee(r.fee) ? `<em>${fee(r.fee)}</em>` : ''}<p>${esc(r.t)}</p></div></li>`).join('')}</ul>` : ''}
 ${S.more.length ? `<p>${S.rows.length ? '이 밖에 가 볼 곳' : '가 볼 곳'}: ${S.more.map(esc).join(', ')}</p>` : ''}
 ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
-<p class="note">${S.rows.length ? '사진·소개·' : ''}${S.rows.some(r => fee(r.fee)) ? '입장료·' : ''}명소 자료: 한국관광공사${S.rows.length ? '(사진은 공공누리 1유형, 다른 계절일 수 있음)' : ''}. 여는 날과 요금은 가기 전에 확인하세요.</p>${x.o && DST.has(x.d) ? `
+<p class="note">${S.rows.length ? '사진·소개·' : ''}명소 자료: 한국관광공사${S.rows.length ? '(사진은 공공누리 1유형, 다른 계절일 수 있음)' : ''}.${S.rows.some(r => fee(r.fee)) ? ' 입장료: 한국관광공사·국가유산청·명소 안내.' : ''} 여는 날과 요금은 가기 전에 확인하세요.</p>${x.o && DST.has(x.d) ? `
 <p class="links"><a href="/gyeongbi/${x.d}/">${x.dko} 추천 일정과 출발지별 경비</a></p>` : ''}
 `; };
   for (const x of data) {
@@ -264,7 +265,7 @@ ${n2Table}
 <li>숙박 1박 ${won(stdLodge.lodging)}: ${LODGE_KO[lk]}. ${x.month ? x.month + '월 요금 기준입니다.' : ''}</li>
 <li>식비 ${won(stdLodge.food)}: 점심 2번(${won(stdLodge.lunch)}씩), 저녁 1번(${won(stdLodge.dinner)}), 커피 2잔(약 ${won(Math.round(stdLodge.coffee / 100) * 100)}씩). 아침은 뺐습니다.</li>
 <li>현지 교통 ${won(stdLodge.local)}: ${localTxt(stdLodge.rides)}.</li>
-<li>입장료 ${won(stdLodge.act)}: ${stdLodge.fees.length ? `추천 일정에 든 ${stdLodge.fees.map(f => `${esc(f[0].replace(/\s*\(.*?\)/g, ''))} ${won(f[1])}`).join(', ')}(한국관광공사 자료)` : '추천 일정에서 확인된 입장료는 없습니다'}. 기념품은 넣지 않았습니다.</li>
+<li>입장료 ${won(stdLodge.act)}: ${stdLodge.fees.length ? `추천 일정에 든 ${stdLodge.fees.map(f => `${esc(f[0].replace(/\s*\(.*?\)/g, ''))} ${won(f[1])}`).join(', ')}(한국관광공사·명소 안내)` : '추천 일정에서 확인된 입장료는 없습니다'}. 기념품은 넣지 않았습니다.</li>
 </ul></details>
 <p class="note">${[busNote, flightNote].filter(Boolean).join(' ')} 식비는 한국소비자원 참가격 시·도별 외식비 기준입니다. ${dateKo} 기준으로 계산했습니다.</p>
 ${x.half ? `<p>${x.dko}은 인구감소지역 반값여행(지역사랑 휴가지원) 대상일 수 있는 지역입니다. 신청 기간과 환급 조건이 있으니 앱에서 확인하세요.</p>` : ''}
