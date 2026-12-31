@@ -1,0 +1,52 @@
+# v307: 한 도시 안 명소끼리의 실제 거리(차·걷기)와 수도권 전철 역 사이 거리(오픈스트리트맵 + OSRM). 열쇠 필요 없음, 공개 저장소라 무료
+name: roadspot
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 18 6 1,4,7,10 *"
+  push:
+    branches: [main]
+    paths: [db/road/run-spots]
+permissions:
+  contents: write
+concurrency: { group: roadspot, cancel-in-progress: false }
+jobs:
+  spots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 한국 도로망 받기
+        run: |
+          mkdir -p /tmp/osm/car /tmp/osm/foot && cd /tmp/osm
+          curl -fsSL --retry 3 -o kr.osm.pbf https://download.geofabrik.de/asia/south-korea-latest.osm.pbf
+          curl -fsSL --retry 3 -o kr.md5 https://download.geofabrik.de/asia/south-korea-latest.osm.pbf.md5
+          echo "$(cut -d' ' -f1 kr.md5)  kr.osm.pbf" | md5sum -c -
+          curl -fsSI https://download.geofabrik.de/asia/south-korea-latest.osm.pbf | tr -d '\r' | sed -n 's/^[Ll]ast-[Mm]odified: //p' > lm.txt
+          echo "PBF_DATE=$(date -u -d "$(cat lm.txt)" +%F)" >> "$GITHUB_ENV"
+          echo "MODE=$(cat "$GITHUB_WORKSPACE/db/road/run-spots" 2>/dev/null | head -1 | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: 길 찾기 준비(차, 걷기)
+        if: env.MODE != 'rail'
+        run: |
+          cd /tmp/osm; I=osrm/osrm-backend:v5.25.0
+          docker run --rm -v "$PWD:/data" $I sh -c 'mkdir -p /data/profile && cp -r /opt/* /data/profile/'
+          sudo sed -i -E 's/traffic_light_penalty( *)= *[0-9.]+/traffic_light_penalty\1= 15/; s/speed_reduction( *)= *[0-9.]+/speed_reduction\1= 0.9/' profile/car.lua
+          p=5000
+          for k in car foot; do
+            ln kr.osm.pbf $k/kr.osm.pbf
+            docker run --rm -v "$PWD:/data" $I osrm-extract -p /data/profile/$k.lua /data/$k/kr.osm.pbf | tail -1
+            docker run --rm -v "$PWD:/data" $I osrm-partition /data/$k/kr.osrm | tail -1
+            docker run --rm -v "$PWD:/data" $I osrm-customize /data/$k/kr.osrm | tail -1
+            docker run -d --name osrm-$k -p 127.0.0.1:$p:5000 -v "$PWD:/data" $I osrm-routed --algorithm mld /data/$k/kr.osrm
+            for i in $(seq 1 40); do curl -fs "http://127.0.0.1:$p/nearest/v1/driving/126.978,37.5665" >/dev/null && break; sleep 2; done
+            p=$((p+1))
+          done
+      - name: 거리 재기
+        run: pip install -q osmium && KR_PBF=/tmp/osm/kr.osm.pbf python3 db/road/spots.py $MODE
+      - name: 올리기
+        run: |
+          git config user.name "hoolzzeok-bot"; git config user.email "actions@users.noreply.github.com"
+          git add db/road/spots_raw.json db/road/rail_raw.json 2>/dev/null || git add db/road/rail_raw.json
+          git diff --cached --quiet && { echo "그대로"; exit 0; }
+          git commit -q -m "명소 사이 거리·전철 거리 다시 잼(오픈스트리트맵 ${PBF_DATE})"
+          git pull --rebase -q && git push -q
