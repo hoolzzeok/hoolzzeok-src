@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v307: spots_raw.json → `const SPOTKM = {...};`, rail_raw.json → `const METRO = {...};` (사이트 index.html, 멱등).
-- SPOTKM.p[도시] = "점들|거리들". 점 = 위도·경도 × 1만의 1296 나머지를 두 글자씩(0번 = 도시 가운데), 거리 = i<j 차례로 두 글자 36진수(0.1km). 걸어서 1.5km 안이면 걷는 거리, 아니면 찻길(두 방향 평균). "--" 모름
+- SPOTKM.p[도시] = "점들|거리들|차로 분". 점 = 위도·경도 × 1만의 1296 나머지를 두 글자씩(0번 = 도시 가운데), 거리 = i<j 차례로 두 글자 36진수(0.1km). 걸어서 1.5km 안이면 걷는 거리, 아니면 찻길(두 방향 평균). "--" 모름
 - METRO.f = 역 쌍마다 요금(50원 단위), METRO.k = 거리(km). 규칙: 10km까지 1,550원, 50km까지 5km마다·그 뒤 8km마다 100원, 수도권 밖(평택~신창, 가평~춘천)을 이어 타면 그 구간은 4km마다 100원(코레일 전철이용안내, 서울시·인천교통공사 같은 내용)
   지도로 잰 철길은 공식 거리보다 2%쯤 짧아 코레일이 적어 둔 두 구간(서울역~평택역 73.3km, 서울역~천안역 94.9km)에 맞춰 늘림"""
 import os, re, sys, json, math
@@ -10,13 +10,13 @@ S = json.load(open(os.path.join(H, 'spots_raw.json'), encoding='utf-8')); R = js
 out = {}; n = miss = walk = 0
 for pid, v in S['p'].items():
     if len(v['pt']) < 2: continue
-    m = ''
+    m = ''; t = ''.join('--' if x is None else b2(max(1, min(1295, r0(x)))) for x in v['min'])
     for c, f in zip(v['car'], v['foot']):
         n += 1; k = f if f is not None and f <= 1.5 and c is not None else c
         if k is f and f is not None: walk += 1
         if k is None: miss += 1; m += '--'
         else: m += b2(min(1295, r0(k * 10)))
-    out[pid] = ''.join(b2(r0(la * 1e4) % 1296) + b2(r0(lo * 1e4) % 1296) for la, lo in v['pt']) + '|' + m
+    out[pid] = ''.join(b2(r0(la * 1e4) % 1296) + b2(r0(lo * 1e4) % 1296) for la, lo in v['pt']) + '|' + m + '|' + t
 if len(out) < 150 or miss > n * .1: print('실패: 명소 거리 자료가 모자람', len(out), miss, n); sys.exit(1)
 K = R['km']; g = lambda a, b: K.get('|'.join(sorted((a, b)))); fit = (73.3 / g('_pt', 'seoul') + 94.9 / g('cheonan', 'seoul')) / 2
 if not .98 < fit < 1.05: print('실패: 철길 거리가 공식 거리와 안 맞음', fit); sys.exit(1)

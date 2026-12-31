@@ -131,16 +131,16 @@ footer{border-top:1px solid var(--line);padding:18px max(16px,env(safe-area-inse
   const SUSEO = new Set(['daejeon', 'daegu', 'ulsan', 'busan', 'gyeongju', 'gwangju', 'mokpo', 'suncheon', 'yeosu', 'jeonju', 'pohang']);   // 수서역에서도 KTX(옛 SRT)가 다니는 곳
   const DST = new Set(dst.map(x => x.d)), rt = new Set(data.map(x => x.o + '-' + x.d));
   const seeHtml = x => { const S = x.see; if (!S || !(S.rows.length || S.more.length)) return '';
-    const fee = f => f === 0 ? '입장료 없음' : f > 0 ? `입장료 ${won(f)}` : '';
+    const fee = (f, n) => f === 0 ? '입장료 없음' : f > 0 ? `${INC[n] ? INC[n] + ' ' : '입장료 '}${won(f)}` : '';
     if (x.o && DST.has(x.d)) return `<h2>${x.dko}에서 볼 곳</h2>
-${S.rows.length ? `<ul class="cards">${S.rows.map(r => `<li><img src="/${r.img}" alt="" width="400" height="300" loading="lazy" decoding="async"><b>${esc(r.n.replace(/\s*\((유네스코|야경)[^)]*\)/g, ''))}</b>${fee(r.fee) ? `<span>${fee(r.fee)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+${S.rows.length ? `<ul class="cards">${S.rows.map(r => `<li><img src="/${r.img}" alt="" width="400" height="300" loading="lazy" decoding="async"><b>${esc(r.n.replace(/\s*\((유네스코|야경)[^)]*\)/g, ''))}</b>${fee(r.fee) ? `<span>${fee(r.fee, r.n)}</span>` : ''}</li>`).join('')}</ul>` : ''}
 ${S.more.length ? `<p>${S.rows.length ? '이 밖에' : '가 볼 곳'}: ${S.more.slice(0, 5).map(esc).join(', ')}</p>` : ''}${S.eat.length ? `
 <p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
 <p class="links"><a href="/gyeongbi/${x.d}/">${x.dko} 날짜별 일정과 명소 소개</a></p>
 <p class="note">${S.rows.length ? '사진·' : ''}명소 자료: 한국관광공사${S.rows.length ? '(사진은 공공누리 1유형, 다른 계절일 수 있음)' : ''}.${S.rows.some(r => fee(r.fee)) ? ' 입장료: 한국관광공사·국가유산청·명소 안내.' : ''} 여는 날과 요금은 가기 전에 확인하세요.</p>
 `;
     return `<h2>${x.dko}에서 볼 곳</h2>
-${S.rows.length ? `<ul class="see">${S.rows.map(r => `<li><img src="/${r.img}" alt="${esc(x.dko + ' ' + r.n.replace(/\s*\(.*?\)/g, ''))}" width="400" height="300" loading="lazy" decoding="async"><div><b>${esc(r.n.replace(/\s*\((유네스코|야경)[^)]*\)/g, ''))}</b>${fee(r.fee) ? `<em>${fee(r.fee)}</em>` : ''}<p>${esc(r.t)}</p></div></li>`).join('')}</ul>` : ''}
+${S.rows.length ? `<ul class="see">${S.rows.map(r => `<li><img src="/${r.img}" alt="${esc(x.dko + ' ' + r.n.replace(/\s*\(.*?\)/g, ''))}" width="400" height="300" loading="lazy" decoding="async"><div><b>${esc(r.n.replace(/\s*\((유네스코|야경)[^)]*\)/g, ''))}</b>${fee(r.fee) ? `<em>${fee(r.fee, r.n)}</em>` : ''}<p>${esc(r.t)}</p></div></li>`).join('')}</ul>` : ''}
 ${S.more.length ? `<p>${S.rows.length ? '이 밖에 가 볼 곳' : '가 볼 곳'}: ${S.more.map(esc).join(', ')}</p>` : ''}
 ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
 <p class="note">${S.rows.length ? '사진·소개·' : ''}명소 자료: 한국관광공사${S.rows.length ? '(사진은 공공누리 1유형, 다른 계절일 수 있음)' : ''}.${S.rows.some(r => fee(r.fee)) ? ' 입장료: 한국관광공사·국가유산청·명소 안내.' : ''} 여는 날과 요금은 가기 전에 확인하세요.</p>${x.o && DST.has(x.d) ? `
@@ -149,6 +149,7 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
   /* v305 어림값 없이: 바로 가는 요금을 모르면 갈아타는 실제 요금을 하나씩 적음 */
   /* v306 실제 도로로 막히지 않을 때 걸리는 분(road/road_raw.json, 오픈스트리트맵 + OSRM) */
   const RD = JSON.parse(fs.readFileSync(path.join(__dirname, 'road', 'road_raw.json'), 'utf8')), RDI = Object.fromEntries(RD.ids.map((v, i) => [v, i])), carMin = (a, b) => { let i = RDI[a], j = RDI[b]; if (i == null || j == null || i === j) return 0; if (i > j) [i, j] = [j, i]; return RD.min[i * RD.ids.length - i * (i + 1) / 2 + j - i - 1]; };
+  const INC = {'외도 보타니아': '입장료와 배', '한산도 제승당': '왕복 배', '사성암': '마을버스'};   // v308 입장료가 아니라 배·마을버스 값이 든 곳
   const WK = {b: '버스', m: '전철', u: '시내버스'}, ro = t => { const c = t.charCodeAt(t.length - 1) - 44032, j = c >= 0 ? c % 28 : 0; return t + (j && j !== 8 ? '으로' : '로'); };
   const wayTxt = w => { const L = w.legs; if (L.length === 1) return L[0].k === 'm' ? `수도권 전철로 ${L[0].st}편도 ${won(L[0].f)}(교통카드)입니다. 광역버스나 급행열차는 요금이 다릅니다.` : `시내버스 편도 ${won(L[0].f)}(교통카드 기본요금)입니다.`;
     const via = L.slice(0, -1).map(l => l.bko); return `바로 가는 버스의 요금은 확인하지 못했습니다. ${via.join(', ')}에서 갈아타면 편도 ${won(w.f)}입니다(${L.map(l => `${l.ako}~${l.bko} ${WK[l.k]} ${won(l.f)}`).join(' + ')}). 갈아타는 시간은 예매 사이트에서 맞춰 보세요.`; };
@@ -296,11 +297,11 @@ ${sameDest ? `<p class="links">${sameDest}</p>` : ''}
   /* v285 도착지별 경비 쪽 */
   const DN = ['첫째 날', '둘째 날', '셋째 날'];
   for (const x of dst) {
-    const g1 = x.lv[1], g2 = x.lv[2], f = x.org[0], url = `${SITE}/gyeongbi/${x.d}/`, all = x.org.every(o => o.m === x.org[0].m), cheap = x.org.slice().sort((a, b) => a.t1 - b.t1)[0], fee1 = v => v === 0 ? '입장료 없음' : v > 0 ? `입장료 ${won(v)}` : '';
+    const g1 = x.lv[1], g2 = x.lv[2], f = x.org[0], url = `${SITE}/gyeongbi/${x.d}/`, all = x.org.every(o => o.m === x.org[0].m), cheap = x.org.slice().sort((a, b) => a.t1 - b.t1)[0], fee1 = (v, n) => v === 0 ? '입장료 없음' : v > 0 ? `${INC[n] ? INC[n] + ' ' : '입장료 '}${won(v)}` : '';
     const S3 = ['budget', 'standard', 'comfort'], td = v => `<td>${v.toLocaleString('ko-KR')}</td>`, thr = c => c.map(t => `<th scope="col">${t}</th>`).join('');
     const orgT = `<div class="wrap"><table class="org"><thead><tr><th scope="col"><span class="note">1인, 원</span></th>${thr(['왕복 교통', '1박 2일', '2박 3일'])}</tr></thead><tbody>${x.org.map(o => `<tr><th scope="row"><a href="${rt.has(o.o + '-' + x.d) ? `/gyeongbi/${o.o}-${x.d}/` : `/?from=${o.o}&amp;to=${x.d}&amp;nights=1`}">${o.oko}</a>${all ? '' : `<small>${MODE_KO[o.m]}</small>`}</th>${td(o.tr)}${td(o.t1)}${td(o.t2)}</tr>`).join('')}</tbody></table></div>`;
     const gT = `<div class="wrap"><table><thead><tr><th scope="col"><span class="note">1인, 원</span></th>${thr(S3.map(k => STYLE_KO[k]))}</tr></thead><tbody>${[['숙박 1박', 'lodging'], ['식비', 'food'], ['현지 교통', 'local'], ...(g1.standard.act ? [['입장료', 'act']] : [])].map(([n, k]) => `<tr><th scope="row">${n}</th>${S3.map(s => td(g1[s][k])).join('')}</tr>`).join('')}<tr class="sum"><th scope="row">1박 2일</th>${S3.map(s => td(g1[s].sum)).join('')}</tr><tr class="sum"><th scope="row">2박 3일</th>${S3.map(s => td(g2[s].sum)).join('')}</tr></tbody></table></div>`;
-    const row = l => l.map(p => `<dt>${p.s}</dt><dd><b>${esc(p.t.replace(/\s*\(유네스코[^)]*\)/g, ''))}</b>${fee1(p.fee) ? ` <em>${fee1(p.fee)}</em>` : ''}${p.rest ? ` <small>${esc(p.rest)}</small>` : ''}</dd>`).join('');
+    const row = l => l.map(p => `<dt>${p.s}</dt><dd><b>${esc(p.t.replace(/\s*\(유네스코[^)]*\)/g, ''))}</b>${fee1(p.fee) ? ` <em>${fee1(p.fee, p.t)}</em>` : ''}${p.rest ? ` <small>${esc(p.rest)}</small>` : ''}</dd>`).join('');
     const had = new Set(x.p1.flat().map(p => p.t)), extra = x.p2.flat().filter(p => !had.has(p.t));
     const planH = `<h2>${x.dko} 추천 일정</h2><div class="dp">${x.p1.map((l, i) => `<h3>${DN[i]}</h3><dl class="hr">${row(l)}</dl>`).join('')}${extra.length ? `<h3>하루 더 있으면(2박 3일)</h3><dl class="hr">${row(extra)}</dl>` : ''}</div>
 <p class="note">도착지 명소를 훌쩍 계산기가 하루에 두세 곳씩 나눈 것입니다. 위 금액의 입장료와 현지 교통은 이 일정 기준이고, 계산기에서 일정을 바꾸면 금액도 바뀝니다.</p>`;
