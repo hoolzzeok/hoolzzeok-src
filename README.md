@@ -23,7 +23,7 @@
 ## 입장료
 - 계산기 표(SPOT_FEE): db/tourapi/apply_fee.py 의 MORE·FIX. 요일·계절·사람 수로 달라지는 값은 site/index.html 의 feeAdj(매주 수요일 무료는 WED_FREE, 마지막 수요일만은 LAST_WED_FREE, null을 돌려주면 "요금 정보가 없는 곳"), 한 줄 안내는 FEE_NOTE, 이름은 둘인데 표가 하나인 곳(퍼플교·퍼플섬 등)은 FEE_SAME
 - 외국어 도시별 비용 쪽의 입장료·음식값·방값: db/guide/city_fees.json + db/guide/city_extra.js. 값이 없거나 무료가 아니면 빌드가 멈춤
-- 정부 자료(TAGO)에 없는 시외버스 요금: db/tago/fares_checked.json(출처·확인한 날) → tago/apply_checked.py가 BUS_REAL에 'c'로 넣음. v304: 터미널 10곳 시간표로 189개 구간(타는 곳 t·편수 n·걸리는 분 min·우등 up도 있어 한국어 구간 쪽이 읽음). 남은 구간은 어림 공식 `BUS`(그 189개에 맞춤). TAGO에서 받아지면 그 값이 먼저. 외국어 제주·경주 가는 법 글은 db/guide/route_extra.js
+- 정부 자료(TAGO)에 없는 시외버스 요금: db/tago/fares_checked.json(출처·확인한 날) → tago/apply_checked.py가 BUS_REAL에 'c'로 넣음. v304: 터미널 10곳 시간표로 189개 구간(타는 곳 t·편수 n·걸리는 분 min·우등 up도 있어 한국어 구간 쪽이 읽음). v305(어림값 없이): 어림 공식을 없앰. 계산기 `busWay`가 바로 가는 실제 요금 → 갈아타는 실제 요금의 합(수도권 전철 규칙·시내버스 기본요금 포함) → 없으면 버스·기차를 못 고름. 전국 쌍은 tago/fetch_bus_all.py가 자동 갱신 때 하루 3,000번씩 TAGO에서 받아 bus_all.json에 모음(place_terminals.json·place_ll.json). 점검 tests/way305.js. TAGO에서 받아지면 그 값이 먼저. 외국어 제주·경주 가는 법 글은 db/guide/route_extra.js
 - 외국어 목록 쪽(교통·하루 비용·일정)과 도시 쪽 보강: db/guide/hub_extra.js(글 6개 언어, 간체는 번체에서 바꿈). KTX 표 사는 법·취소 수수료·KORAIL PASS 값은 db/guide/transport_facts.json(기준일·출처)이고 자동으로 안 바뀌니 가끔 확인. 요금·시간은 사이트 자료에서 읽음
 
 ## 규칙

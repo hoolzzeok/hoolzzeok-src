@@ -29,6 +29,8 @@ log "날씨"; (cd weather && python3 fetch_weather.py | tail -1)
 log "환율"; (cd fx && python3 fetch_fx.py | tail -1) || echo "  환율 받기 실패 → 이전 값 유지"   # v170 서울외국환중개 매매기준율(실패해도 배포는 계속)
 log "기름값"; (cd fuel && python3 fetch_fuel.py | tail -1) || echo "  기름값 받기 실패 → 이전 값 유지"   # v223 오피넷 시도별 평균(OPINET_KEY 없으면 건너뜀)
 log "버스 시간표"; (cd tago && python3 fetch_bus_tt.py | tail -1) || echo "  버스 시간표 받기 실패 → 이전 값 유지"   # v225 TAGO 고속·시외 '내일' 운행표(오늘~모레만 나와서 매일)
+[ -f tago/bus_all.json ] || cp "$WWW/.github/srcdata/tago/bus_all.json" tago/ 2>/dev/null || true
+log "전국 버스 요금"; (cd tago && python3 fetch_bus_all.py | tail -1) || echo "  전국 버스 요금 받기 실패 → 이전 값 유지"   # v305 하루 3,000번씩 이어서 받아 며칠에 한 바퀴(최대 10분)
 log "비행기 시간표"; (cd air && python3 fetch_air_tt.py | tail -1) || echo "  비행기 시간표 받기 실패 → 이전 값 유지"   # v228 한국공항공사 '내일' 운항편
 [ -f ship/ship_hist.json ] || cp "$WWW/.github/srcdata/ship/ship_hist.json" ship/ 2>/dev/null || true   # v228 배 통제 기록은 날마다 쌓으므로 지난 것을 가져와 이어 씀
 log "배 시간표"; (cd ship && python3 fetch_ship_tt.py | tail -1) || echo "  배 시간표 받기 실패 → 이전 값 유지"   # v228 해양교통안전공단 '내일' 운항표 + 어제까지 통제 기록
@@ -55,7 +57,7 @@ echo "$R1" | grep -q 'bad 0' && echo "$R2" | grep -q 'VIOLATIONS 0' && echo "$R3
 safe(){ # 커밋 직전: 인증키 값 자체가 섞였으면 중단
   if git diff --cached -U0 | grep -qF -- "$DATA_KEY" || git diff --cached -U0 | grep -qF -- "$TOURAPI_KEY" || { [ -n "${OPINET_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$OPINET_KEY"; } || { [ -n "${EX_KEY:-}" ] && git diff --cached -U0 | grep -qF -- "$EX_KEY"; }; then echo "실패: 인증키가 파일에 섞임 → 커밋 안 함"; git reset -q; exit 4; fi; }
 [ "$DRY" = --dry ] && { echo "점검 통과(--dry라 배포 안 함)"; exit 0; }
-DATA_FILES="weather/weather.json fx/fx.json fuel/fuel.json toll/toll.json tago/bus_tt.json tago/bus_days.json air/air_tt.json ship/ship_tt.json ship/ship_hist.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json"
+DATA_FILES="weather/weather.json fx/fx.json fuel/fuel.json toll/toll.json tago/bus_tt.json tago/bus_all.json tago/bus_days.json air/air_tt.json ship/ship_tt.json ship/ship_hist.json crowd/crowd.json crowd/crowd_names.json holiday/holidays.json train/train.json"
 keep_data(){ [ "${SKIP_SRC_PUSH:-}" = 1 ] || return 0   # GitHub Actions: 원본 저장소엔 못 올리므로 받은 데이터를 사이트 저장소에 같이 보관(다음 수동 빌드가 이걸 씀)
   for f in $DATA_FILES; do if [ -f "$SRC/db/$f" ]; then mkdir -p "$WWW/.github/srcdata/$(dirname $f)"; cp "$SRC/db/$f" "$WWW/.github/srcdata/$f"; fi; done; }
 bot_commit(){ git -c user.name="hoolzzeok-bot" -c user.email="hoolzzeok-bot@users.noreply.github.com" commit -q -m "자동 갱신($MODE): 공공데이터 $(TZ=Asia/Seoul date +%F)"; }
