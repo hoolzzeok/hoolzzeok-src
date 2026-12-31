@@ -2,7 +2,7 @@
 """v307: 한 도시 안에서 명소끼리의 실제 거리(spots_raw.json)와 수도권 전철 역 사이 철길 거리(rail_raw.json).
 - .github/workflows/roadspot.yml 안에서만 돎: 127.0.0.1:5000 = 자동차 길, 5001 = 걷는 길(OSRM), KR_PBF = 오픈스트리트맵(© OpenStreetMap 기여자, ODbL 1.0)
 - 점: 도시 가운데(시청·군청) + 관광공사 명소(TOUR) + 중심 관광지(HUB, HUB_ALT). 사이트 원본(site/index.html)에서 바로 읽음
-- spots_raw.json: {"asof", "p": {도시: {"pt": [[위도, 경도], …(0번 = 가운데)], "car": [km], "foot": [km 또는 null]}}} 배열은 i<j 차례. 배를 타야 하거나 길에서 1km 넘게 떨어진 점은 null"""
+- spots_raw.json: {"asof", "p": {도시: {"pt": [[위도, 경도], …(0번 = 가운데)], "car": [km], "foot": [km 또는 null]}}} 배열은 i<j 차례. 배를 타야 하는 곳은 null. 산꼭대기처럼 길에서 떨어진 곳은 가장 가까운 찻길까지(5km 안)"""
 import json, math, os, re, sys, urllib.request, collections, heapq
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.join(H, '..', '..', 'site', 'index.html')
@@ -34,10 +34,10 @@ def city(kv):
     A = table(5000, 'driving', L, '&exclude=ferry'); B = table(5001, 'foot', L, '')
     for i in range(n):
         for j in range(i + 1, n):
-            def pick(X):
-                if not X or X[1][i] > 1000 or X[1][j] > 1000: return None
+            def pick(X, lim):
+                if not X or X[1][i] > lim or X[1][j] > lim: return None
                 v = [z for z in (X[0][i][j], X[0][j][i]) if z is not None]; return round(sum(v) / len(v) / 1000, 2) if v else None
-            car.append(pick(A)); ft.append(pick(B) if hav(L[i], L[j]) < 3 else None)
+            car.append(pick(A, 5000)); ft.append(pick(B, 500) if hav(L[i], L[j]) < 3 else None)
     return p, {'pt': L, 'car': car, 'foot': ft}
 # ── 수도권 전철: 노선 관계(route=subway·train·light_rail)의 정차 차례와 선로로 역 사이 거리
 ST = {'seoul': '서울역', 'incheon': '인천', 'suwon': '수원', 'seongnam': '모란', 'uijeongbu': '의정부', 'anyang': '안양', 'bucheon': '부천', 'gwangmyeong': '철산', 'pyeongtaek': '평택', 'dongducheon': '동두천중앙', 'ansan': '중앙', 'goyang': '정발산', 'gwacheon': '대공원',
@@ -99,7 +99,7 @@ def rail(center):
                 if L[i][1] != L[j][1] and hav(L[i][0], L[j][0]) < 1.2: add(L[i][1], L[j][1], 0)
     E = {}; miss = []
     for p, nm in list(ST.items()) + [('_pt', '평택'), ('_gp', '가평')]:
-        c = center[{'_pt': 'pyeongtaek', '_gp': 'gapyeong'}.get(p, p)]; L = sorted((hav(x[0], c), x[1]) for x in pos.get(nz(nm), [])); L = [x for x in L if x[0] < 15]
+        c = center[{'_pt': 'pyeongtaek', '_gp': 'gapyeong'}.get(p, p)]; L = sorted((hav(x[0], c), x[1]) for x in pos.get(nz(nm), [])); L = [x for x in L if x[0] < 30]
         if L: E[p] = [x[1] for x in L if x[0] < L[0][0] + 1]
         else: miss.append([p, nm])
     out = {}
