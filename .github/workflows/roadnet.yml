@@ -1,0 +1,44 @@
+# v306: 지역끼리 실제 도로 거리를 다시 재기(오픈스트리트맵 도로망 + OSRM). 열쇠가 필요 없고, 공개 저장소라 시간 제한 없이 무료
+# 도로는 자주 안 바뀌므로 석 달에 한 번, 또는 db/road/run-now를 바꿔 올릴 때만
+name: roadnet
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 17 5 1,4,7,10 *"
+  push:
+    branches: [main]
+    paths: [db/road/run-now]
+permissions:
+  contents: write
+concurrency: { group: roadnet, cancel-in-progress: false }
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 한국 도로망 받기
+        run: |
+          mkdir -p /tmp/osm && cd /tmp/osm
+          curl -fsSL --retry 3 -o kr.osm.pbf https://download.geofabrik.de/asia/south-korea-latest.osm.pbf
+          curl -fsSL --retry 3 -o kr.md5 https://download.geofabrik.de/asia/south-korea-latest.osm.pbf.md5
+          echo "$(cut -d' ' -f1 kr.md5)  kr.osm.pbf" | md5sum -c -
+          curl -fsSI https://download.geofabrik.de/asia/south-korea-latest.osm.pbf | tr -d '\r' | sed -n 's/^[Ll]ast-[Mm]odified: //p' > lm.txt
+          echo "PBF_DATE=$(date -u -d "$(cat lm.txt)" +%F)" >> "$GITHUB_ENV"; ls -la
+      - name: 길 찾기 준비
+        run: |
+          cd /tmp/osm; I=osrm/osrm-backend:v5.25.0
+          docker run --rm -v "$PWD:/data" $I osrm-extract -p /opt/car.lua /data/kr.osm.pbf | tail -3
+          docker run --rm -v "$PWD:/data" $I osrm-partition /data/kr.osrm | tail -1
+          docker run --rm -v "$PWD:/data" $I osrm-customize /data/kr.osrm | tail -1
+          docker run -d --name osrm -p 127.0.0.1:5000:5000 -v "$PWD:/data" $I osrm-routed --algorithm mld /data/kr.osrm
+          for i in $(seq 1 30); do curl -fs "http://127.0.0.1:5000/nearest/v1/driving/126.978,37.5665" >/dev/null && break; sleep 2; done
+      - name: 거리 재기
+        run: python3 db/road/matrix.py
+      - name: 올리기
+        run: |
+          git config user.name "hoolzzeok-bot"; git config user.email "actions@users.noreply.github.com"
+          git add db/road/road_raw.json
+          git diff --cached --quiet && { echo "그대로"; exit 0; }
+          git commit -q -m "도로 거리 다시 잼(오픈스트리트맵 ${PBF_DATE})"
+          git pull --rebase -q && git push -q
