@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """v307: 한 도시 안에서 명소끼리의 실제 거리(spots_raw.json)와 수도권 전철 역 사이 철길 거리(rail_raw.json).
 - .github/workflows/roadspot.yml 안에서만 돎: 127.0.0.1:5000 = 자동차 길, 5001 = 걷는 길(OSRM), KR_PBF = 오픈스트리트맵(© OpenStreetMap 기여자, ODbL 1.0)
-- 점: 도시 가운데(시청·군청) + 관광공사 명소(TOUR) + 중심 관광지(HUB, HUB_ALT). 사이트 원본(site/index.html)에서 바로 읽음
+- 점: 도시 가운데(시청·군청) + 관광공사 명소(TOUR) + 중심 관광지(HUB, HUB_ALT). 화면에서 뽑은 spots_pts.json(gen_pts.js)을 읽음
 - spots_raw.json: {"asof", "p": {도시: {"pt": [[위도, 경도], …(0번 = 가운데)], "car": [km], "foot": [km 또는 null]}}} 배열은 i<j 차례. 배를 타야 하는 곳은 null. 산꼭대기처럼 길에서 떨어진 곳은 가장 가까운 찻길까지(5km 안)"""
 import json, math, os, re, sys, urllib.request, collections, heapq
 from concurrent.futures import ThreadPoolExecutor
-H = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.join(H, '..', '..', 'site', 'index.html')
+H = os.path.dirname(os.path.abspath(__file__))
 def get(port, u):
     try:
         with urllib.request.urlopen(f'http://127.0.0.1:{port}{u}', timeout=60) as r: return json.loads(r.read())
@@ -13,17 +13,8 @@ def get(port, u):
 def hav(a, b):   # (위도, 경도)
     r = math.pi / 180; h = math.sin((b[0] - a[0]) * r / 2) ** 2 + math.cos(a[0] * r) * math.cos(b[0] * r) * math.sin((b[1] - a[1]) * r / 2) ** 2
     return 2 * 6371 * math.asin(math.sqrt(h))
-def points():
-    s = open(SITE, encoding='utf-8').read(); J = lambda n: json.loads(s[(i := s.index('const ' + n + ' = ') + len('const ' + n + ' = ')):s.index(';\n', i)])
-    blk = s[s.index('const RAW = ['):s.index('const PLACES = ')]; T, U, A = J('TOUR'), J('HUB'), J('HUB_ALT'); out = {}
-    for m in re.findall(r'\["([a-z0-9_-]+)","([^"]*)","([^"]*)","([^"]*)",([\d.]+),([\d.]+)', blk):
-        p = m[0]; L = [(round(float(m[4]), 5), round(float(m[5]), 5))]
-        for v in (T.get(p) or {}).values():
-            if len(v) > 6 and v[5] and v[6]: L.append((round(float(v[6]), 5), round(float(v[5]), 5)))
-        for h in ((U.get(p) or [None])[0] or A.get(p) or []):
-            if h[2] and h[3]: L.append((round(float(h[3]), 5), round(float(h[2]), 5)))
-        q = []; [q.append(x) for x in L if x not in q]; out[p] = q
-    return out
+def points():   # gen_pts.js가 화면에서 뽑은 점
+    return {k: [tuple(x) for x in v] for k, v in json.load(open(os.path.join(H, 'spots_pts.json'), encoding='utf-8')).items()}
 def table(port, prof, L, ex):
     c = ';'.join(f'{x[1]},{x[0]}' for x in L); r = get(port, f'/table/v1/{prof}/{c}?annotations=distance{ex}')
     if r.get('code') != 'Ok': return None
