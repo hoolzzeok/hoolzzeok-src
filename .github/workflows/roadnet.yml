@@ -28,13 +28,17 @@ jobs:
       - name: 길 찾기 준비
         run: |
           cd /tmp/osm; I=osrm/osrm-backend:v5.25.0
-          docker run --rm -v "$PWD:/data" $I osrm-extract -p /opt/car.lua /data/kr.osm.pbf | tail -3
+          # 우리나라 도로에 맞게: 신호등 한 번에 평균 15초, 제한속도의 90%로 달림(기본은 2초, 80%)
+          docker run --rm -v "$PWD:/data" $I sh -c 'cp -r /opt/* /data/profile/ 2>/dev/null || (mkdir -p /data/profile && cp -r /opt/* /data/profile/)'
+          sudo sed -i -E 's/traffic_light_penalty( *)= *[0-9.]+/traffic_light_penalty\1= 15/; s/speed_reduction( *)= *[0-9.]+/speed_reduction\1= 0.9/' profile/car.lua profile/lib/*.lua
+          grep -nE 'traffic_light_penalty|speed_reduction' profile/car.lua
+          docker run --rm -v "$PWD:/data" $I osrm-extract -p /data/profile/car.lua /data/kr.osm.pbf | tail -3
           docker run --rm -v "$PWD:/data" $I osrm-partition /data/kr.osrm | tail -1
           docker run --rm -v "$PWD:/data" $I osrm-customize /data/kr.osrm | tail -1
           docker run -d --name osrm -p 127.0.0.1:5000:5000 -v "$PWD:/data" $I osrm-routed --algorithm mld /data/kr.osrm
           for i in $(seq 1 30); do curl -fs "http://127.0.0.1:5000/nearest/v1/driving/126.978,37.5665" >/dev/null && break; sleep 2; done
       - name: 거리 재기
-        run: python3 db/road/matrix.py
+        run: pip install -q osmium && KR_PBF=/tmp/osm/kr.osm.pbf python3 db/road/matrix.py
       - name: 올리기
         run: |
           git config user.name "hoolzzeok-bot"; git config user.email "actions@users.noreply.github.com"
