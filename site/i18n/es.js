@@ -54,9 +54,9 @@ window.HZ_I18N = {
   },
   L: {
     srSlot: {go: "Trayecto", am: "Mañana", lunch: "Almuerzo", pm: "Tarde", cafe: "Café", stay: "Alojamiento", dinner: "Cena", night: "Vista nocturna", drink: "Copas", eve: "Noche", home: "Vuelta"},
-    srPhoto: "Fotos y mapa", goodMap: "Mapa", srGoodAt: "restaurante de buen precio", cDur: (h, m) => h ? `${h} h${m ? " " + m + " min" : ""}` : `${m} min`, cWalk: (m, k) => `${m} min a pie, ${String(k).replace(".", ",")} km`, cTaxi: (m, f) => `Taxi: unos ${m} min, unos ${f}`, cNear: "Mismo barrio",
+    srPhoto: "Fotos y mapa", goodMap: "Mapa", srGoodAt: "restaurante de buen precio", cDur: (h, m) => h ? `${h} h${m ? " " + m + " min" : ""}` : `${m} min`, cWalk: (m, k) => `${m} min a pie, ${String(k).replace(".", ",")} km`, cHill: m => `Autobús 01 desde la estación de Chungmuro o teleférico, unos ${m} min. Los taxis no pueden subir`, cTaxi: (m, f) => `Taxi: unos ${m} min, unos ${f}`, cNear: "Mismo barrio",
     cOff: d => `cierra: ${d}`, cDays: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], cOffAll: d => `algunas paradas cierran: ${d}`, cWalkSum: k => `unos ${String(k).replace(".", ",")} km a pie`, cTaxiSum: f => `taxis: unos ${f}`,
-    cNote: "Nuestra IA eligió las paradas y el tiempo en cada una con datos de la Korea Tourism Organization. Los trayectos y el precio del taxi son estimaciones a partir de la distancia en línea recta, y los horarios (comprobados en noviembre) pueden cambiar. Los restaurantes salen de la lista coreana de locales de buen precio.",
+    cNote: "Nuestra IA eligió las paradas y el tiempo en cada una con datos de la Korea Tourism Organization. Los trayectos y el precio del taxi se calculan con la distancia real por carretera (con tráfico se tarda más), y los horarios (comprobados en noviembre) pueden cambiar. Los restaurantes salen de la lista coreana de locales de buen precio.",
     koShow: "Ver en coreano", koWant: "Quiero ir aquí.", kitPlay: "Escuchar", bsRot: "Girar", bsClose: "Cerrar", accT: "Accesibilidad"
   },
   acc: {w: "Alquiler de sillas de ruedas", s: "Entrada sin escalones", e: "Ascensor", r: "Aseo adaptado", p: "Aparcamiento adaptado", b: "Alquiler de carritos", n: "Sala de lactancia", a: "Audioguía", d: "Admite perros guía"},

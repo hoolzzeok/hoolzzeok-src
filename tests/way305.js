@@ -7,7 +7,7 @@ const {chromium} = require('playwright');
       if (!w) { none++; if (ok !== !!ktxRoute(o, d)) bad.push(['고를 수 있음', o.ko, d.ko]); continue; }
       if (!ok || w.f !== v.f) bad.push(['오감 다름', o.ko, d.ko]);
       if (w.legs[0].a !== o.id || w.legs[w.legs.length - 1].b !== d.id || w.legs.some((l, k) => k && w.legs[k - 1].b !== l.a) || w.legs.reduce((a, l) => a + l.f, 0) !== w.f) bad.push(['이음', o.ko, d.ko]);
-      w.legs.forEach(l => { const f = busReal(B[l.a], B[l.b]), real = l.k === 'b' ? f === l.f : l.k === 'm' ? METRO_IDS.has(l.a) && METRO_IDS.has(l.b) && metroFare(estKm(B[l.a], B[l.b])) === l.f : !!CITY_PAIR[[l.a, l.b].sort().join('|')]; if (!real) bad.push(['요금', l.a, l.b, l.f]); });
+      w.legs.forEach(l => { const f = busReal(B[l.a], B[l.b]), real = l.k === 'b' ? f === l.f : l.k === 'm' ? METRO_IDS.has(l.a) && METRO_IDS.has(l.b) && metroOf(l.a, l.b).f === l.f : !!CITY_PAIR[[l.a, l.b].sort().join('|')]; if (!real) bad.push(['요금', l.a, l.b, l.f]); });
       if ((i + j) % 9 === 0) { const c = calcPlain(o, d, 1, 'transit', 'standard', false, null), t = c.busUp ? null : Math.round(2 * w.f / 1000) * 1000; if (t != null && c.transport !== t) bad.push(['교통비', o.ko, d.ko, c.transport, t]); } }
     return {n, none, bad: bad.slice(0, 8), nb: bad.length}; });
   const s = require('fs').readFileSync('/home/claude/hoolzzeok_site/index.html', 'utf8'); if (/busFare\(|BUS\.perKm/.test(s)) { r.nb++; r.bad.push('어림 공식이 남아 있음'); }

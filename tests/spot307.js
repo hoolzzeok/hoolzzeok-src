@@ -1,0 +1,10 @@
+/* v307: 하루 일정의 명소 사이 거리·전철 요금이 잰 자료와 같은지 (node spot307.js [쪽], 8765에 사이트) */
+const {chromium} = require('playwright'), fs = require('fs'), path = require('path');
+(async () => { const b = await chromium.launch(), p = await b.newPage(), J = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../db/road/' + f))); await p.goto('http://127.0.0.1:8765/' + (process.argv[2] || ''), {waitUntil: 'load'});
+  const r = await p.evaluate(({S, R}) => { const bad = []; let n = 0, est = 0;
+    for (const [pid, v] of Object.entries(S.p)) { let k = 0; const L = v.pt.map(x => ({lat: x[0], lon: x[1]})); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++, k++) { n++; const c = v.car[k], f = v.foot[k], w = c == null ? null : f != null && f <= 1.5 ? f : c, g = legKm(pid, L[i], L[j]); if (w == null) { est++; continue; } if (spotAt(pid, L[i]) !== i || spotAt(pid, L[j]) !== j) continue;   /* 11m 안에 겹친 점 */ if (Math.abs(g - w) > .051 || g !== legKm(pid, L[j], L[i])) bad.push([pid, i, j, g, w]); } }
+    let hit = 0, miss = [], at = 0;   /* 화면이 실제로 쓰는 점이 표에 있는지 */
+    for (const d of PLACES) { if (!SPOTKM.p[d.id]) continue; const Q = [d, ...Object.values(TOUR[d.id] || {}).filter(v => v[5] && v[6]).map(v => ({lat: +v[6], lon: +v[5]})), ...(((HUB[d.id] || [])[0]) || HUB_ALT[d.id] || []).map(h => ({lat: h[3], lon: h[2]}))]; for (const q of Q) { at++; if (spotAt(d.id, q) >= 0) hit++; else miss.push([d.id, q.lat, q.lon]); } }
+    const M = [['seoul', 'pyeongtaek', 2650], ['seoul', 'cheonan', 3250], ['suwon', 'cheonan', 2650], ['cheonan', 'asan', 1650]].filter(([a, z, f]) => metroOf(a, z).f !== f); let mm = 0; const I = Object.keys(METRO.st); for (const a of I) for (const z of I) if (a !== z) { const x = metroOf(a, z), y = metroOf(z, a); if (!x || x.f !== y.f || x.f < 1550 || x.f > 5500 || !(x.km > 0)) mm++; }
+    return {n, est, bad: bad.slice(0, 5), nb: bad.length, at, miss: miss.slice(0, 5), nm: miss.length, metro: M, mm, st: I.length}; }, {S: J('spots_raw.json'), R: 0});
+  console.log(JSON.stringify(r)); await b.close(); process.exit(r.nb || r.nm || r.metro.length || r.mm ? 1 : 0); })();

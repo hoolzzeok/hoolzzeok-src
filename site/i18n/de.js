@@ -54,9 +54,9 @@ window.HZ_I18N = {
   },
   L: {
     srSlot: {go: "Fahrt", am: "Vormittag", lunch: "Mittagessen", pm: "Nachmittag", cafe: "Café", stay: "Unterkunft", dinner: "Abendessen", night: "Nachtblick", drink: "Drinks", eve: "Abend", home: "Rückfahrt"},
-    srPhoto: "Fotos und Karte", goodMap: "Karte", srGoodAt: "Lokal mit gutem Preis", cDur: (h, m) => h ? `${h} Std.${m ? " " + m + " Min." : ""}` : `${m} Min.`, cWalk: (m, k) => `${m} Min. zu Fuß, ${String(k).replace(".", ",")} km`, cTaxi: (m, f) => `Taxi: ca. ${m} Min., ca. ${f}`, cNear: "Gleiches Viertel",
+    srPhoto: "Fotos und Karte", goodMap: "Karte", srGoodAt: "Lokal mit gutem Preis", cDur: (h, m) => h ? `${h} Std.${m ? " " + m + " Min." : ""}` : `${m} Min.`, cWalk: (m, k) => `${m} Min. zu Fuß, ${String(k).replace(".", ",")} km`, cHill: m => `Bus 01 ab Station Chungmuro oder Seilbahn, ca. ${m} Min. Taxis dürfen nicht hinauffahren`, cTaxi: (m, f) => `Taxi: ca. ${m} Min., ca. ${f}`, cNear: "Gleiches Viertel",
     cOff: d => `geschlossen: ${d}`, cDays: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], cOffAll: d => `einige Stopps geschlossen: ${d}`, cWalkSum: k => `ca. ${String(k).replace(".", ",")} km zu Fuß`, cTaxiSum: f => `Taxis ca. ${f}`,
-    cNote: "Unsere KI hat die Stopps und die Zeit für jeden anhand von Daten der Korea Tourism Organization ausgewählt. Fahrzeiten und Taxipreise sind aus der Luftlinie geschätzt, und Öffnungszeiten (geprüft im November) können sich ändern. Die Restaurants stammen aus der koreanischen Liste günstiger Lokale.",
+    cNote: "Unsere KI hat die Stopps und die Zeit für jeden anhand von Daten der Korea Tourism Organization ausgewählt. Fahrzeiten und Taxipreise sind mit der echten Straßenentfernung berechnet (bei Verkehr dauert es länger), und Öffnungszeiten (geprüft im November) können sich ändern. Die Restaurants stammen aus der koreanischen Liste günstiger Lokale.",
     koShow: "Auf Koreanisch zeigen", koWant: "Hierhin möchte ich.", kitPlay: "Anhören", bsRot: "Drehen", bsClose: "Schließen", accT: "Barrierefreiheit"
   },
   acc: {w: "Rollstuhlverleih", s: "Stufenloser Eingang", e: "Aufzug", r: "Barrierefreies WC", p: "Behindertenparkplatz", b: "Kinderwagenverleih", n: "Stillraum", a: "Audioguide", d: "Blindenhunde erlaubt"},

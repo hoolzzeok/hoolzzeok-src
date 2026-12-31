@@ -4,6 +4,7 @@
 import json, math, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); C = os.path.join(H, '..', 'courses'); J = lambda f: json.load(open(f, encoding='utf-8'))
 TAXI = {'seoul': (4800, 1.6, 131), 'busan': (4800, 1.6, 131), 'gyeongju': (4500, 1.7, 131), 'suwon': (4800, 1.6, 131), 'jeju': (4500, 2.0, 131), 'jeonju': (4000, 2.0, 132), 'gangneung': (4000, 2.0, 132), 'asan': (4000, 2.0, 132), 'chungju': (4000, 2.0, 132), 'daejeon': (4300, 1.8, 133)}
+HILL = {'남산서울타워': 35}   # 일반 차·택시가 못 올라가는 곳(남산서울타워 자주 묻는 질문, 서울의 공원 '남산공원': 2005-05-01부터 승용차·택시 통행 금지) → 순환버스 01번이나 케이블카, 분은 충무로역까지 전철 + 기다림(6~9분) + 버스
 up5 = lambda m: int(math.ceil(m / 5 - 1e-9) * 5); hm = lambda s: int(s[:2]) * 60 + int(s[3:5]); fmt = lambda m: f'{m // 60:02d}:{m % 60:02d}'
 def site(p): s = open(p, encoding='utf-8').read(); i = s.index('const COURSES = ') + 16; j = s.index(';\n', i); return s, i, j, json.loads(s[i:j])
 def pts(p):
@@ -33,7 +34,8 @@ def apply(p):
                 if k:
                     m = q[k]
                     if m:   # {'f': 걷는 km, 'c': 찻길 km, 't': 분}
-                        if m.get('f') is not None and m['f'] <= 1.6 or m.get('c') is None: lg = {'m': 'walk', 'min': max(5, up5(m['f'] / 4 * 60)), 'km': round(m['f'], 1)}
+                        if x.get('ko') in HILL: lg = {'m': 'hill', 'min': HILL[x['ko']]}
+                        elif m.get('f') is not None and m['f'] <= 1.6 or m.get('c') is None: lg = {'m': 'walk', 'min': max(5, up5(m['f'] / 4 * 60)), 'km': round(m['f'], 1)}
                         else: lg = {'m': 'taxi', 'min': up5(m['t'] + 5), 'km': round(m['c'], 1), 'fare': base + max(0, math.ceil((m['c'] - bk) * 1000 / per)) * 100}
                         if x.get('leg') != lg: ch += 1
                         x['leg'] = lg

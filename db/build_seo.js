@@ -57,7 +57,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
         const rows = {};
         for (const m of modes) {
           rows[m] = {};
-          for (const s of STYLES) { const r = HZ_CALC(o, d, 1, m, s); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, act: r.act, fees: (r.planFees || []).filter(f => f[1] > 0), total: r.total, est: r.est, airLow: !!(r.airLow || r.airSale), via: r.via, busIsReal: r.busIsReal, busUp: r.busUp || 0, way: r.way ? {f: r.way.f, legs: r.way.legs.map(l => ({f: l.f, k: l.k, ako: by(l.a).ko.replace(/\(.*\)/, ''), bko: by(l.b).ko.replace(/\(.*\)/, '')}))} : null, ktx: !!r.ktx, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
+          for (const s of STYLES) { const r = HZ_CALC(o, d, 1, m, s); rows[m][s] = {transport: r.transport, lodging: r.lodging, food: r.food, local: r.local, act: r.act, fees: (r.planFees || []).filter(f => f[1] > 0), total: r.total, est: r.est, airLow: !!(r.airLow || r.airSale), via: r.via, busIsReal: r.busIsReal, busUp: r.busUp || 0, way: r.way ? {f: r.way.f, legs: r.way.legs.map(l => ({f: l.f, k: l.k, st: l.k === 'm' ? METRO.st[l.a] + '에서 ' + METRO.st[l.b] + '까지 ' : '', ako: by(l.a).ko.replace(/\(.*\)/, ''), bko: by(l.b).ko.replace(/\(.*\)/, '')}))} : null, ktx: !!r.ktx, km: r.km, lodgeKind: r.lodge.kind, lunch: r.foodInfo.lunch, dinner: r.foodInfo.dinner, coffee: r.foodInfo.coffee, rides: r.localInfo}; }
         }
         const n2 = {}; for (const m of modes) { n2[m] = {}; for (const s of STYLES) { const r = HZ_CALC(o, d, 2, m, s); n2[m][s] = {total: r.total, lodging: r.lodging, food: r.food, local: r.local, act: r.act, transport: r.transport}; } }   // v254: 2박 3일 · v280: HZ_CALC = 계산기에서 열면 나오는 금액(추천 일정의 동선·입장료 포함). 전에는 빼고 계산해 최대 4만 5천 원 달랐음(서울→원주)
         const d0 = {}; for (const m of modes) { const r = HZ_CALC(o, d, 0, m, 'standard'); d0[m] = {total: r.total, transport: r.transport, food: r.food, local: r.local, act: r.act}; }   // v291 당일치기
@@ -150,7 +150,7 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
   /* v306 실제 도로로 막히지 않을 때 걸리는 분(road/road_raw.json, 오픈스트리트맵 + OSRM) */
   const RD = JSON.parse(fs.readFileSync(path.join(__dirname, 'road', 'road_raw.json'), 'utf8')), RDI = Object.fromEntries(RD.ids.map((v, i) => [v, i])), carMin = (a, b) => { let i = RDI[a], j = RDI[b]; if (i == null || j == null || i === j) return 0; if (i > j) [i, j] = [j, i]; return RD.min[i * RD.ids.length - i * (i + 1) / 2 + j - i - 1]; };
   const WK = {b: '버스', m: '전철', u: '시내버스'}, ro = t => { const c = t.charCodeAt(t.length - 1) - 44032, j = c >= 0 ? c % 28 : 0; return t + (j && j !== 8 ? '으로' : '로'); };
-  const wayTxt = w => { const L = w.legs; if (L.length === 1) return L[0].k === 'm' ? `수도권 전철 편도 ${won(L[0].f)}(교통카드)입니다. 광역버스나 급행열차는 요금이 다릅니다.` : `시내버스 편도 ${won(L[0].f)}(교통카드 기본요금)입니다.`;
+  const wayTxt = w => { const L = w.legs; if (L.length === 1) return L[0].k === 'm' ? `수도권 전철로 ${L[0].st}편도 ${won(L[0].f)}(교통카드)입니다. 광역버스나 급행열차는 요금이 다릅니다.` : `시내버스 편도 ${won(L[0].f)}(교통카드 기본요금)입니다.`;
     const via = L.slice(0, -1).map(l => l.bko); return `바로 가는 버스의 요금은 확인하지 못했습니다. ${via.join(', ')}에서 갈아타면 편도 ${won(w.f)}입니다(${L.map(l => `${l.ako}~${l.bko} ${WK[l.k]} ${won(l.f)}`).join(' + ')}). 갈아타는 시간은 예매 사이트에서 맞춰 보세요.`; };
   for (const x of data) {
     const prim = primOf(x);

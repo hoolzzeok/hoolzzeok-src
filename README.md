@@ -35,3 +35,4 @@
 - `db/road/road_raw.json`은 오픈스트리트맵 도로망(© OpenStreetMap 기여자, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/))에서 OSRM으로 잰 거리·시간·지나는 요금소. 이 파일과 여기서 나온 거리표(`const ROAD`)도 ODbL로 씁니다.
 - `.github/workflows/roadnet.yml`이 석 달에 한 번 다시 잼(열쇠 필요 없음). `db/road/apply_road.py`가 사이트에 넣음.
 - 통행료는 `db/toll/resolve.py`가 길이 실제로 지나는 요금소로 고름. `db/toll/fetch_toll.py`(28일마다)가 요금소 차례대로 공식 요금을 받아 옴.
+- 명소 사이 거리·추천 코스 이동·수도권 전철 거리(v307): `.github/workflows/roadspot.yml` → `db/road/spots_raw.json`, `course_raw.json`, `rail_raw.json`(모두 ODbL). 점은 `gen_pts.js`(명소), `course_legs.py pts`(코스)로 뽑고 `apply_spots.py`, `course_legs.py apply`가 넣음. 명소가 바뀌면 점을 다시 뽑아 `db/road/run-spots`를 고쳐 올리면 다시 잼.

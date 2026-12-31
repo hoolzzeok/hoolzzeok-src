@@ -54,9 +54,9 @@ window.HZ_I18N = {
   },
   L: {
     srSlot: {go: "Trajet", am: "Matin", lunch: "Déjeuner", pm: "Après-midi", cafe: "Café", stay: "Hébergement", dinner: "Dîner", night: "Vue nocturne", drink: "Verre", eve: "Soir", home: "Retour"},
-    srPhoto: "Photos et carte", goodMap: "Carte", srGoodAt: "restaurant « bon prix »", cDur: (h, m) => h ? `${h} h${m ? " " + String(m).padStart(2, "0") : ""}` : `${m} min`, cWalk: (m, k) => `${m} min à pied, ${String(k).replace(".", ",")} km`, cTaxi: (m, f) => `Taxi : environ ${m} min, environ ${f}`, cNear: "Même quartier",
+    srPhoto: "Photos et carte", goodMap: "Carte", srGoodAt: "restaurant « bon prix »", cDur: (h, m) => h ? `${h} h${m ? " " + String(m).padStart(2, "0") : ""}` : `${m} min`, cWalk: (m, k) => `${m} min à pied, ${String(k).replace(".", ",")} km`, cHill: m => `Bus 01 depuis la station Chungmuro ou téléphérique, ${m} min environ. Les taxis ne peuvent pas monter`, cTaxi: (m, f) => `Taxi : environ ${m} min, environ ${f}`, cNear: "Même quartier",
     cOff: d => `fermé : ${d}`, cDays: ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."], cOffAll: d => `certaines étapes ferment : ${d}`, cWalkSum: k => `environ ${String(k).replace(".", ",")} km à pied`, cTaxiSum: f => `taxis : environ ${f}`,
-    cNote: "Notre IA a choisi les étapes et le temps passé à chacune à partir des données de la Korea Tourism Organization. Les temps de trajet et les prix des taxis sont estimés d’après la distance à vol d’oiseau, et les horaires (vérifiés en novembre) peuvent changer. Les restaurants viennent de la liste coréenne des adresses à bon prix.",
+    cNote: "Notre IA a choisi les étapes et le temps passé à chacune à partir des données de la Korea Tourism Organization. Les temps de trajet et les prix des taxis sont calculés avec la distance réelle par la route (comptez plus s’il y a du trafic), et les horaires (vérifiés en novembre) peuvent changer. Les restaurants viennent de la liste coréenne des adresses à bon prix.",
     koShow: "Afficher en coréen", koWant: "Je voudrais aller ici.", kitPlay: "Écouter", bsRot: "Pivoter", bsClose: "Fermer", accT: "Accessibilité"
   },
   acc: {w: "Prêt de fauteuils roulants", s: "Entrée sans marche", e: "Ascenseur", r: "Toilettes adaptées", p: "Parking adapté", b: "Prêt de poussettes", n: "Salle d’allaitement", a: "Audioguide", d: "Chiens guides acceptés"},
