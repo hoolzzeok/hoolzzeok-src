@@ -2,7 +2,7 @@
 """v307: 한 도시 안에서 명소끼리의 실제 거리(spots_raw.json)와 수도권 전철 역 사이 철길 거리(rail_raw.json).
 - .github/workflows/roadspot.yml 안에서만 돎: 127.0.0.1:5000 = 자동차 길, 5001 = 걷는 길(OSRM), KR_PBF = 오픈스트리트맵(© OpenStreetMap 기여자, ODbL 1.0)
 - 점: 도시 가운데(시청·군청) + 관광공사 명소(TOUR) + 중심 관광지(HUB, HUB_ALT). 화면에서 뽑은 spots_pts.json(gen_pts.js)을 읽음
-- spots_raw.json: {"asof", "p": {도시: {"pt": [[위도, 경도], …(0번 = 가운데)], "car": [km], "foot": [km 또는 null]}}} 배열은 i<j 차례. 배를 타야 하는 곳은 null. 산꼭대기처럼 길에서 떨어진 곳은 가장 가까운 찻길까지(5km 안)"""
+- spots_raw.json: {"asof", "p": {도시: {"pt": [[위도, 경도], …(0번 = 가운데)], "car": [km], "foot": [km 또는 null], "min": [차로 분]}}} 배열은 i<j 차례. 배를 타야 하는 곳은 null. 산꼭대기처럼 길에서 떨어진 곳은 가장 가까운 찻길까지(5km 안)"""
 import json, math, os, re, sys, urllib.request, collections, heapq
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__))
@@ -15,21 +15,46 @@ def hav(a, b):   # (위도, 경도)
     return 2 * 6371 * math.asin(math.sqrt(h))
 def points():   # gen_pts.js가 화면에서 뽑은 점
     return {k: [tuple(x) for x in v] for k, v in json.load(open(os.path.join(H, 'spots_pts.json'), encoding='utf-8')).items()}
+# v308: 배로만 가는 명소는 배 타는 곳까지의 길로 잼(뱃삯은 SPOT_FEE에 들어 있음). 통영은 지도에서 여객선터미널을 찾고, 외도는 구조라 선착장(주차장, 환경공단 충전소 좌표)
+PIER = {('tongyeong', (34.7783, 128.4868)): '통영.*여객선', ('geoje', (34.76947, 128.71139)): (34.80944, 128.69055)}
+def piers():
+    import osmium
+    F = {k: v for k, v in PIER.items() if isinstance(v, str)}; hit = {k: [] for k in F}; wn = {}
+    class A(osmium.SimpleHandler):
+        def t(s, o, f):
+            n = o.tags.get('name:ko') or o.tags.get('name') or ''
+            if n and ('여객선' in n or o.tags.get('amenity') == 'ferry_terminal'):
+                for k, rx in F.items():
+                    if re.search(rx, n): f(k, n)
+        def node(s, o): s.t(o, lambda k, n: hit[k].append((n, (o.location.lat, o.location.lon))))
+        def way(s, o): s.t(o, lambda k, n: wn.setdefault(o.nodes[0].ref, (k, n)))
+    A().apply_file(os.environ['KR_PBF'])
+    class B(osmium.SimpleHandler):
+        def node(s, o):
+            if o.id in wn: k, n = wn[o.id]; hit[k].append((n, (o.location.lat, o.location.lon)))
+    if wn: B().apply_file(os.environ['KR_PBF'])
+    out = {k: v for k, v in PIER.items() if not isinstance(v, str)}
+    for k, L in hit.items():
+        L = [x for x in L if hav(x[1], k[1]) < 15]; L.sort(key=lambda x: ('터미널' not in x[0], hav(x[1], k[1])))
+        if L: out[k] = tuple(round(z, 5) for z in L[0][1])
+        print('배 타는 곳', k[0], L[:3])
+    return out
 def table(port, prof, L, ex):
-    c = ';'.join(f'{x[1]},{x[0]}' for x in L); r = get(port, f'/table/v1/{prof}/{c}?annotations=distance{ex}')
+    c = ';'.join(f'{x[1]},{x[0]}' for x in L); r = get(port, f'/table/v1/{prof}/{c}?annotations=distance,duration{ex}')
     if r.get('code') != 'Ok': return None
-    snap = [max(a['distance'], b['distance']) for a, b in zip(r['sources'], r['destinations'])]; return r['distances'], snap
+    snap = [max(a['distance'], b['distance']) for a, b in zip(r['sources'], r['destinations'])]; return r['distances'], snap, r['durations']
 def city(kv):
-    p, L = kv; n = len(L); car = []; ft = []
-    if n < 2: return p, {'pt': L, 'car': [], 'foot': []}
+    p, L = kv; n = len(L); car = []; ft = []; mn = []; L0 = L; L = [PORT.get((p, x), x) for x in L]
+    if n < 2: return p, {'pt': L0, 'car': [], 'foot': [], 'min': []}
     A = table(5000, 'driving', L, '&exclude=ferry'); B = table(5001, 'foot', L, '')
     for i in range(n):
         for j in range(i + 1, n):
             def pick(X, lim):
                 if not X or X[1][i] > lim or X[1][j] > lim: return None
                 v = [z for z in (X[0][i][j], X[0][j][i]) if z is not None]; return round(sum(v) / len(v) / 1000, 2) if v else None
-            car.append(pick(A, 5000)); ft.append(pick(B, 500) if hav(L[i], L[j]) < 3 else None)
-    return p, {'pt': L, 'car': car, 'foot': ft}
+            v = [z for z in (A[2][i][j], A[2][j][i]) if z is not None] if A else []
+            car.append(pick(A, 5000)); mn.append(round(sum(v) / len(v) / 60, 1) if v and car[-1] is not None else None); ft.append(pick(B, 500) if hav(L[i], L[j]) < 3 else None)
+    return p, {'pt': L0, 'car': car, 'foot': ft, 'min': mn}
 # ── 수도권 전철: 노선 관계(route=subway·train·light_rail)의 정차 차례와 선로로 역 사이 거리
 ST = {'seoul': '서울역', 'incheon': '인천', 'suwon': '수원', 'seongnam': '모란', 'uijeongbu': '의정부', 'anyang': '안양', 'bucheon': '부천', 'gwangmyeong': '철산', 'pyeongtaek': '평택', 'dongducheon': '동두천중앙', 'ansan': '중앙', 'goyang': '정발산', 'gwacheon': '대공원',
       'guri': '구리', 'namyangju': '도농', 'osan': '오산', 'siheung': '시흥시청', 'gunpo': '산본', 'uiwang': '의왕', 'hanam': '하남시청', 'yongin': '시청·용인대', 'paju': '금촌', 'icheon': '이천', 'gimpo': '사우', 'hwaseong': '병점', 'gwangju-gg': '경기광주', 'yangju': '양주',
@@ -108,6 +133,7 @@ def rail(center):
 if __name__ == '__main__':
     P = points(); asof = os.environ.get('PBF_DATE', '')
     if 'rail' not in sys.argv[1:]:
+        PORT = piers()
         with ThreadPoolExecutor(4) as ex: R = dict(ex.map(city, P.items()))
         json.dump({'asof': asof, 'p': R}, open(os.path.join(H, 'spots_raw.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         c = [x for v in R.values() for x in v['car']]; print('도시', len(R), '점', sum(len(v['pt']) for v in R.values()), '쌍', len(c), '못 잰 쌍', sum(x is None for x in c))
