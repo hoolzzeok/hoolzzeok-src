@@ -111,4 +111,17 @@ if __name__ == '__main__':
         with ThreadPoolExecutor(4) as ex: R = dict(ex.map(city, P.items()))
         json.dump({'asof': asof, 'p': R}, open(os.path.join(H, 'spots_raw.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         c = [x for v in R.values() for x in v['car']]; print('도시', len(R), '점', sum(len(v['pt']) for v in R.values()), '쌍', len(c), '못 잰 쌍', sum(x is None for x in c))
+    CP = json.load(open(os.path.join(H, 'course_pts.json'), encoding='utf-8'))   # 추천 코스의 이동(앞 정거장 → 다음 정거장, 좌표 없는 곳은 건너뜀)
+    if 'rail' not in sys.argv[1:]:
+        CR = {}
+        for k, q in CP.items():
+            r = [None] * len(q); pv = None
+            for i, x in enumerate(q):
+                if x and pv:
+                    u = f'{pv[1]},{pv[0]};{x[1]},{x[0]}?overview=false'; a = get(5000, '/route/v1/driving/' + u + '&exclude=ferry').get('routes'); f = get(5001, '/route/v1/foot/' + u).get('routes') if hav(pv, x) < 3 else None
+                    r[i] = {'c': round(a[0]['distance'] / 1000, 2) if a else None, 't': round(a[0]['duration'] / 60, 1) if a else None, 'f': round(f[0]['distance'] / 1000, 2) if f else None}
+                    if r[i]['c'] is None and r[i]['f'] is None: r[i] = None
+                if x: pv = x
+            CR[k] = r
+        json.dump({'asof': asof, 'c': CR}, open(os.path.join(H, 'course_raw.json'), 'w', encoding='utf-8'), separators=(',', ':')); print('코스 이동', sum(x is not None for r in CR.values() for x in r))
     json.dump({'asof': asof, **rail({k: v[0] for k, v in P.items()})}, open(os.path.join(H, 'rail_raw.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), indent=None)

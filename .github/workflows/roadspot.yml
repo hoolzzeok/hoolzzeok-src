@@ -46,7 +46,7 @@ jobs:
       - name: 올리기
         run: |
           git config user.name "hoolzzeok-bot"; git config user.email "actions@users.noreply.github.com"
-          git add db/road/spots_raw.json db/road/rail_raw.json 2>/dev/null || git add db/road/rail_raw.json
+          git add db/road/*_raw.json
           git diff --cached --quiet && { echo "그대로"; exit 0; }
           git commit -q -m "명소 사이 거리·전철 거리 다시 잼(오픈스트리트맵 ${PBF_DATE})"
           git pull --rebase -q && git push -q
