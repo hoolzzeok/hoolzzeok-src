@@ -14,6 +14,7 @@ python3 road/course_legs.py apply /home/claude/hoolzzeok_site/index.html   # v30
 python3 tago/apply_bus_tt.py /home/claude/hoolzzeok_site/index.html   # v225 버스 시간표·실제 요금(bus_tt.json → BUS_TT·BUS_REAL 줄, 멱등)
 python3 tago/apply_checked.py /home/claude/hoolzzeok_site/index.html   # v303 정부 자료에 없는 시외버스 구간의 확인한 요금(fares_checked.json → BUS_REAL, 멱등)
 python3 air/apply_air_ship.py /home/claude/hoolzzeok_site/index.html   # v228 비행기·배 시간표·배 통제 기록(air_tt·ship_tt·ship_hist → AIR_TT·SHIP_TT 줄, 멱등)
+python3 acts/apply_acts.py /home/claude/hoolzzeok_site/index.html   # v309 체험 값 바로잡기·외국어 이름(names.tsv → ACTS·ACT_NM 줄, 멱등)
 python3 monthly/apply_month.py /home/claude/hoolzzeok_site/index.html   # v233 외국인 '이달의 한국' 최신 호(승인·공개일 지난 것) → KTM 줄(멱등)
 python3 tidy_data.py /home/claude/hoolzzeok_site/index.html   # v132 공공데이터 글 다듬기(멱등)
 NODE_PATH=$(npm root -g) node gen_zhtw.cjs /home/claude/hoolzzeok_site/index.html   # v133 번체 사전(멱등)
@@ -34,3 +35,11 @@ python3 build_nav.py "$OUT"   # v279 안내 쪽 위치 표시(홈 › 구분)·�
 python3 build_legal.py "$OUT"
 python3 sitemap_dates.py "$OUT"   # v277 사이트맵·구조화 데이터 수정일 = 내용이 정말 바뀐 날(.github/seo/lastmod.json에 기록)
 python3 build_headers.py "$OUT"   # v142 보안 헤더(CSP 해시)·라이브러리 사본. 반드시 마지막
+# v309: 배포된 판(HEAD)에 있던 쪽 주소가 이번 빌드에서 사라졌으면 멈춤(구글이 아는 주소를 잃지 않게). 일부러 없앨 때는 ALLOW_DROP=1
+if [ -z "${ALLOW_DROP:-}" ] && git -C "$OUT" rev-parse HEAD >/dev/null 2>&1; then
+  LOST=$(git -C "$OUT" ls-tree -r --name-only HEAD | grep 'index\.html$' | while read -r f; do [ -f "$OUT/$f" ] || echo "$f"; done)
+  if [ -n "$LOST" ]; then
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "주의: 사라진 쪽을 옛 판으로 되살림 $LOST"; for f in $LOST; do git -C "$OUT" checkout HEAD -- "$f"; done   # 자동 갱신은 멈추지 않음
+    else echo "실패: 사라진 쪽 $LOST"; exit 1; fi
+  fi
+fi
