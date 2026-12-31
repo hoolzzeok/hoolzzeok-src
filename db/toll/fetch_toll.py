@@ -2,7 +2,8 @@
 """v224: 한국도로공사 고속도로 공공데이터 포털 → 우리 지역끼리 승용차(1종) 고속도로 통행료(toll.json).
 1) 영업소 위치(locationinfoUnit) → 지역마다 가장 가까운 영업소 3곳(후보)
 2) 후보 영업소마다 출발 기준 영업소간 통행요금(bhoinstIntoTollList, dprtrTolofCd) 전부 받기
-3) 지역 쌍마다: 후보 중 요금이 있는 첫 영업소끼리의 1종 정상요금. 같은 영업소거나 없으면 비움(사이트는 예전 공식)
+3) (v306) 길이 실제로 지나는 요금소 차례대로 공식 요금을 더한 값(road) — 사이트는 이 값을 먼저 씀
+4) 지역 쌍마다: 후보 중 요금이 있는 첫 영업소끼리의 1종 정상요금. 같은 영업소거나 없으면 비움(사이트는 예전 공식)
 키: 환경변수 EX_KEY. 요금은 자주 안 바뀌므로 refresh.sh가 28일마다 한 번만 부름. OUT_DIR가 있으면 진단 파일도 남김."""
 import os, re, sys, json, math, time, datetime, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
@@ -46,6 +47,15 @@ for pid, prov, lat, lon in places:
     near = sorted(loc, key=lambda c: hv(lat, lon, loc[c][1], loc[c][2]))[:8]
     cand[pid] = [(c, round(hv(lat, lon, loc[c][1], loc[c][2]), 1)) for c in near if hv(lat, lon, loc[c][1], loc[c][2]) <= 40] or [(near[0], round(hv(lat, lon, loc[near[0]][1], loc[near[0]][2]), 1))]
 need = sorted({c for v in cand.values() for c, _ in v})
+# v306: 가장 빠른 길이 실제로 지나는 요금소(road/road_raw.json, 지도) → 도로공사 영업소. 이름이 같은 곳 먼저(3km 안), 없으면 0.8km 안에서 가장 가까운 곳
+sys.path.insert(0, HERE); from resolve import load as road_load, cl, rule
+RR, RG, RP = road_load(); UNIT = {}
+for g in sorted({g for p in RP for g in p}):
+    x, y, nm = RG[g]; near = sorted((hv(y, x, loc[c][1], loc[c][2]), c) for c in loc); near = [(d, c) for d, c in near if d <= 3]
+    same = [c for d, c in near if nm and cl(nm) and cl(nm) == cl(loc[c][0])]
+    if same: UNIT[g] = same[0]
+    elif near and near[0][0] <= .8: UNIT[g] = near[0][1]
+need = sorted(set(need) | set(UNIT.values()))
 fare = {}; dup = 0; errs = []; dupx = []
 def one(c):
     try: return c, pages('toll/bhoinstIntoTollList', dprtrTolofCd=c), None
@@ -83,13 +93,34 @@ for i, (a, *_ ) in enumerate(places):
             if v is not None: break
         if v is None: miss += 1
         else: pair[a + '-' + b] = v   # 0 = 같은 요금소(통행료 없음)
+# v306: 길마다 지나는 요금소 차례 → 이어진 요금소끼리의 공식 요금을 가장 적은 조각으로 더함(닫힌 구간은 들어간 곳과 나온 곳, 사이에 찍힌 요금소는 그 안에 포함)
+#   모든 요금소가 어느 조각에든 들어가고, 합이 공식 단가 × 유료도로 길이와 크게 다르지 않을 때(0.9~2.6배)만 씀. 하나라도 모르면 비움 → resolve.py가 다음 차례로
+F2 = lambda a, b: fare.get((a, b)) or fare.get((b, a))
+def chain(u):
+    n = len(u); best = [None] * (n + 1); best[0] = (0, 0)
+    for j in range(1, n + 1):
+        for i in range(j):
+            if best[i] is None: continue
+            f = F2(u[i], u[j - 1]) if j - i > 1 else fare.get((u[i], u[i]))   # 하나짜리는 개방식 요금소(자기끼리 요금이 있을 때만)
+            if f and (best[j] is None or (best[i][0] + 1, best[i][1] + f) < best[j]): best[j] = (best[i][0] + 1, best[i][1] + f)
+    return best[n] and best[n][1]
+road = {}; k = -1; rmiss = [0, 0, 0]; rx = []
+for i, a in enumerate(RR['ids']):
+    for b in RR['ids'][i + 1:]:
+        k += 1; p = RP[k]
+        if not p: continue
+        if any(g not in UNIT for g in p): rmiss[0] += 1; continue
+        u = [UNIT[g] for g in p]; u = [c for q, c in enumerate(u) if not q or u[q - 1] != c]; v = chain(u)
+        if not v: rmiss[1] += 1; len(rx) < 40 and rx.append([a, b, [loc[c][0] for c in u]]); continue
+        if not .9 * rule(RR['toll'][k]) <= v <= 2.6 * rule(RR['toll'][k]) + 300: rmiss[2] += 1; continue
+        road[a + '-' + b] = v
 ratio = []
 for i, (a, _, la, lo) in enumerate(places):
     for b, _, lb, lob in places[i + 1:]:
         v = pair.get(a + '-' + b)
         if v: km = hv(la, lo, lb, lob) * 1.2; ratio.append(round(v / (900 + 44.3 * km), 2))
 ratio.sort()
-info = {'multi_hoinst': multi, 'dupx': dupx, 'ratio_p10_50_90': [ratio[len(ratio) // 10], ratio[len(ratio) // 2], ratio[len(ratio) * 9 // 10]] if ratio else None, 'gates': len(loc), 'need': len(need), 'fares': len(fare), 'dup': dup, 'errs': errs[:10], 'pairs': len(pair), 'miss': miss,
+info = {'road': len(road), 'road_miss': rmiss, 'road_x': rx, 'unit': len(UNIT), 'multi_hoinst': multi, 'dupx': dupx, 'ratio_p10_50_90': [ratio[len(ratio) // 10], ratio[len(ratio) // 2], ratio[len(ratio) * 9 // 10]] if ratio else None, 'gates': len(loc), 'need': len(need), 'fares': len(fare), 'dup': dup, 'errs': errs[:10], 'pairs': len(pair), 'miss': miss,
         'sec': round(time.time() - t0), 'cand': {k: [(c, loc[c][0], d) for c, d in v] for k, v in list(cand.items())[:40]},
         'check': {k: pair.get(k) for k in ('seoul-busan', 'seoul-gangneung', 'busan-yeosu', 'seoul-daejeon', 'daegu-gyeongju', 'incheon-mokpo', 'seoul-jeonju', 'seoul-gyeongju', 'busan-seoul')}}
 if os.environ.get('OUT_DIR'):
@@ -98,7 +129,7 @@ if len(errs) > len(need) * 0.2 or len(pair) < 5000:
     print('실패: 통행료 응답이 모자람', {k: info[k] for k in ('need', 'fares', 'pairs', 'miss')}, errs[:2]); sys.exit(1)
 date = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y-%m-%d')
 gate = {k: v[0][0] for k, v in cand.items()}
-json.dump({'date': date, 'src': '한국도로공사', 'pair': pair, 'gate': {k: [loc[g][0], cand[k][0][1]] for k, g in gate.items()}},
+json.dump({'v': 2, 'date': date, 'src': '한국도로공사', 'pair': pair, 'road': road, 'gate': {k: [loc[g][0], cand[k][0][1]] for k, g in gate.items()}},
           open(os.path.join(HERE, 'toll.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if os.environ.get('OUT_DIR'): import shutil; shutil.copy(os.path.join(HERE, 'toll.json'), os.path.join(os.environ['OUT_DIR'], 'toll.json'))
-print('통행료', date, '영업소', len(need), '요금', len(fare), '지역쌍', len(pair), '빈쌍', miss, f'{info["sec"]}초')
+print('통행료', date, '영업소', len(need), '요금', len(fare), '지역쌍', len(pair), '빈쌍', miss, '길 따라 푼 쌍', len(road), '못 푼 까닭(영업소 모름·요금 없음·길이와 안 맞음)', rmiss, f'{info["sec"]}초')

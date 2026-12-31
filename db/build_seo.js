@@ -51,7 +51,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
       for (const did of DESTS) {
         if (n >= PER_ORIGIN) break;
         const o = by(oid), d = by(did); if (!o || !d || oid === did) continue;
-        if (typeof roadKm === 'function' && roadKm(o, d) < 60) continue;   // 너무 가까운 곳(예: 수원→서울)은 1박 여행 페이지로 안 만듦
+        if (estKm(o, d) < 60) continue;   // 너무 가까운 곳(예: 수원→서울)은 1박 여행 페이지로 안 만듦
         const modes = MODES.filter(m => modeAvailable(o, d, m));
         if (!modes.length) continue;
         const rows = {};
@@ -71,7 +71,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
     const dst = [];
     for (const did of new Set(DPAGES)) { const d = by(did); if (!d) { console.log('없는 곳 ' + did); continue; }
       const org = [], gnd = {}; let first = null;
-      for (const oid of ORIGINS) { const o = by(oid); if (oid === did || roadKm(o, d) < 60) continue;
+      for (const oid of ORIGINS) { const o = by(oid); if (oid === did || estKm(o, d) < 60) continue;
         const m = ['transit', 'flight', 'ferry'].find(x => modeAvailable(o, d, x)); if (!m) continue;
         const a = HZ_CALC(o, d, 1, m, 'standard'), z = HZ_CALC(o, d, 2, m, 'standard'); first = first || [o, m];
         const g = [a.total - a.transport, z.total - z.transport].join(); if (gnd.k && gnd.k !== g) throw new Error(`현지 경비가 출발지마다 다름: ${oid}-${did} ${gnd.k} / ${g}`); gnd.k = g;
@@ -147,6 +147,8 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
 <p class="links"><a href="/gyeongbi/${x.d}/">${x.dko} 추천 일정과 출발지별 경비</a></p>` : ''}
 `; };
   /* v305 어림값 없이: 바로 가는 요금을 모르면 갈아타는 실제 요금을 하나씩 적음 */
+  /* v306 실제 도로로 막히지 않을 때 걸리는 분(road/road_raw.json, 오픈스트리트맵 + OSRM) */
+  const RD = JSON.parse(fs.readFileSync(path.join(__dirname, 'road', 'road_raw.json'), 'utf8')), RDI = Object.fromEntries(RD.ids.map((v, i) => [v, i])), carMin = (a, b) => { let i = RDI[a], j = RDI[b]; if (i == null || j == null || i === j) return 0; if (i > j) [i, j] = [j, i]; return RD.min[i * RD.ids.length - i * (i + 1) / 2 + j - i - 1]; };
   const WK = {b: '버스', m: '전철', u: '시내버스'}, ro = t => { const c = t.charCodeAt(t.length - 1) - 44032, j = c >= 0 ? c % 28 : 0; return t + (j && j !== 8 ? '으로' : '로'); };
   const wayTxt = w => { const L = w.legs; if (L.length === 1) return L[0].k === 'm' ? `수도권 전철 편도 ${won(L[0].f)}(교통카드)입니다. 광역버스나 급행열차는 요금이 다릅니다.` : `시내버스 편도 ${won(L[0].f)}(교통카드 기본요금)입니다.`;
     const via = L.slice(0, -1).map(l => l.bko); return `바로 가는 버스의 요금은 확인하지 못했습니다. ${via.join(', ')}에서 갈아타면 편도 ${won(w.f)}입니다(${L.map(l => `${l.ako}~${l.bko} ${WK[l.k]} ${won(l.f)}`).join(' + ')}). 갈아타는 시간은 예매 사이트에서 맞춰 보세요.`; };
@@ -156,7 +158,7 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
     const mNote = m => { const r = x.rows[m].standard; if (m !== 'transit') return (m === 'flight' && r.airLow ? '예매 사이트의 싼 표 값(유류할증료·공항이용료 포함). 날짜에 따라 두 배 넘게 비쌀 수 있습니다' : MODE_NOTE[m]) + (m === 'flight' && r.via ? '. 가까운 공항까지 버스비 포함' : ''); if (r.ktx) return 'KTX 기본 운임 기준';
       if (r.busUp > 0) return `대부분 다니는 우등 버스 요금 기준(가장 싼 일반은 하루 ${r.busUp}편뿐, 최근 운행표로 확인)`; if (r.busUp < 0) return `우등 버스 어림값 기준(가장 싼 일반은 하루 ${-r.busUp}편뿐이라, 실제 8개 구간의 비율로 계산)`; if (r.way) return wayTxt(r.way, x); return MODE_NOTE[m]; };
     /* 2026-12-07: 실제 검색어가 "부산에서 여수(까지) 거리", "대구에서 부산"처럼 '거리·가는 법' 위주(서치콘솔 28일, 클릭 0) → 제목·설명·첫 칸을 거리·가는 법 먼저 */
-    const km = std.km, carH = km / 80, hmX = m => { const H = Math.floor(m / 60), M = m % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); }, hm = h => { const t = Math.round(h * 60 / 10) * 10, H = Math.floor(t / 60), M = t % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); };
+    const km = std.km, carH = (carMin(x.o, x.d) || km / 80 * 60) / 60, hmX = m => { const H = Math.floor(m / 60), M = m % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); }, hm = h => { const t = Math.round(h * 60 / 10) * 10, H = Math.floor(t / 60), M = t % 60; return (H ? H + '시간' : '') + (M ? (H ? ' ' : '') + M + '분' : ''); };
     const road = x.modes.includes('car'), tr = x.train, trB = x.trainB, trSrc = tr && tr.src === 'korail' ? '코레일 평일 시간표(2026년 11월 1일부터)와 운임표(9월 1일부터)' : `${x.trainDate ? `${+x.trainDate.slice(4, 6)}월 ${+x.trainDate.slice(6, 8)}일` : ''} 운행표, 국토교통부 열차정보`, stn = (id, t) => id === 'seoul' && t && t.st ? KO_ST[t.st] : KO_ST[id] || '';
     const bc = x.modes.includes('transit') && x.rows.transit.standard.busIsReal && !x.rows.transit.standard.way && !x.tt[0] && !x.tt[1] ? CHK[[x.o, x.d].sort().join('|')] : null, bcT = bc && bc.t || {};
     const bcTxt = bc ? `${bcT[x.o] ? bcT[x.o] + '에서 ' : ''}${bcT[x.d] ? bcT[x.d] + '로 ' : x.dko + '까지 '}바로 가는 버스가 ${bc.n ? `하루 ${bc.n}편${bc.n > 3 ? '쯤' : '뿐'}${bc.min ? '이고' : '입니다'}` : bc.min ? '있고' : '있습니다'}${bc.min ? ` ${hmX(Math.round(bc.min / 5) * 5)}쯤 걸립니다` : ''}. 요금은 편도 ${won(bc.fare)}${bc.up ? `, 우등 ${won(bc.up)}` : ''}입니다.` : '';
@@ -165,7 +167,7 @@ ${S.eat.length ? `<p>놓치지 말 것: ${S.eat.map(esc).join(', ')}</p>` : ''}
     const title = go ? `${x.oko}에서 ${x.dko} ${tr ? 'KTX·' : ''}버스 시간표·요금${road && !tr ? `, 거리 ${km}km` : ''}, 1박 2일 경비 | 훌쩍` : road ? `${x.oko}에서 ${x.dko} 거리 ${km}km, 가는 법과 1박 2일 경비 ${m10(std.total)} | 훌쩍` : `${x.oko}에서 ${x.dko} 가는 법(${x.modes.map(m => MODE_KO[m]).join('·')}), 1박 2일 경비 ${m10(std.total)} | 훌쩍`;   // 섬(제주 등)은 도로 거리가 없어서 빼기
     // v267: 검색 결과 설명은 휴대폰에서 한글 80~100자 정도만 보여서 핵심만(첫차·막차·이동별 왕복은 본문에). 예전 185~210자
     const desc = `${x.oko}에서 ${x.dko}까지 ${[tr && `KTX 약 ${hm(tr.min / 60)}·편도 ${won(tr.fare)}`, go && `버스 하루 ${go.n}편(첫차 ${go.first}, 막차 ${go.last})${go.fare != null ? `·편도 ${won(go.fare)}부터` : ''}`, bc && `버스 ${bc.n ? `하루 ${bc.n}편·` : ''}편도 ${won(bc.fare)}${bc.min ? `·약 ${hmX(Math.round(bc.min / 5) * 5)}` : ''}`, !tr && !go && !road && x.modes.map(m => MODE_KO[m]).join('·') + '로 갑니다', road && !tr && `거리 약 ${km}km, 차로 약 ${hm(carH)}`].filter(Boolean).join('. ')}. 1박 2일 1인 약 ${man(std.total)}, 2박 3일 약 ${man(x.n2[prim].standard.total)}.`;
-    const howRows = [...(road ? [`<li><b>거리</b>: 약 ${km}km (지도상 직선 거리에 1.2를 곱한 추정. 실제 길은 경로에 따라 다름)</li>`] : []),
+    const howRows = [...(road ? [`<li><b>거리</b>: 약 ${km}km (시청·군청 사이를 가장 빠른 길로 잰 실제 도로 거리. 자료: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자)</li>`] : []),
       ...(tr ? [] : KTX_ALSO.has([x.o, x.d].sort().join('-')) ? [`<li><b>KTX</b>: 이 구간에는 KTX도 다닙니다. 시간과 요금은 <a href="https://www.korail.com/" target="_blank" rel="noopener">코레일</a>에서 확인하세요.</li>`] : []),
       ...x.modes.map(m => { const r = x.rows[m].standard; return `<li><b>${MODE_KO[m]}</b>: 왕복 1인 ${won(r.transport)}${m === 'car' ? `, 막히지 않으면 편도 약 ${hm(carH)}` : ''}. ${m === 'transit' && bc ? `${bcTxt} ${bc.day ? `국토교통부 ${mdKo(bc.day)} 운행표로` : '12월에 터미널 시간표로'} 확인했습니다. 편수와 시간은 바뀔 수 있으니 <a href="https://txbus.t-money.co.kr/" target="_blank" rel="noopener">시외버스 예매</a>에서 확인하세요.` : mNote(m)}</li>`; })];
 
@@ -198,14 +200,14 @@ ${bxs.map((v, i) => `<details class="tt"><summary>${bxCols[i]} 시간 모두 보
     const sameDest = data.filter(y => y.d === x.d && y.o !== x.o).map(y => `<a href="/gyeongbi/${y.o}-${y.d}/">${y.oko}에서 ${y.dko}</a>`).join(' · ');
 
     const busNote = x.modes.includes('transit') ? (x.rows.transit.standard.ktx ? '' : x.rows.transit.standard.way ? '교통 요금은 확인한 실제 요금을 더한 값입니다.' : '버스 요금은 실제 요금표 값입니다.') : '';
-    const flightNote = x.modes.includes('flight') ? (x.rows.flight.standard.est ? '항공 요금은 같은 노선 자료가 없어 비슷한 노선 값으로 추정했습니다.' : x.rows.flight.standard.airLow ? '항공 요금은 예매 사이트의 싼 표 값입니다(유류할증료·공항이용료 포함). 날짜와 시간에 따라 두 배 넘게 비쌀 수 있습니다.' : '항공 요금은 평일 운임에 유류할증료와 공항이용료를 더한 값입니다. 특가표는 더 싸고 주말·연휴는 더 비쌉니다.') : '';
+    const flightNote = x.modes.includes('flight') ? (x.rows.flight.standard.est ? '항공 요금은 대한항공 국내선 운임표(2026년 9월)의 평일 운임에 유류할증료와 공항이용료를 더한 값입니다. 특가표는 더 싸고 주말·연휴는 더 비쌉니다.' : x.rows.flight.standard.airLow ? '항공 요금은 예매 사이트의 싼 표 값입니다(유류할증료·공항이용료 포함). 날짜와 시간에 따라 두 배 넘게 비쌀 수 있습니다.' : '항공 요금은 평일 운임에 유류할증료와 공항이용료를 더한 값입니다. 특가표는 더 싸고 주말·연휴는 더 비쌉니다.') : '';
     const lk = std.lodgeKind;
     /* v291 이 구간에서만 나오는 답 두 가지: 몇 명이면 차가 더 싼지, 당일치기가 되는지 */
     const carTot = road ? x.rows.car.standard.transport * 2 : 0, busOne = x.modes.includes('transit') ? x.rows.transit.standard.transport : 0, k1 = v => Math.round(v / 1000) * 1000;
     const even = carTot && busOne ? [1, 2, 3, 4, 5].find(n => carTot / n < busOne) : 0;
     const vsHtml = carTot && busOne ? `<h2>${even === 1 ? '혼자 가도 차가 더 쌉니다' : even ? `${even}명부터는 차가 더 쌉니다` : '4명이 함께 가도 버스가 더 쌉니다'}</h2>
 ${T([MODE_KO.transit, '내 차'], [1, 2, 3, 4].map(n => [`${n}명`, [busOne, k1(carTot / n)], n === even]))}
-<p class="note">왕복 교통비를 한 사람 몫으로 나눈 값입니다. 차는 한 대 기름값과 통행료 약 ${won(k1(carTot))}을 나눠 냅니다. 주차비는 빠져 있습니다.${x.rows.transit.standard.busIsReal || x.rows.transit.standard.ktx ? '' : ' 버스 요금은 거리로 어림한 값입니다.'}</p>
+<p class="note">왕복 교통비를 한 사람 몫으로 나눈 값입니다. 차는 한 대 기름값과 통행료 약 ${won(k1(carTot))}을 나눠 냅니다. 주차비는 빠져 있습니다.</p>
 ` : '';
     const mm = t => +t.slice(0, 2) * 60 + +t.slice(3), hh = v => `${String(Math.floor(v / 60) % 24).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`, d0 = x.d0[prim];
     const dayCost = d0 && prim !== 'flight' && prim !== 'ferry' ? `<p>당일 경비는 ${MODE_KO[prim]}로 갈 때 1인 약 ${man(d0.total)}입니다(왕복 교통 ${won(d0.transport)}, 점심·저녁과 커피 ${won(d0.food)}, 현지 교통 ${won(d0.local)}${d0.act ? `, 입장료 ${won(d0.act)}` : ''}).</p>
@@ -321,7 +323,7 @@ ${sameDest ? `<p class="links">${sameDest}</p>` : ''}
 <p class="note">누르면 날짜·인원·숙소를 바꿔 가며 계산할 수 있습니다.</p>
 <h2>출발지별 ${x.dko} 여행 경비</h2>
 ${orgT}
-<p class="note">보통 여행(모텔·여관 2인 1실) 기준 1인 금액입니다. ${all && x.org[0].m === 'transit' ? '모두 버스·기차 요금 기준이고, ' : x.org.some(o => o.m === 'flight') ? '비행기는 가장 싼 평일 요금에 공항까지 버스비를 더한 값이고, ' : ''}${x.org.some(o => o.est) ? '일부 구간 요금은 거리나 비슷한 노선으로 추정했습니다. ' : ''}가장 적게 드는 곳은 ${cheap.oko} 출발(약 ${man(cheap.t1)})입니다.</p>
+<p class="note">보통 여행(모텔·여관 2인 1실) 기준 1인 금액입니다. ${all && x.org[0].m === 'transit' ? '모두 버스·기차 요금 기준이고, ' : x.org.some(o => o.m === 'flight') ? '비행기는 가장 싼 평일 요금에 공항까지 버스비를 더한 값이고, ' : ''}${x.org.some(o => o.est) ? '일부 비행기 값은 대한항공 국내선 운임표(2026년 9월)의 평일 운임입니다. ' : ''}가장 적게 드는 곳은 ${cheap.oko} 출발(약 ${man(cheap.t1)})입니다.</p>
 <h2>${x.dko}에서 쓰는 돈: 1인 약 ${man(g1.standard.sum)}</h2>
 ${gT}
 <p class="note">교통비를 뺀 금액입니다. 식비는 한국소비자원 참가격 시·도별 외식비, 숙박은 ${x.month}월 지역 평균 기준입니다. 아침과 기념품은 뺐습니다. ${dateKo} 기준으로 계산했습니다.</p>

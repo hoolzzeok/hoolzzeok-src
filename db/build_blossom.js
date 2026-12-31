@@ -26,8 +26,8 @@ const last = Y[Y.length - 1];
   const FOR = ['jeju', 'busan', 'changwon', 'gyeongju', 'daegu', 'gangneung'];
   const b = await chromium.launch(), p = await b.newPage({locale: 'ko-KR'}); await p.goto('file://' + SRC); await p.waitForTimeout(1200);
   const D = await p.evaluate(({A, B, OR}) => { const by = x => PLACES.find(q => q.id === x), o = by('seoul'), keep = [TRIP_GO, TRAVEL_MONTH], r = {ko: {}, f: {}};
-    const c = (id, go, f) => { TRIP_GO = go; TRAVEL_MONTH = +go.slice(5, 7) - 1; const d = by(id); return HZ_CALC(f ? by(f) : o, d, 1, d.island ? 'flight' : 'transit', 'standard').total; };
-    for (const [id, , go] of A) r.ko[id] = OR.map(f => f === id ? null : c(id, go, f)); for (const [id, go] of B) r.f[id] = c(id, go); [TRIP_GO, TRAVEL_MONTH] = keep; r.t = Object.fromEntries(['seoul', 'busan'].map(k => [k, [CLIMATE.st[k].t[2], CLIMATE.st[k].t[3]]])); r.ktx = TRAIN.r['seoul-busan'].min; return r; }, {A: KOD, B: FOR.map(id => [id, F.cities[id].go]), OR: ORG.map(x => x[0])});
+    const c = (id, go, f) => { TRIP_GO = go; TRAVEL_MONTH = +go.slice(5, 7) - 1; const d = by(id), q = f ? by(f) : o; return HZ_CALC(q, d, 1, d.island ? 'flight' : modeAvailable(q, d, 'transit') ? 'transit' : 'car', 'standard').total; };
+    for (const [id, , go] of A) r.ko[id] = OR.map(f => f === id ? null : c(id, go, f)); r.car = Object.fromEntries(A.map(([id]) => [id, OR.map(f => f !== id && !by(id).island && !modeAvailable(by(f), by(id), 'transit'))]));   /* v306: 확인한 버스·기차 요금이 없는 출발지는 내 차로(전에는 교통비가 빠진 값이었음) */ for (const [id, go] of B) r.f[id] = c(id, go); [TRIP_GO, TRAVEL_MONTH] = keep; r.t = Object.fromEntries(['seoul', 'busan'].map(k => [k, [CLIMATE.st[k].t[2], CLIMATE.st[k].t[3]]])); r.ktx = TRAIN.r['seoul-busan'].min; return r; }, {A: KOD, B: FOR.map(id => [id, F.cities[id].go]), OR: ORG.map(x => x[0])});
   await b.close();
 
   /* 서울 12년 그림: 막대 = 첫 꽃(개화)부터 활짝 핀 날(만발)까지 */
@@ -123,7 +123,7 @@ const last = Y[Y.length - 1];
     foot: '훌쩍, 얼마 들까? 여행 경비 계산기. 이 페이지에는 광고와 제휴 링크가 없습니다. 금액은 예상치입니다.'};
   const wk = [['2027-03-27', '3월 27~28일 주말'], ['2027-04-03', '4월 3~4일 주말'], ['2027-04-10', '4월 10~11일 주말'], ['2027-04-17', '4월 17~18일 주말']];
   const WHERE = {jeju: '전농로, 서귀포', changwon: '여좌천, 경화역', gyeongju: '보문호, 불국사', busan: '달맞이길, 온천천', daegu: '팔공산', hadong: '쌍계사 십리벚꽃길', gangneung: '경포호', jecheon: '청풍호', gumi: '금오산 겹벚꽃'};
-  const card = ([id, n, go]) => `<li><a href="/?from=seoul&amp;to=${id}&amp;nights=1&amp;go=${go}"${oattr(ORG.map(([o], j) => o === id ? [o, '-'] : [o, id, n, `약 ${man(D.ko[id][j])}`]))}><b>${n}<small>${WHERE[id]} · ${id === 'jeju' ? '비행기' : '버스·기차'}</small></b><span data-w>약 ${man(D.ko[id][0])}</span></a></li>`;
+  const card = ([id, n, go]) => `<li><a href="/?from=seoul&amp;to=${id}&amp;nights=1&amp;go=${go}"${oattr(ORG.map(([o], j) => o === id ? [o, '-'] : [o, id, n, `${D.car[id][j] ? '내 차로 ' : ''}약 ${man(D.ko[id][j])}`]))}><b>${n}<small>${WHERE[id]} · ${id === 'jeju' ? '비행기' : '버스·기차'}</small></b><span data-w>약 ${man(D.ko[id][0])}</span></a></li>`;
   const kbody = `<h1>${esc(KO.h)}</h1>${OVER ? '<p class="over">2027년 벚꽃 철은 끝났습니다. 기록은 내년 계획에도 쓸 수 있습니다.</p>' : ''}<p>남쪽은 3월 말, 서울은 그보다 1주일 넘게 뒤에 핍니다. ${FC ? '2027년 예보가 나왔습니다.' : '예보는 보통 2월 하순에 나오고, 2027년 것은 아직입니다. 그 전에 숙소를 잡는다면 아래 기록을 기준으로 삼아 보세요.'}</p>
 ${key([['부산·진해', '3월 28일쯤부터', '평년 개화일'], ['서울', '4월 1~10일', `${S.nf}년 중 ${S.in10}년이 이때 만발`], ['2027년 예보', FC ? '발표됨' : '2월 하순', FC ? MD.ko(FC.date) : '아직 발표 전'], ['겹벚꽃', '4월 중순 이후', '경주 불국사']])}
 <div class="hero two">${pic(HK[0], '구미 금오산 겹벚꽃')}${pic(HK[1], '이천 예스파크 벚꽃')}</div><p class="note">사진: 한국관광공사(공공누리 1유형)</p>

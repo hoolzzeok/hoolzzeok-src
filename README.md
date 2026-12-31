@@ -30,3 +30,8 @@
 - 인증키는 파일에 쓰지 않음(환경변수로만)
 - 점검을 통과해야만 배포
 - 원본 공공데이터 덩어리(raw/), 받은 파일(inbox/)은 올리지 않음
+
+## 도시 사이 도로 거리(v306)
+- `db/road/road_raw.json`은 오픈스트리트맵 도로망(© OpenStreetMap 기여자, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/))에서 OSRM으로 잰 거리·시간·지나는 요금소. 이 파일과 여기서 나온 거리표(`const ROAD`)도 ODbL로 씁니다.
+- `.github/workflows/roadnet.yml`이 석 달에 한 번 다시 잼(열쇠 필요 없음). `db/road/apply_road.py`가 사이트에 넣음.
+- 통행료는 `db/toll/resolve.py`가 길이 실제로 지나는 요금소로 고름. `db/toll/fetch_toll.py`(28일마다)가 요금소 차례대로 공식 요금을 받아 옴.

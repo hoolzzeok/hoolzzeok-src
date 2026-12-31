@@ -8,6 +8,7 @@ if [ -z "${SKIP_SYNC:-}" ] && [ -d "$OUT/.github/srcdata" ]; then cp -r "$OUT/.g
 python3 fx/apply_fx.py /home/claude/hoolzzeok_site/index.html   # v170 환율(fx.json → FX 줄, 멱등)
 python3 fuel/apply_fuel.py /home/claude/hoolzzeok_site/index.html   # v223 시도별 기름값(fuel.json → FUEL 줄, 멱등)
 python3 toll/apply_toll.py /home/claude/hoolzzeok_site/index.html   # v224 지역끼리 통행료(toll.json → TOLL 줄, 멱등)
+python3 road/apply_road.py /home/claude/hoolzzeok_site/index.html   # v306 지역끼리 실제 도로 거리(road_raw.json → ROAD 줄, 멱등)
 python3 tago/apply_bus_tt.py /home/claude/hoolzzeok_site/index.html   # v225 버스 시간표·실제 요금(bus_tt.json → BUS_TT·BUS_REAL 줄, 멱등)
 python3 tago/apply_checked.py /home/claude/hoolzzeok_site/index.html   # v303 정부 자료에 없는 시외버스 구간의 확인한 요금(fares_checked.json → BUS_REAL, 멱등)
 python3 air/apply_air_ship.py /home/claude/hoolzzeok_site/index.html   # v228 비행기·배 시간표·배 통제 기록(air_tt·ship_tt·ship_hist → AIR_TT·SHIP_TT 줄, 멱등)

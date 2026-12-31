@@ -36,7 +36,7 @@ log "비행기 시간표"; (cd air && python3 fetch_air_tt.py | tail -1) || echo
 log "배 시간표"; (cd ship && python3 fetch_ship_tt.py | tail -1) || echo "  배 시간표 받기 실패 → 이전 값 유지"   # v228 해양교통안전공단 '내일' 운항표 + 어제까지 통제 기록
 [ -f toll/toll.json ] || cp "$WWW/.github/srcdata/toll/toll.json" toll/ 2>/dev/null || true   # v224 통행료는 28일마다만 받으므로 지난 값을 가져다 씀
 if [ "$MODE" = weekly ]; then
-  log "통행료"; (cd toll && if [ -z "${EX_KEY:-}" ]; then echo "  도로공사 키 없음, 그대로"; elif python3 -c "import json,datetime,sys;d=json.load(open('toll.json'))['date'];sys.exit(0 if (datetime.date.today()-datetime.date.fromisoformat(d)).days<28 else 1)" 2>/dev/null; then echo "  28일 안 지남, 그대로"; else python3 fetch_toll.py ../../site/index.html | tail -1; fi) || echo "  통행료 받기 실패 → 이전 값 유지"   # v224 한국도로공사(약 10분)
+  log "통행료"; (cd toll && if [ -z "${EX_KEY:-}" ]; then echo "  도로공사 키 없음, 그대로"; elif python3 -c "import json,datetime,sys;j=json.load(open('toll.json'));d=j['date'];sys.exit(0 if j.get('v')==2 and (datetime.date.today()-datetime.date.fromisoformat(d)).days<28 else 1)" 2>/dev/null; then echo "  28일 안 지남, 그대로"; else python3 fetch_toll.py ../../site/index.html | tail -1; fi) || echo "  통행료 받기 실패 → 이전 값 유지"   # v224 한국도로공사(약 10분)
   log "혼잡 예측"; (cd crowd && python3 fetch_crowd.py | tail -1) || echo "  혼잡 받기 실패 → 이전 값 유지"
   log "KTX"; (cd train && cp train.json /tmp/train.bak 2>/dev/null; python3 fetch_train.py | tail -1) || { echo "  KTX 받기 실패 → 이전 값 유지"; cp /tmp/train.bak train/train.json 2>/dev/null || true; }   # 2026-12-07: 하나 실패로 주간 갱신 전체가 멈추지 않게
   Y=$(TZ=Asia/Seoul date +%Y); log "공휴일"; (cd holiday && python3 fetch_holiday.py "$Y" "$((Y+1))" | head -1) || echo "  공휴일 받기 실패 → 이전 값 유지"
