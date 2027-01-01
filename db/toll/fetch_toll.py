@@ -56,7 +56,7 @@ for g in sorted({g for p in RP for g in p}):
     if same: UNIT[g] = same[0]
     elif near and near[0][0] <= .8: UNIT[g] = near[0][1]
 need = sorted(set(need) | set(UNIT.values()))
-fare = {}; dup = 0; errs = []; dupx = []
+fare = {}; dup = 0; errs = []; dupx = []; NM = {}; sample = None
 def one(c):
     try: return c, pages('toll/bhoinstIntoTollList', dprtrTolofCd=c), None
     except Exception as e: return c, [], str(e)[:120]
@@ -69,11 +69,18 @@ with ThreadPoolExecutor(4) as ex:
             try: v = int(float(r.get('nrmlKnd1Amt') or 0))
             except Exception: continue
             if v <= 0: continue
-            k = (c, a); h = (r.get('hoinstCd') or '').strip()
+            k = (c, a); h = (r.get('hoinstCd') or '').strip(); sample = sample or r
+            if a not in NM and (r.get('arrvTolofNm') or '').strip(): NM[a] = r['arrvTolofNm'].strip()
             g = fare.setdefault(k, {})
             if h in g: dup += 1
             if len(dupx) < 12 and (h in g or g): dupx.append([c, a, h, (r.get('hoinstNm') or '').strip(), v, r.get('crgw2SumDstne'), r.get('crgw4SumDstne'), r.get('crgw6SumDstne'), (r.get('pathCnt') or '').strip()])
             g[h] = min(g.get(h, v), v)
+if os.environ.get('OUT_DIR'):   # v310: 원본 요금표를 통째로 남김(지도 요금소와 맞추는 일은 인터넷 없이 다시 해 볼 수 있게)
+    import gzip; raw = {}
+    for (c, a), g in fare.items(): raw.setdefault(c, {})[a] = g
+    os.makedirs(os.environ['OUT_DIR'], exist_ok=True)
+    with gzip.open(os.path.join(os.environ['OUT_DIR'], 'toll_raw.json.gz'), 'wt', encoding='utf-8') as fz:
+        json.dump({'date': str(datetime.date.today()), 'src': '한국도로공사', 'loc': {c: [v[0], round(v[1], 5), round(v[2], 5)] for c, v in loc.items()}, 'nm': NM, 'sample': sample, 'fare': raw}, fz, ensure_ascii=False, separators=(',', ':'))
 multi = sum(1 for g in fare.values() if len(g) > 1)
 fare = {k: sum(g.values()) for k, g in fare.items()}   # 운영기관(도공·민자)마다 따로 오면 더함
 cnt = {}
@@ -113,7 +120,7 @@ for i, a in enumerate(RR['ids']):
         u = [UNIT[g] for g in p]; u = [c for q, c in enumerate(u) if not q or u[q - 1] != c]; v = chain(u)
         if not v: rmiss[1] += 1; len(rx) < 40 and rx.append([a, b, [loc[c][0] for c in u]]); continue
         if not .9 * rule(RR['toll'][k]) <= v <= 2.6 * rule(RR['toll'][k]) + 300: rmiss[2] += 1; continue
-        road[a + '-' + b] = v
+        if os.environ.get('OUT_DIR'): road[a + '-' + b] = v   # v310: 요금소가 하나만 찍힌 길에서 틀린 값이 나와, 고칠 때까지 시험 실행에서만
 ratio = []
 for i, (a, _, la, lo) in enumerate(places):
     for b, _, lb, lob in places[i + 1:]:
