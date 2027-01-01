@@ -43,8 +43,10 @@ def solve(raw, why_x=None):
         for b in ids[i + 1:]:
             k += 1; p = P[k]; tl = R['toll'][k]
             if not p: why['요금소 없음'] += 1; continue
-            if any(g not in U for g in p): why['모르는 요금소'] += 1; continue
-            u = [U[g] for g in p]; u = [c for q, c in enumerate(u) if not q or u[q - 1] != c]; n = len(u); cq = [closed(c[0]) for c in u]; bq = [bar(c[0]) for c in u]
+            # 영업소를 모르는 요금소가 길 중간에 있으면 '본선 요금소를 지나침'으로 보고(끝이 될 수 없음), 길이가 더 빡빡하게 맞을 때만 씀
+            if p[0] not in U or p[-1] not in U: why['끝 요금소를 모름'] += 1; continue
+            hid = any(g not in U for g in p)
+            u = [U.get(g, []) for g in p]; u = [c for q, c in enumerate(u) if not q or u[q - 1] != c]; n = len(u); cq = [not c or closed(c[0]) for c in u]; bq = [not c or bar(c[0]) for c in u]
             # 조각: 개방식은 홀로(정해진 돈). 폐쇄식은 들어간 곳~나온 곳(사이에 본선·폐쇄식 요금소가 찍힐 수 있지만 개방식은 못 낌). 본선 한가운데 요금소는 끝이 될 수 없음
             res = [[] for _ in range(n + 1)]; res[0] = [(0, 0, False)]
             for j in range(1, n + 1):
@@ -60,7 +62,7 @@ def solve(raw, why_x=None):
                 res[j] = sorted(set(res[j]))[:60]
             if not res[n]: why['한쪽 끝만 찍힘·요금 없음'] += 1; continue
             # 조각이 적은 것 먼저. 길이(공식 단가 900원+44.3원/km)와 맞아야 함. 민자 구간이 끼면 비싸서 더 넉넉히
-            ok = lambda x: .9 <= x[1] / (900 * x[0] + 44.3 * tl) <= (1.7 if x[2] else 1.4)
+            ok = lambda x: (.97 if hid else .9) <= x[1] / (900 * x[0] + 44.3 * tl) <= ((1.7 if tl < 60 else 1.45) if x[2] else 1.3 if hid else 1.4)
             c = [x for x in res[n] if ok(x)]
             if not c: why['길이와 안 맞음'] += 1; det.append((round(min(x[1] for x in res[n]) / rule(tl), 2), a, b, res[n][:3], tl, [G[g][2] or g for g in p])); continue
             out[a + '-' + b] = min(c)[1]; why['풀림'] += 1

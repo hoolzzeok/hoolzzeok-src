@@ -11,7 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 OUT = os.environ.get('OUT_DIR') or ''
 KEY = os.environ.get('EX_KEY', '').strip()
-if not KEY: print('도로공사 키 없음, 그대로'); sys.exit(0)
+OFF = os.environ.get('TOLL_OFFLINE') == '1'   # 가진 원본 요금표로 다시 계산만(인터넷 안 씀)
+if not KEY and not OFF: print('도로공사 키 없음, 그대로'); sys.exit(0)
 SITE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'site', 'index.html')
 TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
 def get(path, **q):
@@ -53,7 +54,7 @@ raw = None
 for f in [os.path.join(d, 'toll_raw.json.gz') for d in (OUT, HERE) if d]:
     if os.path.exists(f):
         j = json.load(gzip.open(f, 'rt', encoding='utf-8'))
-        if (TODAY - datetime.date.fromisoformat(j['date'])).days <= 3: raw = j; break
+        if OFF or (TODAY - datetime.date.fromisoformat(j['date'])).days <= 3: raw = j; break
 first = raw is None
 if first:
     raw = {'date': str(TODAY), 'src': '한국도로공사', 'loc': {}, 'nm': {}, 'fare': {}}
@@ -64,11 +65,11 @@ if first:
         if c and 124 < x < 132 and 33 < y < 39: raw['loc'][c] = [(r.get('unitName') or '').strip(), round(y, 5), round(x, 5)]
     fares(sorted(raw['loc']), raw)
 from chain import solve
-more = sorted(c for c in raw['nm'] if c not in raw['fare']); fares(more, raw)   # 위치 목록에 없는 민자·하이패스 영업소
+more = []   # 위치 목록에 없는 민자·하이패스 영업소는 출발 요금을 묻지 않음(v310: 159곳을 물었더니 20분 넘게 걸림)
 loc = raw['loc']; n_need = len(loc) + len(more)
 fare = {(c, a): sum(g.values()) for c, m in raw['fare'].items() for a, g in m.items()}
 if len(errs) > n_need * 0.1 or len(fare) < 120000: print('실패: 통행료 응답이 모자람', n_need, len(fare), errs[:2]); sys.exit(1)
-for d in [x for x in (OUT, HERE) if x]:
+for d in [x for x in (OUT, HERE) if x and not OFF]:
     os.makedirs(d, exist_ok=True)
     with gzip.open(os.path.join(d, 'toll_raw.json.gz'), 'wt', encoding='utf-8') as fz: json.dump(raw, fz, ensure_ascii=False, separators=(',', ':'))
 # 지역마다 가까운 영업소(폐쇄식 요금망에 이어진 곳, 도착지 50곳 이상)끼리의 요금
@@ -92,8 +93,10 @@ for i, (a, *_) in enumerate(places):
             if v is not None: break
         if v is None: miss += 1
         else: pair[a + '-' + b] = v   # 0 = 같은 요금소(통행료 없음)
-road, why, how, det, _ = solve(raw)
+road, why, how, det, U = solve(raw)
+from resolve import load
+pg = sorted(g for g in {g for p in load()[2] for g in p} if g not in U or U[g][0] not in loc or U[g][0].startswith('6'))   # 민자 고속도로(또는 모르는) 요금소: 계산식을 쓸 때 할증을 더함
 if len(pair) < 5000 or len(road) < 5000: print('실패: 통행료가 모자람', len(pair), len(road), dict(why)); sys.exit(1)
-out = {'v': 3, 'date': str(TODAY), 'src': '한국도로공사', 'pair': pair, 'road': road, 'gate': {k: [loc[v[0][0]][0], v[0][1]] for k, v in cand.items()}}
+out = {'v': 3, 'date': raw['date'], 'src': '한국도로공사', 'pair': pair, 'road': road, 'pg': pg, 'gate': {k: [loc[v[0][0]][0], v[0][1]] for k, v in cand.items()}}
 for d in [x for x in (OUT, HERE) if x]: json.dump(out, open(os.path.join(d, 'toll.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('통행료', TODAY, '영업소', n_need, '(민자', len(more), '더)', '요금', len(fare), '지역쌍', len(pair), '빈쌍', miss, '길 따라 푼 쌍', len(road), dict(why), dict(how), '오류', len(errs), f'{round(time.time() - t0)}초')
+print('통행료', TODAY, '영업소', n_need, '요금', len(fare), '지역쌍', len(pair), '빈쌍', miss, '길 따라 푼 쌍', len(road), dict(why), dict(how), '오류', len(errs), f'{round(time.time() - t0)}초')
