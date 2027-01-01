@@ -28,13 +28,13 @@ cd "$SRC/db"
 log "날씨"; (cd weather && python3 fetch_weather.py | tail -1)
 log "환율"; (cd fx && python3 fetch_fx.py | tail -1) || echo "  환율 받기 실패 → 이전 값 유지"   # v170 서울외국환중개 매매기준율(실패해도 배포는 계속)
 log "기름값"; (cd fuel && python3 fetch_fuel.py | tail -1) || echo "  기름값 받기 실패 → 이전 값 유지"   # v223 오피넷 시도별 평균(OPINET_KEY 없으면 건너뜀)
-# v310: 서로 다른 자료는 한꺼번에 받음(차례로 받으면 30분, 같이 받으면 가장 느린 것 13분쯤). 비공개 저장소의 무료 실행 시간이 한 달 2,000분이라 아낌. 기록은 끝난 뒤 차례대로 보여 줌
+# v311: 같은 서버(공공데이터포털)에는 차례로 물음. v310에서 한꺼번에 물었더니 버스 시간표가 더 느려지고(13→20분) 김포→제주 107편과 배 시간표가 빠졌음(2027-01-01 저녁). 통행료(도로공사 서버)만 같이 받음. 기록은 끝난 뒤 차례대로 보여 줌
 PAR=$(mktemp -d)
 [ -f tago/bus_all.json ] || cp "$WWW/.github/srcdata/tago/bus_all.json" tago/ 2>/dev/null || true
 [ -f ship/ship_hist.json ] || cp "$WWW/.github/srcdata/ship/ship_hist.json" ship/ 2>/dev/null || true   # v228 배 통제 기록은 날마다 쌓으므로 지난 것을 가져와 이어 씀
 [ -f toll/toll.json ] || cp "$WWW/.github/srcdata/toll/toll.json" toll/ 2>/dev/null || true   # v224 통행료는 28일마다만 받으므로 지난 값을 가져다 씀
 get_bus(){ log "버스 시간표"; (cd tago && python3 fetch_bus_tt.py | tail -1) || echo "  버스 시간표 받기 실패 → 이전 값 유지"; }   # v225 TAGO 고속·시외 '내일' 운행표(오늘~모레만 나와서 매일)
-get_busall(){ log "전국 버스 요금"; (cd tago && python3 fetch_bus_all.py | tail -1) || echo "  전국 버스 요금 받기 실패 → 이전 값 유지"; }   # v305 하루 3,000번씩 이어서 받아 며칠에 한 바퀴(최대 10분)
+get_busall(){ log "전국 버스 요금"; (cd tago && BUS_ALL_SEC=360 python3 fetch_bus_all.py | tail -1) || echo "  전국 버스 요금 받기 실패 → 이전 값 유지"; }   # v305 하루 3,000번씩 이어서 받아 며칠에 한 바퀴(v311: 하루 최대 6분)
 get_airship(){ log "비행기 시간표"; (cd air && python3 fetch_air_tt.py | tail -1) || echo "  비행기 시간표 받기 실패 → 이전 값 유지"   # v228 한국공항공사 '내일' 운항편
   log "배 시간표"; (cd ship && python3 fetch_ship_tt.py | tail -1) || echo "  배 시간표 받기 실패 → 이전 값 유지"   # v228 해양교통안전공단 '내일' 운항표 + 어제까지 통제 기록
 }
@@ -44,7 +44,8 @@ get_week(){ log "혼잡 예측"; (cd crowd && python3 fetch_crowd.py | tail -1) 
   log "KTX"; (cd train && cp train.json /tmp/train.bak 2>/dev/null; python3 fetch_train.py | tail -1) || { echo "  KTX 받기 실패 → 이전 값 유지"; cp /tmp/train.bak train/train.json 2>/dev/null || true; }   # 2026-12-07: 하나 실패로 주간 갱신 전체가 멈추지 않게
   Y=$(TZ=Asia/Seoul date +%Y); log "공휴일"; (cd holiday && python3 fetch_holiday.py "$Y" "$((Y+1))" | head -1) || echo "  공휴일 받기 실패 → 이전 값 유지"
 }
-JOBS="get_bus get_busall get_airship"; [ "$MODE" = weekly ] && JOBS="$JOBS get_toll get_week"
+get_data(){ get_airship; get_bus; get_busall; if [ "$MODE" = weekly ]; then get_week; fi; }
+JOBS="get_data"; [ "$MODE" = weekly ] && JOBS="$JOBS get_toll"
 for j in $JOBS; do ( $j ) > "$PAR/$j" 2>&1 & done
 wait || true
 for j in $JOBS; do cat "$PAR/$j"; done; rm -rf "$PAR"
@@ -54,7 +55,8 @@ python3 crowd/build_qtdata.py
 log "사이트 만들기"; bash build_all.sh "$WWW" | tail -1
 log "점검"
 cd "$SRC/tests"
-(timeout 1500 node qt4.js 2>&1 | grep -v '^    at' | grep 'checked' | tail -1 || true) > /tmp/r1.txt & QT=$!   # v310: 가장 오래 걸리는 점검은 나머지와 같이 돌림
+QL=""; if [ "$MODE" = daily ]; then if [ $(( 10#$(TZ=Asia/Seoul date +%j) % 2 )) = 0 ]; then QL=en; else QL=ja,zh,zt; fi; fi   # v311: 날마다 언어를 번갈아(짝숫날 영어, 홀숫날 일본어·중국어), 월요일엔 모두
+(timeout 1500 node qt4.js $QL 2>&1 | grep -v '^    at' | grep 'checked' | tail -1 || true) > /tmp/r1.txt & QT=$!   # v310: 가장 오래 걸리는 점검은 나머지와 같이 돌림
 R2=$(timeout 400 node csp.js 2>&1 | grep 'VIOLATIONS' || true)
 R3=$(timeout 900 node prerender.js 2>&1 | tail -4 | cut -c1-300 || true)   # v278: 구글 2MB 한도, 미리 그린 첫 화면
 R4=$(python3 "$SRC/db/seo_check.py" "$WWW" 2>&1 | grep -A2 -E '## (list price|table rows|cost tables|sitemap URL has no file)' || true)   # v277·v278: 숫자가 맞는지

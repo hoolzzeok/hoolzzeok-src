@@ -42,8 +42,12 @@ def ours(rows):
     return out
 # (1) 내일 시간표
 day1 = today + datetime.timedelta(days=1)
-try: tm = ours(day_rows(day1))
-except Exception as e: print('실패: 배 시간표', e); sys.exit(1)
+tm = None
+for k in range(3):   # v311: 서버가 연결을 끊으면 쉬었다가 두 번 더
+    try: tm = ours(day_rows(day1)); break
+    except Exception as e:
+        if k == 2: print('실패: 배 시간표', e); sys.exit(1)
+        time.sleep(40 * (k + 1))
 tt = {}
 for a, b, t, ship, se, why in tm:
     if se == '비운': continue
