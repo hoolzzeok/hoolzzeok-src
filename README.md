@@ -36,5 +36,6 @@
 - `.github/workflows/roadnet.yml`이 석 달에 한 번 다시 잼(열쇠 필요 없음). `db/road/apply_road.py`가 사이트에 넣음.
 - 통행료는 `db/toll/resolve.py`가 길이 실제로 지나는 요금소로 고름. `db/toll/fetch_toll.py`(28일마다)가 요금소 차례대로 공식 요금을 받아 옴.
 - 명소 사이 거리·추천 코스 이동·수도권 전철 거리(v307): `.github/workflows/roadspot.yml` → `db/road/spots_raw.json`, `course_raw.json`, `rail_raw.json`(모두 ODbL). 점은 `gen_pts.js`(명소), `course_legs.py pts`(코스)로 뽑고 `apply_spots.py`, `course_legs.py apply`가 넣음. 명소가 바뀌면 점을 다시 뽑아 `db/road/run-spots`를 고쳐 올리면 다시 잼.
+- 통행료(v310): `db/toll/toll_raw.json.gz`(한국도로공사 영업소간 요금표 원본) + `db/road/road_raw.json`(길이 지나는 요금소) → `chain.py`가 길 따라 더함 → `resolve.py`(못 푼 길은 가까운 요금소 값이나 계산식) → `apply_toll.py`. 인터넷 없이 다시 계산: `cd db/toll && TOLL_OFFLINE=1 python3 fetch_toll.py ../../site/index.html`.
 - 체험 값·외국어 이름(v309): `db/acts/apply_acts.py`(배·단체 값과 숙박 값을 1인 합계에서 뺌, 잘못 읽은 값 고침)와 `db/acts/names.tsv`(한국어 이름 → 영·일·중). 빌드 때 `ACTS`·`ACT_NM` 줄을 고침. 비슷한 체험 가격으로 어림하지 않음.
 - 쪽 주소 지킴(v309): `build_all.sh` 끝에서 배포된 판에 있던 쪽이 사라졌으면 멈춤(자동 갱신에서는 옛 판으로 되살림). 일부러 없앨 때만 `ALLOW_DROP=1`.
