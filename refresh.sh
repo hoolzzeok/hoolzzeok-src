@@ -25,26 +25,34 @@ export SKIP_SYNC=1   # 방금 받은 데이터가 최신이므로 build_all의 �
 #    이번에 못 받은 매일 데이터도 '두 주 전 값'이 아니라 '직전 값'을 씀
 if [ "${SKIP_SRC_PUSH:-}" = 1 ] && [ -d "$WWW/.github/srcdata" ]; then cp -r "$WWW/.github/srcdata/." "$SRC/db/"; fi
 cd "$SRC/db"
-log "날씨"; (cd weather && python3 fetch_weather.py | tail -1)
-log "환율"; (cd fx && python3 fetch_fx.py | tail -1) || echo "  환율 받기 실패 → 이전 값 유지"   # v170 서울외국환중개 매매기준율(실패해도 배포는 계속)
-log "기름값"; (cd fuel && python3 fetch_fuel.py | tail -1) || echo "  기름값 받기 실패 → 이전 값 유지"   # v223 오피넷 시도별 평균(OPINET_KEY 없으면 건너뜀)
+# v313: 날씨 서버 하나가 응답하지 않아 하루치 갱신이 통째로 멈췄음(2027-01-02). 이제 무엇을 못 받아도 이전 값으로 이어 가고, 못 받은 것은 끝에 적음.
+#  공공데이터포털이 통째로 멈추면 하나씩 매달리지 않고 건너뜀. 자료마다 시간 제한(timeout)을 둬 작업 제한 75분을 넘지 않게 함
+MISS=/tmp/hz_miss.txt; : > "$MISS"
+miss(){ echo "  $1 받기 실패 → 이전 값 유지"; echo "$1" >> "$MISS"; }
+portal(){ local i; for i in 1 2 3; do curl -s -m 25 -o /dev/null "${PORTAL:-https://apis.data.go.kr/}" && return 0; if [ "$i" -lt 3 ]; then sleep "${PORTAL_WAIT:-40}"; fi; done; return 1; }
+DATA_END=$((SECONDS + 2640))   # 자료 받기는 다 합쳐 44분까지(만들기·점검 약 25분을 더해 75분 안)
+T(){ local m=$1 r=$((DATA_END - SECONDS)); shift; [ "$r" -ge 15 ] || r=15; [ "$r" -ge "$m" ] || m=$r; timeout "$m" "$@"; }
+UP=1; portal || { UP=0; echo "공공데이터포털" >> "$MISS"; echo "  공공데이터포털이 응답하지 않음 → 거기서 받는 자료는 모두 이전 값 유지"; }
+if [ "$UP" = 1 ]; then log "날씨"; (cd weather && T 420 python3 fetch_weather.py 2>&1 | tail -1) || miss "날씨"; fi
+log "환율"; (cd fx && python3 fetch_fx.py | tail -1) || miss "환율"   # v170 서울외국환중개 매매기준율(실패해도 배포는 계속)
+log "기름값"; (cd fuel && python3 fetch_fuel.py | tail -1) || miss "기름값"   # v223 오피넷 시도별 평균(OPINET_KEY 없으면 건너뜀)
 # v311: 같은 서버(공공데이터포털)에는 차례로 물음. v310에서 한꺼번에 물었더니 버스 시간표가 더 느려지고(13→20분) 김포→제주 107편과 배 시간표가 빠졌음(2027-01-01 저녁). 통행료(도로공사 서버)만 같이 받음. 기록은 끝난 뒤 차례대로 보여 줌
 PAR=$(mktemp -d)
 [ -f tago/bus_all.json ] || cp "$WWW/.github/srcdata/tago/bus_all.json" tago/ 2>/dev/null || true
 [ -f ship/ship_hist.json ] || cp "$WWW/.github/srcdata/ship/ship_hist.json" ship/ 2>/dev/null || true   # v228 배 통제 기록은 날마다 쌓으므로 지난 것을 가져와 이어 씀
 [ -f toll/toll.json ] || cp "$WWW/.github/srcdata/toll/toll.json" toll/ 2>/dev/null || true   # v224 통행료는 28일마다만 받으므로 지난 값을 가져다 씀
-get_bus(){ log "버스 시간표"; (cd tago && python3 fetch_bus_tt.py | tail -1) || echo "  버스 시간표 받기 실패 → 이전 값 유지"; }   # v225 TAGO 고속·시외 '내일' 운행표(오늘~모레만 나와서 매일)
-get_busall(){ log "전국 버스 요금"; (cd tago && BUS_ALL_SEC=360 python3 fetch_bus_all.py | tail -1) || echo "  전국 버스 요금 받기 실패 → 이전 값 유지"; }   # v305 하루 3,000번씩 이어서 받아 며칠에 한 바퀴(v311: 하루 최대 6분)
-get_airship(){ log "비행기 시간표"; (cd air && python3 fetch_air_tt.py | tail -1) || echo "  비행기 시간표 받기 실패 → 이전 값 유지"   # v228 한국공항공사 '내일' 운항편
-  log "배 시간표"; (cd ship && python3 fetch_ship_tt.py | tail -1) || echo "  배 시간표 받기 실패 → 이전 값 유지"   # v228 해양교통안전공단 '내일' 운항표 + 어제까지 통제 기록
+get_bus(){ log "버스 시간표"; (cd tago && T 1500 python3 fetch_bus_tt.py | tail -1) || miss "버스 시간표"; }   # v225 TAGO 고속·시외 '내일' 운행표(오늘~모레만 나와서 매일)
+get_busall(){ log "전국 버스 요금"; (cd tago && BUS_ALL_SEC=360 T 600 python3 fetch_bus_all.py | tail -1) || miss "전국 버스 요금"; }   # v305 하루 3,000번씩 이어서 받아 며칠에 한 바퀴(v311: 하루 최대 6분)
+get_airship(){ log "비행기 시간표"; (cd air && T 600 python3 fetch_air_tt.py | tail -1) || miss "비행기 시간표"   # v228 한국공항공사 '내일' 운항편
+  log "배 시간표"; (cd ship && T 600 python3 fetch_ship_tt.py | tail -1) || miss "배 시간표"   # v228 해양교통안전공단 '내일' 운항표 + 어제까지 통제 기록
 }
-get_toll(){ log "통행료"; (cd toll && if [ -z "${EX_KEY:-}" ]; then echo "  도로공사 키 없음, 그대로"; elif python3 -c "import json,datetime,sys;j=json.load(open('toll.json'));d=j['date'];sys.exit(0 if j.get('v')==3 and (datetime.date.today()-datetime.date.fromisoformat(d)).days<28 else 1)" 2>/dev/null; then echo "  28일 안 지남, 그대로"; else python3 fetch_toll.py ../../site/index.html | tail -1; fi) || echo "  통행료 받기 실패 → 이전 값 유지"   # v224 한국도로공사(약 10분)
+get_toll(){ log "통행료"; (cd toll && if [ -z "${EX_KEY:-}" ]; then echo "  도로공사 키 없음, 그대로"; elif python3 -c "import json,datetime,sys;j=json.load(open('toll.json'));d=j['date'];sys.exit(0 if j.get('v')==3 and (datetime.date.today()-datetime.date.fromisoformat(d)).days<28 else 1)" 2>/dev/null; then echo "  28일 안 지남, 그대로"; else python3 fetch_toll.py ../../site/index.html | tail -1; fi) || miss "통행료"   # v224 한국도로공사(약 10분)
 }
-get_week(){ log "혼잡 예측"; (cd crowd && python3 fetch_crowd.py | tail -1) || echo "  혼잡 받기 실패 → 이전 값 유지"
-  log "KTX"; (cd train && cp train.json /tmp/train.bak 2>/dev/null; python3 fetch_train.py | tail -1) || { echo "  KTX 받기 실패 → 이전 값 유지"; cp /tmp/train.bak train/train.json 2>/dev/null || true; }   # 2026-12-07: 하나 실패로 주간 갱신 전체가 멈추지 않게
-  Y=$(TZ=Asia/Seoul date +%Y); log "공휴일"; (cd holiday && python3 fetch_holiday.py "$Y" "$((Y+1))" | head -1) || echo "  공휴일 받기 실패 → 이전 값 유지"
+get_week(){ log "혼잡 예측"; (cd crowd && T 900 python3 fetch_crowd.py | tail -1) || miss "혼잡"
+  log "KTX"; (cd train && cp train.json /tmp/train.bak 2>/dev/null; T 900 python3 fetch_train.py | tail -1) || { miss "KTX"; cp /tmp/train.bak train/train.json 2>/dev/null || true; }   # 2026-12-07: 하나 실패로 주간 갱신 전체가 멈추지 않게
+  Y=$(TZ=Asia/Seoul date +%Y); log "공휴일"; (cd holiday && T 300 python3 fetch_holiday.py "$Y" "$((Y+1))" | head -1) || miss "공휴일"
 }
-get_data(){ get_airship; get_bus; get_busall; if [ "$MODE" = weekly ]; then get_week; fi; }
+get_data(){ [ "$UP" = 1 ] || return 0; get_airship; get_bus; get_busall; if [ "$MODE" = weekly ]; then get_week; fi; }
 JOBS="get_data"; [ "$MODE" = weekly ] && JOBS="$JOBS get_toll"
 for j in $JOBS; do ( $j ) > "$PAR/$j" 2>&1 & done
 wait || true
@@ -91,6 +99,7 @@ push_site(){   # v230: 갱신이 도는 사이에 사람이 사이트를 먼저 
   return 1
 }
 keep_data
+[ ! -s "$MISS" ] || echo "  못 받은 자료: $(sort -u "$MISS" | paste -sd, -)"
 cd "$WWW"; git add -A; safe
 if git diff --cached --quiet; then echo "바뀐 것 없음"; else
   bot_commit; push_site || { echo "실패: 사이트에 올리지 못함"; exit 5; }; log "배포함 $(git rev-parse --short HEAD)"; fi

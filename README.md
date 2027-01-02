@@ -18,7 +18,7 @@
 - `site/i18n/`: 스페인어·프랑스어·독일어 글(그 말을 고른 사람만 내려받음)
 - `db/`: 자료 받기·정리·만들기(`db/build_all.sh`가 전체)
 - `tests/`: 점검(외국인 일정 1,140가지, 화면, 금액, 접근성, 보안 헤더)
-- `refresh.sh daily|weekly [--dry]`: 자동 갱신
+- `refresh.sh daily|weekly [--dry]`: 자동 갱신. v313: 무엇을 못 받아도 이전 값으로 이어 가고 끝에 `못 받은 자료:`로 적음. 공공데이터포털이 멈추면 건너뜀. 받기는 합쳐 44분까지. 하루 두 번 예약(10:17, 14:47)이고 두 번째는 그날 이미 올렸으면 바로 끝남
 
 ## 입장료
 - 계산기 표(SPOT_FEE): db/tourapi/apply_fee.py 의 MORE·FIX. 요일·계절·사람 수로 달라지는 값은 site/index.html 의 feeAdj(매주 수요일 무료는 WED_FREE, 마지막 수요일만은 LAST_WED_FREE, null을 돌려주면 "요금 정보가 없는 곳"), 한 줄 안내는 FEE_NOTE, 이름은 둘인데 표가 하나인 곳(퍼플교·퍼플섬 등)은 FEE_SAME
