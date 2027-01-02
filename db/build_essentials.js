@@ -1,7 +1,7 @@
 /* v253 외국인 "처음 한국 여행 필수 안내" 페이지 (영어·일본어·번체·간체)
    사용: node build_essentials.js [사이트 폴더]   (build_guide.js 뒤: 사이트맵에 덧붙임)
    사실은 db/guide/essentials_facts.json(딥 리서치, 항목마다 출처 2곳 이상)에서 확인된 것만 씀.
-   확인 못 한 숫자(철도 패스 가격, 1330 운영시간, 전자입국신고 중단설)는 쓰지 않고 공식 링크만.
+   확인 못 한 숫자(철도 패스 가격, 1330 운영시간)는 쓰지 않고 공식 링크만.
    매달 다시 확인: facts의 recheck_monthly. 문구를 고치면 asof(기준일)도 고칠 것. */
 const OGI = k => `https://www.hoolzzeok.com/img/og-${({ja: 'ja', 'zh-tw': 'zt', 'zh-Hant-TW': 'zt', 'zh-cn': 'zh', 'zh-Hans': 'zh'})[k] || 'en'}.png?v=3`;   // v272: 언어별 공유 그림
 const fs = require('fs'), path = require('path');
@@ -9,8 +9,12 @@ const OUT = process.argv[2] || '/home/claude/www.hoolzzeok.com';
 const SITE = 'https://www.hoolzzeok.com';
 const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'essentials_facts.json'), 'utf8'));
 const ASOF = F.asof;
+/* v312: 전자입국신고서(e-Arrival Card) 누리집 점검. 공식 누리집 공지(2026-12-14 21:30 ~ 2027-01-25, 바뀔 수 있음)를 2027-01-02에 확인. 뉴스·블로그에는 처음 공지의 1월 6일로 남아 있음.
+   EAC_END가 지나면 '다시 열렸는지 보고 안 되면 종이로'로 스스로 바뀜. 날짜가 바뀌면 db/guide/eac.json의 end·chk와 글 속 날짜를 고침 */
+const EACJ = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'eac.json'), 'utf8')), EAC_END = EACJ.end, EAC_CHK = EACJ.chk, EAC_ON = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) <= EAC_END;
 const SRC = Object.fromEntries(F.items.map(it => [it.key, it.sources]));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const nb = s => esc(s).replace(/e-arrivalcard\.go\.kr/g, '<span class="nb">$&</span>');   // 주소가 줄 가운데서 끊기지 않게
 const HREFL = {en: 'en', ja: 'ja', es: 'es', fr: 'fr', de: 'de', 'zh-tw': 'zh-Hant-TW', 'zh-cn': 'zh-Hans'};
 const LQ = lg => lg === 'zh-cn' ? 'zh' : /^(es|fr|de)$/.test(lg) ? 'en' : lg;
 const IL = lg => /^(es|fr|de)$/.test(lg) ? 'en' : lg;   // 일정 페이지는 영어로
@@ -27,7 +31,7 @@ const T = {
       entry: ['Entry: K-ETA and arrival card', [
         'Citizens of 22 countries and regions do not need a K-ETA for trips until 31 December 2027 (extended by the Ministry of Justice on 23 November 2026). They include the US, UK, Canada, Australia, New Zealand, Japan, Taiwan, Hong Kong, Macau, Singapore, Germany, France, Italy, Spain and the Netherlands.',
         'Everyone else who can enter without a visa applies for a K-ETA only on the official site, k-eta.go.kr (KRW 10,000, valid 3 years). Look-alike sites charge more.',
-        'If you do not have a K-ETA, fill in the free e-Arrival Card at e-arrivalcard.go.kr, up to 3 days before you land. K-ETA holders skip the arrival card.',
+        EAC_ON ? 'If you do not have a K-ETA, fill in a paper arrival card on the plane or at the airport or port. The online e-Arrival Card is closed until 25 January 2027. K-ETA holders skip the arrival card.' : 'If you do not have a K-ETA, fill in the free e-Arrival Card at e-arrivalcard.go.kr, up to 3 days before you land. The site was closed until 25 January 2027: if it still does not open, fill in a paper card on the plane or on arrival. K-ETA holders skip the arrival card.',
         'If you need a visa, check with the Korean embassy in your country.']],
       move: ['Getting around: T-money and Seoul passes', [
         'Buy a T-money card (about KRW 3,000–5,000) at convenience stores or Seoul subway stations and top it up at station machines. It works on subways, buses and taxis.',
@@ -58,7 +62,7 @@ const T = {
       entry: ['入国：K-ETAと入国申告', [
         '日本を含む22の国・地域の人は、2027年12月31日までK-ETAが不要です（法務部が2026年11月23日に延長を発表）。',
         'それ以外のビザ免除の国の人は、公式サイト k-eta.go.kr だけで申請します（1万ウォン、3年有効）。高い手数料を取る似たサイトに注意。',
-        'K-ETAがない人は、入国3日前から e-arrivalcard.go.kr で無料の電子入国申告ができます。K-ETAがある人は入国申告書が不要です。']],
+        EAC_ON ? 'K-ETAがない人は、機内か到着した空港・港で紙の入国申告書を書きます。電子入国申告（e-Arrival Card）のサイトは2027年1月25日まで停止中です。K-ETAがある人は入国申告書が不要です。' : 'K-ETAがない人は、入国3日前から e-arrivalcard.go.kr で無料の電子入国申告ができます。サイトは2027年1月25日まで停止していました。まだ開かないときは、機内か到着後に紙の申告書を書いてください。K-ETAがある人は入国申告書が不要です。']],
       move: ['移動：T-moneyとソウルのパス', [
         'T-money（約3,000〜5,000ウォン）はコンビニやソウルの地下鉄駅で買い、駅の機械でチャージします。地下鉄・バス・タクシーで使えます。',
         'ソウルの市内バスは現金が使えない路線が多いので、最初のバスの前にカードを用意しましょう。',
@@ -88,7 +92,7 @@ const T = {
       entry: ['Entrada: K-ETA y tarjeta de llegada', [
         'Los ciudadanos de 22 países y regiones no necesitan K-ETA para viajes hasta el 31 de diciembre de 2027 (prórroga anunciada por el Ministerio de Justicia el 23 de noviembre de 2026). Entre ellos están España, Estados Unidos, Canadá, el Reino Unido, Francia, Alemania, Italia, los Países Bajos, Australia, Nueva Zelanda y Japón.',
         'El resto de viajeros que pueden entrar sin visado solicitan la K-ETA solo en la web oficial, k-eta.go.kr (10.000 wones, válida 3 años). Hay webs parecidas que cobran más.',
-        'Si no tienes K-ETA, rellena gratis la tarjeta de llegada electrónica (e-Arrival Card) en e-arrivalcard.go.kr hasta 3 días antes de aterrizar. Con K-ETA no hace falta tarjeta de llegada.',
+        EAC_ON ? 'Si no tienes K-ETA, rellena la tarjeta de llegada en papel, en el avión o en el aeropuerto o puerto. La tarjeta electrónica (e-Arrival Card) está cerrada hasta el 25 de enero de 2027. Con K-ETA no hace falta tarjeta de llegada.' : 'Si no tienes K-ETA, rellena gratis la tarjeta de llegada electrónica (e-Arrival Card) en e-arrivalcard.go.kr hasta 3 días antes de aterrizar. La web estuvo cerrada hasta el 25 de enero de 2027: si todavía no se abre, rellena la de papel en el avión o al llegar. Con K-ETA no hace falta tarjeta de llegada.',
         'Si necesitas visado, consulta con la embajada de Corea en tu país.']],
       move: ['Moverse: T-money y pases de Seúl', [
         'Compra una tarjeta T-money (unos 3.000–5.000 wones) en tiendas de conveniencia o estaciones del metro de Seúl y recárgala en las máquinas de la estación. Sirve para metro, autobús y taxi.',
@@ -119,7 +123,7 @@ const T = {
       entry: ['Entrée : K-ETA et carte d’arrivée', [
         'Les ressortissants de 22 pays et territoires n’ont pas besoin de K-ETA pour les voyages jusqu’au 31 décembre 2027 (prolongation annoncée par le ministère de la Justice le 23 novembre 2026). Parmi eux : la France, la Belgique, l’Allemagne, l’Italie, l’Espagne, les Pays-Bas, le Royaume-Uni, le Canada, les États-Unis, l’Australie et le Japon.',
         'Les autres voyageurs exemptés de visa demandent la K-ETA uniquement sur le site officiel, k-eta.go.kr (10 000 wons, valable 3 ans). Des sites qui lui ressemblent facturent plus cher.',
-        'Sans K-ETA, remplissez gratuitement la carte d’arrivée électronique (e-Arrival Card) sur e-arrivalcard.go.kr, jusqu’à 3 jours avant l’atterrissage. Avec une K-ETA, pas de carte d’arrivée.',
+        EAC_ON ? 'Sans K-ETA, remplissez la carte d’arrivée papier, dans l’avion ou à l’aéroport ou au port. La carte électronique (e-Arrival Card) est fermée jusqu’au 25 janvier 2027. Avec une K-ETA, pas de carte d’arrivée.' : 'Sans K-ETA, remplissez gratuitement la carte d’arrivée électronique (e-Arrival Card) sur e-arrivalcard.go.kr, jusqu’à 3 jours avant l’atterrissage. Le site était fermé jusqu’au 25 janvier 2027 : s’il ne s’ouvre toujours pas, remplissez la carte papier dans l’avion ou à l’arrivée. Avec une K-ETA, pas de carte d’arrivée.',
         'Si vous avez besoin d’un visa, renseignez-vous auprès de l’ambassade de Corée de votre pays.']],
       move: ['Se déplacer : T-money et pass de Séoul', [
         'Achetez une carte T-money (environ 3 000 à 5 000 wons) dans une supérette ou une station du métro de Séoul, et rechargez-la aux bornes des stations. Elle marche dans le métro, les bus et les taxis.',
@@ -150,7 +154,7 @@ const T = {
       entry: ['Einreise: K-ETA und Einreisekarte', [
         'Staatsangehörige von 22 Ländern und Regionen brauchen für Reisen bis 31. Dezember 2027 keine K-ETA (Verlängerung vom Justizministerium am 23. November 2026 bekanntgegeben). Dazu gehören Deutschland, Österreich, die Niederlande, Belgien, Frankreich, Italien, Spanien, das Vereinigte Königreich, die USA, Kanada, Australien und Japan.',
         'Alle anderen, die visumfrei einreisen dürfen, beantragen die K-ETA nur auf der offiziellen Seite k-eta.go.kr (10.000 Won, 3 Jahre gültig). Ähnlich aussehende Seiten verlangen mehr.',
-        'Ohne K-ETA füllst du die kostenlose elektronische Einreisekarte (e-Arrival Card) auf e-arrivalcard.go.kr aus, bis zu 3 Tage vor der Landung. Mit K-ETA brauchst du keine Einreisekarte.',
+        EAC_ON ? 'Ohne K-ETA füllst du die Einreisekarte auf Papier aus, im Flugzeug oder am Flughafen oder Hafen. Die elektronische Karte (e-Arrival Card) ist bis 25. Januar 2027 abgeschaltet. Mit K-ETA brauchst du keine Einreisekarte.' : 'Ohne K-ETA füllst du die kostenlose elektronische Einreisekarte (e-Arrival Card) auf e-arrivalcard.go.kr aus, bis zu 3 Tage vor der Landung. Die Seite war bis 25. Januar 2027 abgeschaltet: Falls sie noch nicht öffnet, füll die Papierkarte im Flugzeug oder bei der Ankunft aus. Mit K-ETA brauchst du keine Einreisekarte.',
         'Wenn du ein Visum brauchst, frag bei der koreanischen Botschaft in deinem Land nach.']],
       move: ['Unterwegs: T-money und Seoul-Pässe', [
         'Kauf eine T-money-Karte (ca. 3.000–5.000 Won) im Convenience Store oder an einer Seouler U-Bahn-Station und lade sie an den Automaten der Station auf. Sie gilt in U-Bahn, Bus und Taxi.',
@@ -181,7 +185,7 @@ const T = {
       entry: ['入境：K-ETA與入境申報', [
         '台灣、香港、澳門、日本、美國等22個國家和地區的旅客，到2027年12月31日前都不需要K-ETA（法務部2026年11月23日宣布延長）。',
         '其他免簽國家的旅客只在官方網站 k-eta.go.kr 申請（1萬韓元，有效3年）。小心收高額手續費的仿冒網站。',
-        '沒有K-ETA的人，可在入境前3天內到 e-arrivalcard.go.kr 免費填寫電子入境卡。有K-ETA的人不用填入境卡。',
+        EAC_ON ? '沒有K-ETA的人，請在飛機上或抵達機場、港口後填寫紙本入境卡。電子入境卡（e-Arrival Card）網站到2027年1月25日為止暫停使用。有K-ETA的人不用填入境卡。' : '沒有K-ETA的人，可在入境前3天內到 e-arrivalcard.go.kr 免費填寫電子入境卡。該網站在2027年1月25日前暫停使用，如果仍打不開，請在飛機上或抵達後填寫紙本入境卡。有K-ETA的人不用填入境卡。',
         '需要簽證的旅客，請向韓國駐當地使館確認。']],
       move: ['交通：T-money與首爾通票', [
         'T-money卡（約3,000～5,000韓元）在便利商店或首爾地鐵站買，在車站機器儲值。地鐵、公車、計程車都能用。',
@@ -207,33 +211,37 @@ const T = {
 // 간체: 번체 문구를 OpenCC(twp→cn)로. 비자 줄은 본토 여행자에게 맞게
 { const CN = require('opencc-js').Converter({from: 'twp', to: 'cn'});
   const conv = v => typeof v === 'string' ? CN(v) : typeof v === 'function' ? (...a) => CN(String(v(...a))) : Array.isArray(v) ? v.map(conv) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, conv(x)])) : v;
-  const FIXCN = [['公車', '公交车'], ['公车', '公交车'], ['便利商店', '便利店'], ['儲值', '充值'], ['储值', '充值'], ['数据源', '来源']];
+  const FIXCN = [['公車', '公交车'], ['公车', '公交车'], ['便利商店', '便利店'], ['儲值', '充值'], ['储值', '充值'], ['数据源', '来源'], ['纸本', '纸质']];
   const cn0 = CN; const CN2 = t => FIXCN.reduce((x, [a, b]) => x.split(a).join(b), cn0(t));
   const conv2 = v => typeof v === 'string' ? CN2(v) : typeof v === 'function' ? (...a) => CN2(String(v(...a))) : Array.isArray(v) ? v.map(conv2) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, conv2(x)])) : v;
   T['zh-cn'] = conv2(T['zh-tw']);
   T['zh-cn'].s.entry[1][3] = CN2('需要簽證的旅客，請向韓國駐華使館或簽證中心確認最新規定。');
 }
+const EAC = EACJ.t;   // [큰 글, 할 일, 알아 둘 것, 공지 이름, 제목, 설명]
 const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","PingFang SC","Noto Sans",system-ui,sans-serif}
 header{border-bottom:2px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance}h2{font-size:21px;margin:32px 0 10px}p{margin:0 0 12px;color:var(--body)}
 ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.src{font-size:14px;color:#5D6672}.src a,main a{color:var(--teal)}
+.nb{white-space:nowrap}.now{background:#fff;border:2px solid var(--teal);border-radius:14px;padding:18px 20px 8px;margin:18px 0 22px}.now h2{margin:0 0 8px;font-size:20px;line-height:1.4;text-wrap:balance}.now p{color:var(--ink)}.now .src{color:#5D6672}
 .cta{display:inline-block;background:var(--teal);color:#fff!important;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700;margin:10px 0}.note{font-size:14px;color:#5D6672}
 footer{border-top:2px solid var(--line);padding:18px max(16px,env(safe-area-inset-left));font-size:14px;color:#5D6672}`;
 const url = lg => `${SITE}/${lg}/korea-travel-essentials/`;
 const urls = [];
+if (EAC_ON) for (const [lg, L] of Object.entries(T)) { L.title = EAC[lg][4]; L.md = EAC[lg][5]; }
 for (const [lg, L] of Object.entries(T)) {
+  const A = EAC[lg], box = EAC_ON ? `<section class="now" id="arrival-card"><h2>${esc(A[0])}</h2><p>${nb(A[1])}</p><p>${esc(A[2])}</p><p class="src">${link('https://www.e-arrivalcard.go.kr', A[3])} · ${EAC_CHK}</p></section>` : '';
   const secs = Object.entries(L.s).map(([k, [h, items]]) => {
     const src = (USE[k] || []).flatMap(x => (SRC[x] || []).slice(0, 3)).slice(0, 5);
-    return `<h2>${esc(h)}</h2><ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${src.length ? `<p class="src">${esc(L.src)}: ${src.map(s => link(s.url, s.name)).join(' · ')}</p>` : ''}`; }).join('\n');
-  const body = `<h1>${esc(L.h1)}</h1><p>${esc(L.lede)}</p>
+    return `<h2>${esc(h)}</h2><ul>${items.map(t => `<li>${nb(t)}</li>`).join('')}</ul>${src.length ? `<p class="src">${esc(L.src)}: ${src.map(s => link(s.url, s.name)).join(' · ')}</p>` : ''}`; }).join('\n');
+  const body = `<h1>${esc(L.h1)}</h1>${box}<p>${esc(L.lede)}</p>
 <p class="src">${link('https://www.k-eta.go.kr', 'k-eta.go.kr')} · ${link('https://www.e-arrivalcard.go.kr', 'e-arrivalcard.go.kr')} · ${link('https://www.korail.com', 'KORAIL')} · ${link('https://english.visitkorea.or.kr', 'VISITKOREA')}</p>
 ${secs}
 <p><a class="cta" href="/?lang=${lg === 'zh-cn' ? 'zh' : lg}&amp;qt=new">${esc(L.cta)}</a></p>
 <h2>${esc(L.rel)}</h2><p><a href="/${IL(lg)}/korea-itinerary/">${esc(L.itin)}</a> · <a href="/${lg}/korea-transport/">${esc(L.tr)}</a> · <a href="/${lg}/korea-travel-cost/">${esc(L.cost)}</a></p>
 <p class="note">${esc(L.chk(ASOF))}</p>`;
   const alts = Object.keys(T).map(l => `<link rel="alternate" hreflang="${HREFL[l]}" href="${url(l)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en')}">`;
-  const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: L.h1, url: url(lg), dateModified: ASOF, inLanguage: HREFL[lg]};
+  const ld = {'@context': 'https://schema.org', '@type': 'WebPage', name: L.h1, url: url(lg), dateModified: EAC_CHK, inLanguage: HREFL[lg]};
   const html = `<!doctype html>
 <html lang="${HREFL[lg]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(L.title)}</title><meta name="description" content="${esc(L.md)}"><link rel="canonical" href="${url(lg)}">${alts}
@@ -243,10 +251,10 @@ ${secs}
   const dir = path.join(OUT, lg, 'korea-travel-essentials'); fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(path.join(dir, 'index.html'), html); urls.push(url(lg));
   // 언어 첫 화면에 연결(맨 위 CTA 바로 아래)
   const hub = path.join(OUT, lg, 'index.html');
-  if (fs.existsSync(hub)) { let h = fs.readFileSync(hub, 'utf8'); if (!h.includes('korea-travel-essentials')) { h = h.replace(/(<a class="cta" href="\/\?lang=[^"]*">[^<]*<\/a><\/p>)/, `$1\n<p class="links"><a href="/${lg}/korea-travel-essentials/">${esc(L.h1)}</a></p>`); fs.writeFileSync(hub, h); } }
+  if (fs.existsSync(hub)) { let h = fs.readFileSync(hub, 'utf8'); if (!h.includes('korea-travel-essentials')) { h = h.replace(/(<a class="cta" href="\/\?lang=[^"]*">[^<]*<\/a><\/p>)/, `$1\n<p class="links"><a href="/${lg}/korea-travel-essentials/">${esc(L.h1)}</a></p>${EAC_ON ? `\n<p class="links"><a href="/${lg}/korea-travel-essentials/#arrival-card">${esc(A[0])}</a></p>` : ''}`); fs.writeFileSync(hub, h); } }
 }
 const sm = path.join(OUT, 'sitemap.xml'); let s = fs.readFileSync(sm, 'utf8');
 s = s.replace(/<url><loc>[^<]*\/korea-travel-essentials\/<\/loc>[^\n]*\n/g, '');
-s = s.replace('</urlset>', urls.map(u => `<url><loc>${u}</loc><lastmod>${ASOF}</lastmod></url>`).join('\n') + '\n</urlset>');
+s = s.replace('</urlset>', urls.map(u => `<url><loc>${u}</loc><lastmod>${EAC_CHK}</lastmod></url>`).join('\n') + '\n</urlset>');
 fs.writeFileSync(sm, s);
 console.log('essentials pages', urls.length);

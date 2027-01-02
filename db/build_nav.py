@@ -21,6 +21,7 @@ SE = [   # (주소, 한국어 주소, 언제까지, 말마다 이름)
     ('best-time-to-visit-korea', 'yeonhyu', '2027-12-20', {'ko': '2027 황금연휴', 'en': 'Best time to visit Korea', 'ja': '韓国旅行のベストシーズン', 'zh-tw': '韓國幾月去最好', 'zh-cn': '韩国几月去最好', 'es': 'Mejor época para ir (en inglés)', 'fr': 'Quand partir (en anglais)', 'de': 'Beste Reisezeit (auf Englisch)'}),
     ('korea-cherry-blossom', 'beotkkot', '2027-04-25', {'ko': '벚꽃 시기와 경비', 'en': 'Cherry blossom 2027', 'ja': '韓国の桜2027', 'zh-tw': '2027韓國櫻花', 'zh-cn': '2027韩国樱花', 'es': 'Cerezos en flor 2027 (en inglés)', 'fr': 'Cerisiers en fleurs 2027 (en anglais)', 'de': 'Kirschblüte 2027 (auf Englisch)'}),
     ('korea-lunar-new-year', 'seollal', '2027-02-09', {'ko': '설 연휴 기차표·경비', 'en': 'Lunar New Year 2027', 'ja': '韓国の旧正月2027', 'zh-tw': '2027韓國春節', 'zh-cn': '2027韩国春节', 'es': 'Año Nuevo lunar 2027 (en inglés)', 'fr': 'Nouvel an lunaire 2027 (en anglais)', 'de': 'Mondneujahr 2027 (auf Englisch)'})]
+EAC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guide', 'eac.json'), encoding='utf-8')); EAC = EAC if TD <= EAC['end'] else None   # v312 전자입국신고서 누리집 점검 알림. 날이 지나면 저절로 빠짐
 SH = {'ko': '철에 맞는 안내', 'en': 'Planning by season', 'ja': '季節で選ぶ', 'zh-tw': '依季節規劃', 'zh-cn': '按季节规划', 'es': 'Según la temporada', 'fr': 'Selon la saison', 'de': 'Nach Jahreszeit'}
 def season(lg, t='', p=''):
     a = [((f'/{k}/' if lg == 'ko' else f"/{lg if lg in ('en', 'ja', 'zh-tw', 'zh-cn') else 'en'}/{s}/"), nm[lg]) for s, k, end, nm in SE if TD <= end]
@@ -34,7 +35,7 @@ BAR = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guide_bar.j
 BCSS = '<style>#gobar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:rgba(247,248,250,.94);border-top:1px solid #DCE0E8}#gobar[hidden]{display:none}#gobar a{display:flex;align-items:center;justify-content:center;max-width:728px;min-height:52px;margin:0 auto;padding:10px 18px;background:#33409F;color:#fff;border-radius:14px;text-decoration:none;font-weight:700;font-size:17px;line-height:1.35;text-align:center}footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}html{scroll-behavior:smooth}#from{scroll-margin-top:16px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{#gobar{display:none}}</style>'
 def bar(t):
     global nb
-    c = ('#from', '출발지 고르고 계산하기') if 'id="from"' in t else (lambda x: (x.group(1), re.sub(r'<[^>]+>', '', x.group(2)).strip()) if x else None)(re.search(r'<a class="cta" href="([^"]+)"[^>]*>(.*?)</a>', t, re.S))
+    c = ('#from', '출발지 고르고 계산하기') if 'id="from"' in t else (lambda x: (x.group(1), re.sub(r'<[^>]+>', '', x.group(2).replace('<small>', ' · ')).strip()) if x else None)(re.search(r'<a class="cta" href="([^"]+)"[^>]*>(.*?)</a>', t, re.S))
     if c and 'id="gobar"' not in t: t = t.replace('</head>', BCSS + '</head>', 1).replace('</body>', f'<div id="gobar" hidden><a href="{c[0]}">{c[1]}</a></div><script src="/guide.js?v={BV}" defer></script></body>', 1); nb += 1
     return t
 for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + glob.glob(f'{OUT}/seollal/index.html') + glob.glob(f'{OUT}/beotkkot/index.html') + glob.glob(f'{OUT}/yeonhyu/index.html') + [x for lg in L for x in glob.glob(f'{OUT}/{lg}/**/index.html', recursive=True)]):
@@ -44,6 +45,9 @@ for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + glo
     name = html.unescape(re.sub(r'<[^>]+>', '', re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S).group(1))).strip()
     if seg[0] in ('gyeongbi', 'seollal', 'beotkkot', 'yeonhyu'): up = [('훌쩍 여행 경비 계산기', '/')] + ([('구간별 여행 경비', '/gyeongbi/')] if len(seg) > 1 or seg[0] != 'gyeongbi' else []); lab = '지금 위치'
     else:
+        if len(seg) < 2 and EAC:   # 언어 첫 화면: 시작 단추 바로 아래로
+            x = re.search(r'\n<p class="links"><a href="[^"]*#arrival-card">.*?</p>', t); c = re.search(r'<a class="cta" href="[^"]*">[^<]*</a></p>', t)
+            if x and c and c.end() < x.start(): t = t[:c.end()] + x.group(0) + t[c.end():x.start()] + t[x.end():]
         if len(seg) < 2: open(f, 'w', encoding='utf-8').write(bar(t)); continue
         X = L[seg[0]]; up = [(X[0], f'/{seg[0]}/')] + ([(X[SEC[seg[1]]], f'/{seg[0]}/{seg[1]}/')] if len(seg) > 2 and seg[1] in SEC else []); lab = X[6]
     for _, h in up: assert os.path.exists(f'{OUT}{h}index.html'), (p, h)
@@ -51,10 +55,10 @@ for f in sorted(glob.glob(f'{OUT}/gyeongbi/**/index.html', recursive=True) + glo
     ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': x, 'item': SITE + h} for i, (x, h) in enumerate(up + [(name, p)])]}
     rb = '' if 'name="robots"' in t else '<meta name="robots" content="max-image-preview:large">'   # v283 검색 결과에 큰 사진을 써도 된다는 표시
     t = t.replace('<main>', '<main>' + nav, 1).replace('</head>', rb + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c') + '</script>' + CSS + '</head>', 1)
-    if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month', 'korea-airport-transfer', 'day-trips-from-seoul', 'day-trips-from-busan', 'korea-lunar-new-year', 'korea-cherry-blossom', 'best-time-to-visit-korea') and '/korea-travel-essentials/' not in t:
+    if seg[0] in L and seg[1] in ('korea-itinerary', 'korea-transport', 'korea-travel-cost', 'korea-this-month', 'korea-airport-transfer', 'day-trips-from-seoul', 'day-trips-from-busan', 'korea-lunar-new-year', 'korea-cherry-blossom', 'best-time-to-visit-korea') and '/korea-travel-essentials/"' not in t:
         i = t.rindex('<p class="note">') if '<p class="note">' in t[t.index('<main>'):] else t.index('</main>')
         i = i if i > t.index('</main>') - 400 else t.index('</main>')
-        t = t[:i] + f'<nav class="crumb2"><a href="/{seg[0]}/korea-travel-essentials/">{e(L[seg[0]][5])}</a>' + ('' if '/korea-airport-transfer/' in p + t else f'<a href="/{seg[0]}/korea-airport-transfer/">{e(L[seg[0]][7])}</a>') + ''.join(f'<a href="/{seg[0]}/day-trips-from-{c}/">{e(DT[seg[0]][j])}</a>' for j, c in enumerate(('seoul', 'busan')) if seg[0] in DT and seg[1] in ('korea-itinerary', 'korea-travel-cost') and len(seg) > 2 and c in seg[2].split('-') and f'/day-trips-from-{c}/' not in t) + '</nav>\n' + t[i:]; m2 += 1   # v281 공항에서 시내 가는 법도 같이
+        t = t[:i] + '<nav class="crumb2">' + (f'<a href="/{seg[0]}/korea-travel-essentials/#arrival-card">{e(EAC["short"][seg[0]])}</a>' if EAC and '#arrival-card' not in t else '') + f'<a href="/{seg[0]}/korea-travel-essentials/">{e(L[seg[0]][5])}</a>' + ('' if '/korea-airport-transfer/' in p + t else f'<a href="/{seg[0]}/korea-airport-transfer/">{e(L[seg[0]][7])}</a>') + ''.join(f'<a href="/{seg[0]}/day-trips-from-{c}/">{e(DT[seg[0]][j])}</a>' for j, c in enumerate(('seoul', 'busan')) if seg[0] in DT and seg[1] in ('korea-itinerary', 'korea-travel-cost') and len(seg) > 2 and c in seg[2].split('-') and f'/day-trips-from-{c}/' not in t) + '</nav>\n' + t[i:]; m2 += 1   # v281 공항에서 시내 가는 법도 같이
     lg = seg[0] if seg[0] in L else 'ko'; ss = season(lg, t, p)
     if ss: t = t.replace('</main>', f'<nav class="crumb2" aria-label="{e(SH[lg])}">' + ''.join(f'<a href="{h}">{e(x)}</a>' for h, x in ss) + '</nav></main>', 1); ns += 1
     t = bar(t)

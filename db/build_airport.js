@@ -3,6 +3,7 @@
    사실은 db/guide/airport_facts.json(출처 2곳 이상이 맞은 것만). 숫자는 전부 거기서 읽고, 글에는 숫자를 직접 쓰지 않음(노선 번호 제외).
    매달 다시 확인: facts의 recheck_monthly. 고치면 asof도 고칠 것. */
 const fs = require('fs'), path = require('path');
+const EAC = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'eac.json'), 'utf8')), EAC_ON = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) <= EAC.end;   // v312 전자입국신고서 누리집 점검 알림(날이 지나면 사라짐)
 const OUT = process.argv[2] || '/home/claude/www.hoolzzeok.com', SITE = 'https://www.hoolzzeok.com', SLUG = 'korea-airport-transfer';
 const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'guide', 'airport_facts.json'), 'utf8'));
 const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fx', 'fx.json'), 'utf8'));
@@ -141,6 +142,7 @@ T.en.zoneP = 'Board at stop 4C in Terminal 1 or stop 3C in Terminal 2.'; T.en.zo
 const css = `:root{--ink:#191F28;--bg:#F7F8FA;--teal:#33409F;--line:#DCE0E8;--body:#4A5260}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI","Hiragino Sans","PingFang TC","PingFang SC","Noto Sans",system-ui,sans-serif;line-break:strict}
 header{border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left))}header a{color:var(--teal);font-weight:800;text-decoration:none;font-size:20px}
+.now{background:#fff;border:2px solid #33409F;border-radius:12px;padding:12px 16px;font-weight:700}
 main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}h1{font-size:28px;line-height:1.35;margin:0 0 12px;text-wrap:balance;overflow-wrap:anywhere}h2{font-size:21px;line-height:1.4;margin:40px 0 6px;scroll-margin-top:12px}h3{font-size:18px;margin:26px 0 6px}p{margin:0 0 12px;color:var(--body)}
 ul{margin:0 0 12px;padding-left:22px;color:var(--body)}li{margin-bottom:8px}.src,.note{font-size:14px;color:#5D6672}main a{color:var(--teal)}
 table{border-collapse:collapse;width:100%;font-size:16px;margin:4px 0 14px}th,td{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}thead th{font-size:14px;color:#5D6672;font-weight:600;padding:6px 8px}th:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}tbody th{font-weight:700;line-height:1.45}tbody th small{display:block;font-weight:400;font-size:14.5px;line-height:1.55;color:var(--body);margin-top:2px}
@@ -157,7 +159,7 @@ for (const [lg, L] of Object.entries(T)) {
   const li = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const D = L.d, dr = F.direct.map(d => { const m = d.m.map(r10); return `<tr><th scope="row"><b><a href="/${lg}/korea-transport/seoul-to-${d.id}/">${esc(D.nm(d.id))}</a></b><small>${esc(D.day(d.per_day))}${d.id === 'busan' ? (/^zh|ja/.test(lg) ? '。' : '. ') + esc(D.busan) : ''}</small></th><td class="t">${esc(hm(lg, m[1] && m[1] !== m[0] ? m : [m[0]]))}</td><td class="n">${esc(W(d.fare))}<small>${esc(cv(lg, rng(d.fare)))}</small></td></tr>`; });
   const sm = [`${hm(lg, pus.seomyeon_m)} (${L.p.t[0]})`, `${hm(lg, pus.haeundae_m)} (${L.p.t[1]})`].map(x => /^zh|ja/.test(lg) ? x.replace(' (', '（').replace(')', '）') : x);
-  const body = `<h1>${esc(L.h1)}</h1><p>${esc(L.lede)}</p>
+  const body = `<h1>${esc(L.h1)}</h1>${EAC_ON ? `<p class="now"><a href="/${lg}/korea-travel-essentials/#arrival-card">${esc(EAC.t[lg][0])}</a></p>` : ''}<p>${esc(L.lede)}</p>
 <nav class="links" aria-label="${esc(L.jump)}">${Object.keys(L.sec).map(k => `<a href="#${k}">${esc(L.sec[k])}</a>`).join('')}</nav>
 ${h2('icn')}${tbl([row(L.r.allstop, hm(lg, [icn.allstop.m1, icn.allstop.m2]), [icn.allstop.t1, icn.allstop.t2]), row(L.r.express, hm(lg, [icn.express.m1, icn.express.m2]), icn.express.fare), row(L.r.bus, L.road, [icn.bus.lo, icn.bus.hi]), row(L.r.intl, L.road, [icn.intl[0], icn.intl[4]]), row(L.r.meter, L.road, METER, 1)])}
 <h3>${esc(L.pickH)}</h3>${li(L.pick)}

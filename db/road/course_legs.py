@@ -3,7 +3,8 @@
 걷기 = 걷는 길 1.6km 안(시속 4km), 그 밖은 택시 = 찻길 시간 + 잡는 시간 5분, 요금은 시·도 미터 요금. 시간은 5분 단위로 올림"""
 import json, math, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); C = os.path.join(H, '..', 'courses'); J = lambda f: json.load(open(f, encoding='utf-8'))
-TAXI = {'seoul': (4800, 1.6, 131), 'busan': (4800, 1.6, 131), 'gyeongju': (4500, 1.7, 131), 'suwon': (4800, 1.6, 131), 'jeju': (4500, 2.0, 131), 'jeonju': (4000, 2.0, 132), 'gangneung': (4000, 2.0, 132), 'asan': (4000, 2.0, 132), 'chungju': (4000, 2.0, 132), 'daejeon': (4300, 1.8, 133)}
+PROV = {'seoul': '서울', 'busan': '부산', 'gyeongju': '경북', 'suwon': '경기', 'jeju': '제주', 'jeonju': '전북', 'gangneung': '강원', 'asan': '충남', 'chungju': '충북', 'daejeon': '대전'}   # v312: 택시 요금은 계산기 표(const TAXI) 하나만 씀
+def taxi_table(p): return json.loads(re.search(r'const TAXI = (\{.*?\});', open(p, encoding='utf-8').read()).group(1))
 HILL = {'남산서울타워': 35}   # 일반 차·택시가 못 올라가는 곳(남산서울타워 자주 묻는 질문, 서울의 공원 '남산공원': 2005-05-01부터 승용차·택시 통행 금지) → 순환버스 01번이나 케이블카, 분은 충무로역까지 전철 + 기다림(6~9분) + 버스
 up5 = lambda m: int(math.ceil(m / 5 - 1e-9) * 5); hm = lambda s: int(s[:2]) * 60 + int(s[3:5]); fmt = lambda m: f'{m // 60:02d}:{m % 60:02d}'
 def site(p): s = open(p, encoding='utf-8').read(); i = s.index('const COURSES = ') + 16; j = s.index(';\n', i); return s, i, j, json.loads(s[i:j])
@@ -23,9 +24,9 @@ def pts(p):
             out[f'{pid}/{c["id"]}'] = q
     json.dump(out, open(H + '/course_pts.json', 'w'), separators=(',', ':')); print('코스', len(out), '정거장', sum(map(len, out.values())), '좌표 없음', len(no), no[:12])
 def apply(p):
-    s, i, j, D = site(p); R = J(H + '/course_raw.json')['c']; facts = J(C + '/course_def.json')['facts']; log = []; ch = 0
+    s, i, j, D = site(p); R = J(H + '/course_raw.json')['c']; facts = J(C + '/course_def.json')['facts']; log = []; ch = 0; TX = taxi_table(p)
     for pid, L in D.items():
-        base, bk, per = TAXI[pid]
+        base, bk, per = TX[PROV[pid]]
         for c in L:
             q = R.get(f'{pid}/{c["id"]}'); S = c['stops']
             if not q or len(q) != len(S): log.append(('길이 다름', pid, c['id'])); continue

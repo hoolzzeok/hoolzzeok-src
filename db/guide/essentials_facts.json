@@ -22,9 +22,10 @@
   "Official site: www.e-arrivalcard.go.kr (PC and mobile). Submit up to 3 days (72 hours) before entry, KST.",
   "Mandatory for foreign nationals from 1 Jan 2026 per EY; but VisasNews (13 Mar 2026) reports paper cards were still accepted in parallel. Paper card status: conflicting.",
   "K-ETA holders do not need any arrival card.",
-  "UNVERIFIED: a headline saying the e-Arrival Card is suspended until 6 Jan 2027 appeared on one news site (Dec 2026); no official notice found."
+  "Official site notice (read 2 Jan 2027): the e-Arrival Card system is under maintenance from 14 Dec 2026 21:30 KST to 25 Jan 2027 (KST); fill in a paper card on the plane or on arrival; dates may change. December news and blogs still give the earlier end date, 6 Jan 2027."
  ],
  "sources":[
+  {"name":"e-Arrival Card official site (maintenance notice), 2 Jan 2027","url":"https://www.e-arrivalcard.go.kr/portal/main/index.do"},
   {"name":"VISITKOREA (Korea Tourism Organization), 20 Feb 2025","url":"https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=221425"},
   {"name":"EY Tax News, 11 Dec 2025","url":"https://globaltaxnews.ey.com/news/2025-2474-republic-of-korea-mandates-e-arrival-card-for-all-foreign-nationals-effective-1-january-2026"},
   {"name":"VisasNews, 13 Mar 2026","url":"https://visasnews.com/en/south-korea-paper-arrival-card-still-accepted-despite-rollout-of-the-e-arrival-card/"},
